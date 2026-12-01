@@ -206,6 +206,7 @@ For developers who change the code or the documentation.
 | [Testing](development/testing.md) | Every test layer with its command and CI job, the guard tests that turn project rules into failing tests, the coverage ratchet and what cannot be tested headless. |
 | [Extending PA Webinar](development/extending.md) | The code conventions, and a checklist recipe for each kind of change: pages, API routes, the data model, live features, text and languages, emails, settings, storage, AI engines, Jitsi, jobs, the chart and dependencies. |
 | [Contributing](../CONTRIBUTING.md) | How to report a bug, propose a feature, set up, branch, commit, check and open a pull request, and the license of contributions. |
+| [Review guidelines](../REVIEW.md) | What a reviewer checks in a change, how a finding is rated, the security and personal-data checks, and what a review leaves alone. |
 | [Code of conduct](../CODE_OF_CONDUCT.md) | The Contributor Covenant 2.1 and the enforcement contact. |
 
 The [pull request template](../.github/pull_request_template.md) and the issue templates for [bugs](../.github/ISSUE_TEMPLATE/bug.md) and [feature requests](../.github/ISSUE_TEMPLATE/feature.md) turn these rules into checklists.

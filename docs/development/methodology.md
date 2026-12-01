@@ -305,7 +305,7 @@ A typo, a comment or a formatting fix needs only the gates.
 - **Every confirmed finding is settled before the commit.** It is either fixed, or accepted on purpose with the reason written in the commit body or the pull request. It is never left for "later" without saying so.
 - **Review does not replace the gates.** A reviewed change still passes lint, the type check and the tests, and a green change still gets reviewed.
 
-Who reviews and who merges is described in [GOVERNANCE.md](../../GOVERNANCE.md).
+What a reviewer checks, how a finding is rated and what is left alone is in [REVIEW.md](../../REVIEW.md). Who reviews and who merges is described in [GOVERNANCE.md](../../GOVERNANCE.md).
 
 ## Regression discipline
 
