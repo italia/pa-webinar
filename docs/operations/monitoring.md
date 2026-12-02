@@ -491,10 +491,8 @@ Notes for reading them:
   is the path with UUID and numeric segments replaced by `:id`. Event slugs
   stay in the path, so the number of series grows with the number of events.
   The `event_id` label of the chat metrics grows the same way. The public
-  route `GET /api/events/{slug}/registrations/{accessToken}` keeps the
-  registrant's access token in the path, so that token appears in the
-  `route` label and is stored by Prometheus. Restrict who can query
-  Prometheus accordingly.
+  route `GET /api/events/{slug}/registrations/{accessToken}` is recorded
+  with `:token` in place of the registrant's access token.
 - The post-production gauges are refreshed only in the pod that serves the
   job or the request. With several replicas, each pod reports the snapshot of
   its own last refresh. When the pipeline is off,
@@ -802,9 +800,8 @@ retention is the operator's decision**.
 - During events the request log is dominated by `/api/status`: every live
   room that has not joined the call yet, and every moderator's room, polls it
   every few seconds ([`GET /api/status`](#get-apistatus)). Size the log store for that volume.
-- Logged paths can contain event slugs, IDs and, for one public route, a
-  registrant's access token. Set access control and retention on the log
-  store accordingly.
+- Logged paths can contain event slugs and IDs. Set access control and
+  retention on the log store accordingly.
 - The ingress controller, the Jitsi components and coturn keep their own
   logs, which can contain client IP addresses and, in ingress access logs,
   query strings with tokens. Configure and retain them in line with your

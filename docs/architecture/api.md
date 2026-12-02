@@ -40,8 +40,8 @@ Other pages own the neighboring topics:
 Each handler is wrapped: `export const POST = withErrorHandling(async (request, context) => { … })`. The wrapper, in `app/src/lib/api-handler.ts`:
 
 - catches anything the handler throws and turns it into a response through `errorResponse`, described in [Error shape](#error-shape);
-- records the request in the `http_request_duration_seconds` histogram and the `http_requests_total` counter, with the labels `method`, `route` and `status_code`. The `route` label replaces UUIDs and numeric segments with `:id`, but leaves every other segment as it is. Each event slug is therefore its own series, and so is a token carried in a path ([Where tokens end up](#where-tokens-end-up));
-- writes one JSON log line per request with the level (`error` for 5xx, `warn` for 4xx, `info` otherwise), method, path, status and duration. A 5xx from an `AppError` marked `expected`, a condition of the installation's configuration rather than a fault, is logged at `warn`; today every `STORAGE_UNAVAILABLE`, the answer of the upload routes on an installation without files or recordings storage. The metrics still count it as a 5xx. The path excludes the query string, and no client IP address is logged, so a `?token=` never reaches the application log. A token in the path does.
+- records the request in the `http_request_duration_seconds` histogram and the `http_requests_total` counter, with the labels `method`, `route` and `status_code`. The `route` label replaces UUIDs and numeric segments with `:id`, but leaves every other segment as it is. Each event slug is therefore its own series. The one access token carried in a path is recorded as `:token` ([Where tokens end up](#where-tokens-end-up));
+- writes one JSON log line per request with the level (`error` for 5xx, `warn` for 4xx, `info` otherwise), method, path, status and duration. A 5xx from an `AppError` marked `expected`, a condition of the installation's configuration rather than a fault, is logged at `warn`; today every `STORAGE_UNAVAILABLE`, the answer of the upload routes on an installation without files or recordings storage. The metrics still count it as a 5xx. The path excludes the query string, and no client IP address is logged, so a `?token=` never reaches the application log. The access token in the path of the one route that carries it is logged as `:token`.
 
 Handlers therefore throw typed errors, such as `NotFoundError` or `ForbiddenError`, instead of building error responses themselves.
 
@@ -253,7 +253,7 @@ The application log records paths without query strings. Proxy and ingress acces
 
 The registration emails carry the access token together with a signature, on `GET /api/events/{slug}/registrations/enter?token=…&sig=…&lang=…`, or with `proof=…` in place of `sig=…` when the email was built while the event's registration was open to anyone. The route answers `303` to the room with `Referrer-Policy: no-referrer`, so the signature does not follow the visitor as a `Referer` ([Identity, access and tokens](identity-and-access.md#registrants)). It changes stored data in one case only: a `proof` link opened by the browser that filled in the form confirms an address-book tick left pending. With `sig` the route does not read the access cookie.
 
-One route carries a credential in its path: `GET /api/events/{slug}/registrations/{accessToken}`. Its path, with the registrant's access token in it, is written to the application log and to the `route` label of the HTTP metrics. Prefer the routes that take the token as a bearer.
+One route carries a credential in its path: `GET /api/events/{slug}/registrations/{accessToken}`. The application log and the `route` label of the HTTP metrics record it with `:token` in place of the access token, but proxy and ingress access logs record the path as sent. Prefer the routes that take the token as a bearer.
 
 ## Error shape
 

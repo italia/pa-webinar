@@ -171,6 +171,7 @@ What a caller can learn from an error:
 | `/api/events/{param}/chat/stream`, `…/control/stream`, `…/live/stream` | Long-lived SSE streams | The chat stream maps its authorization errors through `errorResponse()` itself. None of the three writes the log line or the metrics |
 | `/api/assets/{…}` | Streams file bytes | Its own plain-text 400, 404 and 502 responses |
 | `/api/avatar`, `/api/avatar/photo/{id}`, `/api/jitsi-branding.json`, `/api/openapi.json` | Public, read-only, cacheable | They answer `Access-Control-Allow-Origin: *` |
+| `/api/avatar/person/{id}` | Photo of an event's person | Public and cacheable only while the person is shown on a visible event page. Otherwise it answers staff only, with `Cache-Control: private, no-store` and no cross-origin headers ([Routes outside the wrapper](api.md#routes-outside-the-wrapper)) |
 | `/api/ready` | Readiness probe | Its 503 body includes the database error message, and the route is reachable through the ingress |
 
 A new route should use the wrapper. The conventions are in [Extending PA Webinar](../development/extending.md).
@@ -257,7 +258,7 @@ Three site settings are written into pages as raw HTML, **without sanitization**
 - `privacyPolicy`, the privacy notice;
 - `accessibility`, the accessibility statement.
 
-The last two are rendered through `app/src/components/layout/legal-document-page.tsx`. Only administrators can change site settings (`/api/admin/settings` requires an administrator session). The CSP is the backstop: in browsers that support `'strict-dynamic'`, a `<script>` element or inline event handler in that HTML carries no nonce and does not run. Markup and inline styles do render. Treat these fields as code: whoever holds an administrator session decides what every visitor's home page contains.
+The last two are rendered through `app/src/components/layout/legal-document-page.tsx`. The site settings form also renders the privacy notice being edited as a raw preview, in the administrator's own browser (`app/src/components/admin/site-settings-form.tsx`). Only administrators can change site settings (`/api/admin/settings` requires an administrator session). The CSP is the backstop: in browsers that support `'strict-dynamic'`, a `<script>` element or inline event handler in that HTML carries no nonce and does not run. Markup and inline styles do render. Treat these fields as code: whoever holds an administrator session decides what every visitor's home page contains.
 
 Two other values reach the page as markup, and both are constrained:
 
@@ -524,7 +525,7 @@ When the in-cluster Redis is enabled, the Bitnami Redis subchart renders its own
 
 ### Credentials in URLs
 
-- **A token in a logged path.** The application log records the request path. One public route carries a credential in its path: `GET /api/events/{slug}/registrations/{accessToken}`. The interface does not call it, but OpenAPI documents it. A call to it writes the registrant's access token to the application log. The token also lands in the `route` label of the HTTP metrics, because the label collapses only UUIDs and runs of digits.
+- **A token in a request path.** The application log records the request path. One public route carries a credential in its path: `GET /api/events/{slug}/registrations/{accessToken}`. The interface does not call it, but OpenAPI documents it. The request wrapper replaces that segment with `:token` before it writes the application log and the `route` label of the HTTP metrics (`redactPath()` in `app/src/lib/api-handler.ts`). Ingress access logs still record the full path.
 - **Tokens in query strings.** A `?token=`, whether on a magic-link landing page, on the chat stream or on an API call that uses the query form, never reaches the application log, which records the path only. Ingress access logs, however, normally record the full request line, query string included. Treat ingress logs as containing credentials, or configure their format to drop query strings.
 
 ### Audit trails
