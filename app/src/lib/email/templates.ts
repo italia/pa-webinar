@@ -456,17 +456,6 @@ ${label}
 </td></tr></table>`;
 }
 
-export function confirmationSubject(
-  locale: Locale,
-  eventTitle: string,
-): string {
-  return copy[locale].confirmationSubject(eventTitle);
-}
-
-export function reminderSubject(locale: Locale, eventTitle: string, offsetMinutes = 60): string {
-  return copy[locale].reminderSubject(eventTitle, offsetMinutes);
-}
-
 /**
  * Produces the default (non-overridden) resolved copy for a given template +
  * locale + input. The resolver merges admin overrides on top of this result.

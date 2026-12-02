@@ -6,8 +6,6 @@
 export const DEFAULT_WORLD = { w: 1600, h: 1024 } as const;
 export const DEFAULT_CAPACITY = 80;
 
-export const TILE = 32;
-
 /** Local player walk speed, px/sec. */
 export const MOVE_SPEED = 200;
 /** Feet-circle radius used for collision resolution. */

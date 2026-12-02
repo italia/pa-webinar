@@ -3,7 +3,7 @@
 
 import type { ConferenceState } from '../ports/ConferenceState';
 import type { PresenceClient } from '../ports/PresenceClient';
-import type { EmoteType, Facing, PeerState, Unsub } from '../ports/types';
+import type { EmoteType, PeerState, Unsub } from '../ports/types';
 
 /**
  * The single place the two sources of truth converge.
@@ -153,4 +153,3 @@ export class PeerStore {
   }
 }
 
-export type { Facing };

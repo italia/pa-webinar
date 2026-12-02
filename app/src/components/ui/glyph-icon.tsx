@@ -50,5 +50,3 @@ export function GlyphIcon({ glyph, size = '', color = '', className, style }: Gl
     </svg>
   );
 }
-
-export default GlyphIcon;

@@ -277,8 +277,6 @@ export const claimResponseSchema = z.object({
   }),
 });
 
-export type ClaimResponse = z.infer<typeof claimResponseSchema>;
-
 /**
  * Progress push — workers report intermediate status so the admin UI
  * doesn't render "stuck on PENDING" for long-running jobs. We accept

@@ -10,7 +10,6 @@ import { lookDi } from '../avatar/look';
 import {
   AVATAR_H,
   AVATAR_RISOLUZIONE,
-  AVATAR_W,
   appearanceKey,
   avatarFrame,
   acquireAvatarTexture,
@@ -488,4 +487,4 @@ function clamp(v: number, lo: number, hi: number): number {
 
 // Re-export so other systems can size things to the avatar without reaching
 // into the factory.
-export { AVATAR_W, AVATAR_H };
+export { AVATAR_H };
