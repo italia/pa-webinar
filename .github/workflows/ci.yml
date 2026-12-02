@@ -37,6 +37,8 @@ jobs:
       - run: npx tsc --noEmit --project app/tsconfig.json
       # Le regole dei git hook e la politica delle licenze.
       - run: npm run test:scripts
+      # Unused files, exports and dependencies (knip.json).
+      - run: npm run unused
 
   test:
     name: Unit Tests

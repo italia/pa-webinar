@@ -115,7 +115,7 @@ They cover the `app` workspace only. Changes to `lobby/`, `infra/recorder/`, `in
 
 Before you push, and before you open or update the pull request, run the checks CI runs on the way to `main`, because nothing runs them on `dev`. The commands are in [CI parity before every push](docs/development/methodology.md#ci-parity-before-every-push).
 
-- On every change: `npm run test:scripts`, which CI's Lint & Typecheck job runs after lint and the type check, and `npm run test:coverage --workspace=app`. Only the coverage run enforces the thresholds in `app/vitest.config.ts`, which are a ratchet: they never move down to let a change pass.
+- On every change: `npm run test:scripts` and `npm run unused`, which CI's Lint & Typecheck job runs after lint and the type check, and `npm run test:coverage --workspace=app`. Only the coverage run enforces the thresholds in `app/vitest.config.ts`, which are a ratchet: they never move down to let a change pass.
 - The Security Scan (`trivy fs`) on every change, and Docker Build & Scan on every change except documentation-only ones.
 - Every other CI job whose area you touched, such as License Compliance or Migration Integrity.
 - If you changed the flows of the live room, the end-to-end smoke tests against the local stack. [docs/development/testing.md](docs/development/testing.md) describes every test layer, its commands, and what cannot be tested headless.

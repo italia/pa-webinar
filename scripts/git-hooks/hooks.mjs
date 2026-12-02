@@ -396,6 +396,7 @@ function prePush() {
     'app/tsconfig.json',
   ]);
   controllo('Lint & Typecheck: script tests', 'npm', ['run', 'test:scripts']);
+  controllo('Lint & Typecheck: unused code', 'npm', ['run', 'unused']);
   controllo('Unit Tests (coverage thresholds)', 'npm', [
     'run',
     'test:coverage',
