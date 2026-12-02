@@ -21,6 +21,7 @@ import { Badge, Card, CardBody, Input, Label } from 'design-react-kit';
 import { Icon } from '@/components/ui/icon';
 import { SkeletonLines } from '@/components/ui/skeleton';
 import { localizedPath } from '@/lib/utils/localized-url';
+import StatTile from '@/components/admin/stat-tile';
 
 interface EventOption {
   id: string;
@@ -252,30 +253,20 @@ export default function RegistrationsDashboard({
       {data && (
         <div className="row g-3 mb-3">
           <div className="col-md-3">
-            <Card className="border-0 shadow-sm h-100">
-              <CardBody className="p-3">
-                <div className="text-muted" style={{ fontSize: '0.72rem', textTransform: 'uppercase' }}>{t('statTotal')}</div>
-                <div className="fw-bold" style={{ fontSize: '1.6rem', color: 'var(--app-text)' }}>{data.total}</div>
-                <div className="text-muted" style={{ fontSize: '0.72rem' }}>
-                  {t('showing', { count: visibleRows.length })}
-                </div>
-              </CardBody>
-            </Card>
+            <StatTile label={t('statTotal')} value={data.total}>
+              <div className="text-muted" style={{ fontSize: '0.72rem' }}>
+                {t('showing', { count: visibleRows.length })}
+              </div>
+            </StatTile>
           </div>
           <div className="col-md-3">
-            <Card className="border-0 shadow-sm h-100">
-              <CardBody className="p-3">
-                <div className="text-muted" style={{ fontSize: '0.72rem', textTransform: 'uppercase' }}>{t('statJoined')}</div>
-                <div className="fw-bold" style={{ fontSize: '1.6rem', color: '#008758' }}>
-                  {data.joinedCount}
-                </div>
-                <div className="text-muted" style={{ fontSize: '0.72rem' }}>
-                  {data.rows.length > 0
-                    ? `${Math.round((data.joinedCount / data.rows.length) * 100)}% ${t('conversionRate')}`
-                    : ''}
-                </div>
-              </CardBody>
-            </Card>
+            <StatTile label={t('statJoined')} value={data.joinedCount} color="#008758">
+              <div className="text-muted" style={{ fontSize: '0.72rem' }}>
+                {data.rows.length > 0
+                  ? `${Math.round((data.joinedCount / data.rows.length) * 100)}% ${t('conversionRate')}`
+                  : ''}
+              </div>
+            </StatTile>
           </div>
           <div className="col-md-6">
             <Card className="border-0 shadow-sm h-100">

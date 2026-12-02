@@ -17,6 +17,7 @@ import { Badge, Button, Card, CardBody, Input, Label } from 'design-react-kit';
 
 import { Icon } from '@/components/ui/icon';
 import { Link, percorso } from '@/i18n/navigation';
+import StatTile from '@/components/admin/stat-tile';
 
 interface OrphanRow {
   id: string;
@@ -373,28 +374,13 @@ export default function RecordingsDashboard({
       {data && (
         <div className="row g-3 mb-3">
           <div className="col-md-4">
-            <Card className="border-0 shadow-sm h-100">
-              <CardBody className="p-3">
-                <div className="text-muted" style={{ fontSize: '0.72rem', textTransform: 'uppercase' }}>{t('statWithRecording')}</div>
-                <div className="fw-bold" style={{ fontSize: '1.6rem', color: 'var(--app-text)' }}>{data.stats.withRecording}</div>
-              </CardBody>
-            </Card>
+            <StatTile label={t('statWithRecording')} value={data.stats.withRecording} />
           </div>
           <div className="col-md-4">
-            <Card className="border-0 shadow-sm h-100">
-              <CardBody className="p-3">
-                <div className="text-muted" style={{ fontSize: '0.72rem', textTransform: 'uppercase' }}>{t('statTotalSize')}</div>
-                <div className="fw-bold" style={{ fontSize: '1.6rem', color: 'var(--app-primary)' }}>{fmtSize(data.stats.totalBytes)}</div>
-              </CardBody>
-            </Card>
+            <StatTile label={t('statTotalSize')} value={fmtSize(data.stats.totalBytes)} color="var(--app-primary)" />
           </div>
           <div className="col-md-4">
-            <Card className="border-0 shadow-sm h-100">
-              <CardBody className="p-3">
-                <div className="text-muted" style={{ fontSize: '0.72rem', textTransform: 'uppercase' }}>{t('statTotalDuration')}</div>
-                <div className="fw-bold" style={{ fontSize: '1.6rem', color: '#008758' }}>{fmtDuration(data.stats.totalDurationSeconds)}</div>
-              </CardBody>
-            </Card>
+            <StatTile label={t('statTotalDuration')} value={fmtDuration(data.stats.totalDurationSeconds)} color="#008758" />
           </div>
         </div>
       )}
@@ -643,53 +629,18 @@ function OrphansView({
     <div>
       <div className="row g-3 mb-3">
         <div className="col-md-3">
-          <Card className="border-0 shadow-sm h-100">
-            <CardBody className="p-3">
-              <div className="text-muted" style={{ fontSize: '0.72rem', textTransform: 'uppercase' }}>
-                {t('orphans.statTotal')}
-              </div>
-              <div className="fw-bold" style={{ fontSize: '1.6rem', color: 'var(--app-text)' }}>
-                {data.total}
-              </div>
-              <small className="text-muted">{fmtOrphanSize(data.totalBytes)}</small>
-            </CardBody>
-          </Card>
+          <StatTile label={t('orphans.statTotal')} value={data.total}>
+            <small className="text-muted">{fmtOrphanSize(data.totalBytes)}</small>
+          </StatTile>
         </div>
         <div className="col-md-3">
-          <Card className="border-0 shadow-sm h-100">
-            <CardBody className="p-3">
-              <div className="text-muted" style={{ fontSize: '0.72rem', textTransform: 'uppercase' }}>
-                {t('orphans.statPending')}
-              </div>
-              <div className="fw-bold" style={{ fontSize: '1.6rem', color: '#A66300' }}>
-                {countPending}
-              </div>
-            </CardBody>
-          </Card>
+          <StatTile label={t('orphans.statPending')} value={countPending} color="#A66300" />
         </div>
         <div className="col-md-3">
-          <Card className="border-0 shadow-sm h-100">
-            <CardBody className="p-3">
-              <div className="text-muted" style={{ fontSize: '0.72rem', textTransform: 'uppercase' }}>
-                {t('orphans.statIgnore')}
-              </div>
-              <div className="fw-bold" style={{ fontSize: '1.6rem', color: 'var(--app-muted)' }}>
-                {countIgnore}
-              </div>
-            </CardBody>
-          </Card>
+          <StatTile label={t('orphans.statIgnore')} value={countIgnore} color="var(--app-muted)" />
         </div>
         <div className="col-md-3">
-          <Card className="border-0 shadow-sm h-100">
-            <CardBody className="p-3">
-              <div className="text-muted" style={{ fontSize: '0.72rem', textTransform: 'uppercase' }}>
-                {t('orphans.statDeleteNow')}
-              </div>
-              <div className="fw-bold" style={{ fontSize: '1.6rem', color: '#CC0000' }}>
-                {countDeleteNow}
-              </div>
-            </CardBody>
-          </Card>
+          <StatTile label={t('orphans.statDeleteNow')} value={countDeleteNow} color="#CC0000" />
         </div>
       </div>
 
