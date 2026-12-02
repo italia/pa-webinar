@@ -78,4 +78,24 @@ describe('GET /api/admin/registrations — consensi dati in sala', () => {
     const [, prima] = (await res.text()).split('\n');
     expect(prima).toContain(',yes,,no,');
   });
+
+  it('counts who joined over every matching registration, not over the page', async () => {
+    vi.mocked(prisma.registration.findMany).mockResolvedValue([riga({ id: 'r1' })] as never);
+    vi.mocked(prisma.registration.count).mockImplementation((async (args: {
+      where?: { AND?: unknown };
+    }) => (args?.where?.AND ? 600 : 1000)) as never);
+    const res = await GET(
+      new Request('http://localhost/api/admin/registrations?limit=1') as never,
+      ctx as never,
+    );
+    const body = (await res.json()) as { total: number; joinedCount: number; rows: unknown[] };
+    expect(body.rows).toHaveLength(1);
+    expect(body.total).toBe(1000);
+    expect(body.joinedCount).toBe(600);
+    const joined = vi
+      .mocked(prisma.registration.count)
+      .mock.calls.map(([args]) => (args as { where: { AND?: unknown[] } }).where.AND)
+      .find(Boolean);
+    expect(joined?.[1]).toEqual({ joinedAt: { not: null } });
+  });
 });

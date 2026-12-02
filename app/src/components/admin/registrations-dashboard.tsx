@@ -262,8 +262,8 @@ export default function RegistrationsDashboard({
           <div className="col-md-3">
             <StatTile label={t('statJoined')} value={data.joinedCount} color="#008758">
               <div className="text-muted" style={{ fontSize: '0.72rem' }}>
-                {data.rows.length > 0
-                  ? `${Math.round((data.joinedCount / data.rows.length) * 100)}% ${t('conversionRate')}`
+                {data.total > 0
+                  ? `${Math.round((data.joinedCount / data.total) * 100)}% ${t('conversionRate')}`
                   : ''}
               </div>
             </StatTile>

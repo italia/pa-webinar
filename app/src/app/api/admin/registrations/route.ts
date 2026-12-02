@@ -101,7 +101,7 @@ export const GET = withErrorHandling(async (request) => {
   if (joined === 'yes') where.joinedAt = { not: null };
   else if (joined === 'no') where.joinedAt = null;
 
-  const [rows, total, orgTypeCounts] = await Promise.all([
+  const [rows, total, orgTypeCounts, joinedCount] = await Promise.all([
     prisma.registration.findMany({
       where,
       orderBy: { createdAt: 'desc' },
@@ -126,6 +126,9 @@ export const GET = withErrorHandling(async (request) => {
       where,
       _count: { id: true },
     }),
+    // Su tutte le iscrizioni che passano i filtri, come `total`: contato sulla
+    // sola pagina cambierebbe a ogni pagina.
+    prisma.registration.count({ where: { AND: [where, { joinedAt: { not: null } }] } }),
   ]);
 
   const mapped: RegistrationRow[] = rows.map((r) => ({
@@ -213,7 +216,7 @@ export const GET = withErrorHandling(async (request) => {
       since: since.toISOString(),
       until: until.toISOString(),
       orgSummary,
-      joinedCount: mapped.filter((r) => r.joinedAt !== null).length,
+      joinedCount,
     },
     { headers: { 'Cache-Control': 'no-store' } },
   );
