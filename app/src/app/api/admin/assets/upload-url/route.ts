@@ -54,6 +54,7 @@ import {
 } from '@/lib/utils/asset-key';
 import { contentMatchesDeclaredMime } from '@/lib/utils/mime-sniff';
 import { ASSET_MAX_BYTES, ASSET_MIME_TYPES } from '@/lib/uploads/limits';
+import { readFormFile } from '@/lib/uploads/multipart';
 
 export const dynamic = 'force-dynamic';
 
@@ -110,23 +111,7 @@ export const POST = withErrorHandling(async (request: NextRequest) => {
     throw err;
   }
 
-  // Parse multipart/form-data. Next's route handlers accept Request.formData()
-  // out of the box; it handles File / Blob fields natively.
-  let form: FormData;
-  try {
-    form = await request.formData();
-  } catch {
-    throw new AppError(
-      'Request body must be multipart/form-data',
-      400,
-      'BAD_REQUEST',
-    );
-  }
-
-  const fileField = form.get('file');
-  if (!(fileField instanceof File)) {
-    throw new ValidationError('Missing `file` field in form data');
-  }
+  const { file: fileField } = await readFormFile(request);
 
   const mime = fileField.type || 'application/octet-stream';
   const allowedForType = ALLOWED_MIME[type];
