@@ -26,7 +26,6 @@ import {
 
 import type { TabProps } from './tab-props';
 
-//
 // Per-cluster JVB/Jibri sizing knobs. Defaults are calibrated for
 // Azure F16s_v2 (16 vCPU / 32 GiB), the node size of the reference
 // deployment. Any PA reusing the platform tweaks these
@@ -34,6 +33,27 @@ import type { TabProps } from './tab-props';
 
 export default function ScalingTab({ settings, updateField }: TabProps) {
   const t = useTranslations('admin.settings.scaling');
+
+  // A number field is stored only when it holds a number in range. While the
+  // administrator is still typing ("" after clearing the field, or a lone "-")
+  // the stored value stays as it is, so the field is not rewritten under them.
+  const setNumber = (
+    key:
+      | 'jvbCpuCoresPerPod'
+      | 'jvbReceiversPerCore'
+      | 'jvbSendersPerCore'
+      | 'jvbMaxReplicas'
+      | 'jibriCpuCoresPerPod'
+      | 'eventGracePeriodMinutes',
+    raw: string,
+    /** Exclusive lower bound for the sizing figures, inclusive for the cap. */
+    min: number
+  ) => {
+    const value = Number(raw);
+    if (raw.trim() === '' || !Number.isFinite(value)) return;
+    if (key === 'eventGracePeriodMinutes' ? value < min : value <= min) return;
+    updateField(key, value);
+  };
 
   // Forecast preview: given the current settings, how many JVBs would
   // we need for a 100-person event with the default sender ratio? Gives
@@ -131,7 +151,7 @@ export default function ScalingTab({ settings, updateField }: TabProps) {
               max={128}
               value={settings.jvbCpuCoresPerPod ?? 16}
               onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-                updateField('jvbCpuCoresPerPod', Number(e.target.value) || 16)
+                setNumber('jvbCpuCoresPerPod', e.target.value, 0)
               }
             />
             <small className="text-muted d-block mt-1">
@@ -150,7 +170,7 @@ export default function ScalingTab({ settings, updateField }: TabProps) {
               max={100}
               value={settings.jvbReceiversPerCore ?? 18.75}
               onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-                updateField('jvbReceiversPerCore', Number(e.target.value) || 18.75)
+                setNumber('jvbReceiversPerCore', e.target.value, 0)
               }
             />
             <small className="text-muted d-block mt-1">
@@ -169,7 +189,7 @@ export default function ScalingTab({ settings, updateField }: TabProps) {
               max={100}
               value={settings.jvbSendersPerCore ?? 3.125}
               onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-                updateField('jvbSendersPerCore', Number(e.target.value) || 3.125)
+                setNumber('jvbSendersPerCore', e.target.value, 0)
               }
             />
             <small className="text-muted d-block mt-1">
@@ -190,7 +210,7 @@ export default function ScalingTab({ settings, updateField }: TabProps) {
               max={50}
               value={settings.jvbMaxReplicas ?? 6}
               onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-                updateField('jvbMaxReplicas', Number(e.target.value) || 6)
+                setNumber('jvbMaxReplicas', e.target.value, 0)
               }
             />
             <small className="text-muted d-block mt-1">{t('jvbMaxReplicasHelp')}</small>
@@ -206,7 +226,7 @@ export default function ScalingTab({ settings, updateField }: TabProps) {
               max={32}
               value={settings.jibriCpuCoresPerPod ?? 4}
               onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-                updateField('jibriCpuCoresPerPod', Number(e.target.value) || 4)
+                setNumber('jibriCpuCoresPerPod', e.target.value, 0)
               }
             />
             <small className="text-muted d-block mt-1">
@@ -277,7 +297,7 @@ export default function ScalingTab({ settings, updateField }: TabProps) {
               max={240}
               value={settings.eventGracePeriodMinutes ?? OVERTIME_CAP_DEFAULT_MINUTES}
               onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-                updateField('eventGracePeriodMinutes', Number(e.target.value) || 0)
+                setNumber('eventGracePeriodMinutes', e.target.value, -1)
               }
             />
             <small className="text-muted d-block mt-1">
