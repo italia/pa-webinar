@@ -32,6 +32,7 @@ import { MATERIAL_ACCESS_EVENT_SELECT, materialsWhereFor } from '@/lib/events/ma
 import { materialAddedBy, materialAuthorName } from '@/lib/events/material-author';
 import { fileDeletionFailed, removeMaterialBlob } from '@/lib/events/material-files';
 import { endPresentationOfMaterial } from '@/lib/presentation/state';
+import { eventParamWhere } from '@/lib/events/event-param';
 
 const uploadRequestSchema = z.object({
   fileName: z.string().min(1).max(255),
@@ -49,11 +50,7 @@ export const GET = withErrorHandling(
   ) => {
     const { param } = await context.params;
 
-    const UUID_RE =
-      /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-    const where = UUID_RE.test(param)
-      ? { OR: [{ id: param }, { slug: param }] }
-      : { slug: param };
+    const where = eventParamWhere(param);
 
     const event = await prisma.event.findFirst({
       where,

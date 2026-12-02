@@ -90,7 +90,7 @@ The routes below export plain functions instead of wrapped ones. They do not app
 The event routes live under `app/src/app/api/events/[param]/`. Which form of the segment a route accepts depends on the route:
 
 - **Slug only.** Most routes look the event up by slug, and answer 404 to a UUID.
-- **Slug or UUID.** The routes that resolve the segment with `eventParamWhere` (`app/src/lib/events/event-param.ts`) match either form. So do a number of routes that test for a UUID themselves, among them the event detail (`GET`), files, moderators, organizers, recording and call sessions. `grep -rln UUID_RE app/src/app/api/events` lists them.
+- **Slug or UUID.** The routes that resolve the segment with `eventParamWhere` (`app/src/lib/events/event-param.ts`) match either form. So do a number of routes that test the segment with `isUuid` from the same file, among them the event detail (`GET`), moderators, organizers, recording and call sessions. `grep -rlE 'isUuid|eventParamWhere' app/src/app/api/events` lists them.
 - **UUID only.** `PUT` and `DELETE /api/events/{id}` answer `400 BAD_REQUEST` ("Event ID must be a UUID") to anything that is not a UUID.
 
 The portal sends the slug to the live-room panel routes. It sends the UUID to the management routes: updating and deleting the event (including the start and end controls in the live room), files, moderators, organizers and lowering raised hands. A client should use the UUID to update or delete an event, and the slug everywhere else. This documentation writes the segment as `{slug}`, which stands for whichever form the route accepts, and as `{id}` where only the UUID works.

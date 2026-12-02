@@ -33,10 +33,10 @@ import { isUuid } from '@/lib/events/event-param';
 
 export const dynamic = 'force-dynamic';
 
-// ChatMessage.id is a Postgres uuid column; a non-UUID path param would make
-// Prisma throw (500). Validate up-front and return a clean 404 instead.
 export const DELETE = withErrorHandling(async (request, context) => {
   const { param, messageId } = await context.params;
+  // ChatMessage.id is a Postgres uuid column; a non-UUID path param would make
+  // Prisma throw (500). Validate up-front and return a clean 404 instead.
   if (!isUuid(messageId)) throw new NotFoundError('Message');
   const token = extractModeratorToken(request);
   if (!token) throw new ForbiddenError('Moderator token required');
