@@ -1,9 +1,7 @@
 // SPDX-License-Identifier: EUPL-1.2
 // SPDX-FileCopyrightText: 2026 Dipartimento per la Trasformazione Digitale
 
-import { createHmac, timingSafeEqual } from 'crypto';
-
-import { requireAppSecret } from '@/lib/auth/app-secret';
+import { openPayload, sealPayload } from '@/lib/auth/signed-payload';
 
 /**
  * Signed capability token for chat attachments.
@@ -46,19 +44,6 @@ interface TokenPayload {
   x: number; // expiry, unix seconds
 }
 
-function b64urlEncode(buf: Buffer): string {
-  return buf
-    .toString('base64')
-    .replace(/\+/g, '-')
-    .replace(/\//g, '_')
-    .replace(/=+$/, '');
-}
-
-function b64urlDecode(s: string): Buffer {
-  const pad = s.length % 4 === 0 ? '' : '='.repeat(4 - (s.length % 4));
-  return Buffer.from(s.replace(/-/g, '+').replace(/_/g, '/') + pad, 'base64');
-}
-
 export function issueChatAttachmentToken(
   claims: ChatAttachmentClaims,
   now: Date = new Date()
@@ -72,9 +57,7 @@ export function issueChatAttachmentToken(
     u: claims.senderId,
     x: Math.floor(now.getTime() / 1000) + TOKEN_TTL_SECONDS,
   };
-  const encoded = b64urlEncode(Buffer.from(JSON.stringify(payload), 'utf8'));
-  const sig = createHmac('sha256', requireAppSecret()).update(encoded).digest();
-  return `${encoded}.${b64urlEncode(sig)}`;
+  return sealPayload(JSON.stringify(payload));
 }
 
 /**
@@ -87,24 +70,12 @@ export function verifyChatAttachmentToken(
   expected: { eventId: string; senderId: string },
   now: Date = new Date()
 ): ChatAttachmentClaims | null {
-  const dot = token.indexOf('.');
-  if (dot <= 0) return null;
-  const encoded = token.slice(0, dot);
-  const providedSig = token.slice(dot + 1);
-
-  let expectedSig: Buffer;
-  try {
-    expectedSig = createHmac('sha256', requireAppSecret()).update(encoded).digest();
-  } catch {
-    return null;
-  }
-  const provided = b64urlDecode(providedSig);
-  if (provided.length !== expectedSig.length) return null;
-  if (!timingSafeEqual(provided, expectedSig)) return null;
+  const raw = openPayload(token);
+  if (raw === null) return null;
 
   let payload: TokenPayload;
   try {
-    payload = JSON.parse(b64urlDecode(encoded).toString('utf8')) as TokenPayload;
+    payload = JSON.parse(raw) as TokenPayload;
   } catch {
     return null;
   }
