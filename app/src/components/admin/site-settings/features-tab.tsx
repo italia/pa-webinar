@@ -384,5 +384,3 @@ export default function FeaturesTab({ settings, updateField }: TabProps) {
     </div>
   );
 }
-
-// ─── Scaling tab ────────────────────────────────────────────

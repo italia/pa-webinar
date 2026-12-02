@@ -290,6 +290,3 @@ export default function PeopleTab({
     </>
   );
 }
-
-/** `staffTools`: le pagine di gestione di materiali e questionari sono dello
- *  staff; con il solo link del moderatore qui si vedono e basta. */

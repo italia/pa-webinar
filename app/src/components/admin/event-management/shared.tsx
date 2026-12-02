@@ -62,7 +62,7 @@ export type IconName =
   | 'chart'
   | 'copy';
 
-export const ICONS: Record<IconName, ReactNode> = {
+const ICONS: Record<IconName, ReactNode> = {
   'arrow-left': <path d="M19 12H5M12 19l-7-7 7-7" />,
   chart: (
     <>
@@ -149,7 +149,7 @@ export function Svg({ name, size = 16 }: { name: IconName; size?: number }) {
 }
 
 // ── Types ──
-export interface Registration {
+interface Registration {
   id: string;
   displayName: string;
   nickname?: string | null;
@@ -159,7 +159,7 @@ export interface Registration {
   joinedAt: string | null;
   createdAt: string;
 }
-export interface MaterialData {
+interface MaterialData {
   id: string;
   title: string;
   url: string;
@@ -167,33 +167,33 @@ export interface MaterialData {
   addedBy: string;
   createdAt: string;
 }
-export interface ReminderData {
+interface ReminderData {
   id: string;
   offsetMinutes: number;
   label: string;
   sentCount: number;
   createdAt: string;
 }
-export interface GdprAuditLogData {
+interface GdprAuditLogData {
   id: string;
   action: string;
   recordCount: number;
   details: string | null;
   createdAt: string;
 }
-export interface TagData {
+interface TagData {
   id: string;
   slug: string;
   name: Record<string, string>;
   color: string | null;
 }
-export interface OrganizerData {
+interface OrganizerData {
   id: string;
   name: string;
   logoUrl: string | null;
   websiteUrl: string | null;
 }
-export interface EventModeratorData {
+interface EventModeratorData {
   id: string;
   name: string;
   email: string | null;
@@ -335,5 +335,3 @@ export function KV({ label, value }: { label: string; value: ReactNode }) {
     </div>
   );
 }
-
-/** Il riepilogo dell'evento appena creato dal wizard. */

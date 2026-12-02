@@ -12,6 +12,8 @@ import EventQuestionsPreview from '../event-questions-preview';
 
 import { C_PRIMARY, C_MUTED, CAPTION, Svg, type EventData, H } from './shared';
 
+/** `staffTools`: le pagine di gestione di materiali e questionari sono dello
+ *  staff; con il solo link del moderatore qui si vedono e basta. */
 export default function ContentTab({
   event,
   staffTools,

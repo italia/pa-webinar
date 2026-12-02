@@ -871,6 +871,7 @@ function aggiornaQuery(cambia: (params: URLSearchParams) => void) {
   }
 }
 
+/** The summary of the event the wizard has just created. */
 function CreatedSummary({
   published,
   publishFailed,
