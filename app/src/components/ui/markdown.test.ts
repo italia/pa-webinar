@@ -51,7 +51,6 @@ describe('renderMarkdown — XSS sanitization', () => {
   });
 
   it('blocks javascript: URLs in links', () => {
-     
     const html = renderMarkdown('[click](javascript:alert(1))');
     expect(html).not.toMatch(/href=["']javascript:/i);
   });

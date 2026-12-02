@@ -206,7 +206,7 @@ export default function TranscriptTimeline({
         <p className="small text-secondary mb-0 mt-1">{t('editNoMedia')}</p>
       ) : (
       <div className="d-flex align-items-center gap-2 mt-1">
-        { }
+        {/* Senza sottotitoli: e' l'audio grezzo della registrazione, il testo e' la trascrizione qui sotto. */}
         <audio
           ref={audioRef}
           src={mediaUrl}

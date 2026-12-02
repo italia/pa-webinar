@@ -319,6 +319,7 @@ All of the tests below run in the app unit suite.
 | `app/src/i18n/locale-parity.test.ts` | Exactly 24 catalogs exist. Every key of `it.json` exists in every catalog, is not empty, and uses the same ICU argument names. `chat-keys.test.ts` next to it checks the chat keys specifically. | Add the key to every catalog. See [The parity test](../architecture/i18n.md#the-parity-test). |
 | `app/src/lib/utils/localized-url.test.ts` | Every `page.tsx` under `app/src/app/[locale]/` is declared in the `pathnames` map of `app/src/i18n/routing.ts`. Every administration page has a breadcrumb label in `app/src/components/admin/admin-breadcrumb.tsx`. | Add the map entry and the label. See [Every page must be declared](../architecture/i18n.md#every-page-must-be-declared). |
 | `app/src/i18n/localized-paths-guard.test.ts` | No source file builds a localized address by hand with a `/${locale}/…` template: the English segment would reach the languages that translate it. Addresses come from the router's map, through `percorso()` in links and `localizedPath()` or `localizedUrl()` elsewhere. | Replace the template with the helper. See [Building links](../architecture/i18n.md#building-links). |
+| `app/src/lib/api-handler.test.ts` | Every fixed-name route folder next to `registrations/[accessToken]` is exempt from the redaction that replaces the registration token in the logged path and in the `route` metrics label. | Add the folder name to `REGISTRATION_TOKEN_PATH` in `app/src/lib/api-handler.ts`. |
 | `app/src/lib/auth/staff-access.test.ts` | Every administration API route calls an admin guard or a staff guard, except the listed login, logout and refresh routes. The routes open to organizers equal the allowlist in the test, each with its reason. Every administration page declares its audience. | Choose the guard on purpose. To open a route to organizers, add it to the allowlist with a reason. See [The guard test](../architecture/identity-and-access.md#the-guard-test). |
 | `app/src/lib/gdpr/cleanup-coverage.test.ts` | `app/src/lib/gdpr/cleanup-coverage.ts` classifies every Prisma model with an `eventId` column as purged or kept, with a reason. No model is in both lists or missing from the schema. Every purged model is referenced in the cleanup route's transaction (`tx.<model>.…`), and every classification carries a reason. | Classify the model. If it is purged, delete it in the transaction in `app/src/app/api/cron/cleanup/route.ts` and cover it in that route's test. See [Privacy and data protection](../GDPR.md). |
 | `app/src/lib/live-state/publish.test.ts` | No envelope published on the live channel carries a per-user or role-dependent field. | Publish a reload notice instead of a snapshot. See [Snapshot or reload](../architecture/live-interaction.md#snapshot-or-reload). |
@@ -336,9 +337,10 @@ Other rules are enforced outside the unit suite:
   - importing `Icon` from design-react-kit (`no-restricted-imports`);
   - `any` (`@typescript-eslint/no-explicit-any`);
   - unused variables and arguments (`@typescript-eslint/no-unused-vars`; names starting with `_` are exempt);
-  - type-only imports written as value imports.
+  - type-only imports written as value imports;
+  - imports out of order (`import/order`; `npx eslint --fix` from `app/` sorts them).
 
-  `no-console`, the project rule `local/no-console-with-pii` (in `app/eslint-rules/`) and `import/order` are warnings. Warnings do not fail the gate.
+  `no-console` and the project rule `local/no-console-with-pii` (in `app/eslint-rules/`) are warnings. Warnings do not fail the gate.
 - **Chart invariants.** `scripts/validate-chart.sh`, described in [Helm chart](#helm-chart).
 - **Model registry.** `npm run license:check` fails on model weights whose license, file format or pinning breaks the rules, and on a model that the repository downloads, bakes into an image or contains without a registry entry. Described in [The model registry](../../THIRD-PARTY-LICENSES.md#the-model-registry).
 - **Patched bundle shape.** The shape assertions of `infra/jitsi-web-patched/`, described in [Patched jitsi/web bundle](#patched-jitsiweb-bundle).

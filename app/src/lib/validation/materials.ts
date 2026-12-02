@@ -98,4 +98,3 @@ export const updateMaterialRoomSchema = z
   .refine((v) => v.title !== undefined || v.description !== undefined || v.visibility !== undefined, {
     message: 'Nothing to update',
   });
-

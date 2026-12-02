@@ -1043,7 +1043,6 @@ export default function WaitingRoom({
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-     
   }, [gameOpen]);
 
   // ── Catch-up recording player ─────────────────────────────────────

@@ -70,7 +70,7 @@ describe('redactPath', () => {
  */
 describe('redactPath: rotte sorelle', () => {
   it('ogni rotta a nome fisso sotto registrations resta leggibile', () => {
-    const cartella = join(process.cwd(), 'src/app/api/events/[param]/registrations');
+    const cartella = join(__dirname, '../app/api/events/[param]/registrations');
     const sorelle = readdirSync(cartella, { withFileTypes: true })
       .filter((voce) => voce.isDirectory() && !voce.name.startsWith('['))
       .map((voce) => voce.name);
