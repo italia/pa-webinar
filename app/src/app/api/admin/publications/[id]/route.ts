@@ -30,11 +30,9 @@ import {
 import { videoDellApp } from '@/lib/recording/audience';
 import { requireEventContent } from '@/lib/recording/content-access';
 import { assertVideoDellEvento, assertVideoNelloStorage } from '@/lib/storage/recordings';
+import { isUuid } from '@/lib/events/event-param';
 
 export const dynamic = 'force-dynamic';
-
-const UUID_RE =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 const updatePublicationSchema = z.object({
   libraryListed: z.boolean().optional(),
@@ -61,7 +59,7 @@ const updatePublicationSchema = z.object({
 
 export const PATCH = withErrorHandling(async (request, context) => {
   const { id } = await context.params;
-  if (!UUID_RE.test(id)) {
+  if (!isUuid(id)) {
     throw new AppError('id must be a UUID', 400, 'BAD_REQUEST');
   }
   // La pubblicazione di un evento la decide chi lo gestisce (ADR-014).

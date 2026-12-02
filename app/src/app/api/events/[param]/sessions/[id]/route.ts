@@ -12,27 +12,26 @@ import { deleteRecordingBlob } from '@/lib/storage/recordings';
 import { tryDecryptJSON } from '@/lib/crypto/pii';
 import { fileDellaSessione } from '@/lib/recording/audience';
 import { contenutoStaffDellaRichiesta } from '@/lib/recording/content-access';
+import { isUuid } from '@/lib/events/event-param';
 
 export const dynamic = 'force-dynamic';
-
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export const GET = withErrorHandling(async (request, context) => {
   const { param, id } = await context.params;
   const token = extractModeratorToken(request);
   if (!token) throw new ForbiddenError('Moderator token required');
 
-  const isUuid = UUID_RE.test(param);
+  const byId = isUuid(param);
   const event = await prisma.event.findFirst({
     where: {
-      ...(isUuid ? { OR: [{ id: param }, { slug: param }] } : { slug: param }),
+      ...(byId ? { OR: [{ id: param }, { slug: param }] } : { slug: param }),
       moderatorToken: token,
     },
     select: { id: true, slug: true },
   });
   if (!event) throw new NotFoundError('Event');
 
-  if (!UUID_RE.test(id)) throw new NotFoundError('CallSession');
+  if (!isUuid(id)) throw new NotFoundError('CallSession');
 
   const session = await prisma.callSession.findFirst({
     where: { id, eventId: event.id },
@@ -69,17 +68,17 @@ export const DELETE = withErrorHandling(async (request, context) => {
   const token = extractModeratorToken(request);
   if (!token) throw new ForbiddenError('Moderator token required');
 
-  const isUuid = UUID_RE.test(param);
+  const byId = isUuid(param);
   const event = await prisma.event.findFirst({
     where: {
-      ...(isUuid ? { OR: [{ id: param }, { slug: param }] } : { slug: param }),
+      ...(byId ? { OR: [{ id: param }, { slug: param }] } : { slug: param }),
       moderatorToken: token,
     },
     select: { id: true, recordingUrl: true, recordingPublished: true },
   });
   if (!event) throw new NotFoundError('Event');
 
-  if (!UUID_RE.test(id)) throw new NotFoundError('CallSession');
+  if (!isUuid(id)) throw new NotFoundError('CallSession');
 
   const session = await prisma.callSession.findFirst({
     where: { id, eventId: event.id },

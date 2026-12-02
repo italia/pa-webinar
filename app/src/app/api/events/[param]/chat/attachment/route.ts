@@ -43,18 +43,16 @@ import { rateLimit } from '@/lib/rate-limit';
 import { getFilesStorage } from '@/lib/storage';
 import { buildChatAssetKey, sanitizeFilename } from '@/lib/utils/asset-key';
 import { contentMatchesDeclaredMime } from '@/lib/utils/mime-sniff';
+import { isUuid } from '@/lib/events/event-param';
 
 export const dynamic = 'force-dynamic';
-
-const UUID_RE =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export const POST = withErrorHandling(async (request, context) => {
   const { param } = await context.params;
   const token = extractModeratorToken(request);
   if (!token) throw new ForbiddenError('Attachments require a token');
 
-  const where = UUID_RE.test(param) ? { id: param } : { slug: param };
+  const where = isUuid(param) ? { id: param } : { slug: param };
   const event = await prisma.event.findUnique({
     where,
     select: { id: true, moderatorToken: true, moderatorName: true, chatEnabled: true, audienceAnonymous: true },

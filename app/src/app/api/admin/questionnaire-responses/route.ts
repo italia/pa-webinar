@@ -22,10 +22,9 @@ import { isAdminAuthenticated } from '@/lib/auth/admin-session';
 import { prisma } from '@/lib/db';
 import { AppError, UnauthorizedError } from '@/lib/errors';
 import { QUESTIONNAIRE_PLACEMENTS } from '@/lib/validation/schemas';
+import { isUuid } from '@/lib/events/event-param';
 
 export const dynamic = 'force-dynamic';
-
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export const GET = withErrorHandling(async (request) => {
   const isAdmin = await isAdminAuthenticated(await cookies());
@@ -37,7 +36,7 @@ export const GET = withErrorHandling(async (request) => {
   const from = url.searchParams.get('from');
   const to = url.searchParams.get('to');
 
-  if (eventId && !UUID_RE.test(eventId)) {
+  if (eventId && !isUuid(eventId)) {
     throw new AppError('eventId must be a UUID', 400, 'BAD_REQUEST');
   }
   if (

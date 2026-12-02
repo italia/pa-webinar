@@ -8,6 +8,7 @@ import { EventModeratorRole } from '@prisma/client';
 import { tryDecryptPII } from '@/lib/crypto/pii';
 import { prisma } from '@/lib/db';
 import { getCached, setCache, deleteCache } from '@/lib/cache';
+import { isUuid } from '@/lib/events/event-param';
 
 export type GrantRole = EventModeratorRole;
 
@@ -53,9 +54,6 @@ export function extractModeratorToken(request: Request): string | null {
   return queryToken;
 }
 
-const UUID_RE =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
 /**
  * Verify a moderator token belongs to the given event and return the event.
  * Accepts either a UUID id or a slug for the event lookup.
@@ -75,7 +73,7 @@ export async function verifyModeratorToken(
   eventIdOrSlug: string,
   token: string,
 ) {
-  const where = UUID_RE.test(eventIdOrSlug)
+  const where = isUuid(eventIdOrSlug)
     ? { id: eventIdOrSlug }
     : { slug: eventIdOrSlug };
 
@@ -180,7 +178,7 @@ export async function verifyGrantToken(
     }
   | null
 > {
-  const where = UUID_RE.test(eventIdOrSlug)
+  const where = isUuid(eventIdOrSlug)
     ? { id: eventIdOrSlug }
     : { slug: eventIdOrSlug };
 
@@ -259,7 +257,7 @@ export async function resolveModeratorName(
   eventIdOrSlug: string,
   token: string,
 ): Promise<string | null> {
-  const where = UUID_RE.test(eventIdOrSlug)
+  const where = isUuid(eventIdOrSlug)
     ? { id: eventIdOrSlug }
     : { slug: eventIdOrSlug };
 

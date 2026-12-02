@@ -28,10 +28,9 @@ import { cookies } from 'next/headers';
 import { eventScope, getStaffSession, type StaffSession } from '@/lib/auth/staff-session';
 import { prisma } from '@/lib/db';
 import { isEventPageVisible } from '@/lib/events/visibility';
+import { isUuid } from '@/lib/events/event-param';
 
 export const dynamic = 'force-dynamic';
-
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** Un'immagine e basta: niente script, niente risorse caricate da lei. */
 const IMMAGINE = {
@@ -93,7 +92,7 @@ export async function GET(
   context: { params: Promise<{ id: string }> }
 ) {
   const { id } = await context.params;
-  if (!UUID_RE.test(id)) return nonTrovata();
+  if (!isUuid(id)) return nonTrovata();
   const foto = await prisma.eventPersonPhoto.findUnique({
     where: { id },
     select: {

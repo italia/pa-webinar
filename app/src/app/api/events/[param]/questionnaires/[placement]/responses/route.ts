@@ -39,10 +39,9 @@ import {
 } from '@/lib/validation/schemas';
 import { feedbackOpen } from '@/lib/feedback/default-questionnaire';
 import { identitaPerValutazione } from '@/lib/feedback/participation';
+import { isUuid } from '@/lib/events/event-param';
 
 export const dynamic = 'force-dynamic';
-
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export const POST = withErrorHandling(async (request, context) => {
   const { param, placement: rawPlacement } = await context.params;
@@ -69,7 +68,7 @@ export const POST = withErrorHandling(async (request, context) => {
   }
 
   const event = await prisma.event.findUnique({
-    where: UUID_RE.test(param) ? { id: param } : { slug: param },
+    where: isUuid(param) ? { id: param } : { slug: param },
     select: {
       id: true,
       status: true,

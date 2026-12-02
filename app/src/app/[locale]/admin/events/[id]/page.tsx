@@ -22,13 +22,12 @@ import { organizzaEvento } from '@/lib/recording/content-access';
 import EventManagementClient from '@/components/admin/event-management-client';
 import { localizedPath } from '@/lib/utils/localized-url';
 import { eventPageMetadata } from '@/components/admin/admin-page-title';
+import { isUuid } from '@/lib/events/event-param';
 
 interface EventManagePageProps {
   params: Promise<{ id: string }>;
   searchParams: Promise<{ token?: string }>;
 }
-
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export async function generateMetadata({
   params,
@@ -61,7 +60,7 @@ export default async function EventManagePage({
   // (anche un organizzatore su un evento altrui, o l'admin che non lo
   // organizza: senza il token perderebbe la conduzione) continua a entrare col
   // token.
-  if (token && session && UUID_RE.test(id) && (await organizzaEvento(session, id))) {
+  if (token && session && isUuid(id) && (await organizzaEvento(session, id))) {
     redirect(localizedPath(`/admin/events/${id}`, locale));
   }
   const staff = token ? null : session;
@@ -81,7 +80,7 @@ export default async function EventManagePage({
   // the [id] segment for any path that doesn't match a sibling static route
   // (e.g. /admin/events/<typo>). Hitting Prisma with a non-UUID throws
   // P2023 Inconsistent column data instead of a clean 404.
-  if (!UUID_RE.test(id)) {
+  if (!isUuid(id)) {
     notFound();
   }
   if (staff && !(await puoGestire(staff, id))) return <AccessDenied />;

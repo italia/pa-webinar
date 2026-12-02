@@ -24,11 +24,9 @@ import { encryptPII, encryptPIIOrNull, hashEmail, tryDecryptPII } from '@/lib/cr
 import { prisma } from '@/lib/db';
 import { AppError, ForbiddenError, ValidationError } from '@/lib/errors';
 import { indirizzoFermato } from '@/lib/persons/inviti-fermati';
+import { isUuid } from '@/lib/events/event-param';
 
 export const dynamic = 'force-dynamic';
-
-const UUID_RE =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 const addSchema = z.object({
   email: z.string().email().max(200),
@@ -38,7 +36,7 @@ const addSchema = z.object({
 });
 
 async function loadEvent(id: string) {
-  if (!UUID_RE.test(id)) throw new AppError('id must be a UUID', 400, 'BAD_REQUEST');
+  if (!isUuid(id)) throw new AppError('id must be a UUID', 400, 'BAD_REQUEST');
   const event = await prisma.event.findUnique({ where: { id } });
   if (!event) throw new AppError('Event not found', 404, 'NOT_FOUND');
   return event;

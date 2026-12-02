@@ -28,10 +28,9 @@ import {
   QUESTIONNAIRE_PLACEMENTS,
   type UpsertEventQuestionnaireInput,
 } from '@/lib/validation/schemas';
+import { isUuid } from '@/lib/events/event-param';
 
 export const dynamic = 'force-dynamic';
-
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 type Placement = (typeof QUESTIONNAIRE_PLACEMENTS)[number];
 
@@ -64,7 +63,7 @@ export const GET = withErrorHandling(async (_request, context) => {
   const { id, placement: rawPlacement } = await context.params;
   // Di chi gestisce l'evento: l'admin, chi l'ha creato o un altro organizzatore (eventScope, ADR-014).
   await requireEventManager(await cookies(), id);
-  if (!UUID_RE.test(id)) {
+  if (!isUuid(id)) {
     throw new AppError('Event ID must be a UUID', 400, 'BAD_REQUEST');
   }
   const placement = normalizePlacement(rawPlacement);
@@ -109,7 +108,7 @@ export const PUT = withErrorHandling(async (request, context) => {
   const { id, placement: rawPlacement } = await context.params;
   // Di chi gestisce l'evento: l'admin, chi l'ha creato o un altro organizzatore (eventScope, ADR-014).
   await requireEventManager(await cookies(), id);
-  if (!UUID_RE.test(id)) {
+  if (!isUuid(id)) {
     throw new AppError('Event ID must be a UUID', 400, 'BAD_REQUEST');
   }
   const placement = normalizePlacement(rawPlacement);
@@ -222,7 +221,7 @@ export const DELETE = withErrorHandling(async (request, context) => {
   const { id, placement: rawPlacement } = await context.params;
   // Di chi gestisce l'evento: l'admin, chi l'ha creato o un altro organizzatore (eventScope, ADR-014).
   await requireEventManager(await cookies(), id);
-  if (!UUID_RE.test(id)) {
+  if (!isUuid(id)) {
     throw new AppError('Event ID must be a UUID', 400, 'BAD_REQUEST');
   }
   const placement = normalizePlacement(rawPlacement);

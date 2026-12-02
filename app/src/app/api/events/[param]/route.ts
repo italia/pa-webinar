@@ -70,11 +70,9 @@ import { organizzaEvento } from '@/lib/recording/content-access';
 import { durataAmmessa } from '@/lib/recording/legacy-retention';
 import { assertVideoDellEvento, assertVideoNelloStorage } from '@/lib/storage/recordings';
 import { annullaEmailInCoda } from '@/lib/email/outbox';
+import { isUuid } from '@/lib/events/event-param';
 
 export const dynamic = 'force-dynamic';
-
-const UUID_RE =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 // ── GET /api/events/[slug|id] — Event detail ────────────────
 
@@ -82,10 +80,10 @@ export const GET = withErrorHandling(async (request, context) => {
   const { param } = await context.params;
   const locale = resolveLocale(request);
   const token = extractModeratorToken(request);
-  const isUuid = UUID_RE.test(param);
+  const byId = isUuid(param);
 
   const event = await prisma.event.findUnique({
-    where: isUuid ? { id: param } : { slug: param },
+    where: byId ? { id: param } : { slug: param },
     include: {
       _count: { select: { registrations: true } },
       registrations: token
@@ -243,7 +241,7 @@ export const GET = withErrorHandling(async (request, context) => {
 export const PUT = withErrorHandling(async (request, context) => {
   const { param: eventId } = await context.params;
 
-  if (!UUID_RE.test(eventId)) {
+  if (!isUuid(eventId)) {
     throw new AppError('Event ID must be a UUID', 400, 'BAD_REQUEST');
   }
 
@@ -1057,7 +1055,7 @@ const DELETE_TIMEOUT_MS = 60_000;
 export const DELETE = withErrorHandling(async (request, context) => {
   const { param: eventId } = await context.params;
 
-  if (!UUID_RE.test(eventId)) {
+  if (!isUuid(eventId)) {
     throw new AppError('Event ID must be a UUID', 400, 'BAD_REQUEST');
   }
 

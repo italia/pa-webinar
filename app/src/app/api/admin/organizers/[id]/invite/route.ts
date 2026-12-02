@@ -15,16 +15,16 @@ import { isAdminAuthenticated } from '@/lib/auth/admin-session';
 import { inviaLinkAccesso } from '@/lib/auth/staff-login';
 import { prisma } from '@/lib/db';
 import { NotFoundError, UnauthorizedError, ValidationError } from '@/lib/errors';
+import { isUuid } from '@/lib/events/event-param';
 
 export const dynamic = 'force-dynamic';
 
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const schema = z.object({ locale: z.string().min(2).max(5).default('it') });
 
 export const POST = withErrorHandling(async (request, context) => {
   if (!(await isAdminAuthenticated(await cookies()))) throw new UnauthorizedError();
   const { id } = await (context as { params: Promise<{ id: string }> }).params;
-  if (!UUID_RE.test(id)) throw new NotFoundError('Organizer');
+  if (!isUuid(id)) throw new NotFoundError('Organizer');
   const parsed = schema.safeParse(await parseJsonBody(request).catch(() => ({})));
   if (!parsed.success) throw new ValidationError('Validation failed');
   const account = await prisma.staffAccount.findUnique({

@@ -19,7 +19,7 @@ import { cookies } from 'next/headers';
 import { withErrorHandling } from '@/lib/api-handler';
 import { prisma } from '@/lib/db';
 import { NotFoundError } from '@/lib/errors';
-import { eventParamWhere } from '@/lib/events/event-param';
+import { eventParamWhere, isUuid } from '@/lib/events/event-param';
 import {
   requireEventContent,
   tracciaLetturaContenuto,
@@ -28,13 +28,11 @@ import { fileDelloStorage, generateRecordingSasUrl } from '@/lib/storage/recordi
 
 export const dynamic = 'force-dynamic';
 
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
 const PLAYBACK_SAS_EXPIRY_MINUTES = 120;
 
 export const GET = withErrorHandling(async (_request, context) => {
   const { param, id } = (await context.params) as { param: string; id: string };
-  if (!UUID_RE.test(id)) throw new NotFoundError('CallSession');
+  if (!isUuid(id)) throw new NotFoundError('CallSession');
 
   const event = await prisma.event.findFirst({
     where: eventParamWhere(param),

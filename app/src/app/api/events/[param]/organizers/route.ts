@@ -20,11 +20,9 @@ import { prisma } from '@/lib/db';
 import { AppError, ForbiddenError, RateLimitError, UnauthorizedError, ValidationError } from '@/lib/errors';
 import { constantTimeEqual, extractModeratorToken } from '@/lib/auth/moderator';
 import { rateLimit, getClientIp } from '@/lib/rate-limit';
+import { isUuid } from '@/lib/events/event-param';
 
 export const dynamic = 'force-dynamic';
-
-const UUID_RE =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 const addOrganizerSchema = z.object({
   name: z.string().min(1).max(200),
@@ -34,7 +32,7 @@ const addOrganizerSchema = z.object({
 });
 
 async function loadEvent(param: string) {
-  const where = UUID_RE.test(param) ? { id: param } : { slug: param };
+  const where = isUuid(param) ? { id: param } : { slug: param };
   const event = await prisma.event.findUnique({ where });
   if (!event) throw new AppError('Event not found', 404, 'NOT_FOUND');
   return event;

@@ -10,8 +10,7 @@
 import { extractModeratorToken, isEventModerator } from '@/lib/auth/moderator';
 import { prisma } from '@/lib/db';
 import { AppError, NotFoundError } from '@/lib/errors';
-
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+import { isUuid } from '@/lib/events/event-param';
 
 /** L'id dell'evento, se chi chiede puo' usarne il glossario. Prima il token:
  *  chi apre la pagina dal link del moderatore puo' avere anche una sessione
@@ -21,7 +20,7 @@ export async function eventoDelGlossario(
   id: string,
   guardiaStaff: () => Promise<void>,
 ): Promise<string> {
-  if (!UUID_RE.test(id)) throw new AppError('id must be a UUID', 400, 'BAD_REQUEST');
+  if (!isUuid(id)) throw new AppError('id must be a UUID', 400, 'BAD_REQUEST');
   const token = extractModeratorToken(request);
   const event = token
     ? await prisma.event.findUnique({ where: { id }, select: { id: true, moderatorToken: true } })

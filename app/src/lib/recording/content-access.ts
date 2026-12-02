@@ -12,6 +12,7 @@ import {
 } from '@/lib/auth/staff-session';
 import { prisma } from '@/lib/db';
 import { AppError, ForbiddenError, NotFoundError } from '@/lib/errors';
+import { isUuid } from '@/lib/events/event-param';
 
 /**
  * Chi dello staff vede il CONTENUTO delle registrazioni di un evento
@@ -191,8 +192,6 @@ export function contenutoNegato(): AppError {
   );
 }
 
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
 export interface AccessoConcesso {
   session: StaffSession;
   eventId: string;
@@ -212,7 +211,7 @@ export async function requireRecordingContent(
   superficie: SuperficieContenuto
 ): Promise<AccessoConcesso> {
   const session = await requireStaff(cookies);
-  if (!UUID_RE.test(recordingId)) throw nonTrovata(session, 'Recording');
+  if (!isUuid(recordingId)) throw nonTrovata(session, 'Recording');
   const recording = await prisma.recording.findUnique({
     where: { id: recordingId },
     select: { eventId: true },
@@ -237,7 +236,7 @@ export async function requireSpeakerContent(
   superficie: SuperficieContenuto
 ): Promise<AccessoConcesso & { recordingId: string }> {
   const session = await requireStaff(cookies);
-  if (!UUID_RE.test(speakerId)) throw nonTrovata(session, 'Speaker');
+  if (!isUuid(speakerId)) throw nonTrovata(session, 'Speaker');
   const speaker = await prisma.speaker.findUnique({
     where: { id: speakerId },
     select: { recordingId: true, recording: { select: { eventId: true } } },
@@ -258,7 +257,7 @@ export async function requireEventContent(
   eventId: string,
   superficie: SuperficieContenuto
 ): Promise<AccessoConcesso> {
-  if (!UUID_RE.test(eventId)) throw new AppError('id must be a UUID', 400, 'BAD_REQUEST');
+  if (!isUuid(eventId)) throw new AppError('id must be a UUID', 400, 'BAD_REQUEST');
   const session = await requireStaff(cookies);
   return concedi(session, eventId, null, superficie);
 }

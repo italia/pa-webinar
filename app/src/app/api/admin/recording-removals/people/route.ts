@@ -15,15 +15,14 @@ import { withErrorHandling } from '@/lib/api-handler';
 import { requireAdmin } from '@/lib/auth/staff-session';
 import { ValidationError } from '@/lib/errors';
 import { personeDellaRegistrazione } from '@/lib/recording/redaction/people';
+import { isUuid } from '@/lib/events/event-param';
 
 export const dynamic = 'force-dynamic';
-
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export const GET = withErrorHandling(async (request) => {
   await requireAdmin(await cookies());
   const recordingId = new URL(request.url).searchParams.get('recordingId') ?? '';
-  if (!UUID_RE.test(recordingId)) throw new ValidationError('recordingId must be a UUID');
+  if (!isUuid(recordingId)) throw new ValidationError('recordingId must be a UUID');
   const persone = await personeDellaRegistrazione(recordingId);
   return Response.json({
     people: persone.map(({ endpointIds: _endpoint, ...p }) => p),

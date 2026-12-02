@@ -22,17 +22,16 @@ import { prisma } from '@/lib/db';
 import { AppError, UnauthorizedError, ValidationError } from '@/lib/errors';
 import { shapeTemplateItemsWrite } from '@/lib/questionnaires';
 import { updateQuestionTemplateSchema } from '@/lib/validation/schemas';
+import { isUuid } from '@/lib/events/event-param';
 
 export const dynamic = 'force-dynamic';
-
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export const GET = withErrorHandling(async (_request, context) => {
   const isAdmin = await isAdminAuthenticated(await cookies());
   if (!isAdmin) throw new UnauthorizedError();
 
   const { id } = await context.params;
-  if (!UUID_RE.test(id)) {
+  if (!isUuid(id)) {
     throw new AppError('Template ID must be a UUID', 400, 'BAD_REQUEST');
   }
 
@@ -69,7 +68,7 @@ export const PUT = withErrorHandling(async (request, context) => {
   if (!isAdmin) throw new UnauthorizedError();
 
   const { id } = await context.params;
-  if (!UUID_RE.test(id)) {
+  if (!isUuid(id)) {
     throw new AppError('Template ID must be a UUID', 400, 'BAD_REQUEST');
   }
 
@@ -140,7 +139,7 @@ export const DELETE = withErrorHandling(async (request, context) => {
   if (!isAdmin) throw new UnauthorizedError();
 
   const { id } = await context.params;
-  if (!UUID_RE.test(id)) {
+  if (!isUuid(id)) {
     throw new AppError('Template ID must be a UUID', 400, 'BAD_REQUEST');
   }
 

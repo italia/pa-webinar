@@ -12,20 +12,19 @@ import { limiteDellaSala } from '@/lib/room-rate-limit';
 import { tryDecryptJSON } from '@/lib/crypto/pii';
 import { fileDellaSessione } from '@/lib/recording/audience';
 import { contenutoStaffDellaRichiesta } from '@/lib/recording/content-access';
+import { isUuid } from '@/lib/events/event-param';
 
 export const dynamic = 'force-dynamic';
-
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export const GET = withErrorHandling(async (request, context) => {
   const { param } = await context.params;
   const token = extractModeratorToken(request);
   if (!token) throw new ForbiddenError('Moderator token required');
 
-  const isUuid = UUID_RE.test(param);
+  const byId = isUuid(param);
   const event = await prisma.event.findFirst({
     where: {
-      ...(isUuid ? { OR: [{ id: param }, { slug: param }] } : { slug: param }),
+      ...(byId ? { OR: [{ id: param }, { slug: param }] } : { slug: param }),
       moderatorToken: token,
     },
     select: { id: true, slug: true },
@@ -102,9 +101,9 @@ export const POST = withErrorHandling(async (request, context) => {
     throw new RateLimitError((rl.resetAt - Date.now()) / 1000);
   }
 
-  const isUuid = UUID_RE.test(param);
+  const byId = isUuid(param);
   const event = await prisma.event.findFirst({
-    where: isUuid ? { OR: [{ id: param }, { slug: param }] } : { slug: param },
+    where: byId ? { OR: [{ id: param }, { slug: param }] } : { slug: param },
     select: { id: true, status: true, jitsiRoomName: true },
   });
 

@@ -29,15 +29,14 @@ import {
 import { adminRequestLocale } from '@/lib/email/moderator-link';
 import { AppError, ConflictError, NotFoundError, ValidationError } from '@/lib/errors';
 import { getSettings } from '@/lib/settings';
+import { isUuid } from '@/lib/events/event-param';
 
 export const dynamic = 'force-dynamic';
-
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 const sendSchema = z.object({ confirm: z.string().min(1).max(300) });
 
 async function loadEvent(id: string) {
-  if (!UUID_RE.test(id)) throw new AppError('id must be a UUID', 400, 'BAD_REQUEST');
+  if (!isUuid(id)) throw new AppError('id must be a UUID', 400, 'BAD_REQUEST');
   const event = await prisma.event.findUnique({
     where: { id },
     select: { id: true, slug: true, status: true, endsAt: true },

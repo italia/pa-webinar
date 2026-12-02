@@ -9,11 +9,10 @@ import type { ReadonlyRequestCookies } from 'next/dist/server/web/spec-extension
 import { prisma } from '@/lib/db';
 import { tryDecryptPII } from '@/lib/crypto/pii';
 import { AppError, ForbiddenError, UnauthorizedError } from '@/lib/errors';
+import { isUuid } from '@/lib/events/event-param';
 
 import { requireAppSecretKey, tryGetAppSecret } from './app-secret';
 import { ADMIN_SESSION_TTL_SECONDS } from './admin-session';
-
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /**
  * Chi sta usando l'area di amministrazione (ADR-014).
@@ -78,7 +77,7 @@ export const getStaffSession = cache(async function getStaffSession(
     return payload.role === 'admin' ? { role: 'admin', accountId: null } : null;
   }
   if (payload.role !== 'admin' && payload.role !== 'organizer') return null;
-  if (!UUID_RE.test(payload.sub)) return null;
+  if (!isUuid(payload.sub)) return null;
 
   const account = await leggiAccount(payload.sub);
   if (!account?.active) return null;
@@ -129,7 +128,7 @@ export async function requireEventManager(
   cookies: ReadonlyRequestCookies,
   eventId: string,
 ): Promise<StaffSession> {
-  if (!UUID_RE.test(eventId)) throw new AppError('id must be a UUID', 400, 'BAD_REQUEST');
+  if (!isUuid(eventId)) throw new AppError('id must be a UUID', 400, 'BAD_REQUEST');
   const session = await requireStaff(cookies);
   if (!(await puoGestire(session, eventId))) throw new ForbiddenError();
   return session;
@@ -184,7 +183,7 @@ export const puoGestire = cache(async function puoGestire(
   eventId: string,
 ): Promise<boolean> {
   if (session.role === 'admin') return true;
-  if (!UUID_RE.test(eventId)) return false;
+  if (!isUuid(eventId)) return false;
   const trovati = await prisma.event.count({ where: { id: eventId, ...eventScope(session) } });
   return trovati > 0;
 });
@@ -209,7 +208,7 @@ export async function requireRecordingManager(
 ): Promise<StaffSession> {
   const session = await requireStaff(cookies);
   if (session.role === 'admin') return session;
-  if (!UUID_RE.test(recordingId)) throw new ForbiddenError();
+  if (!isUuid(recordingId)) throw new ForbiddenError();
   const recording = await prisma.recording.findUnique({
     where: { id: recordingId },
     select: { eventId: true },
@@ -225,7 +224,7 @@ export async function requireSpeakerManager(
 ): Promise<StaffSession> {
   const session = await requireStaff(cookies);
   if (session.role === 'admin') return session;
-  if (!UUID_RE.test(speakerId)) throw new ForbiddenError();
+  if (!isUuid(speakerId)) throw new ForbiddenError();
   const speaker = await prisma.speaker.findUnique({
     where: { id: speakerId },
     select: { recording: { select: { eventId: true } } },

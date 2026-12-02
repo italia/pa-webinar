@@ -23,6 +23,7 @@ import { logAdminAction } from '@/lib/audit/admin-audit';
 import type { StaffSession } from '@/lib/auth/staff-session';
 import { prisma } from '@/lib/db';
 import { AppError, NotFoundError } from '@/lib/errors';
+import { isUuid } from '@/lib/events/event-param';
 
 type Db = Prisma.TransactionClient | typeof prisma;
 
@@ -103,8 +104,6 @@ export async function registraAccessoInDeroga(
   });
 }
 
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
 /**
  * Per le rotte dell'editor: la richiesta, e la deroga che apre la sua
  * registrazione a questa sessione. 404 per una richiesta che non c'e' (o senza
@@ -115,7 +114,7 @@ export async function richiestaInDeroga(
   sessione: StaffSession,
   requestId: string
 ): Promise<DerogaRimozione> {
-  if (!UUID_RE.test(requestId)) throw new NotFoundError('Removal request');
+  if (!isUuid(requestId)) throw new NotFoundError('Removal request');
   const richiesta = await prisma.recordingRedactionRequest.findUnique({
     where: { id: requestId },
     select: { recordingId: true },

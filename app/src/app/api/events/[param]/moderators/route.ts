@@ -32,11 +32,9 @@ import { grantProfileData, grantProfileSchema } from '@/lib/events/grant-profile
 import { usablePersonPhotoId } from '@/lib/events/person-photo-store';
 import { requireOrganizerMarkRight } from '@/lib/auth/organizer-mark';
 import { isEventManager } from '@/lib/auth/staff-session';
+import { isUuid } from '@/lib/events/event-param';
 
 export const dynamic = 'force-dynamic';
-
-const UUID_RE =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 const addModeratorSchema = z
   .object({
@@ -51,7 +49,7 @@ const addModeratorSchema = z
   });
 
 async function requirePrimary(eventIdOrSlug: string, token: string) {
-  const where = UUID_RE.test(eventIdOrSlug)
+  const where = isUuid(eventIdOrSlug)
     ? { id: eventIdOrSlug }
     : { slug: eventIdOrSlug };
   const event = await prisma.event.findUnique({ where });

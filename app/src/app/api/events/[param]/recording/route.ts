@@ -18,6 +18,7 @@ import {
 import { CAMPI_VIDEO_VUOTI, sessioniSenzaFile } from '@/lib/events/recording-fields';
 import { accessoRegistrazioneConStaff } from '@/lib/recording/audience';
 import { tracciaLetturaContenuto } from '@/lib/recording/content-access';
+import { isUuid } from '@/lib/events/event-param';
 
 export const dynamic = 'force-dynamic';
 
@@ -26,15 +27,12 @@ export const dynamic = 'force-dynamic';
 // 720p fits with room to spare).
 const PLAYBACK_SAS_EXPIRY_MINUTES = 120;
 
-const UUID_RE =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
 export const GET = withErrorHandling(async (_request, context) => {
   const { param } = await context.params;
-  const isUuid = UUID_RE.test(param);
+  const byId = isUuid(param);
 
   const event = await prisma.event.findFirst({
-    where: isUuid
+    where: byId
       ? { OR: [{ id: param }, { slug: param }] }
       : { slug: param },
     select: {
@@ -93,13 +91,13 @@ export const GET = withErrorHandling(async (_request, context) => {
 
 export const DELETE = withErrorHandling(async (request, context) => {
   const { param } = await context.params;
-  const isUuid = UUID_RE.test(param);
+  const byId = isUuid(param);
 
   const token = extractModeratorToken(request);
   if (!token) throw new ForbiddenError('Moderator token required');
 
   const event = await prisma.event.findFirst({
-    where: isUuid
+    where: byId
       ? { OR: [{ id: param }, { slug: param }] }
       : { slug: param },
     select: {

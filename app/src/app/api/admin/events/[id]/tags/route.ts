@@ -22,18 +22,16 @@ import { logAdminAction } from '@/lib/audit/admin-audit';
 import { prisma } from '@/lib/db';
 import { replaceEventTags, tagIdsFromSlugs } from '@/lib/events/event-tags';
 import { AppError, ValidationError } from '@/lib/errors';
+import { isUuid } from '@/lib/events/event-param';
 
 export const dynamic = 'force-dynamic';
-
-const UUID_RE =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 const putSchema = z.object({
   slugs: z.array(z.string().min(1).max(100)).max(30),
 });
 
 async function loadEvent(id: string) {
-  if (!UUID_RE.test(id)) throw new AppError('id must be a UUID', 400, 'BAD_REQUEST');
+  if (!isUuid(id)) throw new AppError('id must be a UUID', 400, 'BAD_REQUEST');
   const event = await prisma.event.findUnique({ where: { id }, select: { id: true } });
   if (!event) throw new AppError('Event not found', 404, 'NOT_FOUND');
   return event;

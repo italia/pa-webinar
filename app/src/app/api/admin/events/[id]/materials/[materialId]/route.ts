@@ -24,11 +24,9 @@ import {
 import { pokeLivePanel } from '@/lib/live-state/publish';
 import { endPresentationOfMaterial } from '@/lib/presentation/state';
 import { updateMaterialAdminSchema } from '@/lib/validation/materials';
+import { isUuid } from '@/lib/events/event-param';
 
 export const dynamic = 'force-dynamic';
-
-const UUID_RE =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 interface MaterialRow {
   id: string;
@@ -70,7 +68,7 @@ async function ensureAdminAndIds(
   const { id, materialId } = await context.params;
   // Di chi gestisce l'evento: l'admin, chi l'ha creato o un altro organizzatore (eventScope, ADR-014).
   await requireEventManager(await cookies(), id);
-  if (!UUID_RE.test(id) || !UUID_RE.test(materialId)) {
+  if (!isUuid(id) || !isUuid(materialId)) {
     throw new AppError('Event and material IDs must be UUIDs', 400, 'BAD_REQUEST');
   }
   return { id, materialId };

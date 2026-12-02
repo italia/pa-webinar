@@ -20,10 +20,9 @@ import { eventScope, requireAdmin } from '@/lib/auth/staff-session';
 import { encryptPII } from '@/lib/crypto/pii';
 import { prisma } from '@/lib/db';
 import { ForbiddenError, NotFoundError, ValidationError } from '@/lib/errors';
+import { isUuid } from '@/lib/events/event-param';
 
 export const dynamic = 'force-dynamic';
-
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 const patchSchema = z
   .object({
@@ -72,7 +71,7 @@ async function amministratore(): Promise<{ accountId: string | null }> {
 
 async function idValido(context: { params: Promise<{ id: string }> }): Promise<string> {
   const { id } = await context.params;
-  if (!UUID_RE.test(id)) throw new NotFoundError('Organizer');
+  if (!isUuid(id)) throw new NotFoundError('Organizer');
   return id;
 }
 

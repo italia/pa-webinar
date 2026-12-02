@@ -13,6 +13,7 @@ import { storageCspHosts } from '@/lib/storage/provider-type';
 import { IMMAGINI_ESTERNE_AMMESSE } from '@/lib/security/img-src';
 import { compilaWebAssembly, direttivaScript } from '@/lib/security/script-src';
 import { localizedPath } from '@/lib/utils/localized-url';
+import { isUuid } from '@/lib/events/event-param';
 
 const LOCALE_SEGMENT = locales.join('|');
 
@@ -34,8 +35,6 @@ const ADMIN_EVENT_RE = new RegExp(
   'i',
 );
 const LOCALE_PREFIX_RE = new RegExp(`^/(${LOCALE_SEGMENT})(?:/|$)`);
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
 const intlMiddleware = createMiddleware(routing);
 
 /**
@@ -242,7 +241,7 @@ export default async function middleware(request: NextRequest) {
   // resto va al login.
   const tokenParam = request.nextUrl.searchParams.get('token');
   const isModeratorTokenPage =
-    ADMIN_EVENT_RE.test(pathname) && !!tokenParam && UUID_RE.test(tokenParam);
+    ADMIN_EVENT_RE.test(pathname) && !!tokenParam && isUuid(tokenParam);
   if (isModeratorTokenPage) {
     return applySecurityHeaders(response, nonce);
   }

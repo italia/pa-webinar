@@ -62,10 +62,9 @@ import {
 } from '@/lib/events/panel-read-access';
 import { elencoVisibileAlPubblico } from '@/lib/live/participant-list';
 import { getCached, setCache } from '@/lib/cache';
+import { isUuid } from '@/lib/events/event-param';
 
 export const dynamic = 'force-dynamic';
-
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 const pingSchema = z.object({
   userId: z.string().min(8).max(48),
@@ -186,9 +185,9 @@ export const POST = withErrorHandling(async (request, context) => {
     throw new AppError('Invalid ping', 400, 'BAD_REQUEST');
   }
 
-  const isUuid = UUID_RE.test(param);
+  const byId = isUuid(param);
   const event = await prisma.event.findFirst({
-    where: isUuid ? { OR: [{ id: param }, { slug: param }] } : { slug: param },
+    where: byId ? { OR: [{ id: param }, { slug: param }] } : { slug: param },
     select: { ...PANEL_READ_EVENT_SELECT, participantListVisible: true, audienceAnonymous: true },
   });
   if (!event) throw new NotFoundError('Event');

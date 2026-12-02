@@ -40,10 +40,9 @@ import { stripCalendarInvite } from '@/lib/email/outbox';
 import { AppError, NotFoundError, ValidationError } from '@/lib/errors';
 import { eraseRegistrations } from '@/lib/gdpr/erase-registrations';
 import { ORGANIZATION_TYPES } from '@/lib/validation/schemas';
+import { isUuid } from '@/lib/events/event-param';
 
 export const dynamic = 'force-dynamic';
-
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 const patchSchema = z
   .object({
@@ -62,7 +61,7 @@ type Ctx = { params: Promise<{ id: string; regId: string }> };
 async function iscrizione(context: unknown) {
   const { id, regId } = await (context as Ctx).params;
   const session = await requireEventManager(await cookies(), id);
-  if (!UUID_RE.test(regId)) throw new AppError('regId must be a UUID', 400, 'BAD_REQUEST');
+  if (!isUuid(regId)) throw new AppError('regId must be a UUID', 400, 'BAD_REQUEST');
   const reg = await prisma.registration.findUnique({
     where: { id: regId },
     select: { id: true, eventId: true, emailHash: true, personId: true },
