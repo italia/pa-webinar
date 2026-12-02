@@ -41,6 +41,7 @@ import {
   WARMUP_STATUSES,
   publicEventStatusWhere,
 } from '@/lib/events/visibility';
+import { assertGdprTemplateExists } from '@/lib/events/gdpr-template-ref';
 
 export const dynamic = 'force-dynamic';
 
@@ -73,21 +74,8 @@ export const POST = withErrorHandling(async (request) => {
 
   const data = parsed.data;
 
-  // Il modello dell'informativa è una chiave esterna: un id inesistente
-  // farebbe fallire la scrittura con un codice che `errorResponse` non mappa,
-  // quindi con un 500 al posto di un errore sul campo. La verifica costa una
-  // lettura solo quando un modello è stato scelto davvero.
-  if (data.gdprTemplateId) {
-    const modello = await prisma.gdprTemplate.findUnique({
-      where: { id: data.gdprTemplateId },
-      select: { id: true },
-    });
-    if (!modello) {
-      throw new ValidationError('Validation failed', [
-        { path: ['gdprTemplateId'], message: 'Unknown GDPR template' },
-      ]);
-    }
-  }
+  // Un modello dell'informativa che non esiste e' un errore sul campo.
+  await assertGdprTemplateExists(data.gdprTemplateId);
 
   // Il modello da cui l'evento nasce, per il catalogo: come per l'informativa,
   // un id che non esiste e' un errore sul campo, non un 500. Se ne fotografa il

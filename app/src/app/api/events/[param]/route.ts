@@ -71,6 +71,7 @@ import { durataAmmessa } from '@/lib/recording/legacy-retention';
 import { assertVideoDellEvento, assertVideoNelloStorage } from '@/lib/storage/recordings';
 import { annullaEmailInCoda } from '@/lib/email/outbox';
 import { isUuid } from '@/lib/events/event-param';
+import { assertGdprTemplateExists } from '@/lib/events/gdpr-template-ref';
 
 export const dynamic = 'force-dynamic';
 
@@ -369,20 +370,8 @@ export const PUT = withErrorHandling(async (request, context) => {
   }
   const tagIds = nuoveEtichette?.map((tag) => tag.id) ?? null;
 
-  // Il modello dell'informativa è una chiave esterna: un id inesistente
-  // farebbe fallire la scrittura con un codice non mappato, cioè con un 500
-  // al posto di un errore sul campo.
-  if (data.gdprTemplateId) {
-    const modello = await prisma.gdprTemplate.findUnique({
-      where: { id: data.gdprTemplateId },
-      select: { id: true },
-    });
-    if (!modello) {
-      throw new ValidationError('Validation failed', [
-        { path: ['gdprTemplateId'], message: 'Unknown GDPR template' },
-      ]);
-    }
-  }
+  // Un modello dell'informativa che non esiste e' un errore sul campo.
+  await assertGdprTemplateExists(data.gdprTemplateId);
 
   // Il catalogo (lib/events/catalog) lo corregge lo staff dell'evento, come le
   // etichette, anche a evento concluso: le statistiche sono degli eventi
