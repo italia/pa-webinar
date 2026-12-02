@@ -126,7 +126,7 @@ You may skip a check whose area you did not touch, but say so in the pull reques
 
 Tick only what is true, and explain any unticked item.
 
-- [ ] The three gates pass (lint, typecheck, unit tests), and so do `npm run test:scripts` and `npm run test:coverage --workspace=app`.
+- [ ] The three gates pass (lint, typecheck, unit tests), and so do `npm run test:scripts`, `npm run unused` and `npm run test:coverage --workspace=app`.
 - [ ] The area checks and the CI-parity jobs that apply to the change pass, and any skipped check is declared with its reason.
 - [ ] New logic has tests.
 - [ ] Every new interface string exists in all 24 catalogs, with real translations rather than the English copies that `scripts/sync-i18n.mjs` fills in, and no text is hardcoded in components.

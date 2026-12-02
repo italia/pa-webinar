@@ -413,7 +413,7 @@ Administrators can override the text of two emails from **Email templates** (`/a
 - **Plain text only.** The heading, intro, info note and footer note are HTML-escaped when inserted. The button label is inserted as is, so it must stay plain text, and it should not contain `{{eventTitle}}` ([Known gaps](#known-gaps)).
 - **Defaults are visible.** The editor shows the built-in text of every field from `GET /api/admin/email-templates/defaults`, with placeholders in place of real values, except the reminder offset, which is shown for one hour.
 
-The date-change notice, the post-event emails, the recording notice, the staff sign-in email and the data-subject emails have fixed texts in code: `app/src/lib/email/notification.ts`, `app/src/lib/email/templates.ts` and the two `request` routes under `app/src/app/api/gdpr/`. The confirmation code email takes its texts from the message catalogues (`email.confirmationCode`, `app/src/lib/email/confirmation-code.ts`).
+The date-change notice, the post-event emails, the recording notice, the staff sign-in email and the data-subject emails have fixed texts in code: `app/src/lib/email/notification.ts`, `app/src/lib/email/post-event-templates.ts`, `app/src/lib/email/staff-login-template.ts` and the two `request` routes under `app/src/app/api/gdpr/`. The confirmation code email takes its texts from the message catalogues (`email.confirmationCode`, `app/src/lib/email/confirmation-code.ts`).
 
 ### What the emails look like
 

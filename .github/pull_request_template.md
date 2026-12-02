@@ -53,11 +53,12 @@ Closes #
 
 ### Gates
 
-Run from the repository root. All four must pass, whatever the change.
+Run from the repository root. All five must pass, whatever the change.
 
 - [ ] `npm run lint --workspace=app`
 - [ ] `npx tsc --noEmit --project app/tsconfig.json`
 - [ ] `npm run test:scripts` (the tests of the Git-hook rules, the license policy and the SPDX headers, run by CI's Lint & Typecheck job)
+- [ ] `npm run unused` (unused files, exports and dependencies, run by the same job)
 - [ ] `npm run test:coverage --workspace=app` (only the coverage run enforces the thresholds in `app/vitest.config.ts`)
 
 ### Area and CI-parity checks
