@@ -20,6 +20,7 @@
  */
 
 import { randomUUID } from 'crypto';
+
 import { cookies } from 'next/headers';
 import type { EventType, RecordingAudience } from '@prisma/client';
 

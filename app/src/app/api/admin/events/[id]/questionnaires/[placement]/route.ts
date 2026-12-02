@@ -16,7 +16,6 @@
  */
 
 import { cookies } from 'next/headers';
-
 import { Prisma } from '@prisma/client';
 
 import { withErrorHandling, parseJsonBody } from '@/lib/api-handler';

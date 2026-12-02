@@ -6,8 +6,9 @@
  * Run with: npx prisma db seed (or npm run db:seed)
  */
 
-import { PrismaClient } from '@prisma/client';
 import { randomUUID } from 'crypto';
+
+import { PrismaClient } from '@prisma/client';
 
 const prisma = new PrismaClient();
 

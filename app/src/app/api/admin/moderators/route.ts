@@ -19,7 +19,6 @@ import { randomUUID } from 'node:crypto';
 
 import { cookies } from 'next/headers';
 import { EventStatus, type Prisma } from '@prisma/client';
-
 import { z } from 'zod';
 
 import { withErrorHandling, parseJsonBody } from '@/lib/api-handler';

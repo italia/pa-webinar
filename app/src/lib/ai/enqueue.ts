@@ -18,9 +18,6 @@
 
 import type { Prisma, PrismaClient } from '@prisma/client';
 
-import { deriveIdempotencyKey } from './idempotency';
-import { parseTargetLocales } from './providers';
-import { SOURCE_LANGUAGE_FALLBACK } from './target-locales';
 import { isMultitrackPlaceholder } from '@/lib/recorder/lifecycle';
 import {
   registrazioneConMedia,
@@ -28,6 +25,9 @@ import {
   trascrizioneCorrettaDaiSottotitoli,
 } from '@/lib/captions/transcript';
 
+import { deriveIdempotencyKey } from './idempotency';
+import { parseTargetLocales } from './providers';
+import { SOURCE_LANGUAGE_FALLBACK } from './target-locales';
 import { erroreTracceAssenti, tracceUtilizzabili } from './track-inputs';
 import { confermaVociNecessaria, erroreConfermaVoci } from './voice-consent';
 

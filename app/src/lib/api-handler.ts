@@ -2,6 +2,7 @@
 // SPDX-FileCopyrightText: 2026 Dipartimento per la Trasformazione Digitale
 
 import { type NextRequest } from 'next/server';
+
 import { AppError, errorResponse } from './errors';
 import { httpRequestDuration, httpRequestsTotal } from './metrics';
 

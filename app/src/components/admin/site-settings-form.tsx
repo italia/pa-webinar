@@ -19,6 +19,7 @@ import {
   Spinner,
 } from 'design-react-kit';
 import type { SiteSetting } from '@prisma/client';
+
 import { Icon } from '@/components/ui/icon';
 import ToggleSwitch from '@/components/ui/toggle-switch';
 import LocaleTabBar from '@/components/ui/locale-tab-bar';

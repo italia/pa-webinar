@@ -7,6 +7,9 @@ import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import messages from '@/i18n/messages/it.json';
+import type { EventRecap } from '@/lib/events/recap';
+
+import EventDetailClient from './event-detail-client';
 
 /**
  * I pulsanti della scheda pubblica li decide il server: se l'evento accetta
@@ -49,10 +52,6 @@ vi.mock('@/components/presentation/recording-slides', () => ({
 vi.mock('@/components/ui/markdown', () => ({
   MarkdownRenderer: ({ content }: { content: string }) => <p>{content}</p>,
 }));
-
-import type { EventRecap } from '@/lib/events/recap';
-
-import EventDetailClient from './event-detail-client';
 
 const SLUG = 'evento-di-prova';
 const HOUR = 3600_000;

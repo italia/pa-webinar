@@ -23,7 +23,6 @@
  */
 
 import { NextResponse } from 'next/server';
-
 import { z } from 'zod';
 
 import { withErrorHandling, parseJsonBody } from '@/lib/api-handler';

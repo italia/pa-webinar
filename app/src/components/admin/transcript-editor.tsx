@@ -18,8 +18,9 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import useSWR from 'swr';
-import { SkeletonLines } from '@/components/ui/skeleton';
 import { useTranslations } from 'next-intl';
+
+import { SkeletonLines } from '@/components/ui/skeleton';
 
 import TranscriptTimeline, {
   type TimelineControls,

@@ -24,7 +24,6 @@ import { useFormatter, useTranslations } from 'next-intl';
 import type { VideoPlayerHandle } from '@/components/events/video-player';
 import type { ProgrammeVideoTime } from '@/lib/replay/moments';
 import { formatVideoTime } from '@/lib/utils/video-time';
-
 import PersonPhoto from '@/components/events/person-photo';
 import { useDurataTesto } from '@/hooks/use-durata-testo';
 import {

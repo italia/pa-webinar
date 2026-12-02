@@ -252,7 +252,7 @@ export const GET = withErrorHandling(async (request) => {
       const health = await fetchJibriHealth();
       jibriHold = health ? health.busyStatus === 'BUSY' : (jibriReplicas ?? 0) > 0;
       if (!health) {
-        // eslint-disable-next-line no-console
+         
         console.warn(
           `[jvb-scaler] Jibri non risponde dopo un evento registrato (repliche: ${jibriReplicas ?? '?'}): ` +
             (jibriHold ? 'lo si tiene acceso' : 'non lo si trattiene'),

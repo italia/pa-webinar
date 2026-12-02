@@ -7,6 +7,11 @@ import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import messages from '@/i18n/messages/it.json';
+import { MAX_AGENDA_ITEMS } from '@/lib/agenda/status';
+
+import StepProgramma, { type ProgrammaPatch } from './programme-section';
+import type { AgendaDraft } from './programme-plan';
+import type { ModeratorEntry, SpeakerEntry } from './step-2-people';
 
 // Il tetto degli argomenti piu' basso solo qui: le prove al massimo
 // disegnerebbero centinaia di righe, troppo lente sotto la copertura.
@@ -14,11 +19,6 @@ vi.mock('@/lib/agenda/status', async (originale) => ({
   ...(await originale<Record<string, unknown>>()),
   MAX_AGENDA_ITEMS: 6,
 }));
-import { MAX_AGENDA_ITEMS } from '@/lib/agenda/status';
-
-import StepProgramma, { type ProgrammaPatch } from './programme-section';
-import type { AgendaDraft } from './programme-plan';
-import type { ModeratorEntry, SpeakerEntry } from './step-2-people';
 
 /**
  * Il passo «Programma»: gli orari (contano solo le righe con un titolo, come

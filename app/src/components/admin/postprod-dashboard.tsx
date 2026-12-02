@@ -27,6 +27,7 @@ import { useToast } from '@/components/ui/toast';
 import { useConfirm } from '@/components/ui/confirm-dialog';
 import { useAvvioPipeline } from '@/hooks/use-avvio-pipeline';
 import { codiceErrore, messaggioErroreApi } from '@/lib/api-error-message';
+
 import TranscriptEditor from './transcript-editor';
 import { recordingStatusLabel, statusBadgeClass } from './recording-status';
 

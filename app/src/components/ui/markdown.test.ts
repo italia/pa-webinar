@@ -51,7 +51,7 @@ describe('renderMarkdown — XSS sanitization', () => {
   });
 
   it('blocks javascript: URLs in links', () => {
-    // eslint-disable-next-line no-script-url
+     
     const html = renderMarkdown('[click](javascript:alert(1))');
     expect(html).not.toMatch(/href=["']javascript:/i);
   });

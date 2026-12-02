@@ -49,6 +49,7 @@ import { reminderTriggerAt } from '@/lib/email/reminder-plan';
 import { unsentReminderState } from '@/lib/email/reminder-status';
 import { localizedPath, localizedUrl } from '@/lib/utils/localized-url';
 import { hexWithAlpha, inchiostroEtichetta } from '@/lib/utils/tag-color';
+import { durataEffettiva } from '@/lib/recording/legacy-retention';
 
 import { forgetCreation, readCreation, type CreationOutcome } from './event-wizard/created-event';
 import CallSessionsPanel from './call-sessions-panel';
@@ -75,7 +76,6 @@ import CollapsibleSection from './collapsible-section';
 import EventLinksSection from './event-links-section';
 import CopyButton from './copy-button';
 import StatusBadge from './status-badge';
-import { durataEffettiva } from '@/lib/recording/legacy-retention';
 
 // ── Palette ──
 const C_PRIMARY = 'var(--app-primary)';

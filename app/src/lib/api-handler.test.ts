@@ -5,10 +5,9 @@ import { readdirSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { afterEach, describe, it, expect, vi } from 'vitest';
+import type { NextRequest } from 'next/server';
 
 import { normalizeRoute, redactPath, withErrorHandling } from './api-handler';
-
-import type { NextRequest } from 'next/server';
 import { httpRequestsTotal } from './metrics';
 
 describe('normalizeRoute', () => {

@@ -12,12 +12,12 @@
  * Always responds 200 to avoid leaking which addresses are registered.
  */
 
+import { z } from 'zod';
+
 import { defaultLocale } from '@/i18n/config';
 import { linguaEmail, linguaPagina } from '@/lib/email/lingua';
 import { emailBaseUrl } from '@/lib/email/links';
 import { localizedUrl } from '@/lib/utils/localized-url';
-import { z } from 'zod';
-
 import { withErrorHandling, parseJsonBody } from '@/lib/api-handler';
 import { RateLimitError, ValidationError } from '@/lib/errors';
 import { hashEmail } from '@/lib/crypto/pii';

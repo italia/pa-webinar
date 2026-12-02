@@ -10,7 +10,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import messages from '@/i18n/messages/it.json';
 import { useCaptionsControl } from '@/hooks/use-captions-control';
 import type { JitsiMeetExternalAPI, JitsiTranscriptionChunk } from '@/types/jitsi';
-
 import { captionsToolbarButton } from '@/lib/captions/toolbar-button';
 import { pulsantiIniziali, salaPronta } from '@/lib/jitsi/custom-buttons';
 

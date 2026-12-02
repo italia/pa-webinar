@@ -17,7 +17,6 @@ import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 
 import { Link, percorso } from '@/i18n/navigation';
-
 import FileOrUrlInput from '@/components/ui/file-or-url-input';
 import { FEEDBACK_GENERIC_TEMPLATE_NAME } from '@/lib/feedback/constants';
 import {
