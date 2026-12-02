@@ -41,7 +41,7 @@ export interface TracciaUtilizzabile {
   nominabile: boolean;
 }
 
-export const CODICE_TRACCE_ASSENTI = 'NO_TRANSCRIBABLE_TRACKS';
+const CODICE_TRACCE_ASSENTI = 'NO_TRANSCRIBABLE_TRACKS';
 
 export const MOTIVO_TRACCE_ASSENTI =
   'no transcribable tracks: they were deleted or their consent does not cover the transcription';

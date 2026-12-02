@@ -6,7 +6,7 @@
  * admin.postprod per ciascun valore di RecordingStatus. Un valore sconosciuto
  * (un enum piu' nuovo dell'interfaccia) resta com'e'.
  */
-export const RECORDING_STATUS_KEYS: Record<string, string> = {
+const RECORDING_STATUS_KEYS: Record<string, string> = {
   READY: 'statusReady',
   POSTPROD_QUEUED: 'statusQueued',
   POSTPROD_RUNNING: 'statusRunning',

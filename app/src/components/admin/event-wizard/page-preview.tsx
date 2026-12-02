@@ -194,7 +194,7 @@ function fermaLink(e: MouseEvent<HTMLDivElement>) {
 }
 
 /** Su che cosa si concentra l'anteprima: la pagina intera, o il programma. */
-export type FuocoAnteprima = 'pagina' | 'programma';
+type FuocoAnteprima = 'pagina' | 'programma';
 
 function Pagina({
   dati,

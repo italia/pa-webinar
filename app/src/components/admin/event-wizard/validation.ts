@@ -132,7 +132,7 @@ export function emailValida(email: string | null | undefined): boolean {
 }
 
 /** Il nome dell'organizzatore principale basta per pubblicare. */
-export function nomeOrganizzatoreValido(nome: string | null | undefined): boolean {
+function nomeOrganizzatoreValido(nome: string | null | undefined): boolean {
   return (nome ?? '').trim().length >= 2;
 }
 

@@ -109,7 +109,7 @@ export function useStatoLibreriaDomande(): Libreria {
 
 /** I modelli della libreria e se sono arrivati. Con `attiva` falsa (chi entra
  *  con il link di conduzione, che la libreria non la legge) resta vuota. */
-export function useStatoLibreria(attiva = true): {
+function useStatoLibreria(attiva = true): {
   righe: ModelloDiDomande[];
   pronta: boolean;
 } {

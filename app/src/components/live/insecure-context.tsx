@@ -30,7 +30,7 @@ export function useInsecureContext(): boolean {
 }
 
 /** La stessa pagina su https: stesso host, porta predefinita. */
-export function secureUrlFor(
+function secureUrlFor(
   loc: Pick<Location, 'hostname' | 'pathname' | 'search' | 'hash'>,
 ): string {
   return `https://${loc.hostname}${loc.pathname}${loc.search}${loc.hash}`;

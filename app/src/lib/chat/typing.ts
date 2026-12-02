@@ -44,7 +44,7 @@ export interface TypingPayload {
   senderName: string;
 }
 
-export interface TypingEntry {
+interface TypingEntry {
   name: string;
   /** Istante (ms, stesso orologio di `now`) oltre il quale non è più attiva. */
   until: number;

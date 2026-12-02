@@ -17,8 +17,8 @@ import path from 'node:path';
 import { ImageResponse } from 'next/og';
 import { getTranslations } from 'next-intl/server';
 
-export const LARGHEZZA_CARTELLO = 1280;
-export const ALTEZZA_CARTELLO = 720;
+const LARGHEZZA_CARTELLO = 1280;
+const ALTEZZA_CARTELLO = 720;
 
 /** Le stesse cartelle in cui la scheda di anteprima cerca il carattere (api/og). */
 const CARTELLE_FONT = [
@@ -41,7 +41,7 @@ async function carattere(peso: 'regular' | '600'): Promise<ArrayBuffer | null> {
 }
 
 /** I testi del cartello nella lingua data. */
-export async function testiDelCartello(
+async function testiDelCartello(
   lingua: string
 ): Promise<{ titolo: string; corpo: string }> {
   const t = await getTranslations({ locale: lingua, namespace: 'recordingRemoval' });

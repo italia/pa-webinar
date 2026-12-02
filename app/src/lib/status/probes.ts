@@ -34,7 +34,7 @@ export interface ProbeResult {
 }
 
 /** Quanto resta valido l'esito di una sonda. */
-export const PROBE_CACHE_TTL_MS = 5_000;
+const PROBE_CACHE_TTL_MS = 5_000;
 
 interface CacheEntry {
   createdAt: number;

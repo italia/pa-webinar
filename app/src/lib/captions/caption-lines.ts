@@ -23,11 +23,11 @@ export interface CaptionLine {
   at: number;
 }
 
-export const CAPTION_MAX_LINES = 2;
+const CAPTION_MAX_LINES = 2;
 /** Quanto resta a schermo una frase conclusa. */
 export const CAPTION_FINAL_TTL_MS = 6000;
 /** Una frase provvisoria ferma da tanto è un residuo: il definitivo non arriverà più. */
-export const CAPTION_STALE_MS = 15000;
+const CAPTION_STALE_MS = 15000;
 
 export function chunkText(chunk: JitsiTranscriptionChunk): { text: string; final: boolean } {
   if (typeof chunk.final === 'string') return { text: chunk.final.trim(), final: true };

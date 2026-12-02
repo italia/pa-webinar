@@ -27,7 +27,7 @@ import { useTranslations } from 'next-intl';
  * e si va avanti.
  */
 
-export interface BozzaInSospeso {
+interface BozzaInSospeso {
   messaggio: string;
   /** Porta chi compila al modulo: apre la sezione e mette il fuoco. */
   mostra: () => void;

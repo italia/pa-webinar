@@ -40,7 +40,7 @@ import type { ReportMetrics } from './types';
 /** Quanti commenti delle valutazioni al massimo. */
 export const MAX_COMMENTI = 100;
 /** Quanti caratteri di trascrizione al massimo (il worker la riassume a pezzi). */
-export const MAX_TRASCRIZIONE = 240_000;
+const MAX_TRASCRIZIONE = 240_000;
 
 export interface IngressoResoconto {
   language: string;

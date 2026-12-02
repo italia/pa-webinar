@@ -70,7 +70,7 @@ export function jvbScalerEnabled(env: Record<string, string | undefined> = proce
 let jibriAvailable: boolean | null = null;
 let jibriCheckExpiry = 0;
 
-export async function isJibriAvailable(): Promise<boolean> {
+async function isJibriAvailable(): Promise<boolean> {
   if (jibriAvailable !== null && Date.now() < jibriCheckExpiry) {
     return jibriAvailable;
   }

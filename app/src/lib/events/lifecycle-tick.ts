@@ -46,8 +46,6 @@ import { publishEventStatus } from '@/lib/live-state/publish';
 import { fetchColibriStats } from '@/lib/status/bridge';
 import { OVERTIME_CAP_DEFAULT_MINUTES, OVERTIME_EMPTY_DEFAULT_MINUTES } from '@/lib/events/overtime-defaults';
 
-export type LifecycleMode = 'scaler' | 'fixed';
-
 /** Finestre del ciclo di vita, lette da SiteSetting con i ripieghi d'ambiente. */
 export interface LifecycleWindows {
   /** Minuti senza segni di vita dopo cui una sala è inattiva. */
@@ -164,7 +162,7 @@ export interface FixedTransitions {
   toEnded: number;
 }
 
-export interface StatusChange {
+interface StatusChange {
   id: string;
   status: EventStatus;
 }

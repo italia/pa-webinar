@@ -40,9 +40,9 @@ export const asrProviderSchema = z.enum(['whisperx']);
  */
 export const ttsProviderSchema = z.enum(['piper']);
 
-export type LlmProvider = z.infer<typeof llmProviderSchema>;
-export type AsrProvider = z.infer<typeof asrProviderSchema>;
-export type TtsProvider = z.infer<typeof ttsProviderSchema>;
+type LlmProvider = z.infer<typeof llmProviderSchema>;
+type AsrProvider = z.infer<typeof asrProviderSchema>;
+type TtsProvider = z.infer<typeof ttsProviderSchema>;
 
 export interface ResolvedLlm {
   provider: LlmProvider;

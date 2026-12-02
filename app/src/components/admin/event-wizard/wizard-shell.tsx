@@ -455,7 +455,7 @@ export interface InitialEventShape {
   agendaLocked?: boolean;
 }
 
-export interface Step5ReviewFields {
+interface Step5ReviewFields {
   dataRetentionDays: number;
   /** Event.recordingDeleteAfterDays: quanto dura la registrazione, che non segue
    *  la conservazione dei dati. Null = nessuna cancellazione automatica. */

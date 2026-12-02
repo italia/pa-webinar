@@ -95,7 +95,7 @@ export function shouldReclaimEmptyOvertime(input: OvertimeReclaimInput): boolean
  * — altrimenti non si aprirebbe più, e il token di sala verrebbe rifiutato a
  * tutti. PUT /api/events/[id] accetta LIVE da ciascuno di questi stati.
  */
-export const MANUALLY_STARTABLE_STATUSES = ['PUBLISHED', 'PROVISIONING', 'IDLE'] as const;
+const MANUALLY_STARTABLE_STATUSES = ['PUBLISHED', 'PROVISIONING', 'IDLE'] as const;
 
 export function canStartManually(status: string): boolean {
   return (MANUALLY_STARTABLE_STATUSES as readonly string[]).includes(status);

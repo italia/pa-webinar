@@ -33,7 +33,7 @@ export interface IdentitaValutazione {
 }
 
 /** La chiave di una risposta a testa per chi entra senza iscrizione. */
-export function chiaveDelPosto(posto: string): string {
+function chiaveDelPosto(posto: string): string {
   return `posto:${posto}`;
 }
 

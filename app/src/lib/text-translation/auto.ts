@@ -194,7 +194,7 @@ export async function riconciliaTraduzioni(
 }
 
 /** Lo stato di una lingua dell'evento, come lo legge il wizard. */
-export interface LinguaEvento {
+interface LinguaEvento {
   code: string;
   /** Attiva sul sito: ha una scheda e una pagina. */
   page: boolean;

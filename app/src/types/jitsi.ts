@@ -9,7 +9,7 @@
  * we actually use in pa-webinar.
  */
 
-export interface JitsiMeetExternalAPIOptions {
+interface JitsiMeetExternalAPIOptions {
   roomName: string;
   width?: string | number;
   height?: string | number;
@@ -50,7 +50,7 @@ export interface JitsiParticipant {
   role?: string;
 }
 
-export interface JitsiChatMessage {
+interface JitsiChatMessage {
   from: string;
   nick: string;
   message: string;
@@ -58,7 +58,7 @@ export interface JitsiChatMessage {
   stamp: string;
 }
 
-export interface JitsiEventMap {
+interface JitsiEventMap {
   readyToClose: [];
   videoConferenceJoined: [{ roomName: string; id: string; displayName: string }];
   videoConferenceLeft: [{ roomName: string }];
@@ -116,7 +116,7 @@ export interface JitsiTranscriptionChunk {
   unstable?: string;
 }
 
-export type JitsiEventName = keyof JitsiEventMap;
+type JitsiEventName = keyof JitsiEventMap;
 
 export interface JitsiMeetExternalAPI {
   // Commands

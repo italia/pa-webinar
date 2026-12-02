@@ -53,7 +53,7 @@ export function nomeLingua(codice: string): string {
 }
 
 /** Il nome di una lingua nella lingua dell'interfaccia («italiano»), per le frasi. */
-export function nomeNellaFrase(codice: string, interfaccia: string): string {
+function nomeNellaFrase(codice: string, interfaccia: string): string {
   try {
     return new Intl.DisplayNames([interfaccia], { type: 'language' }).of(codice) ?? codice;
   } catch {

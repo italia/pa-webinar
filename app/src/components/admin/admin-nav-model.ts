@@ -167,7 +167,7 @@ const DETTAGLI: Partial<Record<PercorsoInterno, string>> = {
   '/admin/recording-removals/[id]': 'recordingRemovalDetail',
 };
 
-export function vocePerRuolo(role: StaffRole) {
+function vocePerRuolo(role: StaffRole) {
   return (item: NavItem) => role === 'admin' || VOCI_ORGANIZZATORE.has(item.href);
 }
 

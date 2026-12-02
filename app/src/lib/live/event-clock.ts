@@ -8,7 +8,7 @@
  */
 
 /** Gli ultimi minuti prima della fine (o della chiusura) in cui si avvisa. */
-export const ULTIMI_MINUTI = 10;
+const ULTIMI_MINUTI = 10;
 
 export type FaseOrologio =
   /** Prima della fine prevista. */

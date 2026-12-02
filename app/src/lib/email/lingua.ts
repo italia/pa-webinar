@@ -12,7 +12,7 @@ import { defaultLocale, locales } from '@/i18n/config';
 export const EMAIL_LOCALES = ['it', 'en', 'fr', 'de', 'es'] as const;
 export type EmailLocale = (typeof EMAIL_LOCALES)[number];
 
-export const EMAIL_FALLBACK_LOCALE: EmailLocale = 'en';
+const EMAIL_FALLBACK_LOCALE: EmailLocale = 'en';
 
 /** La lingua dei testi di un'email per chi usa `locale`. */
 export function linguaEmail(locale: string | null | undefined): EmailLocale {

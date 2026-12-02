@@ -250,12 +250,9 @@ export const updateEventSchema = parzialeSenzaDefault(eventBaseSchema).extend({
   { message: 'endsAt must be after startsAt', path: ['endsAt'] },
 );
 
-export type CreateEventInput = z.infer<typeof createEventSchema>;
-export type UpdateEventInput = z.infer<typeof updateEventSchema>;
-
 // ── GDPR Template Schemas ────────────────────────────
 
-export const gdprTemplateBodySchema = localizedStringField.refine(
+const gdprTemplateBodySchema = localizedStringField.refine(
   (obj) => Object.values(obj).some((v) => typeof v === 'string' && v.trim().length >= 20),
   { message: 'At least one locale must contain ≥20 characters' },
 );
@@ -268,9 +265,6 @@ export const createGdprTemplateSchema = z.object({
 });
 
 export const updateGdprTemplateSchema = parzialeSenzaDefault(createGdprTemplateSchema);
-
-export type CreateGdprTemplateInput = z.infer<typeof createGdprTemplateSchema>;
-export type UpdateGdprTemplateInput = z.infer<typeof updateGdprTemplateSchema>;
 
 // ── Legacy Event Import Schema ───────────────────────
 //
@@ -312,8 +306,6 @@ export const createLegacyEventSchema = z.object({
   message: 'endsAt must be after startsAt',
   path: ['endsAt'],
 });
-export type CreateLegacyEventInput = z.infer<typeof createLegacyEventSchema>;
-
 // ── Instant Call Schema ──────────────────────────────
 
 export const createInstantCallSchema = z.object({
@@ -341,7 +333,7 @@ export const ORGANIZATION_TYPES = [
 // item's type at runtime (not enforced in the schema because we don't
 // know item types at parse time; the service layer validates each
 // answer against its item).
-export const questionnaireAnswerInputSchema = z.object({
+const questionnaireAnswerInputSchema = z.object({
   itemId: z.guid(),
   valueText: z.string().max(2000).nullable().optional(),
   valueChoices: z.array(z.number().int().min(0).max(50)).max(12).nullable().optional(),
@@ -390,8 +382,6 @@ export const createRegistrationSchema = z.object({
   questionnaireAnswers: z.array(questionnaireAnswerInputSchema).max(100).optional(),
 });
 
-export type CreateRegistrationInput = z.infer<typeof createRegistrationSchema>;
-
 // ── Q&A Schemas ──────────────────────────────────────
 
 export const createQuestionSchema = z.object({
@@ -432,9 +422,6 @@ export const upvoteQuestionSchema = z.object({
   accessToken: z.string().min(1).optional(),
   guestId: z.string().trim().min(1).max(100).optional(),
 });
-
-export type CreateQuestionInput = z.infer<typeof createQuestionSchema>;
-export type UpdateQuestionInput = z.infer<typeof updateQuestionSchema>;
 
 // ── Jitsi Token Schema ───────────────────────────────
 
@@ -524,9 +511,6 @@ export const pollVoteSchema = z.object({
   { message: 'Either accessToken or guestId is required' },
 );
 
-export type CreatePollInput = z.infer<typeof createPollSchema>;
-export type PollVoteInput = z.infer<typeof pollVoteSchema>;
-
 // ── Material Schemas ───────────────────────────────────
 
 export const createMaterialSchema = z.object({
@@ -537,8 +521,6 @@ export const createMaterialSchema = z.object({
   // senza, il predefinito ALWAYS («in sala e dopo l'evento»).
   visibility: z.enum(MATERIAL_VISIBILITIES).optional(),
 });
-
-export type CreateMaterialInput = z.infer<typeof createMaterialSchema>;
 
 // ── Reminder Schemas ───────────────────────────────────
 
@@ -571,8 +553,6 @@ export const createFeedbackSchema = z.object({
   { message: 'Either accessToken, guestId, roomToken or ratingToken is required' },
 );
 
-export type CreateFeedbackInput = z.infer<typeof createFeedbackSchema>;
-
 // ── Word Cloud Schemas ──────────────────────────────────
 
 export const createWordCloudRoundSchema = z.object({
@@ -594,9 +574,6 @@ export const submitWordCloudSchema = z.object({
   { message: 'Either accessToken or guestId is required' },
 );
 
-export type CreateWordCloudRoundInput = z.infer<typeof createWordCloudRoundSchema>;
-export type SubmitWordCloudInput = z.infer<typeof submitWordCloudSchema>;
-
 // ── Timer Schemas ───────────────────────────────────────
 
 export const timerActionSchema = z.object({
@@ -610,8 +587,6 @@ export const timerActionSchema = z.object({
   visible: z.boolean().optional(),
 });
 
-export type TimerActionInput = z.infer<typeof timerActionSchema>;
-
 // ── Reaction Schemas ────────────────────────────────────
 
 const VALID_EMOJIS = ['👏', '❤️', '😂', '🎉', '👍', '😮'] as const;
@@ -621,15 +596,13 @@ export const sendReactionSchema = z.object({
 });
 
 export { VALID_EMOJIS };
-export type SendReactionInput = z.infer<typeof sendReactionSchema>;
-
 // ── Questionnaire Schemas (fase A) ──────────────────────
 //
 // Shared between admin CRUD on templates/event-questionnaires and the
 // public submission endpoint. The item value-shape changes by type,
 // so the answer schema uses a discriminated union.
 
-export const QUESTION_ITEM_TYPES = [
+const QUESTION_ITEM_TYPES = [
   'SINGLE_CHOICE', 'MULTI_CHOICE', 'YES_NO', 'LIKERT', 'OPEN_TEXT',
 ] as const;
 
@@ -642,7 +615,7 @@ const optionLabelSchema = localizedStringField.refine(
   { message: 'option must have at least one non-empty locale' },
 );
 
-export const questionItemSchema = z.object({
+const questionItemSchema = z.object({
   id: z.guid().optional(), // present on update, absent on create
   prompt: localizedStringField.refine(
     (obj) => typeof obj.it === 'string' && obj.it.length >= 3,
@@ -687,8 +660,6 @@ export const createQuestionTemplateSchema = z.object({
 
 export const updateQuestionTemplateSchema = parzialeSenzaDefault(createQuestionTemplateSchema);
 
-export type CreateQuestionTemplateInput = z.infer<typeof createQuestionTemplateSchema>;
-export type UpdateQuestionTemplateInput = z.infer<typeof updateQuestionTemplateSchema>;
 export type QuestionItemInput = z.infer<typeof questionItemSchema>;
 
 export const upsertEventQuestionnaireSchema = z.object({
@@ -717,7 +688,6 @@ export const submitQuestionnaireResponseSchema = z.object({
   { message: 'Either accessToken, guestId, roomToken or ratingToken is required' },
 );
 
-export type SubmitQuestionnaireResponseInput = z.infer<typeof submitQuestionnaireResponseSchema>;
 export type QuestionnaireAnswerInput = z.infer<typeof questionnaireAnswerInputSchema>;
 
 // ── Admin asset upload response ──────────────────────

@@ -24,14 +24,14 @@
 
 // ── Engagement timeline ──────────────────────────────────────────────
 
-export type TimelineKind = 'chat' | 'question' | 'upvote' | 'poll' | 'word' | 'reaction';
+type TimelineKind = 'chat' | 'question' | 'upvote' | 'poll' | 'word' | 'reaction';
 
 export interface TimelinePoint {
   atMs: number; // absolute epoch ms
   kind: TimelineKind;
 }
 
-export interface EngagementBucket {
+interface EngagementBucket {
   startOffsetSec: number; // seconds from window start
   label: string; // pre-formatted relative label, e.g. "12m" or "1:05h"
   chat: number;

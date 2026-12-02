@@ -26,7 +26,7 @@ import { localeNames, locales } from '@/i18n/config';
 import { parseLocaleList } from '@/lib/ai/target-locales';
 
 /** Le lingue mostrate per prime. */
-export const COMMON_TARGET_LOCALES = ['en', 'fr', 'es', 'de'] as const;
+const COMMON_TARGET_LOCALES = ['en', 'fr', 'es', 'de'] as const;
 
 const TUTTE = locales as readonly string[];
 

@@ -23,7 +23,7 @@ export const CHIAVI_RINOMINATE: Readonly<Record<string, string>> = {
  * dall'amministrazione non lascia il posto a quello predefinito solo perche'
  * l'evento ne usa una variante.
  */
-export const VARIANTI_DI_TESTO: Readonly<Record<string, string>> = {
+const VARIANTI_DI_TESTO: Readonly<Record<string, string>> = {
   'waiting.recordingConsentIntroAnonymous': 'waiting.recordingConsentIntro',
 };
 

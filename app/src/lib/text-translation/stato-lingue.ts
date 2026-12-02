@@ -25,7 +25,7 @@ import { CODICE_LINGUA, parseLocaleList } from '@/lib/ai/target-locales';
 /** Chi ha scritto il testo di una lingua. */
 export type OrigineTesto = 'MACHINE' | 'HUMAN';
 
-export interface StatoTestoLingua {
+interface StatoTestoLingua {
   origin: OrigineTesto;
   /** L'impronta del testo principale da cui viene, o su cui e' stato riletto. */
   sourceHash: string;

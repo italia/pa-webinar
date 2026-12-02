@@ -23,7 +23,7 @@ import type { Collider, Luogo, WorldLayout } from './WorldMap';
  */
 
 // ── Palette (.italia pastel) ──────────────────────────────────────────────────
-export const PIAZZA_BG = '#EAF3FB';
+const PIAZZA_BG = '#EAF3FB';
 const PAVING = 0xd6e8f7; // azzurro chiaro (garden)
 const PAVING_ALT = 0xcadff2; // checker tile
 const GRID = 0xb7d2ea; // grid + dotted texture

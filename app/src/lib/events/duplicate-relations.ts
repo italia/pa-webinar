@@ -161,7 +161,7 @@ export type DuplicateSource = Pick<
 
 /** Il payload di creazione annidato, verificato contro i tipi di Prisma. Il
  *  programma non c'è: si crea dopo l'evento (vedi `DuplicatedRelations`). */
-export type DuplicatedRelationsPayload = Partial<
+type DuplicatedRelationsPayload = Partial<
   Pick<Prisma.EventCreateInput, Exclude<DuplicatedRelation, 'agendaItems'>>
 >;
 

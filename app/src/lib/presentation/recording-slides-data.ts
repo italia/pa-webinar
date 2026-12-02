@@ -77,9 +77,9 @@ const DATI_PUBBLICI_TTL_MS = 30_000;
 const MAX_AZIONI = 20_000;
 
 /** Perché le slide di un materiale non si mostrano. */
-export type SlideMaterialProblem = 'deleted' | 'notPdf' | 'notVisibleAfter';
+type SlideMaterialProblem = 'deleted' | 'notPdf' | 'notVisibleAfter';
 
-export interface SlideMaterial {
+interface SlideMaterial {
   id: string;
   /** Il titolo di adesso o, per un materiale tolto, quello scritto nel registro. */
   title: string;
@@ -248,7 +248,7 @@ export async function readRecordingSlides(
 }
 
 /** I tratti del video con lo scarto dato, dei soli materiali che si possono mostrare. */
-export function cuesOf(data: RecordingSlidesData, offsetSec: number): SlideCue[] {
+function cuesOf(data: RecordingSlidesData, offsetSec: number): SlideCue[] {
   const mostrabili = new Set(
     data.materials.filter((m) => m.problem === null).map((m) => m.id)
   );
@@ -259,7 +259,7 @@ export function cuesOf(data: RecordingSlidesData, offsetSec: number): SlideCue[]
 }
 
 /** Dove la pagina pubblica legge il PDF di una slide: la rotta che rifà i controlli. */
-export function recordingSlidesFileUrl(eventSlug: string, materialId: string): string {
+function recordingSlidesFileUrl(eventSlug: string, materialId: string): string {
   return `/api/events/${encodeURIComponent(eventSlug)}/recording/slides?m=${encodeURIComponent(materialId)}`;
 }
 

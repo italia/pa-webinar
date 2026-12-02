@@ -93,7 +93,7 @@ export function usePresentationControls(): PresentationControls | null {
 }
 
 /** La chiave SWR dello stato: il token resta fuori dall'URL, come per i materiali. */
-export function presentationKey(eventSlug: string, token: string): [string, string] {
+function presentationKey(eventSlug: string, token: string): [string, string] {
   return [`/api/events/${eventSlug}/presentation`, token];
 }
 
@@ -103,7 +103,7 @@ export function presentationKey(eventSlug: string, token: string): [string, stri
  * stato di prima, e un 502 di passaggio non toglie la slide a tutta la sala
  * né le fa riscaricare il documento.
  */
-export async function fetchPresentation([url, token]: readonly [
+async function fetchPresentation([url, token]: readonly [
   string,
   string,
 ]): Promise<PresentationState | null> {

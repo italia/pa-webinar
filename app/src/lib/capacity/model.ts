@@ -33,12 +33,12 @@ import {
 } from '@/lib/jitsi/config';
 
 /** Il campo «Partecipanti attesi» va da 2 a 5000. */
-export const PARTECIPANTI_MIN = 2;
-export const PARTECIPANTI_MAX = 5000;
+const PARTECIPANTI_MIN = 2;
+const PARTECIPANTI_MAX = 5000;
 /** I riquadri di una griglia: oltre, nessuno ne vede di piu'. */
 export const MAX_RIQUADRI = 25;
 /** Fino a tre webcam la sala mostra chi parla in primo piano; oltre, la griglia. */
-export const WEBCAM_PRIMO_PIANO = 3;
+const WEBCAM_PRIMO_PIANO = 3;
 /** Con la griglia, fino a quattro video si ricevono a media risoluzione. */
 const RIQUADRI_MEDI = 4;
 /** Con uno schermo condiviso, i riquadri piccoli accanto. */
@@ -49,11 +49,11 @@ export const MICROFONI_APERTI_TIPICI = 10;
 /** Una condivisione dello schermo a 5 fotogrammi al secondo. */
 export const SCHERMO_MBPS = 1;
 /** Una voce (Opus, pacchetti da 20 ms); stereo con la qualita' Massima. */
-export const VOCE_MBPS = 0.04;
-export const VOCE_STEREO_MBPS = 0.12;
-export const VOCE_PPS = 50;
+const VOCE_MBPS = 0.04;
+const VOCE_STEREO_MBPS = 0.12;
+const VOCE_PPS = 50;
 /** Un riquadro piccolo (180p) al secondo. */
-export const RIQUADRO_PPS = 15;
+const RIQUADRO_PPS = 15;
 /** I flussi grandi viaggiano in pacchetti di circa 1100 byte. */
 const BYTE_PER_PACCHETTO = 1100;
 const PPS_MINIMO = 30;
@@ -71,7 +71,7 @@ export const SOGLIA_CPU_PONTE = 0.9;
  *  da 4 (tipico) a 10 Mbps (massimo) di video salvato. */
 export const REGISTRAZIONE = { core: 1.5, mbpsTipici: 4, mbpsMassimi: 10 } as const;
 /** I sottotitoli: circa un core per voce trascritta. */
-export const SOTTOTITOLI_CORE_PER_VOCE = 1;
+const SOTTOTITOLI_CORE_PER_VOCE = 1;
 
 /** Le quote di webcam accese che il pannello propone (0: solo chi presenta). */
 export const PROFILI_WEBCAM = [0, 10, 50, 100] as const;
@@ -166,7 +166,7 @@ export interface TaraturaCapacita {
   schermo?: boolean;
 }
 
-export type SuggerimentoCapacita =
+type SuggerimentoCapacita =
   | { tipo: 'qualita'; qualita: VideoQualityPreset; carico: number }
   | { tipo: 'webcam'; quota: number; carico: number }
   | { tipo: 'partecipanti'; partecipanti: number; carico: number };

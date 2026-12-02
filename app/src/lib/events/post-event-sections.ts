@@ -13,7 +13,7 @@ import { registrazioneRiservata } from '@/lib/recording/destination';
  * dire cosa restera' visibile, con «se ce ne sono»: una sezione accesa senza
  * contenuto (nessun sondaggio pubblicato, nessun materiale) non compare.
  */
-export const SEZIONI_DOPO_EVENTO = ['recap', 'qa', 'polls', 'wordCloud', 'materials', 'feedback'] as const;
+const SEZIONI_DOPO_EVENTO = ['recap', 'qa', 'polls', 'wordCloud', 'materials', 'feedback'] as const;
 export type SezioneDopoEvento = (typeof SEZIONI_DOPO_EVENTO)[number];
 
 export function sezioniDopoEvento(mostra: Record<SezioneDopoEvento, boolean>): SezioneDopoEvento[] {

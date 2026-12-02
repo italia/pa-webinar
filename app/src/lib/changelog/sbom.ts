@@ -15,7 +15,7 @@
  * feed it whatever GitHub returned and still answer.
  */
 
-export interface SbomComponent {
+interface SbomComponent {
   name: string;
   version: string;
   /** npm, apk, gem, pypi, golang, … derived from the purl; 'other' if absent. */

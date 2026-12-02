@@ -27,7 +27,7 @@ import { emailValida } from './validation';
 import type { EventAccessModeValue } from './wizard-shell';
 
 /** Un ente che organizza l'evento: compare nella pagina pubblica. */
-export interface OrganizerEntry {
+interface OrganizerEntry {
   name: string;
   logoUrl: string | null;
   websiteUrl: string | null;
@@ -474,12 +474,12 @@ function FieldError({ message }: { message: string | null }) {
 }
 
 /** L'ente in preparazione ha qualcosa di scritto o caricato. */
-export function enteCompilato(e: OrganizerEntry): boolean {
+function enteCompilato(e: OrganizerEntry): boolean {
   return Boolean(e.name.trim() || e.websiteUrl?.trim() || e.logoUrl);
 }
 
 /** L'invito in preparazione ha un nome o un indirizzo. */
-export function invitoCompilato(i: { name: string; email: string }): boolean {
+function invitoCompilato(i: { name: string; email: string }): boolean {
   return Boolean(i.name.trim() || i.email.trim());
 }
 

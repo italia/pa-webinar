@@ -56,7 +56,7 @@ export interface CellaCatalogo {
 }
 
 /** Un gruppo con i suoi numeri nel periodo e mese per mese (allineati a `months`). */
-export interface GruppoCatalogo extends CellaCatalogo {
+interface GruppoCatalogo extends CellaCatalogo {
   key: string;
   byMonth: CellaCatalogo[];
 }
