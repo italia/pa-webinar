@@ -303,6 +303,7 @@ A typo, a comment or a formatting fix needs only the gates.
 - **Review the diff, not the description.** The reviewer reads the change and the code around it: its callers, the paths through it, and the documentation that describes it.
 - **Findings are verified.** A finding is confirmed when the reviewer can show the failure against the code or reproduce it. A suspicion that cannot be shown stays a question for the author.
 - **Every confirmed finding is settled before the commit.** It is either fixed, or accepted on purpose with the reason written in the commit body or the pull request. It is never left for "later" without saying so.
+- **A periodic review covers what was merged since the last one.** A confirmed finding from it becomes a fix or a written acceptance before the next release.
 - **Review does not replace the gates.** A reviewed change still passes lint, the type check and the tests, and a green change still gets reviewed.
 
 What a reviewer checks, how a finding is rated and what is left alone is in [REVIEW.md](../../REVIEW.md). Who reviews and who merges is described in [GOVERNANCE.md](../../GOVERNANCE.md).
