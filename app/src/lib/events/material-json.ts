@@ -64,3 +64,43 @@ export function roomMaterialJson(
     ...(seesAll ? { openCount: m.openCount } : {}),
   };
 }
+
+/**
+ * La forma di un materiale nelle risposte dell'amministrazione
+ * (api/admin/events/[id]/materials). A differenza della sala porta `blobPath`
+ * e il nome del file: servono a chi gestisce l'evento, mai al pubblico.
+ */
+export function adminMaterialJson(
+  m: Pick<
+    EventMaterial,
+    | 'id'
+    | 'eventId'
+    | 'type'
+    | 'title'
+    | 'url'
+    | 'description'
+    | 'addedBy'
+    | 'fileName'
+    | 'fileSize'
+    | 'mimeType'
+    | 'blobPath'
+    | 'visibility'
+    | 'createdAt'
+  >,
+) {
+  return {
+    id: m.id,
+    eventId: m.eventId,
+    type: m.type,
+    title: m.title,
+    url: m.url,
+    description: m.description,
+    addedBy: m.addedBy,
+    fileName: m.fileName,
+    fileSize: m.fileSize !== null ? Number(m.fileSize) : null,
+    mimeType: m.mimeType,
+    blobPath: m.blobPath,
+    visibility: m.visibility,
+    createdAt: m.createdAt.toISOString(),
+  };
+}

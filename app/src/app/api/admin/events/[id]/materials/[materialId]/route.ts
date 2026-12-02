@@ -25,42 +25,9 @@ import { pokeLivePanel } from '@/lib/live-state/publish';
 import { endPresentationOfMaterial } from '@/lib/presentation/state';
 import { updateMaterialAdminSchema } from '@/lib/validation/materials';
 import { isUuid } from '@/lib/events/event-param';
+import { adminMaterialJson } from '@/lib/events/material-json';
 
 export const dynamic = 'force-dynamic';
-
-interface MaterialRow {
-  id: string;
-  eventId: string;
-  type: string;
-  title: string;
-  url: string;
-  description: string | null;
-  addedBy: string;
-  fileName: string | null;
-  fileSize: bigint | null;
-  mimeType: string | null;
-  blobPath: string | null;
-  visibility: string;
-  createdAt: Date;
-}
-
-function serializeMaterial(m: MaterialRow) {
-  return {
-    id: m.id,
-    eventId: m.eventId,
-    type: m.type,
-    title: m.title,
-    url: m.url,
-    description: m.description,
-    addedBy: m.addedBy,
-    fileName: m.fileName,
-    fileSize: m.fileSize !== null ? Number(m.fileSize) : null,
-    mimeType: m.mimeType,
-    blobPath: m.blobPath,
-    visibility: m.visibility,
-    createdAt: m.createdAt.toISOString(),
-  };
-}
 
 async function ensureAdminAndIds(
   context: { params: Promise<{ id: string; materialId: string }> },
@@ -158,7 +125,7 @@ export const PATCH = withErrorHandling(async (request, context) => {
 
   pokeLivePanel(id, 'materials');
 
-  return Response.json(serializeMaterial(updated));
+  return Response.json(adminMaterialJson(updated));
 });
 
 // ── DELETE /api/admin/events/[id]/materials/[materialId] ───
