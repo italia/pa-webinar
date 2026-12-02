@@ -60,6 +60,7 @@ Breaking one of these causes an outage, a leak of personal data or a rejected pu
 
 - Every mutation is a route handler under `app/src/app/api/`, wrapped in `withErrorHandling` and validated with Zod. No Server Actions.
 - No `any`: use `unknown` and narrow.
+- New code, and the code a change touches, is in English: identifiers, test names and comments. Existing Italian comments and names stay until the code around them is rewritten.
 - Read `NEXT_PUBLIC_*` only through `getPublicEnv()`.
 - Interface text comes from next-intl, in all 24 catalogs. A new string is translated, not left as a copy of the English one.
 - A new page is declared in `pathnames` in `app/src/i18n/routing.ts`. No localized URL is written by hand.
