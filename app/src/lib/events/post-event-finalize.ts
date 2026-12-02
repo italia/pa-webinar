@@ -23,7 +23,7 @@ import { enqueueEmail } from '@/lib/email/outbox';
 import {
   postEventParticipantEmail,
   postEventModeratorEmail,
-} from '@/lib/email/templates';
+} from '@/lib/email/post-event-templates';
 import { ensureEventRecap, formatRecapSummary } from '@/lib/events/recap';
 import { rubricaOptOutUrl } from '@/lib/persons/opt-out-link';
 import { videoPerTutti } from '@/lib/recording/audience';

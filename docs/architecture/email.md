@@ -548,7 +548,7 @@ On a local stack, every message is captured by Mailpit instead of being delivere
 | Stopped invitations | `app/src/lib/persons/inviti-fermati.ts` |
 | Personal join link and invitation-only registration | `app/src/lib/events/registration-link.ts`, `app/src/lib/events/registration-access.ts` |
 | Date-change notice | `app/src/lib/email/notification.ts` |
-| Built-in texts and layouts | `app/src/lib/email/templates.ts` |
+| Built-in texts and layouts | `app/src/lib/email/templates.ts` (layout, confirmation, reminder), `post-event-templates.ts` and `staff-login-template.ts` beside it |
 | Template overrides | `app/src/lib/email/resolve-template.ts`, `app/src/app/api/admin/email-templates/` |
 | Email languages | `app/src/lib/email/lingua.ts` |
 | Calendar files, invitations and links | `app/src/lib/ical/` |

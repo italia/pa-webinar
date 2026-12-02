@@ -3,7 +3,7 @@
 
 import { describe, it, expect } from 'vitest';
 
-import { postEventParticipantEmail, postEventModeratorEmail } from './templates';
+import { postEventParticipantEmail, postEventModeratorEmail } from './post-event-templates';
 
 describe('postEventParticipantEmail', () => {
   const base = {
