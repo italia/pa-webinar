@@ -20,7 +20,7 @@ Every confirmed finding is settled: fixed, or accepted on purpose with the reaso
 - A regression in a path that worked before the change: a caller, a reader of a renamed field, or a role (guest, registrant, speaker, moderator, organizer, administrator) that no longer passes a guard or now passes one it should not. See [Regression discipline](docs/development/methodology.md#regression-discipline).
 - A shared contract or a default changed without its consumers: a response shape, an enum value, a token rule, an i18n key used elsewhere, a default in `values.yaml`, `schema.prisma` or the site settings.
 - Anything under [Security](#security) or [Personal data](#personal-data) below.
-- A migration that is not additive, or an edit to a migration that is already merged. Dropping what the previous release no longer reads is accepted when the change says which release stopped reading it ([Migrations](docs/architecture/data-model.md#migrations)).
+- A migration that is not additive, or an edit to a migration that is already merged. Dropping what no release that an installation may upgrade from, or roll back to, still reads is accepted when the change says which release stopped reading it ([Migrations](docs/architecture/data-model.md#migrations)).
 - A behavior change with no test that would fail without it, where a test is possible.
 - A coverage threshold lowered in `app/vitest.config.ts`, or a test deleted, skipped or weakened to make a change pass.
 
