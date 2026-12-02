@@ -45,9 +45,9 @@ describe('normalizeRoute', () => {
  */
 describe('redactPath', () => {
   it('toglie il token di accesso dal percorso', () => {
-    expect(redactPath('/api/events/un-evento/registrations/V1StGXR8_Z5jdHi6B-myT'))
+    expect(redactPath('/api/events/un-evento/registrations/sample-access-token'))
       .toBe('/api/events/un-evento/registrations/:token');
-    expect(redactPath('/api/events/un-evento/registrations/V1StGXR8_Z5jdHi6B-myT/'))
+    expect(redactPath('/api/events/un-evento/registrations/sample-access-token/'))
       .toBe('/api/events/un-evento/registrations/:token/');
   });
 
@@ -90,7 +90,7 @@ describe('withErrorHandling', () => {
 
   it('non scrive il token di accesso nel log né nelle metriche', async () => {
     const log = vi.spyOn(console, 'log').mockImplementation(() => undefined);
-    const token = 'V1StGXR8_Z5jdHi6B-myT';
+    const token = 'sample-access-token';
     const handler = withErrorHandling(async () => Response.json({ ok: true }));
     const req = new Request(`https://x.example/api/events/un-evento/registrations/${token}?x=1`);
     await handler(req as NextRequest, { params: Promise.resolve({}) });
