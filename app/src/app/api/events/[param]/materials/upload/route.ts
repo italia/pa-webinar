@@ -158,7 +158,7 @@ export const POST = withErrorHandling(async (request, context) => {
 
   const storage = requireFilesStorage();
 
-  // Prima di leggere il corpo in memoria (lib/uploads/multipart).
+  // Before the body is read into memory (lib/uploads/multipart).
   const declaredLen = declaredLengthWithin(request, MATERIAL_FILE_MAX_BYTES + FORM_OVERHEAD_BYTES);
 
   // Il tetto per evento, anche questo prima di leggere il corpo: il file pesa

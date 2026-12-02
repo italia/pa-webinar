@@ -5,20 +5,20 @@ import { prisma } from '@/lib/db';
 import { ValidationError } from '@/lib/errors';
 
 /**
- * Il modello dell'informativa scelto per un evento esiste. E' una chiave
- * esterna: un id inesistente farebbe fallire la scrittura con un codice che
- * `errorResponse` non mappa, cioe' con un 500 al posto di un errore sul campo.
- * La verifica costa una lettura solo quando un modello e' stato scelto davvero.
+ * The GDPR template chosen for an event exists. It is a foreign key: an
+ * unknown id would make the write fail with a code that `errorResponse` does
+ * not map, so with a 500 instead of a field error. The check costs one read,
+ * and only when a template was actually chosen.
  */
 export async function assertGdprTemplateExists(
   gdprTemplateId: string | null | undefined
 ): Promise<void> {
   if (!gdprTemplateId) return;
-  const modello = await prisma.gdprTemplate.findUnique({
+  const template = await prisma.gdprTemplate.findUnique({
     where: { id: gdprTemplateId },
     select: { id: true },
   });
-  if (!modello) {
+  if (!template) {
     throw new ValidationError('Validation failed', [
       { path: ['gdprTemplateId'], message: 'Unknown GDPR template' },
     ]);

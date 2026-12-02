@@ -72,10 +72,10 @@ describe('readFormFile', () => {
   it('returns the form and its file', async () => {
     const data = new FormData();
     data.set('file', new File(['abc'], 'a.txt', { type: 'text/plain' }));
-    data.set('title', 'Titolo');
+    data.set('title', 'Title');
     const { form, file } = await readFormFile(post(data));
     expect(file.name).toBe('a.txt');
-    expect(form.get('title')).toBe('Titolo');
+    expect(form.get('title')).toBe('Title');
   });
 
   it('refuses a body that is not a form', async () => {

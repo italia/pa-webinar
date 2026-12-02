@@ -13,5 +13,5 @@ import ConsentNotice, { type ConsentNoticeProps } from '@/components/live/consen
  * dove va il video.
  */
 export default function VoiceExcludedNotice(props: ConsentNoticeProps) {
-  return <ConsentNotice variante="voiceExcluded" {...props} />;
+  return <ConsentNotice variant="voiceExcluded" {...props} />;
 }

@@ -3,9 +3,9 @@
 
 // @vitest-environment node
 /**
- * Il primo passo dei diritti di accesso e di cancellazione: chi scrive un
- * indirizzo riceve li' un link firmato, e la risposta non dice mai se
- * quell'indirizzo e' conosciuto.
+ * The first step of the rights of access and of erasure: whoever types an
+ * address receives a signed link there, and the answer never says whether the
+ * address is known.
  */
 import type { NextRequest } from 'next/server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -23,31 +23,31 @@ import { verifyGdprToken, type GdprAction } from './request-token';
 
 let host = 0;
 let mailbox = 0;
-const nuovoIp = () => `10.9.${Math.floor((host += 1) / 250)}.${host % 250}`;
-const nuovaCasella = () => `persona${(mailbox += 1)}@example.com`;
+const newIp = () => `10.9.${Math.floor((host += 1) / 250)}.${host % 250}`;
+const newMailbox = () => `person${(mailbox += 1)}@example.com`;
 
-const CASI = [
+const CASES = [
   {
-    nome: 'export',
+    name: 'export',
     POST: exportData,
     action: 'export',
-    pagina: 'my-data',
+    page: 'my-data',
     kind: 'gdpr-export-request',
   },
   {
-    nome: 'erasure',
+    name: 'erasure',
     POST: erasure,
     action: 'erasure',
-    pagina: 'my-data/erasure',
+    page: 'my-data/erasure',
     kind: 'gdpr-erasure-request',
   },
 ] as const;
 
-describe.each(CASI)(
-  'POST /api/gdpr/$nome/request',
-  ({ nome, POST, action, pagina, kind }) => {
-    function chiedi(body: unknown, ip = nuovoIp()) {
-      const request = new Request(`http://localhost:3000/api/gdpr/${nome}/request`, {
+describe.each(CASES)(
+  'POST /api/gdpr/$name/request',
+  ({ name, POST, action, page, kind }) => {
+    function send(body: unknown, ip = newIp()) {
+      const request = new Request(`http://localhost:3000/api/gdpr/${name}/request`, {
         method: 'POST',
         headers: { 'content-type': 'application/json', 'x-forwarded-for': ip },
         body: JSON.stringify(body),
@@ -55,7 +55,7 @@ describe.each(CASI)(
       return POST(request as unknown as NextRequest, { params: Promise.resolve({}) });
     }
 
-    function ultimaEmail() {
+    function lastEmail() {
       const [email] = enqueueEmail.mock.calls.at(-1) as unknown as [
         { to: string; subject: string; html: string; text: string; metadata: unknown },
       ];
@@ -69,65 +69,65 @@ describe.each(CASI)(
     });
 
     it('sends a link that carries a token for this action and this mailbox', async () => {
-      const email = nuovaCasella();
-      const res = await chiedi({ email, locale: 'en' });
+      const email = newMailbox();
+      const res = await send({ email, locale: 'en' });
 
       expect(res.status).toBe(200);
       expect(await res.json()).toEqual({ ok: true });
       expect(enqueueEmail).toHaveBeenCalledTimes(1);
 
-      const sent = ultimaEmail();
+      const sent = lastEmail();
       expect(sent.to).toBe(email);
       expect(sent.metadata).toEqual({ kind });
 
       const link = sent.text.match(/https?:\/\/\S+/)?.[0] ?? '';
       const url = new URL(link);
-      expect(url.pathname.endsWith(`/${pagina}`)).toBe(true);
+      expect(url.pathname.endsWith(`/${page}`)).toBe(true);
       expect(sent.html).toContain(link.replace(/&/g, '&amp;'));
 
       const token = url.searchParams.get('t') ?? '';
       expect(verifyGdprToken(token, action as GdprAction)).toEqual({
         emailHash: hashEmail(email),
       });
-      const altra: GdprAction = action === 'export' ? 'erasure' : 'export';
-      expect(verifyGdprToken(token, altra)).toBeNull();
+      const other: GdprAction = action === 'export' ? 'erasure' : 'export';
+      expect(verifyGdprToken(token, other)).toBeNull();
     });
 
     it('writes the email in the language of the page, English when it has no email text', async () => {
-      await chiedi({ email: nuovaCasella(), locale: 'it' });
-      const italiano = ultimaEmail();
-      await chiedi({ email: nuovaCasella(), locale: 'en' });
-      const inglese = ultimaEmail();
-      await chiedi({ email: nuovaCasella(), locale: 'mt' });
-      const maltese = ultimaEmail();
+      await send({ email: newMailbox(), locale: 'it' });
+      const italian = lastEmail();
+      await send({ email: newMailbox(), locale: 'en' });
+      const english = lastEmail();
+      await send({ email: newMailbox(), locale: 'mt' });
+      const maltese = lastEmail();
 
-      expect(italiano.subject).not.toBe(inglese.subject);
-      expect(maltese.subject).toBe(inglese.subject);
-      // Il link resta nella lingua della pagina anche quando il testo ripiega.
+      expect(italian.subject).not.toBe(english.subject);
+      expect(maltese.subject).toBe(english.subject);
+      // The link stays in the page language also when the text falls back.
       expect(maltese.text).toContain('/mt/');
     });
 
     it('rejects a body without a valid address', async () => {
-      const res = await chiedi({ email: 'non-un-indirizzo' });
+      const res = await send({ email: 'not-an-address' });
       expect(res.status).toBe(422);
       expect(enqueueEmail).not.toHaveBeenCalled();
     });
 
     it('stops sending to the same mailbox after three requests, and still answers 200', async () => {
-      const email = nuovaCasella();
+      const email = newMailbox();
       for (let i = 0; i < 4; i += 1) {
-        const res = await chiedi({ email });
+        const res = await send({ email });
         expect(res.status).toBe(200);
       }
       expect(enqueueEmail).toHaveBeenCalledTimes(3);
     });
 
     it('answers 429 after five requests from the same address', async () => {
-      const ip = nuovoIp();
+      const ip = newIp();
       for (let i = 0; i < 5; i += 1) {
-        expect((await chiedi({ email: nuovaCasella() }, ip)).status).toBe(200);
+        expect((await send({ email: newMailbox() }, ip)).status).toBe(200);
       }
-      const res = await chiedi({ email: nuovaCasella() }, ip);
+      const res = await send({ email: newMailbox() }, ip);
       expect(res.status).toBe(429);
       expect(enqueueEmail).toHaveBeenCalledTimes(5);
     });
@@ -136,17 +136,17 @@ describe.each(CASI)(
 
 it('counts the two actions separately for the same mailbox', async () => {
   enqueueEmail.mockClear();
-  const email = nuovaCasella();
-  const chiedi = (POST: typeof erasure, nome: string) =>
+  const email = newMailbox();
+  const send = (POST: typeof erasure, name: string) =>
     POST(
-      new Request(`http://localhost:3000/api/gdpr/${nome}/request`, {
+      new Request(`http://localhost:3000/api/gdpr/${name}/request`, {
         method: 'POST',
-        headers: { 'content-type': 'application/json', 'x-forwarded-for': nuovoIp() },
+        headers: { 'content-type': 'application/json', 'x-forwarded-for': newIp() },
         body: JSON.stringify({ email }),
       }) as unknown as NextRequest,
       { params: Promise.resolve({}) }
     );
-  for (let i = 0; i < 3; i += 1) await chiedi(exportData, 'export');
-  await chiedi(erasure, 'erasure');
+  for (let i = 0; i < 3; i += 1) await send(exportData, 'export');
+  await send(erasure, 'erasure');
   expect(enqueueEmail).toHaveBeenCalledTimes(4);
 });

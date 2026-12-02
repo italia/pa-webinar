@@ -22,7 +22,7 @@ describe('signed payload', () => {
   });
 
   it('round-trips a payload, non-ASCII included', () => {
-    expect(openPayload(sealPayload('persona:è:1'))).toBe('persona:è:1');
+    expect(openPayload(sealPayload('person:è:1'))).toBe('person:è:1');
   });
 
   it('produces URL-safe output without padding', () => {
@@ -61,8 +61,8 @@ describe('signed payload', () => {
     expect(() => sealPayload('person-1:100')).toThrow();
   });
 
-  // Un link gia' spedito per email deve restare valido dopo un aggiornamento:
-  // questi valori fissano il formato sul filo dei tre token che usano la busta.
+  // A link already sent by email must stay valid after an upgrade: these
+  // values pin the wire format of the three tokens that use the envelope.
   describe('wire format', () => {
     const now = new Date('2026-01-01T00:00:00Z');
 

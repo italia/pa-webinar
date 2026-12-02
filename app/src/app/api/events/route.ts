@@ -74,7 +74,7 @@ export const POST = withErrorHandling(async (request) => {
 
   const data = parsed.data;
 
-  // Un modello dell'informativa che non esiste e' un errore sul campo.
+  // An unknown GDPR template is a field error.
   await assertGdprTemplateExists(data.gdprTemplateId);
 
   // Il modello da cui l'evento nasce, per il catalogo: come per l'informativa,

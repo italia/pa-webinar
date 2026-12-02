@@ -5,8 +5,8 @@ import type { ReactNode } from 'react';
 import { Card, CardBody } from 'design-react-kit';
 
 /**
- * Il riquadro con un numero in evidenza delle pagine di riepilogo
- * dell'amministrazione: etichetta, valore e, sotto, un'eventuale nota.
+ * The tile with one highlighted figure on the administration summary pages:
+ * a label, a value and, under it, an optional note.
  */
 export default function StatTile({
   label,
@@ -16,9 +16,9 @@ export default function StatTile({
 }: {
   label: ReactNode;
   value: ReactNode;
-  /** Colore del valore: un token `--app-*` o un colore del design system. */
+  /** Color of the value: an `--app-*` token or a design system color. */
   color?: string;
-  /** La nota sotto il valore. */
+  /** The note under the value. */
   children?: ReactNode;
 }) {
   return (

@@ -81,7 +81,7 @@ export const POST = withErrorHandling(async (request, context) => {
 
   const storage = requireFilesStorage();
 
-  // Prima di leggere il corpo in memoria (lib/uploads/multipart).
+  // Before the body is read into memory (lib/uploads/multipart).
   declaredLengthWithin(request, CHAT_ATTACHMENT_MAX_BYTES + 4096);
 
   const { file: fileField } = await readFormFile(request);

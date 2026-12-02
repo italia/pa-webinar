@@ -15,5 +15,5 @@ import ConsentNotice, { type ConsentNoticeProps } from '@/components/live/consen
  * video.
  */
 export default function ListenOnlyNotice(props: ConsentNoticeProps) {
-  return <ConsentNotice variante="listenOnly" {...props} />;
+  return <ConsentNotice variant="listenOnly" {...props} />;
 }

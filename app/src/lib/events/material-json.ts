@@ -66,9 +66,10 @@ export function roomMaterialJson(
 }
 
 /**
- * La forma di un materiale nelle risposte dell'amministrazione
- * (api/admin/events/[id]/materials). A differenza della sala porta `blobPath`
- * e il nome del file: servono a chi gestisce l'evento, mai al pubblico.
+ * The shape of a material in the administration responses
+ * (api/admin/events/[id]/materials). Unlike the room shape it carries
+ * `blobPath` and the file name: they are for whoever manages the event, never
+ * for the audience.
  */
 export function adminMaterialJson(
   m: Pick<

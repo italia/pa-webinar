@@ -2,17 +2,17 @@
 // SPDX-FileCopyrightText: 2026 Dipartimento per la Trasformazione Digitale
 
 /**
- * Il primo passo comune dei diritti di accesso e di cancellazione
- * (api/gdpr/export/request, api/gdpr/erasure/request): chi scrive un indirizzo
- * riceve li' un link firmato che vale un'ora (lib/gdpr/request-token), e solo
- * chi legge quella casella puo' proseguire.
+ * The first step shared by the rights of access and of erasure
+ * (api/gdpr/export/request, api/gdpr/erasure/request): whoever types an
+ * address receives a signed link there, valid for one hour
+ * (lib/gdpr/request-token), and only the reader of that mailbox can go on.
  *
- * Due limiti, entrambi per azione:
- *   1. per IP: ferma un singolo host che riempie il modulo. Risponde 429;
- *   2. per impronta dell'indirizzo: ferma chi inonda una casella. Scatta in
- *      silenzio, la risposta resta 200.
- * La risposta e' 200 anche quando l'indirizzo non e' conosciuto: non deve dire
- * chi e' iscritto.
+ * Two limits, both per action:
+ *   1. per IP address: stops one host from flooding the form. Answers 429;
+ *   2. per address hash: stops flooding one mailbox. It applies silently, and
+ *      the answer stays 200.
+ * The answer is 200 also when the address is unknown: it must not reveal who
+ * is registered.
  */
 import { z } from 'zod';
 
@@ -34,9 +34,9 @@ const requestSchema = z.object({
 
 export interface GdprLinkRequest {
   action: Extract<GdprAction, 'export' | 'erasure'>;
-  /** Percorso interno della pagina che riceve il token, senza lingua. */
+  /** Internal path of the page that receives the token, without the language. */
   page: string;
-  /** Oggetto e corpo per lingua email; l'inglese e' il ripiego. */
+  /** Subject and body per email language; English is the fallback. */
   subjects: Record<string, string>;
   bodies: Record<string, (link: string) => { html: string; text: string }>;
 }
@@ -59,10 +59,10 @@ export async function handleGdprLinkRequest(
     throw new ValidationError('Validation failed', parsed.error.issues);
   }
   const email = parsed.data.email.trim();
-  // La lingua della pagina da cui arriva la richiesta, se e' una lingua della
-  // piattaforma; i testi nella lingua email corrispondente (fallback inglese).
+  // The language of the page the request comes from, when the platform has
+  // it; the texts in the matching email language (English as fallback).
   const locale = linguaPagina(parsed.data.locale) ?? defaultLocale;
-  const testi = linguaEmail(locale);
+  const emailLocale = linguaEmail(locale);
 
   const emailHash = hashEmail(email);
   const emailRl = rateLimit(`gdpr-${action}-req-email:${emailHash}`, {
@@ -72,19 +72,18 @@ export async function handleGdprLinkRequest(
 
   if (emailRl.allowed) {
     const token = issueGdprToken(action, emailHash);
-    // Dalla mappa dei percorsi, come ogni altro link nelle email: la pagina
-    // esiste nella lingua di chi ha chiesto, con il suo indirizzo localizzato.
-    // L'indirizzo di base si legge a runtime: fissato al build, l'email
-    // porterebbe `http://localhost:3000` su ogni istanza installata
-    // dall'immagine pubblicata.
+    // Built from the path map, like every other link in an email: the page
+    // exists in the requester's language, at its localized address. The base
+    // address is read at runtime: fixed at build time, the email would carry
+    // `http://localhost:3000` on every installation of the published image.
     const link = localizedUrl(
       emailBaseUrl(),
       `${page}?t=${encodeURIComponent(token)}`,
       locale
     );
 
-    const body = bodies[testi] ?? bodies.en!;
-    const subject = subjects[testi] ?? subjects.en!;
+    const body = bodies[emailLocale] ?? bodies.en!;
+    const subject = subjects[emailLocale] ?? subjects.en!;
     const { html, text } = body(link);
 
     await enqueueEmail({

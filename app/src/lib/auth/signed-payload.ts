@@ -6,13 +6,13 @@ import { createHmac, timingSafeEqual } from 'crypto';
 import { requireAppSecret } from '@/lib/auth/app-secret';
 
 /**
- * Busta firmata dei token a uso singolo che viaggiano in un link o in un
- * campo di una richiesta: `<payload base64url>.<firma base64url>`, con la
- * firma HMAC-SHA256 calcolata con `APP_SECRET` sul payload gia' codificato.
+ * The signed envelope of the single-purpose tokens that travel in a link or
+ * in a request field: `<base64url payload>.<base64url signature>`, where the
+ * signature is HMAC-SHA256 under `APP_SECRET` over the encoded payload.
  *
- * Qui stanno solo la codifica e la firma. Il contenuto del payload, la
- * scadenza e il legame con chi presenta il token restano al modulo che lo
- * emette: e' li' che un token di un tipo viene distinto da quello di un altro.
+ * Only the encoding and the signature live here. What the payload holds, when
+ * it expires and who may present it stay with the module that issues the
+ * token: that is where one kind of token is told apart from another.
  */
 
 function b64urlEncode(buf: Buffer): string {
@@ -28,7 +28,7 @@ function b64urlDecode(s: string): Buffer {
   return Buffer.from(s.replace(/-/g, '+').replace(/_/g, '/') + pad, 'base64');
 }
 
-/** Codifica e firma `raw`. Lancia se `APP_SECRET` non e' utilizzabile. */
+/** Encodes and signs `raw`. Throws when `APP_SECRET` is not usable. */
 export function sealPayload(raw: string): string {
   const payload = b64urlEncode(Buffer.from(raw, 'utf8'));
   const sig = createHmac('sha256', requireAppSecret()).update(payload).digest();
@@ -36,8 +36,8 @@ export function sealPayload(raw: string): string {
 }
 
 /**
- * Restituisce il payload in chiaro se la firma e' valida, altrimenti `null`.
- * Non lancia mai: un segreto mancante vale come firma non valida.
+ * Returns the plain payload when the signature is valid, otherwise `null`.
+ * Never throws: a missing secret counts as an invalid signature.
  */
 export function openPayload(token: string): string | null {
   const dot = token.indexOf('.');

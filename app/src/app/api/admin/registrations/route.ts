@@ -126,8 +126,8 @@ export const GET = withErrorHandling(async (request) => {
       where,
       _count: { id: true },
     }),
-    // Su tutte le iscrizioni che passano i filtri, come `total`: contato sulla
-    // sola pagina cambierebbe a ogni pagina.
+    // Over every registration that matches the filters, like `total`: counted
+    // on the page alone, it would change from page to page.
     prisma.registration.count({ where: { AND: [where, { joinedAt: { not: null } }] } }),
   ]);
 

@@ -85,9 +85,9 @@ export const POST = withErrorHandling(async (request: NextRequest) => {
   const url = new URL(request.url);
   const type = assertAssetKind(url.searchParams.get('type'));
 
-  // Prima di leggere il corpo in memoria (lib/uploads/multipart). Il
-  // Content-Length comprende l'involucro multipart: un piccolo margine sul
-  // limite del tipo.
+  // Before the body is read into memory (lib/uploads/multipart).
+  // Content-Length includes the multipart framing, so allow a small margin
+  // over the byte cap of the type.
   declaredLengthWithin(request, MAX_SIZE[type] + 4096);
 
   const storage = getFilesStorage();

@@ -13,29 +13,32 @@ import { testoConsensoEvento, type PartecipantiNelVideo } from '@/lib/live/conse
 import { chiaveConsenso, type Destinazione } from '@/lib/recording/destination';
 
 /**
- * La fascia con cui chi e' in sala senza consenso alla registrazione puo'
- * acconsentire: il testo dell'ente, il testo della casella a cui il clic
- * acconsente, il pulsante. Le due varianti cambiano solo titolo, corpo ed
- * etichetta del pulsante, e la riga sui nomi che vale per il solo ascolto.
+ * The strip that lets someone who is in the room without consent to the
+ * recording give it: the organization's text, the text of the checkbox the
+ * click consents to, and the button. The two variants differ only in title,
+ * body and button label, and in the line about names, which applies to
+ * listen-only.
+ *
+ * The prop names are the ones the live room already passes to both notices.
  */
 export interface ConsentNoticeProps {
-  /** Il testo dell'ente sulla registrazione: il consenso qui vale per quello. */
+  /** The organization's text about the recording: the consent given here is for it. */
   testoConsenso?: string | null;
-  /** La destinazione in vigore: il testo a cui si acconsente. */
+  /** The destination in force: the text being consented to. */
   destinazione: Destinazione;
-  /** Come compaiono nel video i partecipanti (lib/recording/availability). */
+  /** How participants appear in the video (lib/recording/availability). */
   partecipanti: PartecipantiNelVideo;
   onAcconsenti: () => void;
   inCorso: boolean;
   errore: boolean;
-  /** Il consenso e' arrivato su un testo non piu' in vigore: va riletto. */
+  /** The consent arrived on a text no longer in force: it must be read again. */
   testoCambiato?: boolean;
-  /** Chiude la fascia: consensi e testi restano in «I tuoi consensi». */
+  /** Closes the strip: consents and texts stay under "Your consents". */
   onChiudi: () => void;
 }
 
 export default function ConsentNotice({
-  variante,
+  variant,
   testoConsenso,
   destinazione,
   partecipanti,
@@ -44,31 +47,31 @@ export default function ConsentNotice({
   errore,
   testoCambiato = false,
   onChiudi,
-}: ConsentNoticeProps & { variante: 'listenOnly' | 'voiceExcluded' }) {
+}: ConsentNoticeProps & { variant: 'listenOnly' | 'voiceExcluded' }) {
   const tl = useTranslations('live.listenOnly');
   const tv = useTranslations('live.voiceExcluded');
   const tc = useTranslations('live.consents');
   const tGdpr = useTranslations('gdpr.consent');
-  const idTesto = useId();
-  const testoEvento = testoConsensoEvento(testoConsenso, partecipanti);
-  const soloAscolto = variante === 'listenOnly';
-  const titolo = soloAscolto ? tl('title') : tv('title');
+  const textId = useId();
+  const eventText = testoConsensoEvento(testoConsenso, partecipanti);
+  const listenOnly = variant === 'listenOnly';
+  const title = listenOnly ? tl('title') : tv('title');
   return (
-    <div className="live-listen-only" role="region" aria-label={titolo}>
+    <div className="live-listen-only" role="region" aria-label={title}>
       <Icon
         icon="it-hearing"
         size="sm"
         className="flex-shrink-0 live-listen-only__icona"
       />
       <p className="mb-0 flex-grow-1">
-        <strong>{titolo}</strong> {soloAscolto ? tl('body') : tv('body')}
-        {testoEvento && <TestoEnteFascia testo={testoEvento} />}
-        <span id={idTesto} className="d-block small mt-1">
+        <strong>{title}</strong> {listenOnly ? tl('body') : tv('body')}
+        {eventText && <TestoEnteFascia testo={eventText} />}
+        <span id={textId} className="d-block small mt-1">
           {tGdpr(chiaveConsenso(destinazione, partecipanti))}
         </span>
-        {/* Il solo ascolto c'e' dove chi partecipa puo' comparire nel video: il
-            nome di chi segue puo' finirci anche cosi'. */}
-        {soloAscolto && partecipanti === 'visibili' && (
+        {/* Listen-only exists where participants may appear in the video: the
+            name of someone who only follows may end up there too. */}
+        {listenOnly && partecipanti === 'visibili' && (
           <span className="d-block small mt-1">{tGdpr('namesMayAppear')}</span>
         )}
       </p>
@@ -77,9 +80,9 @@ export default function ConsentNotice({
         className="btn btn-primary btn-sm flex-shrink-0"
         onClick={onAcconsenti}
         disabled={inCorso}
-        aria-describedby={idTesto}
+        aria-describedby={textId}
       >
-        {inCorso ? tl('joining') : soloAscolto ? tl('consent') : tv('consent')}
+        {inCorso ? tl('joining') : listenOnly ? tl('consent') : tv('consent')}
       </button>
       <ChiudiFascia onChiudi={onChiudi} />
       {errore && (

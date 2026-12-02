@@ -2,18 +2,18 @@
 // SPDX-FileCopyrightText: 2026 Dipartimento per la Trasformazione Digitale
 
 /**
- * I controlli comuni delle rotte che ricevono un file in un modulo
- * multipart: lo storage c'e', la dimensione dichiarata sta nel limite, il
- * campo `file` e' davvero un file. Tipo, firma e destinazione del file
- * restano alla rotta.
+ * The checks shared by the routes that receive a file in a multipart form:
+ * a storage is configured, the declared size is within the limit, and the
+ * `file` field really is a file. The file type, its signature and where it
+ * goes stay with the route.
  */
 import { AppError, ValidationError } from '@/lib/errors';
 import { getFilesStorage } from '@/lib/storage';
 
 /**
- * Lo storage dei file, o 503 `STORAGE_UNAVAILABLE`. Un'installazione senza
- * storage per i file e' una configurazione ammessa, non un guasto: il client
- * traduce il codice, e nel log va un `warn`.
+ * The files storage, or 503 `STORAGE_UNAVAILABLE`. An installation without a
+ * files storage is an allowed configuration, not a fault: the client
+ * translates the code, and the log line is a `warn`.
  */
 export function requireFilesStorage(): NonNullable<ReturnType<typeof getFilesStorage>> {
   const storage = getFilesStorage();
@@ -30,11 +30,11 @@ export function requireFilesStorage(): NonNullable<ReturnType<typeof getFilesSto
 }
 
 /**
- * La dimensione dichiarata dal client, controllata PRIMA di leggere il corpo
- * in memoria. Il Content-Length e' obbligatorio: un browser lo manda sempre
- * con un FormData, e senza basterebbe ometterlo per saltare il controllo e
- * mandare un corpo a pezzi senza fine. `Number(null)` e `Number('')` danno
- * 0: rifiutati anche quelli.
+ * The size the client declares, checked BEFORE the body is read into memory.
+ * Content-Length is required: a browser always sends it with a FormData, and
+ * without it, leaving the header out would skip the check and stream an
+ * endless chunked body. `Number(null)` and `Number('')` give 0, which is
+ * refused too.
  */
 export function declaredLengthWithin(request: Request, maxBytes: number): number {
   const declared = Number(request.headers.get('content-length'));
@@ -47,7 +47,7 @@ export function declaredLengthWithin(request: Request, maxBytes: number): number
   return declared;
 }
 
-/** Il modulo e il suo campo `file`, o l'errore che dice cosa manca. */
+/** The form and its `file` field, or the error that says what is missing. */
 export async function readFormFile(
   request: Request
 ): Promise<{ form: FormData; file: File }> {

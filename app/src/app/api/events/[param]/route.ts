@@ -370,7 +370,7 @@ export const PUT = withErrorHandling(async (request, context) => {
   }
   const tagIds = nuoveEtichette?.map((tag) => tag.id) ?? null;
 
-  // Un modello dell'informativa che non esiste e' un errore sul campo.
+  // An unknown GDPR template is a field error.
   await assertGdprTemplateExists(data.gdprTemplateId);
 
   // Il catalogo (lib/events/catalog) lo corregge lo staff dell'evento, come le
