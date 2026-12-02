@@ -263,7 +263,7 @@ To open a route or a page to organizers, see
 | Sign-in UI (**Send me the link**, **Sign in**) | `app/src/app/[locale]/admin/login/page.tsx`, `app/src/components/admin/staff-access.tsx` |
 | Link lifetime | `app/src/lib/auth/staff-link-config.ts` |
 | Account management | `app/src/app/api/admin/organizers/`, `app/src/components/admin/organizers-management.tsx` |
-| Sign-in email text | `staffLoginEmail` in `app/src/lib/email/templates.ts` |
+| Sign-in email text | `staffLoginEmail` in `app/src/lib/email/staff-login-template.ts` |
 | Organizer menu | `VOCI_ORGANIZZATORE` in `app/src/components/admin/admin-nav-model.ts` |
 | Guard test | `app/src/lib/auth/staff-access.test.ts` |
 

@@ -100,7 +100,7 @@ The only GitHub Actions artifact any workflow uploads is the Playwright report o
 
 | Job, as named in the checks list | What it runs | Waits for | Blocking |
 |---|---|---|---|
-| Lint & Typecheck | `npm run lint --workspace=app`, `npx tsc --noEmit --project app/tsconfig.json` and `npm run test:scripts` (the Git-hook rules, the license policy and the model registry) | | Yes |
+| Lint & Typecheck | `npm run lint --workspace=app`, `npx tsc --noEmit --project app/tsconfig.json`, `npm run test:scripts` (the Git-hook rules, the license policy and the model registry) and `npm run unused` (unused files, exports and dependencies) | | Yes |
 | Unit Tests | `npm run test:coverage --workspace=app`, which fails when coverage falls below the thresholds in `app/vitest.config.ts`, which work as a ratchet. Then `npm run test:db --workspace=app` against a PostgreSQL service container | | Yes |
 | Unit Tests (recorder, controller) | For `infra/recorder`, `infra/recorder-controller` and `infra/captions/gateway`, which sit outside the npm workspaces: `npm ci`, `npx tsc --noEmit -p tsconfig.json`, `npm test` | | Yes |
 | Typecheck (lobby) | `npx tsc --noEmit -p lobby/tsconfig.json` | | Yes |

@@ -27,7 +27,7 @@ import { prisma } from '@/lib/db';
 import { decryptPII } from '@/lib/crypto/pii';
 import { enqueueEmail } from '@/lib/email/outbox';
 import { lingueIscrizione } from '@/lib/email/lingua';
-import { recordingPublishedEmail } from '@/lib/email/templates';
+import { recordingPublishedEmail } from '@/lib/email/post-event-templates';
 import { isEventPageVisible } from '@/lib/events/visibility';
 import { rubricaOptOutUrl } from '@/lib/persons/opt-out-link';
 import { apertaAgliIscritti } from '@/lib/recording/audience';

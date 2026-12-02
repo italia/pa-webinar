@@ -147,6 +147,11 @@ export async function listGardenPeers(eventId: string): Promise<GardenPeer[] | n
 /**
  * Subscribe to `garden:<eventId>`. Callback receives every peer
  * update (their own pings + those from other users).
+ *
+ * Nothing calls it yet: it is the reader of the channel the pings already
+ * publish on (docs/architecture/waiting-room.md).
+ *
+ * @public
  */
 export async function subscribeGarden(
   eventId: string,

@@ -413,7 +413,7 @@ Administrators can override the text of two emails from **Email templates** (`/a
 - **Plain text only.** The heading, intro, info note and footer note are HTML-escaped when inserted. The button label is inserted as is, so it must stay plain text, and it should not contain `{{eventTitle}}` ([Known gaps](#known-gaps)).
 - **Defaults are visible.** The editor shows the built-in text of every field from `GET /api/admin/email-templates/defaults`, with placeholders in place of real values, except the reminder offset, which is shown for one hour.
 
-The date-change notice, the post-event emails, the recording notice, the staff sign-in email and the data-subject emails have fixed texts in code: `app/src/lib/email/notification.ts`, `app/src/lib/email/templates.ts` and the two `request` routes under `app/src/app/api/gdpr/`. The confirmation code email takes its texts from the message catalogues (`email.confirmationCode`, `app/src/lib/email/confirmation-code.ts`).
+The date-change notice, the post-event emails, the recording notice, the staff sign-in email and the data-subject emails have fixed texts in code: `app/src/lib/email/notification.ts`, `app/src/lib/email/post-event-templates.ts`, `app/src/lib/email/staff-login-template.ts` and the two `request` routes under `app/src/app/api/gdpr/`. The confirmation code email takes its texts from the message catalogues (`email.confirmationCode`, `app/src/lib/email/confirmation-code.ts`).
 
 ### What the emails look like
 
@@ -548,7 +548,7 @@ On a local stack, every message is captured by Mailpit instead of being delivere
 | Stopped invitations | `app/src/lib/persons/inviti-fermati.ts` |
 | Personal join link and invitation-only registration | `app/src/lib/events/registration-link.ts`, `app/src/lib/events/registration-access.ts` |
 | Date-change notice | `app/src/lib/email/notification.ts` |
-| Built-in texts and layouts | `app/src/lib/email/templates.ts` |
+| Built-in texts and layouts | `app/src/lib/email/templates.ts` (layout, confirmation, reminder), `post-event-templates.ts` and `staff-login-template.ts` beside it |
 | Template overrides | `app/src/lib/email/resolve-template.ts`, `app/src/app/api/admin/email-templates/` |
 | Email languages | `app/src/lib/email/lingua.ts` |
 | Calendar files, invitations and links | `app/src/lib/ical/` |

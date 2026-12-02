@@ -593,6 +593,12 @@
     "licenses": "MIT",
     "repository": "https://github.com/Brooooooklyn/canvas"
   },
+  "@napi-rs/wasm-runtime@1.2.4": {
+    "licenses": "MIT",
+    "repository": "https://github.com/napi-rs/napi-rs",
+    "publisher": "LongYinan",
+    "url": "https://github.com/Brooooooklyn"
+  },
   "@next/env@15.5.29": {
     "licenses": "MIT",
     "repository": "https://github.com/vercel/next.js",
@@ -629,6 +635,11 @@
     "licenses": "Apache-2.0",
     "repository": "https://github.com/open-telemetry/opentelemetry-js",
     "publisher": "OpenTelemetry Authors"
+  },
+  "@oxc-project/types@0.160.0": {
+    "licenses": "MIT",
+    "repository": "https://github.com/oxc-project/oxc",
+    "publisher": "Boshen and oxc contributors"
   },
   "@parcel/watcher@2.6.0": {
     "licenses": "MIT",
@@ -826,6 +837,11 @@
     "publisher": "Kent C. Dodds",
     "email": "me@kentcdodds.com",
     "url": "https://kentcdodds.com"
+  },
+  "@tybys/wasm-util@0.10.4": {
+    "licenses": "MIT",
+    "repository": "https://github.com/toyobayashi/wasm-util",
+    "publisher": "toyobayashi"
   },
   "@types/aria-query@5.0.4": {
     "licenses": "MIT",
@@ -1854,6 +1870,12 @@
     "publisher": "Matteo Collina",
     "email": "hello@matteocollina.com"
   },
+  "fd-package-json@2.0.0": {
+    "licenses": "MIT",
+    "repository": "https://github.com/es-tooling/fd-package-json",
+    "publisher": "James Garbutt",
+    "url": "https://github.com/43081j"
+  },
   "fdir@6.5.0": {
     "licenses": "MIT",
     "repository": "https://github.com/thecodrr/fdir",
@@ -1900,6 +1922,12 @@
     "repository": "https://github.com/Raynos/for-each",
     "publisher": "Raynos",
     "email": "raynos2@gmail.com"
+  },
+  "formatly@0.12.3": {
+    "licenses": "MIT",
+    "repository": "https://github.com/JoshuaKGoldberg/formatly",
+    "publisher": "Josh Goldberg ✨",
+    "email": "npm@joshuakgoldberg.com"
   },
   "function-bind@1.1.2": {
     "licenses": "MIT",
@@ -1991,6 +2019,12 @@
     "repository": "https://github.com/ljharb/System.global",
     "publisher": "Jordan Harband",
     "email": "ljharb@gmail.com"
+  },
+  "globster@1.0.0": {
+    "licenses": "ISC",
+    "repository": "https://github.com/webpro-nl/knip",
+    "publisher": "Lars Kappert",
+    "email": "lars@webpro.nl"
   },
   "gopd@1.2.0": {
     "licenses": "MIT",
@@ -2435,6 +2469,12 @@
     "email": "me@jaredwray.com",
     "url": "http://jaredwray.com"
   },
+  "knip@6.50.0": {
+    "licenses": "ISC",
+    "repository": "https://github.com/webpro-nl/knip",
+    "publisher": "Lars Kappert",
+    "email": "lars@webpro.nl"
+  },
   "language-subtag-registry@0.3.23": {
     "licenses": "CC0-1.0",
     "repository": "https://github.com/mattcg/language-subtag-registry"
@@ -2735,6 +2775,15 @@
     "publisher": "Jordan Harband",
     "email": "ljharb@gmail.com"
   },
+  "oxc-parser@0.160.0": {
+    "licenses": "MIT",
+    "repository": "https://github.com/oxc-project/oxc",
+    "publisher": "Boshen and oxc contributors"
+  },
+  "oxc-resolver@11.24.2": {
+    "licenses": "MIT",
+    "repository": "https://github.com/oxc-project/oxc-resolver"
+  },
   "p-limit@3.1.0": {
     "licenses": "MIT",
     "repository": "https://github.com/sindresorhus/p-limit",
@@ -2749,12 +2798,24 @@
     "email": "sindresorhus@gmail.com",
     "url": "https://sindresorhus.com"
   },
+  "package-manager-detector@1.10.0": {
+    "licenses": "MIT",
+    "repository": "https://github.com/made-in-common/package-manager-detector",
+    "publisher": "Anthony Fu",
+    "email": "anthonyfu117@hotmail.com"
+  },
   "parent-module@1.0.1": {
     "licenses": "MIT",
     "repository": "https://github.com/sindresorhus/parent-module",
     "publisher": "Sindre Sorhus",
     "email": "sindresorhus@gmail.com",
     "url": "sindresorhus.com"
+  },
+  "parse-standard-args@0.3.0": {
+    "licenses": "MIT",
+    "repository": "https://github.com/JoshuaKGoldberg/parse-standard-args",
+    "publisher": "Josh Goldberg",
+    "email": "git@joshuakgoldberg.com"
   },
   "parse5@8.1.0": {
     "licenses": "MIT",
@@ -3222,6 +3283,12 @@
     "publisher": "Jordan Harband",
     "email": "ljharb@gmail.com"
   },
+  "smol-toml@1.9.1": {
+    "licenses": "BSD-3-Clause",
+    "repository": "https://github.com/squirrelchat/smol-toml",
+    "publisher": "Cynthia Rey",
+    "email": "cynthia@cynthia.dev"
+  },
   "source-map-js@1.2.2": {
     "licenses": "BSD-3-Clause",
     "repository": "https://github.com/7rulnik/source-map-js",
@@ -3301,6 +3368,13 @@
     "url": "sindresorhus.com"
   },
   "strip-json-comments@3.1.1": {
+    "licenses": "MIT",
+    "repository": "https://github.com/sindresorhus/strip-json-comments",
+    "publisher": "Sindre Sorhus",
+    "email": "sindresorhus@gmail.com",
+    "url": "https://sindresorhus.com"
+  },
+  "strip-json-comments@5.0.3": {
     "licenses": "MIT",
     "repository": "https://github.com/sindresorhus/strip-json-comments",
     "publisher": "Sindre Sorhus",
@@ -3445,6 +3519,12 @@
     "repository": "https://github.com/microsoft/TypeScript",
     "publisher": "Microsoft Corp."
   },
+  "unbash@6.0.5": {
+    "licenses": "ISC",
+    "repository": "https://github.com/webpro-nl/unbash",
+    "publisher": "Lars Kappert",
+    "email": "lars@webpro.nl"
+  },
   "unbox-primitive@1.1.0": {
     "licenses": "MIT",
     "repository": "https://github.com/ljharb/unbox-primitive",
@@ -3546,6 +3626,13 @@
   "w3c-xmlserializer@6.0.0": {
     "licenses": "MIT",
     "repository": "https://github.com/jsdom/w3c-xmlserializer"
+  },
+  "walk-up-path@4.0.0": {
+    "licenses": "ISC",
+    "repository": "https://github.com/isaacs/walk-up-path",
+    "publisher": "Isaac Z. Schlueter",
+    "email": "i@izs.me",
+    "url": "https://izs.me"
   },
   "warning@4.0.3": {
     "licenses": "MIT",

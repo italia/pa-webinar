@@ -30,7 +30,7 @@ import { decryptPII, hashEmail } from '@/lib/crypto/pii';
 import { prisma } from '@/lib/db';
 import { lingueIscrizione, linguaPagina } from '@/lib/email/lingua';
 import { enqueueEmail } from '@/lib/email/outbox';
-import { recordingPublishedEmail } from '@/lib/email/templates';
+import { recordingPublishedEmail } from '@/lib/email/post-event-templates';
 import { getPublicEnv } from '@/lib/env';
 import { NotFoundError, RateLimitError } from '@/lib/errors';
 import { getClientIp, rateLimit } from '@/lib/rate-limit';

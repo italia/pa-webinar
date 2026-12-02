@@ -7,7 +7,7 @@ import { prisma } from '@/lib/db';
 import { tryDecryptPII } from '@/lib/crypto/pii';
 import { linguaEmail } from '@/lib/email/lingua';
 import { enqueueEmail } from '@/lib/email/outbox';
-import { staffLoginEmail } from '@/lib/email/templates';
+import { staffLoginEmail } from '@/lib/email/staff-login-template';
 import { getPublicEnv } from '@/lib/env';
 import { getSettings } from '@/lib/settings';
 import { localizedUrl } from '@/lib/utils/localized-url';

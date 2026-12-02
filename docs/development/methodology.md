@@ -201,7 +201,7 @@ The repository ships three Git hooks in [`scripts/git-hooks/`](../../scripts/git
 |---|---|---|
 | `pre-commit` | `git commit` | On the staged files: secrets in the added lines (common key and token formats), merge-conflict markers, files over 5 MB, the SPDX header of new source files. Then, for what is staged: ESLint on the staged code of `app/`, the app type check, the unit tests related to the staged files (`vitest related`), the 24-language parity test when a catalog changed, a staged migration when `schema.prisma` changed, the lobby and service type checks, the license check on every change that is not documentation only (it also searches the repository for models outside the registry), the license report when the root lockfile changed, the chart validation when `infra/helm/` changed, and Prettier on new code files only. |
 | `commit-msg` | after you write the message | The [commit format](#commits): `type(scope): subject`, 72 characters at most, no emoji, no trailing period, a blank line before the body, no attribution trailers. Merge, revert and fixup messages pass as Git writes them. |
-| `pre-push` | `git push` | The [CI-parity](#ci-parity-before-every-push) commands. Always: lint, type check, the script tests and the coverage run. For the areas the pushed commits touch: tests of the services, the lobby type check, the chart validation, the worker tests, the license check and the migration check. Then the Trivy filesystem scan on a clean checkout of each pushed commit. |
+| `pre-push` | `git push` | The [CI-parity](#ci-parity-before-every-push) commands. Always: lint, type check, the script tests, the unused-code check and the coverage run. For the areas the pushed commits touch: tests of the services, the lobby type check, the chart validation, the worker tests, the license check and the migration check. Then the Trivy filesystem scan on a clean checkout of each pushed commit. |
 
 A check whose tool is missing (Helm, Trivy, pytest, a throwaway database for the migration check in `SHADOW_DATABASE_URL`) is skipped with a notice, and CI still runs it. The Docker build and the E2E suite are not run by the hooks; `pre-push` reminds you when your change calls for them. Every hook ends with a summary of what ran, what was skipped and what failed.
 
@@ -221,7 +221,7 @@ Run every command from the repository root unless the table says otherwise.
 
 | Job in `ci.yml` | Local equivalent | You may skip it when |
 |---|---|---|
-| Lint & Typecheck | `npm run lint --workspace=app`, `npx tsc --noEmit --project app/tsconfig.json` and `npm run test:scripts` | Never |
+| Lint & Typecheck | `npm run lint --workspace=app`, `npx tsc --noEmit --project app/tsconfig.json`, `npm run test:scripts` and `npm run unused` | Never |
 | Unit Tests | `npm run test:coverage --workspace=app`. **Not** `npm run test`: only the coverage run enforces the thresholds. Then `npm run test:db --workspace=app` against a disposable PostgreSQL ([Database tests](testing.md#database-tests)). | Never for the coverage run. The database tests when nothing changed under `app/` |
 | Unit Tests (recorder, controller) | In `infra/recorder/`, `infra/recorder-controller/` and `infra/captions/gateway/`: `npm ci`, then `npx tsc --noEmit -p tsconfig.json && npm test` | Nothing changed in those folders |
 | Typecheck (lobby) | `npm run lobby:typecheck`, which runs the same `tsc --noEmit` as `npx tsc --noEmit -p lobby/tsconfig.json` | Nothing changed in `lobby/` |
