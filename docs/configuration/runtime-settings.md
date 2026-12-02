@@ -500,7 +500,7 @@ row are:
 | Write validation | `app/src/lib/validation/site-settings.ts` |
 | Read and write API | `app/src/app/api/admin/settings/route.ts` |
 | Public projection | `app/src/lib/settings/public-projection.ts` |
-| Panel | `app/src/app/[locale]/admin/settings/page.tsx`, `app/src/components/admin/site-settings-form.tsx` |
+| Panel | `app/src/app/[locale]/admin/settings/page.tsx`, `app/src/components/admin/site-settings-form.tsx`, with one file per tab in `app/src/components/admin/site-settings/` |
 | Languages page and API | `app/src/app/[locale]/admin/settings/languages/page.tsx`, `app/src/app/api/admin/languages/route.ts` |
 | Bridge sizing | `app/src/lib/jvb-sizing.ts`, `app/src/app/api/internal/jvb-desired-replicas/route.ts` |
 | Lifecycle rules | `app/src/lib/events/lifecycle.ts` |

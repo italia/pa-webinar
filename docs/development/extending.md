@@ -388,7 +388,7 @@ flowchart TD
 - [ ] Add the column with a `@default` and a `@map`, and generate the migration.
 - [ ] Add the field to `updateSettingsSchema` in `app/src/lib/validation/site-settings.ts`. The schema is strict, and the settings page sends the whole row on every save. A column missing from the schema therefore makes every save fail, and no test catches it.
 - [ ] Classify the column in `app/src/lib/settings/public-projection.ts`. Anonymous callers receive every column not withheld there, so a value that must stay private goes in the withheld list. `public-projection.test.ts` fails until the column is classified. Secrets never go in `SiteSetting`: they are environment variables.
-- [ ] Add the form field in `app/src/components/admin/site-settings-form.tsx`, with its label and help text in all 24 catalogs.
+- [ ] Add the form field to the tab it belongs to, in `app/src/components/admin/site-settings/`, with its label and help text in all 24 catalogs.
 - [ ] Read the value through `getSettings()`. A change reaches other replicas within the cache lifetime. The save route already clears the cache on its own replica and writes the audit entry. A fallback in the reader is a second default: keep it in line with the schema's `@default`.
 - [ ] A schema default applies only when the settings row is first created, and a column added later starts at its default. To give existing installations a different value, set it in the migration, idempotently.
 

@@ -258,7 +258,7 @@ Three site settings are written into pages as raw HTML, **without sanitization**
 - `privacyPolicy`, the privacy notice;
 - `accessibility`, the accessibility statement.
 
-The last two are rendered through `app/src/components/layout/legal-document-page.tsx`. The site settings form also renders the privacy notice being edited as a raw preview, in the administrator's own browser (`app/src/components/admin/site-settings-form.tsx`). Only administrators can change site settings (`/api/admin/settings` requires an administrator session). The CSP is the backstop: in browsers that support `'strict-dynamic'`, a `<script>` element or inline event handler in that HTML carries no nonce and does not run. Markup and inline styles do render. Treat these fields as code: whoever holds an administrator session decides what every visitor's home page contains.
+The last two are rendered through `app/src/components/layout/legal-document-page.tsx`. The site settings form also renders the privacy notice being edited as a raw preview, in the administrator's own browser (`app/src/components/admin/site-settings/pages-tab.tsx`). Only administrators can change site settings (`/api/admin/settings` requires an administrator session). The CSP is the backstop: in browsers that support `'strict-dynamic'`, a `<script>` element or inline event handler in that HTML carries no nonce and does not run. Markup and inline styles do render. Treat these fields as code: whoever holds an administrator session decides what every visitor's home page contains.
 
 Two other values reach the page as markup, and both are constrained:
 
