@@ -16,7 +16,6 @@ import { codificaLook, type AvatarLook } from '../avatar/look';
  * condividono le stesse.
  */
 
-export const AVATAR_W = AV_W;
 export const AVATAR_H = AV_H;
 /** La risoluzione della texture rispetto al mondo (lo sprite la riduce). */
 export const AVATAR_RISOLUZIONE = 2;
