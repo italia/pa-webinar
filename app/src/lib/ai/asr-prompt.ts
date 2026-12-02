@@ -16,7 +16,7 @@ import { asrPromptTerms, type GlossaryEntry } from '@/lib/ai/glossary';
 import { nomiOrganizzatori } from '@/lib/events/organizer-names';
 
 /** Lo spazio dei termini del glossario nel suggerimento: circa 60 token. */
-export const GLOSSARY_PROMPT_CHARS = 240;
+const GLOSSARY_PROMPT_CHARS = 240;
 
 /**
  * Costruisce l'initial_prompt per WhisperX dai metadata dell'evento.

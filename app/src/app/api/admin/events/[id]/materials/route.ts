@@ -23,45 +23,10 @@ import { materialAddedBy } from '@/lib/events/material-author';
 import { materialBlobClaimProblem, materialBlobPathProblem } from '@/lib/events/material-files';
 import { pokeLivePanel } from '@/lib/live-state/publish';
 import { createMaterialAdminSchema } from '@/lib/validation/materials';
+import { isUuid } from '@/lib/events/event-param';
+import { adminMaterialJson } from '@/lib/events/material-json';
 
 export const dynamic = 'force-dynamic';
-
-const UUID_RE =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
-interface MaterialRow {
-  id: string;
-  eventId: string;
-  type: string;
-  title: string;
-  url: string;
-  description: string | null;
-  addedBy: string;
-  fileName: string | null;
-  fileSize: bigint | null;
-  mimeType: string | null;
-  blobPath: string | null;
-  visibility: string;
-  createdAt: Date;
-}
-
-function serializeMaterial(m: MaterialRow) {
-  return {
-    id: m.id,
-    eventId: m.eventId,
-    type: m.type,
-    title: m.title,
-    url: m.url,
-    description: m.description,
-    addedBy: m.addedBy,
-    fileName: m.fileName,
-    fileSize: m.fileSize !== null ? Number(m.fileSize) : null,
-    mimeType: m.mimeType,
-    blobPath: m.blobPath,
-    visibility: m.visibility,
-    createdAt: m.createdAt.toISOString(),
-  };
-}
 
 // ── GET /api/admin/events/[id]/materials ───────────────────
 
@@ -69,7 +34,7 @@ export const GET = withErrorHandling(async (_request, context) => {
   const { id } = await context.params;
   // Di chi gestisce l'evento: l'admin, chi l'ha creato o un altro organizzatore (eventScope, ADR-014).
   await requireEventManager(await cookies(), id);
-  if (!UUID_RE.test(id)) {
+  if (!isUuid(id)) {
     throw new AppError('Event ID must be a UUID', 400, 'BAD_REQUEST');
   }
 
@@ -85,7 +50,7 @@ export const GET = withErrorHandling(async (_request, context) => {
   });
 
   return Response.json(
-    { materials: materials.map(serializeMaterial) },
+    { materials: materials.map(adminMaterialJson) },
     { headers: { 'Cache-Control': 'no-store' } },
   );
 });
@@ -96,7 +61,7 @@ export const POST = withErrorHandling(async (request, context) => {
   const { id } = await context.params;
   // Di chi gestisce l'evento: l'admin, chi l'ha creato o un altro organizzatore (eventScope, ADR-014).
   await requireEventManager(await cookies(), id);
-  if (!UUID_RE.test(id)) {
+  if (!isUuid(id)) {
     throw new AppError('Event ID must be a UUID', 400, 'BAD_REQUEST');
   }
 
@@ -158,5 +123,5 @@ export const POST = withErrorHandling(async (request, context) => {
   // Se la sala è aperta, il pannello «Materiali» rilegge subito.
   pokeLivePanel(id, 'materials');
 
-  return Response.json(serializeMaterial(material), { status: 201 });
+  return Response.json(adminMaterialJson(material), { status: 201 });
 });

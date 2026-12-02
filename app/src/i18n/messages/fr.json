@@ -2618,21 +2618,6 @@
       "creating": "Création...",
       "hint": "Tout le monde peut activer le microphone, la webcam et partager l'écran. Vous seul pouvez enregistrer et terminer l'appel."
     },
-    "files": {
-      "title": "Fichiers et documents",
-      "upload": "Charger un fichier",
-      "selectFile": "Sélectionner un fichier",
-      "fileTitle": "Titre",
-      "visibility": "Visibilité",
-      "visibilityAlways": "Dans la salle et après l'événement",
-      "visibilityBefore": "Avant l'événement uniquement",
-      "visibilityDuring": "Pendant l'événement uniquement",
-      "visibilityAfter": "Après l'événement uniquement",
-      "uploading": "Chargement...",
-      "uploadBtn": "Charger",
-      "deleteConfirm": "Êtes-vous sûr de vouloir supprimer ce fichier ?",
-      "noFiles": "Aucun fichier chargé. Utilisez le bouton « Charger un fichier » pour ajouter des documents."
-    },
     "materials": {
       "title": "Ressources de l'événement",
       "subtitle": "Pièces jointes, liens et ressources partagées avant, pendant et après l'événement.",
@@ -6187,18 +6172,6 @@
         "wordcloud": "En un mot"
       }
     }
-  },
-  "provisioning": {
-    "loading": "Chargement",
-    "titleFromIdle": "Réactivation de la salle",
-    "titleColdStart": "Salle en préparation",
-    "descriptionFromIdle": "La salle avait été mise en pause pour cause d'inactivité afin de limiter la consommation énergétique. Nous la redémarrons : cela prend environ 2-3 minutes.",
-    "descriptionColdStart": "Nous préparons la salle virtuelle pour cet événement. L'opération prend environ 2-3 minutes : vous serez redirigé automatiquement dès que tout sera prêt.",
-    "progressLabel": "{seconds} s",
-    "retry": "Recharger",
-    "tempError": "Nous réessayons de contacter le serveur, aucune action requise.",
-    "ended": "L'événement est terminé.",
-    "scaleToZeroNote": "Pour réduire l'impact environnemental, les nœuds vidéo sont éteints quand personne n'est en appel. Le redémarrage est automatique au premier accès."
   },
   "rubrica": {
     "optOut": {

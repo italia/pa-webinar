@@ -18,7 +18,7 @@ import { issueScopedLinkToken, verifyScopedLinkToken } from '@/lib/auth/scoped-l
 const SCOPO = 'visione|';
 
 /** Abbastanza per tornare a guardare; la finestra vera la decide l'evento. */
-export const VIEWING_COOKIE_MAX_AGE_SECONDS = 180 * 24 * 60 * 60;
+const VIEWING_COOKIE_MAX_AGE_SECONDS = 180 * 24 * 60 * 60;
 
 export function viewingCookieName(eventId: string): string {
   return `recording_access_${eventId}`;

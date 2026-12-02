@@ -19,9 +19,7 @@ import { getClientIp } from '@/lib/rate-limit';
 import { nicknameDellOspite } from '@/lib/live/nickname';
 import { pseudonimo } from '@/lib/live/pseudonym';
 import { getSettings } from '@/lib/settings';
-
-const UUID_RE =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+import { isUuid } from '@/lib/events/event-param';
 
 export interface ChatAuthResult {
   eventId: string;
@@ -48,7 +46,7 @@ export async function authenticateChatSender(
   displayNameOverride: string | undefined,
   req: Request,
 ): Promise<ChatAuthResult> {
-  const where = UUID_RE.test(eventIdOrSlug)
+  const where = isUuid(eventIdOrSlug)
     ? { id: eventIdOrSlug }
     : { slug: eventIdOrSlug };
   const event = await prisma.event.findUnique({

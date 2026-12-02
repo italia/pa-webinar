@@ -438,7 +438,7 @@ export const POST = withErrorHandling(async (request, context) => {
 
   // JWT is minted only when the bridge is ready (LIVE) or, for moderators and
   // speakers, in the pre-start window (PUBLISHED). For PROVISIONING/IDLE the
-  // frontend must first transition through the ProvisioningScreen; handing
+  // frontend keeps the user in the waiting room until the bridge is up; handing
   // out a JWT now would drop the user on a cold JVB.
   if (!['PUBLISHED', 'LIVE'].includes(event.status)) {
     throw new ConflictError('Event is not active', { currentStatus: event.status });

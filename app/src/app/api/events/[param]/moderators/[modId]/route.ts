@@ -41,22 +41,20 @@ import {
   extractModeratorToken,
   invalidateModeratorCache,
 } from '@/lib/auth/moderator';
+import { isUuid } from '@/lib/events/event-param';
 
 export const dynamic = 'force-dynamic';
-
-const UUID_RE =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** L'evento e la concessione, se chi chiama ha il link principale. */
 async function caricaConcessione(request: Request, param: string, modId: string) {
   const token = extractModeratorToken(request);
   if (!token) throw new UnauthorizedError('Moderator token required');
 
-  if (!UUID_RE.test(modId)) {
+  if (!isUuid(modId)) {
     throw new AppError('modId must be a UUID', 400, 'BAD_REQUEST');
   }
 
-  const where = UUID_RE.test(param)
+  const where = isUuid(param)
     ? { id: param }
     : { slug: param };
   const event = await prisma.event.findUnique({ where });

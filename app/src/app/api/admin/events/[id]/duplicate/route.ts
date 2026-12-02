@@ -62,11 +62,9 @@ import { destinazioneDiPartenza } from '@/lib/recording/destination';
 import { nextOccurrenceAfter } from '@/lib/utils/recurrence';
 import { generateUniqueSlug } from '@/lib/utils/slug';
 import type { LocalizedField } from '@/lib/utils/locale';
+import { isUuid } from '@/lib/events/event-param';
 
 export const dynamic = 'force-dynamic';
-
-const UUID_RE =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /**
  * Append "(copia)" / "(copy)" to each locale's title so the duplicate
@@ -244,7 +242,7 @@ export const POST = withErrorHandling(async (request, context) => {
   // Chi gestisce l'evento: l'admin, chi l'ha creato o un altro organizzatore
   // con account (eventScope, ADR-014).
   const session = await requireEventManager(await cookies(), id);
-  if (typeof id !== 'string' || !UUID_RE.test(id)) {
+  if (typeof id !== 'string' || !isUuid(id)) {
     throw new AppError('id must be a UUID', 400, 'BAD_REQUEST');
   }
 

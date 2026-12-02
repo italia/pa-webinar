@@ -23,17 +23,16 @@ import { consensoTrascrizione, postoDellEndpoint, voceEsclusa } from '@/lib/capt
 import { prisma } from '@/lib/db';
 import { AppError } from '@/lib/errors';
 import { getSettings } from '@/lib/settings';
+import { isUuid } from '@/lib/events/event-param';
 
 export const dynamic = 'force-dynamic';
-
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export const GET = withErrorHandling(async (request) => {
   assertCronApiKey(request);
   const url = new URL(request.url);
   const eventId = url.searchParams.get('eventId') ?? '';
   const endpoint = url.searchParams.get('endpoint')?.trim() ?? '';
-  if (!UUID_RE.test(eventId) || !endpoint || endpoint.length > 64) {
+  if (!isUuid(eventId) || !endpoint || endpoint.length > 64) {
     throw new AppError('eventId and endpoint are required', 400, 'BAD_REQUEST');
   }
   const seatId = await postoDellEndpoint(eventId, endpoint);

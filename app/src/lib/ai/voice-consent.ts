@@ -157,7 +157,7 @@ export async function regimeConsensoVoce(
 }
 
 /** La registrazione ha le tracce per persona (o le aspetta: il segnaposto). */
-export async function registrazioneMultitraccia(
+async function registrazioneMultitraccia(
   db: Db,
   rec: { id: string; blobKey: string }
 ): Promise<boolean> {
@@ -210,7 +210,7 @@ export function erroreConfermaVoci(): AppError {
  * conferma sulle voci, se c'e', deve essere un booleano: non si deduce da una
  * stringa.
  */
-export const corpoAvvioPipeline = z.object({
+const corpoAvvioPipeline = z.object({
   // Come prima: solo `true` accende la sintesi o le traduzioni.
   summary: z.unknown().optional().transform((v) => v === true),
   translation: z.unknown().optional().transform((v) => v === true),

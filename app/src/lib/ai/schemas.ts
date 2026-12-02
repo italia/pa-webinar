@@ -46,11 +46,11 @@ export const languageCodeSchema = z
   .max(8)
   .regex(/^[a-z]{2,3}(-[a-z]{2,4})?$/i, 'invalid language code');
 
-export const uuidSchema = z.guid();
+const uuidSchema = z.guid();
 
 // ── PostprodJob payloads (one per kind) ──────────────────────────
 
-export const transcribePayloadSchema = z.object({
+const transcribePayloadSchema = z.object({
   runId: uuidSchema,
   sourceLanguage: languageCodeSchema.optional(),
   /**
@@ -63,7 +63,7 @@ export const transcribePayloadSchema = z.object({
   initialPrompt: z.string().max(2_000).optional(),
 });
 
-export const summarizePayloadSchema = z.object({
+const summarizePayloadSchema = z.object({
   runId: uuidSchema,
   sourceLanguage: languageCodeSchema,
   // Optional: il transcript non esiste ancora quando enqueuePostprodForRecording
@@ -76,7 +76,7 @@ export const summarizePayloadSchema = z.object({
   model: z.string().min(1).max(120).optional(),
 });
 
-export const translatePayloadSchema = z.object({
+const translatePayloadSchema = z.object({
   runId: uuidSchema,
   sourceLanguage: languageCodeSchema,
   targetLanguage: languageCodeSchema,
@@ -88,7 +88,7 @@ export const translatePayloadSchema = z.object({
   model: z.string().min(1).max(120).optional(),
 });
 
-export const subtitlePayloadSchema = z.object({
+const subtitlePayloadSchema = z.object({
   runId: uuidSchema,
   language: languageCodeSchema,
   transcriptArtifactId: uuidSchema,
@@ -107,7 +107,7 @@ export const subtitlePayloadSchema = z.object({
  *   - `engine`: opzionale, override del default site `aiTtsEngine`.
  *     Le scelte sono limitate dal worker (Piper IT/EN/FR/DE/ES).
  */
-export const dubPayloadSchema = z.object({
+const dubPayloadSchema = z.object({
   runId: uuidSchema,
   sourceLanguage: languageCodeSchema,
   targetLanguage: languageCodeSchema,
@@ -127,7 +127,7 @@ export const dubPayloadSchema = z.object({
  * payload porta solo la lingua sorgente per etichettare la traccia
  * sottotitoli nel contenitore MKV.
  */
-export const archivePayloadSchema = z.object({
+const archivePayloadSchema = z.object({
   runId: uuidSchema,
   sourceLanguage: languageCodeSchema.optional(),
 });
@@ -147,8 +147,8 @@ export const reportPayloadSchema = z.object({
 
 /** Quanto testo si traduce al massimo: titolo e descrizione (Markdown). I
  *  limiti stanno con le lingue dell'evento, che il wizard legge senza zod. */
-export const TEXT_TRANSLATION_TITLE_MAX = TITOLO_TRADUCIBILE_MAX;
-export const TEXT_TRANSLATION_DESCRIPTION_MAX = DESCRIZIONE_TRADUCIBILE_MAX;
+const TEXT_TRANSLATION_TITLE_MAX = TITOLO_TRADUCIBILE_MAX;
+const TEXT_TRANSLATION_DESCRIPTION_MAX = DESCRIZIONE_TRADUCIBILE_MAX;
 
 /**
  * La traduzione di titolo e descrizione dell'evento (lib/text-translation): il
@@ -205,8 +205,6 @@ export const postprodJobPayloadSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('TRANSLATE_TEXT'), payload: translateTextPayloadSchema }),
   z.object({ kind: z.literal('REDACT'), payload: redactPayloadSchema }),
 ]);
-
-export type PostprodJobPayload = z.infer<typeof postprodJobPayloadSchema>;
 
 // ── Worker → app callbacks ───────────────────────────────────────
 
@@ -301,8 +299,6 @@ export const progressPayloadSchema = z.object({
   attempt: z.number().int().min(1).optional(),
 });
 
-export type ProgressPayload = z.infer<typeof progressPayloadSchema>;
-
 /**
  * Artifact register — the worker uploaded a blob and now tells the
  * app what to record. `blobKey` must match one of the keys that the
@@ -361,22 +357,3 @@ export const artifactRegisterSchema = z.object({
     )
     .optional(),
 });
-
-export type ArtifactRegister = z.infer<typeof artifactRegisterSchema>;
-
-// ── Enqueue helpers (used by webhook recording extension) ────────
-
-/** Inputs accepted by `enqueuePostprodForRecording`. */
-export const enqueueRequestSchema = z.object({
-  recordingId: uuidSchema,
-  sourceLanguage: languageCodeSchema.optional(),
-  targetLanguages: z.array(languageCodeSchema).optional(),
-  features: z.object({
-    transcribe: z.boolean(),
-    summarize: z.boolean(),
-    translate: z.boolean(),
-    subtitle: z.boolean(),
-  }),
-});
-
-export type EnqueueRequest = z.infer<typeof enqueueRequestSchema>;

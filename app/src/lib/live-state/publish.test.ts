@@ -11,7 +11,6 @@ vi.mock('./pubsub', async (originale) => {
 });
 
 import { publishLiveState, type LiveEnvelope } from './pubsub';
-
 import {
   pokeLivePanel,
   publishEventStatus,

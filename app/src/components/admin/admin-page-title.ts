@@ -13,8 +13,7 @@ import { constantTimeEqual } from '@/lib/auth/moderator';
 import { puoGestire, getStaffSession } from '@/lib/auth/staff-session';
 import { prisma } from '@/lib/db';
 import { getLocalized, type LocalizedField } from '@/lib/utils/locale';
-
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+import { isUuid } from '@/lib/events/event-param';
 
 /**
  * Il nome di una pagina dell'amministrazione, lo stesso del menu e delle
@@ -48,7 +47,7 @@ export async function eventPageMetadata(
 ): Promise<Metadata> {
   const nome = await adminPageTitle(pathname);
   const generico: Metadata = nome ? { title: nome } : {};
-  if (!UUID_RE.test(eventId)) return generico;
+  if (!isUuid(eventId)) return generico;
   const event = await prisma.event.findUnique({
     where: { id: eventId },
     select: { title: true, slug: true, moderatorToken: true },

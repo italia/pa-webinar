@@ -38,23 +38,21 @@ import { issueChatAttachmentToken } from '@/lib/chat/attachment-token';
 import { assertChatOpen } from '@/lib/chat/authenticate';
 import { resolveTokenSender } from '@/lib/chat/sender';
 import { prisma } from '@/lib/db';
-import { AppError, ForbiddenError, RateLimitError, ValidationError } from '@/lib/errors';
+import { AppError, ForbiddenError, RateLimitError } from '@/lib/errors';
 import { rateLimit } from '@/lib/rate-limit';
-import { getFilesStorage } from '@/lib/storage';
 import { buildChatAssetKey, sanitizeFilename } from '@/lib/utils/asset-key';
 import { contentMatchesDeclaredMime } from '@/lib/utils/mime-sniff';
+import { isUuid } from '@/lib/events/event-param';
+import { declaredLengthWithin, readFormFile, requireFilesStorage } from '@/lib/uploads/multipart';
 
 export const dynamic = 'force-dynamic';
-
-const UUID_RE =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export const POST = withErrorHandling(async (request, context) => {
   const { param } = await context.params;
   const token = extractModeratorToken(request);
   if (!token) throw new ForbiddenError('Attachments require a token');
 
-  const where = UUID_RE.test(param) ? { id: param } : { slug: param };
+  const where = isUuid(param) ? { id: param } : { slug: param };
   const event = await prisma.event.findUnique({
     where,
     select: { id: true, moderatorToken: true, moderatorName: true, chatEnabled: true, audienceAnonymous: true },
@@ -81,40 +79,12 @@ export const POST = withErrorHandling(async (request, context) => {
   });
   if (!rl.allowed) throw new RateLimitError((rl.resetAt - Date.now()) / 1000);
 
-  const storage = getFilesStorage();
-  if (!storage) {
-    // Un'installazione senza storage per i file e' una configurazione
-    // ammessa, non un guasto: 503 per il client (che lo traduce dal codice),
-    // `warn` nel log.
-    const err = new AppError('Files storage is not configured', 503, 'STORAGE_UNAVAILABLE');
-    err.expected = true;
-    throw err;
-  }
+  const storage = requireFilesStorage();
 
-  // Early size guard BEFORE buffering the whole body. We require a
-  // Content-Length: a browser FormData upload always sets one, so demanding it
-  // costs real clients nothing while closing the "omit the header to skip the
-  // pre-check, then stream a huge chunked body into memory" bypass. Number(null)
-  // and Number('') are NaN/0 respectively — both rejected here.
-  const declaredLen = Number(request.headers.get('content-length'));
-  if (!Number.isFinite(declaredLen) || declaredLen <= 0) {
-    throw new AppError('Content-Length header is required', 411, 'LENGTH_REQUIRED');
-  }
-  if (declaredLen > CHAT_ATTACHMENT_MAX_BYTES + 4096) {
-    throw new AppError('File too large', 413, 'PAYLOAD_TOO_LARGE');
-  }
+  // Before the body is read into memory (lib/uploads/multipart).
+  declaredLengthWithin(request, CHAT_ATTACHMENT_MAX_BYTES + 4096);
 
-  let form: FormData;
-  try {
-    form = await request.formData();
-  } catch {
-    throw new AppError('Request body must be multipart/form-data', 400, 'BAD_REQUEST');
-  }
-
-  const fileField = form.get('file');
-  if (!(fileField instanceof File)) {
-    throw new ValidationError('Missing `file` field in form data');
-  }
+  const { file: fileField } = await readFormFile(request);
 
   const mime = fileField.type || 'application/octet-stream';
   if (!CHAT_ATTACHMENT_MIME.has(mime)) {

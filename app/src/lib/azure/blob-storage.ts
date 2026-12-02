@@ -34,10 +34,6 @@ export function getBlobPath(eventId: string, fileName: string): string {
   return `events/${eventId}/files/${fileName}`;
 }
 
-export function getRecordingBlobPath(eventId: string): string {
-  return `events/${eventId}/recording`;
-}
-
 export async function generateUploadSasUrl(
   blobPath: string,
   expiresInMinutes = 30,
@@ -46,15 +42,6 @@ export async function generateUploadSasUrl(
   if (!provider) throw new Error('Files storage is not configured');
   const { uploadUrl } = await provider.getUploadUrl(blobPath, { expiresInMinutes });
   return uploadUrl;
-}
-
-export async function generateDownloadSasUrl(
-  blobPath: string,
-  expiresInMinutes = 60,
-): Promise<string> {
-  const provider = getFilesStorage();
-  if (!provider) throw new Error('Files storage is not configured');
-  return provider.getDownloadUrl(blobPath, { expiresInMinutes });
 }
 
 export async function deleteBlob(blobPath: string): Promise<boolean> {
@@ -66,26 +53,4 @@ export async function deleteBlob(blobPath: string): Promise<boolean> {
     console.error('Failed to delete blob:', blobPath, error);
     return false;
   }
-}
-
-/**
- * No equivalent in the provider interface yet — this function is called
- * after upload to store the returned metadata. For now we keep the
- * Azure-specific implementation by accessing the provider directly.
- * TODO: add `stat(key)` to StorageProvider and remove this indirection.
- */
-export async function getBlobProperties(
-  blobPath: string,
-): Promise<{ contentLength: number; contentType: string } | null> {
-  const provider = getFilesStorage();
-  if (!provider) return null;
-  // List with exact prefix is portable across Azure/S3 and avoids
-  // depending on a provider-specific stat() method for now.
-  const list = await provider.list(blobPath);
-  const hit = list.find((e) => e.key === blobPath);
-  if (!hit) return null;
-  return {
-    contentLength: hit.sizeBytes ?? 0,
-    contentType: 'application/octet-stream',
-  };
 }

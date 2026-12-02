@@ -64,14 +64,14 @@ export function registrazioneConMedia(recording: { blobKey: string; mediaStarted
   return !isMultitrackPlaceholder(recording.blobKey) || recording.mediaStartedAt !== null;
 }
 
-export interface SegmentoTrascrizione {
+interface SegmentoTrascrizione {
   start: number;
   end: number;
   text: string;
   speaker: string;
 }
 
-export interface ParlanteTrascrizione {
+interface ParlanteTrascrizione {
   diarLabel: string;
   displayName: string | null;
   totalSpeechSec: number;
@@ -596,7 +596,7 @@ export function conservazioneFinita(e: { endsAt: Date; dataRetentionDays: number
 }
 
 /** Quanto aspettare l'ultima frase prima di costruire: il servizio dei sottotitoli manda a gruppi. */
-export const ATTESA_ULTIMA_FRASE_MS = 2 * 60_000;
+const ATTESA_ULTIMA_FRASE_MS = 2 * 60_000;
 
 export interface StatoTrascrizione {
   /** Quando e' arrivata (salvata) l'ultima frase. */

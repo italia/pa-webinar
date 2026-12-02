@@ -124,7 +124,7 @@ export function MaterialVisibilitySelect({
  * presentato e, per chi conduce o interviene, i comandi per presentarlo o
  * chiuderlo (components/presentation). Assente fuori dalla sala.
  */
-export interface MaterialPresentControls {
+interface MaterialPresentControls {
   /** È il materiale presentato adesso. */
   presenting: boolean;
   /** Chi guarda può presentare (moderatori e relatori). */

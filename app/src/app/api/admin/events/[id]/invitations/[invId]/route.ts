@@ -19,11 +19,9 @@ import { prisma } from '@/lib/db';
 import { annullaEmailInCoda, cancellaEmailInviti } from '@/lib/email/outbox';
 import { AppError, ForbiddenError, ValidationError } from '@/lib/errors';
 import { indirizzoFermato } from '@/lib/persons/inviti-fermati';
+import { isUuid } from '@/lib/events/event-param';
 
 export const dynamic = 'force-dynamic';
-
-const UUID_RE =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 const patchSchema = z.object({
   email: z.string().email().max(200).optional(),
@@ -33,7 +31,7 @@ const patchSchema = z.object({
 });
 
 async function requireBelongs(eventId: string, invId: string) {
-  if (!UUID_RE.test(eventId) || !UUID_RE.test(invId)) {
+  if (!isUuid(eventId) || !isUuid(invId)) {
     throw new AppError('UUIDs required', 400, 'BAD_REQUEST');
   }
   const row = await prisma.eventInvitation.findUnique({ where: { id: invId } });

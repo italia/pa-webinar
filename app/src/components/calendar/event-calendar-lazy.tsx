@@ -5,8 +5,8 @@
 
 import dynamic from 'next/dynamic';
 import { Spinner } from 'design-react-kit';
-
 import type { ComponentProps } from 'react';
+
 import type EventCalendar from '@/components/calendar/event-calendar';
 
 // FullCalendar pulls in ~7 plugins (~heavy). Load it client-only so those

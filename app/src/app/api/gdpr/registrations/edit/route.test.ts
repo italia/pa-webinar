@@ -6,6 +6,11 @@ import { randomBytes } from 'node:crypto';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type * as SelfService from '@/lib/gdpr/registration-self-service';
+import { emettiCodice, improntaValori } from '@/lib/gdpr/confirmation-code';
+import { registraEmissione } from '@/lib/gdpr/confirmation-store';
+import { issueGdprToken } from '@/lib/gdpr/request-token';
+
+import { POST } from './route';
 
 const mocks = vi.hoisted(() => ({
   findFirst: vi.fn(),
@@ -25,12 +30,6 @@ vi.mock('@/lib/gdpr/registration-self-service', async (originale) => ({
   ...(await originale<typeof SelfService>()),
   correggiIscrizioni: mocks.correggi,
 }));
-
-import { emettiCodice, improntaValori } from '@/lib/gdpr/confirmation-code';
-import { registraEmissione } from '@/lib/gdpr/confirmation-store';
-import { issueGdprToken } from '@/lib/gdpr/request-token';
-
-import { POST } from './route';
 
 const ISCRIZIONE = '11111111-1111-4111-8111-111111111111';
 let ip = 0;

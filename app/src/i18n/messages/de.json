@@ -2618,21 +2618,6 @@
       "creating": "Wird erstellt...",
       "hint": "Alle können Mikrofon, Webcam aktivieren und den Bildschirm teilen. Nur Sie können aufzeichnen und den Anruf beenden."
     },
-    "files": {
-      "title": "Dateien und Materialien",
-      "upload": "Datei hochladen",
-      "selectFile": "Datei auswählen",
-      "fileTitle": "Titel",
-      "visibility": "Sichtbarkeit",
-      "visibilityAlways": "Im Raum und nach dem Event",
-      "visibilityBefore": "Nur vor der Veranstaltung",
-      "visibilityDuring": "Nur während der Veranstaltung",
-      "visibilityAfter": "Nur nach der Veranstaltung",
-      "uploading": "Wird hochgeladen...",
-      "uploadBtn": "Hochladen",
-      "deleteConfirm": "Möchten Sie diese Datei wirklich löschen?",
-      "noFiles": "Keine Dateien hochgeladen. Verwenden Sie die Schaltfläche «Datei hochladen», um Materialien hinzuzufügen."
-    },
     "materials": {
       "title": "Event-Materialien",
       "subtitle": "Anhänge, Links und Ressourcen, die vor, während und nach dem Event geteilt werden.",
@@ -6187,18 +6172,6 @@
         "wordcloud": "In einem Wort"
       }
     }
-  },
-  "provisioning": {
-    "loading": "Wird geladen",
-    "titleFromIdle": "Raum wird reaktiviert",
-    "titleColdStart": "Raum wird vorbereitet",
-    "descriptionFromIdle": "Der Raum war wegen Inaktivität pausiert, um Energie zu sparen. Wir starten ihn jetzt neu — das dauert etwa 2–3 Minuten.",
-    "descriptionColdStart": "Wir bereiten den virtuellen Raum für dieses Event vor. Der Vorgang dauert etwa 2–3 Minuten: Sie werden automatisch weitergeleitet, sobald alles bereit ist.",
-    "progressLabel": "{seconds} s",
-    "retry": "Neu laden",
-    "tempError": "Wir versuchen erneut, den Server zu erreichen, keine Aktion erforderlich.",
-    "ended": "Das Event ist beendet.",
-    "scaleToZeroNote": "Um die Umweltbelastung zu reduzieren, werden Videoknoten ausgeschaltet, wenn niemand telefoniert. Beim ersten Beitritt starten sie automatisch neu."
   },
   "rubrica": {
     "optOut": {

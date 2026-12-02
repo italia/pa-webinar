@@ -315,7 +315,7 @@ export default function EventHeader({
   );
 }
 
-export function StatusPill({ status }: { status: string }) {
+function StatusPill({ status }: { status: string }) {
   const t = useTranslations('events.status');
   const colorMap: Record<string, { bg: string; fg: string }> = {
     PUBLISHED: { bg: '#E8F0FE', fg: 'var(--app-primary)' },

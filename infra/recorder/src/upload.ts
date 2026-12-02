@@ -9,9 +9,10 @@
  * forniamo:
  *  - `NoopStorageProvider`: non scrive nulla, traccia le chiamate (utile
  *    per test e per il dry-run locale, dove NON c'è uno storage reale);
- *  - `createStorageProvider(env)`: factory che oggi ritorna il noop e
- *    contiene i TODO per i provider reali (Azure Blob / S3 / GCS / MinIO),
- *    da implementare riusando lo stesso pattern di `jibri-finalize.sh`.
+ *  - `SignedUrlStorageProvider`: carica ogni file con una PUT sull'URL
+ *    firmato che il portale passa al recorder, qualunque sia lo storage
+ *    dietro (Azure Blob o S3-compatibile);
+ *  - `createStorageProvider(env)`: sceglie il provider dall'ambiente.
  *
  * La firma HMAC del webhook e la shape del payload replicano
  * `infra/jitsi/jibri-finalize.sh` + `app/src/app/api/webhooks/recording/route.ts`

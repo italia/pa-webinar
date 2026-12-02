@@ -64,3 +64,44 @@ export function roomMaterialJson(
     ...(seesAll ? { openCount: m.openCount } : {}),
   };
 }
+
+/**
+ * The shape of a material in the administration responses
+ * (api/admin/events/[id]/materials). Unlike the room shape it carries
+ * `blobPath` and the file name: they are for whoever manages the event, never
+ * for the audience.
+ */
+export function adminMaterialJson(
+  m: Pick<
+    EventMaterial,
+    | 'id'
+    | 'eventId'
+    | 'type'
+    | 'title'
+    | 'url'
+    | 'description'
+    | 'addedBy'
+    | 'fileName'
+    | 'fileSize'
+    | 'mimeType'
+    | 'blobPath'
+    | 'visibility'
+    | 'createdAt'
+  >,
+) {
+  return {
+    id: m.id,
+    eventId: m.eventId,
+    type: m.type,
+    title: m.title,
+    url: m.url,
+    description: m.description,
+    addedBy: m.addedBy,
+    fileName: m.fileName,
+    fileSize: m.fileSize !== null ? Number(m.fileSize) : null,
+    mimeType: m.mimeType,
+    blobPath: m.blobPath,
+    visibility: m.visibility,
+    createdAt: m.createdAt.toISOString(),
+  };
+}

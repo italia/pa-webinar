@@ -14,13 +14,11 @@ import { prisma } from '@/lib/db';
 import { getLocalized, type LocalizedField } from '@/lib/utils/locale';
 import AdminPageHeader from '@/components/admin/admin-page-header';
 import { eventPageMetadata } from '@/components/admin/admin-page-title';
+import { isUuid } from '@/lib/events/event-param';
 
 interface PageProps {
   params: Promise<{ id: string; locale: string }>;
 }
-
-const UUID_RE =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export async function generateMetadata({
   params,
@@ -38,7 +36,7 @@ export default async function EventMaterialsAdminPage({ params }: PageProps) {
   const locale = await getLocale();
 
   const session = await staffOLogin(locale);
-  if (!UUID_RE.test(id)) notFound();
+  if (!isUuid(id)) notFound();
 
   const event = await prisma.event.findUnique({
     where: { id },

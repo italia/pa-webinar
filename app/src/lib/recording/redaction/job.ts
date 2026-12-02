@@ -26,7 +26,7 @@ import type { Intervallo } from './intervals';
 
 type Db = Prisma.TransactionClient;
 
-export type PayloadRimozione = z.infer<typeof redactPayloadSchema>;
+type PayloadRimozione = z.infer<typeof redactPayloadSchema>;
 
 /** Il lavoro si chiude senza fare niente: la registrazione ha un altro video, o non c'e' piu'. */
 export const MOTIVO_VIDEO_CAMBIATO =

@@ -61,7 +61,7 @@ export const CHIAVE_PRINCIPALE = 'primary';
 
 let contatore = 0;
 /** Una chiave per una riga nuova, unica nella pagina. */
-export function nuovaChiave(): string {
+function nuovaChiave(): string {
   contatore += 1;
   return `r${Date.now().toString(36)}${contatore.toString(36)}`;
 }

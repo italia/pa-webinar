@@ -17,7 +17,7 @@
  * Pure + dependency-free so it unit-tests without a DB or network.
  */
 
-export interface ReliabilitySegment {
+interface ReliabilitySegment {
   start?: number;
   end?: number;
   text?: string;
@@ -53,7 +53,7 @@ export function logprobToConfidence(avgLogprob: number): number {
   return Math.min(1, Math.max(0, Math.exp(avgLogprob)));
 }
 
-export type TranscriptVerdict = 'empty' | 'low' | 'ok';
+type TranscriptVerdict = 'empty' | 'low' | 'ok';
 
 export interface TranscriptReliability {
   segments: number;
@@ -235,10 +235,10 @@ export function computeStageReliability(job: StageJobInput): StageReliability {
   };
 }
 
-export type ReliabilitySeverity = 'error' | 'warning' | 'info';
+type ReliabilitySeverity = 'error' | 'warning' | 'info';
 export type ReliabilityLevel = 'good' | 'fair' | 'poor' | 'failed';
 
-export interface ReliabilityWarning {
+interface ReliabilityWarning {
   code: string;
   severity: ReliabilitySeverity;
   /** Optional stage kind the warning refers to. */

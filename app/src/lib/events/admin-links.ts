@@ -12,7 +12,7 @@
 import type { WizardAdvancedSection, WizardStep } from '@/lib/events/wizard-steps';
 
 /** Le schede della pagina di gestione dell'evento. */
-export const EVENT_ADMIN_TABS = ['panoramica', 'persone', 'contenuti', 'dopo', 'statistiche'] as const;
+const EVENT_ADMIN_TABS = ['panoramica', 'persone', 'contenuti', 'dopo', 'statistiche'] as const;
 export type EventAdminTab = (typeof EVENT_ADMIN_TABS)[number];
 
 /** La scheda chiesta dall'indirizzo, se esiste. */

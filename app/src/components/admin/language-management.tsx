@@ -18,6 +18,7 @@ import {
   Spinner,
   Badge,
 } from 'design-react-kit';
+
 import LanguageChecklist, { parseLocaleList } from '@/components/admin/language-checklist';
 import { Icon } from '@/components/ui/icon';
 import { locales, localeNames, type Locale } from '@/i18n/config';

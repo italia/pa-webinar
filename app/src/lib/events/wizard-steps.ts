@@ -14,7 +14,7 @@ export const WIZARD_STEPS = ['base', 'schedule', 'invites', 'programme', 'permis
 export type WizardStep = (typeof WIZARD_STEPS)[number];
 
 /** I passi numerati nella barra; le impostazioni avanzate stanno a parte. */
-export const WIZARD_MAIN_STEPS = ['base', 'schedule', 'invites', 'programme', 'permissions', 'review'] as const;
+const WIZARD_MAIN_STEPS = ['base', 'schedule', 'invites', 'programme', 'permissions', 'review'] as const;
 export type WizardMainStep = (typeof WIZARD_MAIN_STEPS)[number];
 
 /**

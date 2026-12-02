@@ -13,6 +13,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 vi.mock('@/lib/settings', () => ({ getSettings: vi.fn() }));
 
 import { getSettings } from '@/lib/settings';
+
 import { GET } from './route';
 
 const mockedSettings = getSettings as unknown as ReturnType<typeof vi.fn>;

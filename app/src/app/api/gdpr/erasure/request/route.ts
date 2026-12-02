@@ -12,32 +12,11 @@
  * Always responds 200 to avoid leaking which addresses are registered.
  */
 
-import { defaultLocale } from '@/i18n/config';
-import { linguaEmail, linguaPagina } from '@/lib/email/lingua';
-import { emailBaseUrl } from '@/lib/email/links';
-import { localizedUrl } from '@/lib/utils/localized-url';
-import { z } from 'zod';
-
-import { withErrorHandling, parseJsonBody } from '@/lib/api-handler';
-import { RateLimitError, ValidationError } from '@/lib/errors';
-import { hashEmail } from '@/lib/crypto/pii';
-import { getClientIp, rateLimit } from '@/lib/rate-limit';
-import { enqueueEmail } from '@/lib/email/outbox';
+import { withErrorHandling } from '@/lib/api-handler';
 import { escapeHtml } from '@/lib/email/templates';
-import { issueGdprToken } from '@/lib/gdpr/request-token';
+import { handleGdprLinkRequest } from '@/lib/gdpr/link-request';
 
 export const dynamic = 'force-dynamic';
-
-const requestSchema = z.object({
-  email: z.string().email(),
-  locale: z.string().min(2).max(5).optional(),
-});
-
-function buildErasureLink(baseUrl: string, locale: string, token: string): string {
-  // Dalla mappa dei percorsi, come ogni altro link nelle email: la pagina
-  // esiste nella lingua di chi ha chiesto, con il suo indirizzo localizzato.
-  return localizedUrl(baseUrl, `/privacy/my-data/erasure?t=${encodeURIComponent(token)}`, locale);
-}
 
 const SUBJECTS: Record<string, string> = {
   it: 'Cancellazione dei tuoi dati personali',
@@ -125,51 +104,11 @@ const BODIES: Record<string, (link: string) => { html: string; text: string }> =
   }),
 };
 
-export const POST = withErrorHandling(async (request) => {
-  const ip = getClientIp(request);
-  const ipRl = rateLimit(`gdpr-erasure-req-ip:${ip}`, {
-    limit: 5,
-    windowMs: 3_600_000,
-  });
-  if (!ipRl.allowed) {
-    throw new RateLimitError((ipRl.resetAt - Date.now()) / 1000);
-  }
-
-  const body = await parseJsonBody(request);
-  const parsed = requestSchema.safeParse(body);
-  if (!parsed.success) {
-    throw new ValidationError('Validation failed', parsed.error.issues);
-  }
-  const email = parsed.data.email.trim();
-  // La lingua della pagina da cui arriva la richiesta, se e' una lingua della
-  // piattaforma; i testi nella lingua email corrispondente (fallback inglese).
-  const locale = linguaPagina(parsed.data.locale) ?? defaultLocale;
-  const testi = linguaEmail(locale);
-
-  const emailHash = hashEmail(email);
-  const emailRl = rateLimit(`gdpr-erasure-req-email:${emailHash}`, {
-    limit: 3,
-    windowMs: 3_600_000,
-  });
-
-  if (emailRl.allowed) {
-    const token = issueGdprToken('erasure', emailHash);
-    // A runtime: la lettura puntata la fissava il build, e l'email portava
-    // `http://localhost:3000` su ogni istanza installata dall'immagine pubblicata.
-    const link = buildErasureLink(emailBaseUrl(), locale, token);
-
-    const body = BODIES[testi] ?? BODIES.en!;
-    const subject = SUBJECTS[testi] ?? SUBJECTS.en!;
-    const { html, text } = body(link);
-
-    await enqueueEmail({
-      to: email,
-      subject,
-      html,
-      text,
-      metadata: { kind: 'gdpr-erasure-request' },
-    });
-  }
-
-  return Response.json({ ok: true });
-});
+export const POST = withErrorHandling((request) =>
+  handleGdprLinkRequest(request, {
+    action: 'erasure',
+    page: '/privacy/my-data/erasure',
+    subjects: SUBJECTS,
+    bodies: BODIES,
+  }),
+);

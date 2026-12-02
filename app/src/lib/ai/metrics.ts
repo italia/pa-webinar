@@ -32,7 +32,7 @@ const ALL_STATUSES = ['PENDING', 'CLAIMED', 'RUNNING', 'DONE', 'FAILED'] as cons
  * Prisma's groupBy works too but raw SQL keeps the dependency surface
  * smaller for a metrics path that runs on every scrape.
  */
-export async function readPostprodQueueStats(): Promise<QueueStats> {
+async function readPostprodQueueStats(): Promise<QueueStats> {
   const site = await prisma.siteSetting.findUnique({
     where: { id: 'singleton' },
     select: { aiPipelineEnabled: true },

@@ -10,10 +10,9 @@ import { roomMaterialJson } from '@/lib/events/material-json';
 import { pokeLivePanel } from '@/lib/live-state/publish';
 import { endPresentationOfMaterial } from '@/lib/presentation/state';
 import { updateMaterialRoomSchema } from '@/lib/validation/materials';
+import { isUuid } from '@/lib/events/event-param';
 
 export const dynamic = 'force-dynamic';
-
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 // ── PATCH /api/events/[slug]/materials/[id] ──────────────
 
@@ -46,7 +45,7 @@ export const PATCH = withErrorHandling(async (request, context) => {
 
   // Un id che non è un UUID non è di nessun materiale (e la colonna lo
   // rifiuterebbe con un 500).
-  const material = UUID_RE.test(id)
+  const material = isUuid(id)
     ? await prisma.eventMaterial.findUnique({ where: { id }, select: { id: true, eventId: true } })
     : null;
   if (!material || material.eventId !== event.id) {

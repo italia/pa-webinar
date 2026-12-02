@@ -70,11 +70,10 @@ import { organizzaEvento } from '@/lib/recording/content-access';
 import { durataAmmessa } from '@/lib/recording/legacy-retention';
 import { assertVideoDellEvento, assertVideoNelloStorage } from '@/lib/storage/recordings';
 import { annullaEmailInCoda } from '@/lib/email/outbox';
+import { isUuid } from '@/lib/events/event-param';
+import { assertGdprTemplateExists } from '@/lib/events/gdpr-template-ref';
 
 export const dynamic = 'force-dynamic';
-
-const UUID_RE =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 // ── GET /api/events/[slug|id] — Event detail ────────────────
 
@@ -82,10 +81,10 @@ export const GET = withErrorHandling(async (request, context) => {
   const { param } = await context.params;
   const locale = resolveLocale(request);
   const token = extractModeratorToken(request);
-  const isUuid = UUID_RE.test(param);
+  const byId = isUuid(param);
 
   const event = await prisma.event.findUnique({
-    where: isUuid ? { id: param } : { slug: param },
+    where: byId ? { id: param } : { slug: param },
     include: {
       _count: { select: { registrations: true } },
       registrations: token
@@ -243,7 +242,7 @@ export const GET = withErrorHandling(async (request, context) => {
 export const PUT = withErrorHandling(async (request, context) => {
   const { param: eventId } = await context.params;
 
-  if (!UUID_RE.test(eventId)) {
+  if (!isUuid(eventId)) {
     throw new AppError('Event ID must be a UUID', 400, 'BAD_REQUEST');
   }
 
@@ -371,20 +370,8 @@ export const PUT = withErrorHandling(async (request, context) => {
   }
   const tagIds = nuoveEtichette?.map((tag) => tag.id) ?? null;
 
-  // Il modello dell'informativa è una chiave esterna: un id inesistente
-  // farebbe fallire la scrittura con un codice non mappato, cioè con un 500
-  // al posto di un errore sul campo.
-  if (data.gdprTemplateId) {
-    const modello = await prisma.gdprTemplate.findUnique({
-      where: { id: data.gdprTemplateId },
-      select: { id: true },
-    });
-    if (!modello) {
-      throw new ValidationError('Validation failed', [
-        { path: ['gdprTemplateId'], message: 'Unknown GDPR template' },
-      ]);
-    }
-  }
+  // An unknown GDPR template is a field error.
+  await assertGdprTemplateExists(data.gdprTemplateId);
 
   // Il catalogo (lib/events/catalog) lo corregge lo staff dell'evento, come le
   // etichette, anche a evento concluso: le statistiche sono degli eventi
@@ -1057,7 +1044,7 @@ const DELETE_TIMEOUT_MS = 60_000;
 export const DELETE = withErrorHandling(async (request, context) => {
   const { param: eventId } = await context.params;
 
-  if (!UUID_RE.test(eventId)) {
+  if (!isUuid(eventId)) {
     throw new AppError('Event ID must be a UUID', 400, 'BAD_REQUEST');
   }
 

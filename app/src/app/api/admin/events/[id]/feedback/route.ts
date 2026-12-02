@@ -23,12 +23,13 @@ import { requireEventManager } from '@/lib/auth/staff-session';
 import { prisma } from '@/lib/db';
 import { AppError } from '@/lib/errors';
 import { buildEventFeedbackReport, feedbackReportCsv } from '@/lib/feedback/event-feedback-report';
+import { isUuid } from '@/lib/events/event-param';
 
 export const dynamic = 'force-dynamic';
 
 export const GET = withErrorHandling(async (request, context) => {
   const { id } = (await context.params) as { id: string };
-  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) {
+  if (!isUuid(id)) {
     throw new AppError('id must be a UUID', 400, 'BAD_REQUEST');
   }
   // Prima il token, se c'e': chi apre la pagina dal link del moderatore puo'

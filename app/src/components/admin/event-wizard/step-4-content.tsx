@@ -17,7 +17,6 @@ import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 
 import { Link, percorso } from '@/i18n/navigation';
-
 import FileOrUrlInput from '@/components/ui/file-or-url-input';
 import { FEEDBACK_GENERIC_TEMPLATE_NAME } from '@/lib/feedback/constants';
 import {
@@ -29,7 +28,7 @@ import {
 
 import { AnteprimaDomande, useLibreriaDomande, type ModelloDiDomande } from './libreria-domande';
 
-export interface MaterialDraft {
+interface MaterialDraft {
   title: string;
   url: string;
   description?: string | null;
@@ -57,7 +56,7 @@ export type AdhocQuestionType =
  * cancella quello che non si è potuto nemmeno vedere — capita a un evento
  * copiato, che eredita un questionario curato altrove.
  */
-export interface AdhocQuestionOriginal {
+interface AdhocQuestionOriginal {
   prompt: Record<string, string>;
   options?: unknown;
   scaleMinLabel?: unknown;
@@ -75,7 +74,7 @@ export interface AdhocQuestionDraft {
   original?: AdhocQuestionOriginal;
 }
 
-export interface QuestionnaireOriginal {
+interface QuestionnaireOriginal {
   title: unknown;
   description: unknown;
   required: boolean;
@@ -133,7 +132,7 @@ export function makeEmptyQuestionnaireBlock(): QuestionnaireBlock {
   return { templateIds: [], adhocQuestions: [] };
 }
 
-export function makeEmptyAdhocQuestion(): AdhocQuestionDraft {
+function makeEmptyAdhocQuestion(): AdhocQuestionDraft {
   return {
     prompt: '',
     type: 'SINGLE_CHOICE',

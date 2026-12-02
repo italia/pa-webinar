@@ -17,6 +17,9 @@ import { SignJWT, jwtVerify } from 'jose';
 
 import type { JitsiJwtFeatures } from '@/lib/jitsi/config';
 import { moderatorFeatures, participantFeatures } from '@/lib/jitsi/config';
+import { generateAvatarDataUri } from '@/lib/avatar';
+import { appBaseUrl } from '@/lib/env';
+import { gravatarRef } from '@/lib/gravatar-ref';
 
 function getJitsiJwtSecret(): Uint8Array {
   const secret = process.env.JITSI_JWT_SECRET;
@@ -60,10 +63,6 @@ function getJitsiJwtSubject(): string {
   // `||`: un valore vuoto (una chiave Helm lasciata vuota) vale come non impostato.
   return process.env.JITSI_JWT_SUBJECT || DEFAULT_JITSI_JWT_SUBJECT;
 }
-
-import { generateAvatarDataUri } from '@/lib/avatar';
-import { appBaseUrl } from '@/lib/env';
-import { gravatarRef } from '@/lib/gravatar-ref';
 
 interface JitsiTokenPayload {
   roomName: string;

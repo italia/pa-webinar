@@ -49,7 +49,7 @@ import sv from './translations/sv.json';
 export type { Release } from './entries';
 
 /** Text of one release in one language. */
-export interface ReleaseText {
+interface ReleaseText {
   /** Short theme for the release. */
   title: string;
   /** User-facing highlights, most notable first. */

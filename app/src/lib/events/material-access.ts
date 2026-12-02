@@ -27,7 +27,7 @@ import { materialPhase, materialVisibilityWhere } from './material-visibility';
  * l'elenco dei materiali è pubblico, e un link scaduto deve continuare a
  * mostrare quello che vede chiunque, non un 403.
  */
-export async function seesAllMaterials(
+async function seesAllMaterials(
   event: { id: string; moderatorToken: string },
   token: string | null | undefined,
 ): Promise<boolean> {

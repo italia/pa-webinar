@@ -63,7 +63,7 @@ import { erroreDaRisposta, inviaFile } from '@/lib/uploads/upload-xhr';
 import { withScheme } from '@/lib/utils/with-scheme';
 import type { AssetUploadResponse } from '@/lib/validation/schemas';
 
-export type FileOrUrlAssetType = 'image' | 'audio' | 'document';
+type FileOrUrlAssetType = 'image' | 'audio' | 'document';
 
 export interface FileOrUrlInputProps {
   id: string;

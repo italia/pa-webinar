@@ -15,17 +15,16 @@ import { eventoDelGlossario } from '@/lib/ai/glossary-access';
 import { parseJsonBody, withErrorHandling } from '@/lib/api-handler';
 import { requireEventManager } from '@/lib/auth/staff-session';
 import { AppError } from '@/lib/errors';
+import { isUuid } from '@/lib/events/event-param';
 
 export const dynamic = 'force-dynamic';
-
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 async function voce(request: Request, context: { params: Promise<Record<string, string>> }) {
   const { id, termId } = await context.params;
   const eventId = await eventoDelGlossario(request, id ?? '', async () => {
     await requireEventManager(await cookies(), id ?? '');
   });
-  if (!termId || !UUID_RE.test(termId)) throw new AppError('termId must be a UUID', 400, 'BAD_REQUEST');
+  if (!termId || !isUuid(termId)) throw new AppError('termId must be a UUID', 400, 'BAD_REQUEST');
   return { eventId, termId };
 }
 

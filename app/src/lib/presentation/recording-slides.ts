@@ -38,7 +38,7 @@ export const SLIDE_OFFSET_MAX_SEC = 3600;
  * delle slide, dove sarebbe rumore. Lo stesso criterio della cronologia della
  * post-produzione (`withoutFleetingPages`).
  */
-export const SLIDE_CHAPTER_MIN_SEC = 5;
+const SLIDE_CHAPTER_MIN_SEC = 5;
 
 /** Un fatto della presentazione, in secondi dallo zero della registrazione. */
 export interface PresentationMark {

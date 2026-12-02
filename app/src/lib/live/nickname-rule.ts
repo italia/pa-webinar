@@ -23,7 +23,7 @@
  * sono lo stesso nickname.
  */
 
-export const NICKNAME_MIN = 2;
+const NICKNAME_MIN = 2;
 export const NICKNAME_MAX = 24;
 
 /**

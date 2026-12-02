@@ -206,7 +206,7 @@ export default function TranscriptTimeline({
         <p className="small text-secondary mb-0 mt-1">{t('editNoMedia')}</p>
       ) : (
       <div className="d-flex align-items-center gap-2 mt-1">
-        {/* eslint-disable-next-line jsx-a11y/media-has-caption -- raw recording playback, captions live in the transcript itself */}
+        {/* No captions: this is the raw audio of the recording, and its text is the transcript below. */}
         <audio
           ref={audioRef}
           src={mediaUrl}

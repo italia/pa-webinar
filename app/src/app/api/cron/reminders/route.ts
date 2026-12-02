@@ -38,10 +38,9 @@ import { localizedUrl } from '@/lib/utils/localized-url';
 import { registrationJoinUrl } from '@/lib/events/registration-link';
 import { currentReminder } from '@/lib/email/reminder-plan';
 import { rubricaOptOutUrl } from '@/lib/persons/opt-out-link';
+import { lingueIscrizione } from '@/lib/email/lingua';
 
 export const dynamic = 'force-dynamic';
-
-import { lingueIscrizione } from '@/lib/email/lingua';
 
 /**
  * GET /api/cron/reminders

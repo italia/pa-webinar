@@ -19,7 +19,7 @@ import { constantTimeEqual } from './moderator';
 
 const ETICHETTA = 'pa-occupants';
 /** Quanto puo' essere vecchia (o avanti) una notifica, in secondi. */
-export const FINESTRA_SECONDI = 300;
+const FINESTRA_SECONDI = 300;
 
 export function firmaProsody(corpo: string, segreto: string): string {
   const chiave = createHmac('sha256', segreto).update(ETICHETTA).digest();

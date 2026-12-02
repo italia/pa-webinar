@@ -49,11 +49,11 @@ import {
 
 /** Cosa si registra della sala. `soloTracce`: niente video, una traccia audio
  *  per ogni persona che acconsente. */
-export type ModoRegistrazione = 'nessuna' | 'soloTracce' | 'manuale' | 'automatica';
+type ModoRegistrazione = 'nessuna' | 'soloTracce' | 'manuale' | 'automatica';
 
 /** Dove va il video. `nonDichiarata`: l'evento non l'ha mai detto, decide chi
  *  organizza dopo l'evento. */
-export type DestinazioneScheda = RecordingAudience | 'nonDichiarata';
+type DestinazioneScheda = RecordingAudience | 'nonDichiarata';
 
 /**
  * Cosa succede a chi non acconsente:

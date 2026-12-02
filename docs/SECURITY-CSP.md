@@ -340,8 +340,8 @@ The policy admits storage hosts for three kinds of direct browser traffic:
 - **Signed upload to the files domain.** `POST /api/events/<id>/files` (moderator token) returns a
   signed `uploadUrl` and the `uploadHeaders` to send with it, and the caller PUTs the file straight
   to files storage. The files-domain host is added to `connect-src` only, for this PUT. No page
-  mounts the component that performs it (`app/src/components/admin/file-management.tsx`): the
-  event's materials page uploads through the portal, as described below.
+  of the portal performs this upload: the event's materials page uploads through the portal, as
+  described below.
 
 Pages never read the files domain (materials, branding assets, chat attachments) directly. They
 read it only through `/api/assets` on the portal's origin. The administration area's asset upload

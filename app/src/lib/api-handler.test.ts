@@ -1,13 +1,14 @@
 // SPDX-License-Identifier: EUPL-1.2
 // SPDX-FileCopyrightText: 2026 Dipartimento per la Trasformazione Digitale
 
-import { describe, it, expect } from 'vitest';
+import { readdirSync } from 'node:fs';
+import { join } from 'node:path';
 
-function normalizeRoute(pathname: string): string {
-  return pathname
-    .replace(/\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi, '/:id')
-    .replace(/\/\d+/g, '/:id');
-}
+import { afterEach, describe, it, expect, vi } from 'vitest';
+import type { NextRequest } from 'next/server';
+
+import { normalizeRoute, redactPath, withErrorHandling } from './api-handler';
+import { httpRequestsTotal } from './metrics';
 
 describe('normalizeRoute', () => {
   it('replaces UUIDs with :id', () => {
@@ -25,9 +26,81 @@ describe('normalizeRoute', () => {
       .toBe('/api/status/infrastructure');
   });
 
+  it('lascia intero uno slug che comincia con delle cifre', () => {
+    expect(normalizeRoute('/api/events/2026-forum/registrations'))
+      .toBe('/api/events/2026-forum/registrations');
+    expect(normalizeRoute('/api/events/un-evento/polls/42'))
+      .toBe('/api/events/un-evento/polls/:id');
+  });
+
   it('handles multiple UUIDs', () => {
     expect(normalizeRoute('/api/events/550e8400-e29b-41d4-a716-446655440000/qa/660e8400-e29b-41d4-a716-446655440001'))
       .toBe('/api/events/:id/qa/:id');
+  });
+});
+
+/**
+ * Una rotta porta il token di accesso dell'iscritto nel percorso: il token
+ * non deve arrivare né al log né all'etichetta `route` delle metriche.
+ */
+describe('redactPath', () => {
+  it('toglie il token di accesso dal percorso', () => {
+    expect(redactPath('/api/events/un-evento/registrations/sample-access-token'))
+      .toBe('/api/events/un-evento/registrations/:token');
+    expect(redactPath('/api/events/un-evento/registrations/sample-access-token/'))
+      .toBe('/api/events/un-evento/registrations/:token/');
+  });
+
+  it('lascia leggibili le rotte sorelle e la raccolta', () => {
+    for (const path of [
+      '/api/events/un-evento/registrations',
+      '/api/events/un-evento/registrations/enter',
+      '/api/events/un-evento/registrations/resend',
+      '/api/events/un-evento/qa/abc',
+      '/api/admin/events/un-evento/registrations/abc',
+    ]) {
+      expect(redactPath(path)).toBe(path);
+    }
+  });
+});
+
+/**
+ * Le rotte a nome fisso accanto a `[accessToken]` sono escluse a mano: una
+ * rotta nuova non elencata finirebbe nel log e nelle metriche come `:token`.
+ */
+describe('redactPath: rotte sorelle', () => {
+  it('ogni rotta a nome fisso sotto registrations resta leggibile', () => {
+    const cartella = join(__dirname, '../app/api/events/[param]/registrations');
+    const sorelle = readdirSync(cartella, { withFileTypes: true })
+      .filter((voce) => voce.isDirectory() && !voce.name.startsWith('['))
+      .map((voce) => voce.name);
+    expect(sorelle.length).toBeGreaterThan(0);
+    for (const nome of sorelle) {
+      const path = `/api/events/un-evento/registrations/${nome}`;
+      expect(redactPath(path)).toBe(path);
+    }
+  });
+});
+
+describe('withErrorHandling', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+    httpRequestsTotal.reset();
+  });
+
+  it('non scrive il token di accesso nel log né nelle metriche', async () => {
+    const log = vi.spyOn(console, 'log').mockImplementation(() => undefined);
+    const token = 'sample-access-token';
+    const handler = withErrorHandling(async () => Response.json({ ok: true }));
+    const req = new Request(`https://x.example/api/events/un-evento/registrations/${token}?x=1`);
+    await handler(req as NextRequest, { params: Promise.resolve({}) });
+
+    const riga = String(log.mock.calls[0]?.[0]);
+    expect(riga).not.toContain(token);
+    expect(JSON.parse(riga).path).toBe('/api/events/un-evento/registrations/:token');
+    const metriche = await httpRequestsTotal.get();
+    const etichette = metriche.values.map((v) => v.labels.route);
+    expect(etichette).toEqual(['/api/events/un-evento/registrations/:token']);
   });
 });
 

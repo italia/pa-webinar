@@ -17,11 +17,9 @@ import { materialUrlSchema } from '@/lib/validation/materials';
 import { prisma } from '@/lib/db';
 import { AppError, ForbiddenError, UnauthorizedError, ValidationError } from '@/lib/errors';
 import { constantTimeEqual, extractModeratorToken } from '@/lib/auth/moderator';
+import { isUuid } from '@/lib/events/event-param';
 
 export const dynamic = 'force-dynamic';
-
-const UUID_RE =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 const patchSchema = z.object({
   name: z.string().min(1).max(200).optional(),
@@ -31,10 +29,10 @@ const patchSchema = z.object({
 });
 
 async function requirePrimary(param: string, orgId: string, token: string) {
-  if (!UUID_RE.test(orgId)) {
+  if (!isUuid(orgId)) {
     throw new AppError('orgId must be a UUID', 400, 'BAD_REQUEST');
   }
-  const where = UUID_RE.test(param) ? { id: param } : { slug: param };
+  const where = isUuid(param) ? { id: param } : { slug: param };
   const event = await prisma.event.findUnique({ where });
   if (!event) throw new AppError('Event not found', 404, 'NOT_FOUND');
   if (!constantTimeEqual(event.moderatorToken, token)) {

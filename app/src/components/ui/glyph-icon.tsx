@@ -22,7 +22,7 @@ const GLIFI = {
     'M12 15a3.5 3.5 0 0 0 3.5-3.5v-6a3.5 3.5 0 1 0-7 0v6A3.5 3.5 0 0 0 12 15Zm6-3.5a.75.75 0 0 0-1.5 0 4.5 4.5 0 0 1-9 0 .75.75 0 0 0-1.5 0 6 6 0 0 0 5.25 5.95V20H9a.75.75 0 0 0 0 1.5h6a.75.75 0 0 0 0-1.5h-2.25v-2.55A6 6 0 0 0 18 11.5Z',
 } as const;
 
-export type Glifo = keyof typeof GLIFI;
+type Glifo = keyof typeof GLIFI;
 
 export interface GlyphIconProps {
   glyph: Glifo;

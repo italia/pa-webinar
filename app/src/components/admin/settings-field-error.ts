@@ -10,7 +10,7 @@
  * controllo fallito (lib/validation/site-settings, rotta api/admin/settings).
  */
 
-export type SettingsTab =
+type SettingsTab =
   | 'branding'
   | 'header'
   | 'seo'
@@ -30,7 +30,7 @@ export interface SettingsIssue {
   maximum?: number;
 }
 
-export type SettingsFieldProblem = 'required' | 'url' | 'email' | 'tooLong' | 'min' | 'max' | 'invalid';
+type SettingsFieldProblem = 'required' | 'url' | 'email' | 'tooLong' | 'min' | 'max' | 'invalid';
 
 export interface SettingsFieldError {
   /** Il campo delle impostazioni: correggerlo toglie l'errore. */

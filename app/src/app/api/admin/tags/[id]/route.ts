@@ -16,11 +16,10 @@ import { isAdminAuthenticated } from '@/lib/auth/admin-session';
 import { logAdminAction } from '@/lib/audit/admin-audit';
 import { prisma } from '@/lib/db';
 import { AppError, UnauthorizedError, ValidationError } from '@/lib/errors';
+import { isUuid } from '@/lib/events/event-param';
 
 export const dynamic = 'force-dynamic';
 
-const UUID_RE =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const HEX_COLOR_RE = /^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/;
 
@@ -38,7 +37,7 @@ const patchSchema = z.object({
 export const PATCH = withErrorHandling(async (request, context) => {
   if (!(await isAdminAuthenticated(await cookies()))) throw new UnauthorizedError();
   const { id } = await context.params;
-  if (!UUID_RE.test(id)) throw new AppError('id must be a UUID', 400, 'BAD_REQUEST');
+  if (!isUuid(id)) throw new AppError('id must be a UUID', 400, 'BAD_REQUEST');
 
   const body = await parseJsonBody(request);
   const parsed = patchSchema.safeParse(body);
@@ -71,7 +70,7 @@ export const PATCH = withErrorHandling(async (request, context) => {
 export const DELETE = withErrorHandling(async (request, context) => {
   if (!(await isAdminAuthenticated(await cookies()))) throw new UnauthorizedError();
   const { id } = await context.params;
-  if (!UUID_RE.test(id)) throw new AppError('id must be a UUID', 400, 'BAD_REQUEST');
+  if (!isUuid(id)) throw new AppError('id must be a UUID', 400, 'BAD_REQUEST');
 
   try {
     await prisma.tag.delete({ where: { id } });

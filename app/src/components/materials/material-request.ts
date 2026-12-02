@@ -186,7 +186,7 @@ export interface UploadOptions {
 }
 
 /** L'id del materiale creato, dalla risposta del caricamento; null se non si legge. */
-export function createdMaterialId(body: unknown): string | null {
+function createdMaterialId(body: unknown): string | null {
   if (!body || typeof body !== 'object') return null;
   const id = (body as { id?: unknown }).id;
   return typeof id === 'string' && id.length > 0 ? id : null;

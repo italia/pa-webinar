@@ -14,7 +14,7 @@ import { z } from 'zod';
 
 import { parzialeSenzaDefault } from './parziale';
 
-export const MATERIAL_TYPES = ['LINK', 'FILE'] as const;
+const MATERIAL_TYPES = ['LINK', 'FILE'] as const;
 export const MATERIAL_VISIBILITIES = ['ALWAYS', 'BEFORE', 'DURING', 'AFTER'] as const;
 
 export type MaterialType = (typeof MATERIAL_TYPES)[number];
@@ -63,7 +63,7 @@ export const materialUrlSchema = z
   .url()
   .refine((v) => /^https?:\/\//i.test(v), { message: 'Only http and https addresses' });
 
-export const materialBaseSchema = z.object({
+const materialBaseSchema = z.object({
   title: z.string().min(1).max(300),
   url: materialUrlSchema,
   description: z.string().max(500).nullable().optional(),
@@ -80,9 +80,6 @@ export const materialBaseSchema = z.object({
 
 export const createMaterialAdminSchema = materialBaseSchema;
 export const updateMaterialAdminSchema = parzialeSenzaDefault(materialBaseSchema);
-
-export type CreateMaterialAdminInput = z.infer<typeof createMaterialAdminSchema>;
-export type UpdateMaterialAdminInput = z.infer<typeof updateMaterialAdminSchema>;
 
 /**
  * Cosa chi conduce può cambiare di un materiale dalla sala
@@ -101,5 +98,3 @@ export const updateMaterialRoomSchema = z
   .refine((v) => v.title !== undefined || v.description !== undefined || v.visibility !== undefined, {
     message: 'Nothing to update',
   });
-
-export type UpdateMaterialRoomInput = z.infer<typeof updateMaterialRoomSchema>;

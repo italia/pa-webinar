@@ -25,7 +25,7 @@ export const OVERRIDABLE_FIELDS = [
   'footerNote',
 ] as const;
 
-export type OverridableField = (typeof OVERRIDABLE_FIELDS)[number];
+type OverridableField = (typeof OVERRIDABLE_FIELDS)[number];
 
 export type EmailTemplateOverride = Partial<Record<OverridableField, string | null>>;
 

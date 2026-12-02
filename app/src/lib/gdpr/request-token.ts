@@ -1,9 +1,7 @@
 // SPDX-License-Identifier: EUPL-1.2
 // SPDX-FileCopyrightText: 2026 Dipartimento per la Trasformazione Digitale
 
-import { createHmac, timingSafeEqual } from 'crypto';
-
-import { requireAppSecret } from '@/lib/auth/app-secret';
+import { openPayload, sealPayload } from '@/lib/auth/signed-payload';
 
 /**
  * HMAC-signed token used to gate unauthenticated GDPR data-subject
@@ -26,34 +24,13 @@ const TOKEN_TTL_SECONDS = 60 * 60;
 // ha gia' aperto il link di accesso, cosi' quel link resta di sola lettura.
 export type GdprAction = 'export' | 'erasure' | 'consents';
 
-function b64urlEncode(buf: Buffer): string {
-  return buf
-    .toString('base64')
-    .replace(/\+/g, '-')
-    .replace(/\//g, '_')
-    .replace(/=+$/, '');
-}
-
-function b64urlDecode(s: string): Buffer {
-  const pad = s.length % 4 === 0 ? '' : '='.repeat(4 - (s.length % 4));
-  return Buffer.from(
-    s.replace(/-/g, '+').replace(/_/g, '/') + pad,
-    'base64',
-  );
-}
-
 export function issueGdprToken(
   action: GdprAction,
   emailHash: string,
   now: Date = new Date(),
 ): string {
   const issuedAt = Math.floor(now.getTime() / 1000);
-  const payloadRaw = `${action}:${emailHash}:${issuedAt}`;
-  const payload = b64urlEncode(Buffer.from(payloadRaw, 'utf8'));
-  const sig = createHmac('sha256', requireAppSecret())
-    .update(payload)
-    .digest();
-  return `${payload}.${b64urlEncode(sig)}`;
+  return sealPayload(`${action}:${emailHash}:${issuedAt}`);
 }
 
 export function verifyGdprToken(
@@ -61,24 +38,8 @@ export function verifyGdprToken(
   expectedAction: GdprAction,
   now: Date = new Date(),
 ): { emailHash: string } | null {
-  const dot = token.indexOf('.');
-  if (dot <= 0) return null;
-  const payload = token.slice(0, dot);
-  const providedSig = token.slice(dot + 1);
-
-  let expected: Buffer;
-  try {
-    expected = createHmac('sha256', requireAppSecret())
-      .update(payload)
-      .digest();
-  } catch {
-    return null;
-  }
-  const provided = b64urlDecode(providedSig);
-  if (provided.length !== expected.length) return null;
-  if (!timingSafeEqual(provided, expected)) return null;
-
-  const payloadRaw = b64urlDecode(payload).toString('utf8');
+  const payloadRaw = openPayload(token);
+  if (payloadRaw === null) return null;
   const parts = payloadRaw.split(':');
   if (parts.length !== 3) return null;
   const [action, emailHash, issuedAtStr] = parts;

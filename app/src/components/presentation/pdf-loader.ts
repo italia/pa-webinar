@@ -36,7 +36,7 @@ export type PdfLoadingTask = ReturnType<PdfJs['getDocument']>;
 let caricamento: Promise<PdfJs> | null = null;
 
 /** La libreria, caricata una volta sola per pagina. */
-export function loadPdfJs(): Promise<PdfJs> {
+function loadPdfJs(): Promise<PdfJs> {
   if (!caricamento) {
     caricamento = import('pdfjs-dist/legacy/build/pdf.mjs').then((pdfjs) => {
       pdfjs.GlobalWorkerOptions.workerSrc = new URL(
@@ -73,7 +73,7 @@ export type PdfPage = Awaited<ReturnType<PdfDocument['getPage']>>;
 const DPR_MAX = 2;
 
 /** Caratteri al massimo del testo di una pagina mostrato sotto la slide. */
-export const TESTO_PAGINA_MAX = 4_000;
+const TESTO_PAGINA_MAX = 4_000;
 
 /** Una pagina disegnata fuori schermo, pronta da copiare. */
 export interface PaginaDisegnata {

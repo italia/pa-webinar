@@ -24,6 +24,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import useSWR from 'swr';
 import { useTranslations } from 'next-intl';
+
 import { SkeletonLines } from '@/components/ui/skeleton';
 import { codiceErrore, messaggioErroreApi } from '@/lib/api-error-message';
 

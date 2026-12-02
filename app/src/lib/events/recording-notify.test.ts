@@ -16,7 +16,6 @@ vi.mock('@/lib/auth/app-secret', () => ({ tryGetAppSecret: () => 'segreto-di-pro
 
 import { prisma } from '@/lib/db';
 import { enqueueEmail } from '@/lib/email/outbox';
-
 import { verifyViewingToken } from '@/lib/recording/viewing';
 
 import { notifyPublishedRecordings } from './recording-notify';

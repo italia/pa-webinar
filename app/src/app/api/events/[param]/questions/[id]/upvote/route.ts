@@ -19,10 +19,9 @@ import { pokeLivePanel } from '@/lib/live-state/publish';
 import { rateLimit, getClientIp } from '@/lib/rate-limit';
 import { limiteDellaSala } from '@/lib/room-rate-limit';
 import { upvoteQuestionSchema } from '@/lib/validation/schemas';
+import { isUuid } from '@/lib/events/event-param';
 
 export const dynamic = 'force-dynamic';
-
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** Con chi il server lega il voto: sempre UNA identità, mai un campo vuoto.
  *  Un `guestId: undefined` in una `where` di Prisma sparirebbe dal filtro, e
@@ -120,7 +119,7 @@ export const POST = withErrorHandling(async (request, context) => {
 
   // Un identificativo che non è un UUID non è una domanda: senza questo
   // controllo arriverebbe al DB, che lo rifiuta con un errore interno.
-  if (!UUID_RE.test(questionId)) throw new NotFoundError('Question');
+  if (!isUuid(questionId)) throw new NotFoundError('Question');
 
   const question = await prisma.question.findUnique({
     where: { id: questionId },

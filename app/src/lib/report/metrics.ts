@@ -174,7 +174,7 @@ export function componiMetriche(
 }
 
 /** L'agenda dell'evento con le reazioni dei partecipanti per voce. */
-export async function agendaConReazioni(eventId: string): Promise<VoceAgenda[]> {
+async function agendaConReazioni(eventId: string): Promise<VoceAgenda[]> {
   const [voci, reazioni] = await Promise.all([
     prisma.eventAgendaItem.findMany({
       where: { eventId },

@@ -12,11 +12,9 @@ import { endpointFuoriDalVideo, endpointSenzaRegistrazione } from '@/lib/caption
 import { statoCattura } from '@/lib/live/capture-state';
 import { rateLimit, getClientIp } from '@/lib/rate-limit';
 import { partecipantiNelVideo, recordingAvailable } from '@/lib/recording/availability';
+import { isUuid } from '@/lib/events/event-param';
 
 export const dynamic = 'force-dynamic';
-
-const UUID_RE =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** Tetto massimo di eventi conservati per CallSession: protegge la riga JsonB. */
 const MAX_LOG_ENTRIES = 5000;
@@ -42,7 +40,7 @@ const bodySchema = z.object({
 type SpeakerEvent = z.infer<typeof speakerEventSchema>;
 
 function eventWhereClause(param: string) {
-  return UUID_RE.test(param)
+  return isUuid(param)
     ? { OR: [{ id: param }, { slug: param }] }
     : { slug: param };
 }

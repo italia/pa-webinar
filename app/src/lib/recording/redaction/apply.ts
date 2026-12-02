@@ -49,7 +49,7 @@ import { secondiCoperti, type Intervallo } from './intervals';
 type Tx = Prisma.TransactionClient;
 
 /** Il motivo con cui si chiudono i lavori della run superata dalla rimozione. */
-export const MOTIVO_LAVORI_SUPERATI = 'Superseded by a removal from the recording';
+const MOTIVO_LAVORI_SUPERATI = 'Superseded by a removal from the recording';
 
 export interface RichiestaDaApplicare {
   id: string;

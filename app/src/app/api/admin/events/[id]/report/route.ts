@@ -42,14 +42,13 @@ import {
   ultimoLavoroResoconto,
 } from '@/lib/report/enqueue';
 import { contaDomande } from '@/lib/report/metrics';
+import { isUuid } from '@/lib/events/event-param';
 
 export const dynamic = 'force-dynamic';
 
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
 async function idEvento(context: { params: Promise<Record<string, string>> }): Promise<string> {
   const { id } = await context.params;
-  if (!id || !UUID_RE.test(id)) throw new AppError('Event ID must be a UUID', 400, 'BAD_REQUEST');
+  if (!id || !isUuid(id)) throw new AppError('Event ID must be a UUID', 400, 'BAD_REQUEST');
   return id;
 }
 

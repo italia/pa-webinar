@@ -2618,21 +2618,6 @@
       "creating": "Aanmaken...",
       "hint": "Iedereen kan microfoon, webcam en scherm delen inschakelen. Alleen u kunt opnemen en het gesprek beëindigen."
     },
-    "files": {
-      "title": "Bestanden en materialen",
-      "upload": "Bestand uploaden",
-      "selectFile": "Bestand selecteren",
-      "fileTitle": "Titel",
-      "visibility": "Zichtbaarheid",
-      "visibilityAlways": "In de zaal en na het evenement",
-      "visibilityBefore": "Alleen vóór het evenement",
-      "visibilityDuring": "Alleen tijdens het evenement",
-      "visibilityAfter": "Alleen na het evenement",
-      "uploading": "Uploaden...",
-      "uploadBtn": "Uploaden",
-      "deleteConfirm": "Weet u zeker dat u dit bestand wilt verwijderen?",
-      "noFiles": "Geen bestanden geüpload. Gebruik de knop \"Bestand uploaden\" om materialen toe te voegen."
-    },
     "materials": {
       "title": "Materialen van het evenement",
       "subtitle": "Bijlagen, links en gedeelde bronnen voor, tijdens en na het evenement.",
@@ -6187,18 +6172,6 @@
         "wordcloud": "In één woord"
       }
     }
-  },
-  "provisioning": {
-    "loading": "Laden",
-    "titleFromIdle": "Ruimte wordt heractiveerd",
-    "titleColdStart": "Ruimte wordt voorbereid",
-    "descriptionFromIdle": "De ruimte was vanwege inactiviteit gepauzeerd om het energieverbruik te beperken. We starten hem opnieuw op: dit duurt ongeveer 2-3 minuten.",
-    "descriptionColdStart": "We bereiden de virtuele ruimte voor dit evenement voor. De bewerking duurt ongeveer 2-3 minuten: u wordt automatisch doorgestuurd zodra alles klaar is.",
-    "progressLabel": "{seconds} s",
-    "retry": "Herladen",
-    "tempError": "We proberen opnieuw contact te maken met de server, geen actie vereist.",
-    "ended": "Het evenement is beëindigd.",
-    "scaleToZeroNote": "Om de impact op het milieu te beperken, worden videoknooppunten uitgeschakeld wanneer niemand in een gesprek is. De herstart vindt automatisch plaats bij de eerste binnenkomst."
   },
   "rubrica": {
     "optOut": {

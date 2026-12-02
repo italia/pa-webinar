@@ -33,16 +33,15 @@ import { AppError, NotFoundError, ValidationError } from '@/lib/errors';
 import { statoTestiEvento } from '@/lib/text-translation/auto';
 import { accodaTraduzioneTesti, lingueAttive } from '@/lib/text-translation/enqueue';
 import { linguaPrincipale } from '@/lib/text-translation/stato-lingue';
+import { isUuid } from '@/lib/events/event-param';
 
 export const dynamic = 'force-dynamic';
-
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 async function idEvento(context: {
   params: Promise<Record<string, string>>;
 }): Promise<string> {
   const { id } = await context.params;
-  if (!id || !UUID_RE.test(id))
+  if (!id || !isUuid(id))
     throw new AppError('Event ID must be a UUID', 400, 'BAD_REQUEST');
   await requireEventManager(await cookies(), id);
   return id;

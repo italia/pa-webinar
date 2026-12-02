@@ -2618,21 +2618,6 @@
       "creating": "Skapar...",
       "hint": "Alla kan aktivera mikrofon, webbkamera och dela skärm. Enbart du kan spela in och avsluta samtalet."
     },
-    "files": {
-      "title": "Filer och material",
-      "upload": "Ladda upp fil",
-      "selectFile": "Välj fil",
-      "fileTitle": "Titel",
-      "visibility": "Synlighet",
-      "visibilityAlways": "I rummet och efter evenemanget",
-      "visibilityBefore": "Enbart före evenemanget",
-      "visibilityDuring": "Enbart under evenemanget",
-      "visibilityAfter": "Enbart efter evenemanget",
-      "uploading": "Laddar upp...",
-      "uploadBtn": "Ladda upp",
-      "deleteConfirm": "Är du säker på att du vill radera denna fil?",
-      "noFiles": "Inga filer uppladdade. Använd knappen \"Ladda upp fil\" för att lägga till material."
-    },
     "materials": {
       "title": "Evenemangsmaterial",
       "subtitle": "Bilagor, länkar och delade resurser före, under och efter evenemanget.",
@@ -6187,18 +6172,6 @@
         "wordcloud": "Med ett ord"
       }
     }
-  },
-  "provisioning": {
-    "loading": "Laddar",
-    "titleFromIdle": "Rummet återaktiveras",
-    "titleColdStart": "Rummet förbereds",
-    "descriptionFromIdle": "Rummet hade pausats på grund av inaktivitet för att minska energiförbrukningen. Vi startar om det nu: det tar cirka 2–3 minuter.",
-    "descriptionColdStart": "Vi förbereder det virtuella rummet för detta evenemang. Det tar cirka 2–3 minuter: du omdirigeras automatiskt så snart allt är klart.",
-    "progressLabel": "{seconds} s",
-    "retry": "Ladda om",
-    "tempError": "Vi försöker nå servern igen, ingen åtgärd krävs.",
-    "ended": "Evenemanget är avslutat.",
-    "scaleToZeroNote": "För att minska miljöpåverkan stängs videonoder av när ingen är i ett samtal. Återstart sker automatiskt vid första anslutning."
   },
   "rubrica": {
     "optOut": {

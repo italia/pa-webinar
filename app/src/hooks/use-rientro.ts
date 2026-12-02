@@ -18,7 +18,7 @@ import {
  * Un rientro automatico nella chiamata dopo una caduta: il tentativo in corso,
  * da quando dura, e se la chiamata è già rimontata e aspetta solo di entrare.
  */
-export interface StatoRientro {
+interface StatoRientro {
   tentativo: number;
   dal: number;
   montata: boolean;

@@ -24,17 +24,16 @@ import { parseJsonBody, withErrorHandling } from '@/lib/api-handler';
 import { requireStaff, type StaffSession } from '@/lib/auth/staff-session';
 import { logAdminAction } from '@/lib/audit/admin-audit';
 import { AppError, ForbiddenError, NotFoundError } from '@/lib/errors';
+import { isUuid } from '@/lib/events/event-param';
 
 export const dynamic = 'force-dynamic';
-
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 async function voceModificabile(
   context: { params: Promise<Record<string, string>> },
 ): Promise<{ id: string; session: StaffSession }> {
   const session = await requireStaff(await cookies());
   const { id } = await context.params;
-  if (!id || !UUID_RE.test(id)) throw new AppError('id must be a UUID', 400, 'BAD_REQUEST');
+  if (!id || !isUuid(id)) throw new AppError('id must be a UUID', 400, 'BAD_REQUEST');
   if (session.role !== 'admin') {
     const voce = await getGlossaryTerm(id, null);
     if (!voce) throw new NotFoundError('Glossary term');

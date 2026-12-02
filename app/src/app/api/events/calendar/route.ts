@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: EUPL-1.2
 // SPDX-FileCopyrightText: 2026 Dipartimento per la Trasformazione Digitale
 
+import { cookies } from 'next/headers';
+
 import { withErrorHandling } from '@/lib/api-handler';
 import { prisma } from '@/lib/db';
 import { resolveLocale, getLocalized, type LocalizedField } from '@/lib/utils/locale';
@@ -8,7 +10,6 @@ import { getSettings } from '@/lib/settings';
 import { eventScope, getStaffSession } from '@/lib/auth/staff-session';
 import { isEventPageVisible, publicEventStatusWhere } from '@/lib/events/visibility';
 import { resolveKickerEnabled, splitTitleKicker } from '@/lib/utils/title-kicker';
-import { cookies } from 'next/headers';
 
 export const dynamic = 'force-dynamic';
 

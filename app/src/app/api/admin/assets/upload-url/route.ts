@@ -54,6 +54,7 @@ import {
 } from '@/lib/utils/asset-key';
 import { contentMatchesDeclaredMime } from '@/lib/utils/mime-sniff';
 import { ASSET_MAX_BYTES, ASSET_MIME_TYPES } from '@/lib/uploads/limits';
+import { declaredLengthWithin, readFormFile } from '@/lib/uploads/multipart';
 
 export const dynamic = 'force-dynamic';
 
@@ -84,17 +85,10 @@ export const POST = withErrorHandling(async (request: NextRequest) => {
   const url = new URL(request.url);
   const type = assertAssetKind(url.searchParams.get('type'));
 
-  // Reject oversized bodies BEFORE buffering the whole multipart payload into
-  // memory. Content-Length includes multipart framing overhead, so allow a
-  // small margin over the type's byte cap.
-  const declaredLen = Number(request.headers.get('content-length') ?? '');
-  if (Number.isFinite(declaredLen) && declaredLen > MAX_SIZE[type] + 4096) {
-    throw new AppError(
-      `File too large: declared ${declaredLen} bytes exceeds ${MAX_SIZE[type]} byte cap for assetType=${type}`,
-      413,
-      'PAYLOAD_TOO_LARGE',
-    );
-  }
+  // Before the body is read into memory (lib/uploads/multipart).
+  // Content-Length includes the multipart framing, so allow a small margin
+  // over the byte cap of the type.
+  declaredLengthWithin(request, MAX_SIZE[type] + 4096);
 
   const storage = getFilesStorage();
   if (!storage) {
@@ -110,23 +104,7 @@ export const POST = withErrorHandling(async (request: NextRequest) => {
     throw err;
   }
 
-  // Parse multipart/form-data. Next's route handlers accept Request.formData()
-  // out of the box; it handles File / Blob fields natively.
-  let form: FormData;
-  try {
-    form = await request.formData();
-  } catch {
-    throw new AppError(
-      'Request body must be multipart/form-data',
-      400,
-      'BAD_REQUEST',
-    );
-  }
-
-  const fileField = form.get('file');
-  if (!(fileField instanceof File)) {
-    throw new ValidationError('Missing `file` field in form data');
-  }
+  const { file: fileField } = await readFormFile(request);
 
   const mime = fileField.type || 'application/octet-stream';
   const allowedForType = ALLOWED_MIME[type];

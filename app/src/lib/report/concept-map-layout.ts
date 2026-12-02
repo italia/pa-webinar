@@ -10,7 +10,7 @@
  */
 import type { ConceptKind, ReportNarrative } from './types';
 
-export interface NodoDisposto {
+interface NodoDisposto {
   id: string;
   label: string;
   kind: ConceptKind | 'center';

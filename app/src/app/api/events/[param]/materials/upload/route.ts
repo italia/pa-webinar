@@ -71,7 +71,7 @@ import { materialAddedBy, materialAuthorName } from '@/lib/events/material-autho
 import { discardUploadedBlob, materialFileUrl } from '@/lib/events/material-files';
 import { pokeLivePanel } from '@/lib/live-state/publish';
 import { getClientIp, rateLimit } from '@/lib/rate-limit';
-import { getFilesStorage } from '@/lib/storage';
+import type { getFilesStorage } from '@/lib/storage';
 import { buildAssetKey, sanitizeFilename } from '@/lib/utils/asset-key';
 import { contentMatchesDeclaredMime, normalizeMimeType } from '@/lib/utils/mime-sniff';
 import {
@@ -81,6 +81,7 @@ import {
   MATERIAL_FILES_PER_EVENT_MAX_BYTES,
   MATERIAL_VISIBILITIES,
 } from '@/lib/validation/materials';
+import { declaredLengthWithin, readFormFile, requireFilesStorage } from '@/lib/uploads/multipart';
 
 export const dynamic = 'force-dynamic';
 
@@ -155,27 +156,10 @@ export const POST = withErrorHandling(async (request, context) => {
   });
   if (!rl.allowed) throw new RateLimitError((rl.resetAt - Date.now()) / 1000);
 
-  const storage = getFilesStorage();
-  if (!storage) {
-    // Un'installazione senza storage per i file e' una configurazione
-    // ammessa, non un guasto: 503 per il client (che lo traduce dal codice),
-    // `warn` nel log.
-    const err = new AppError('Files storage is not configured', 503, 'STORAGE_UNAVAILABLE');
-    err.expected = true;
-    throw err;
-  }
+  const storage = requireFilesStorage();
 
-  // Il limite si controlla PRIMA di leggere il corpo in memoria. Il
-  // Content-Length è obbligatorio: un browser lo manda sempre con un
-  // FormData, e senza basterebbe ometterlo per saltare il controllo e
-  // mandare un corpo a pezzi senza fine.
-  const declaredLen = Number(request.headers.get('content-length'));
-  if (!Number.isFinite(declaredLen) || declaredLen <= 0) {
-    throw new AppError('Content-Length header is required', 411, 'LENGTH_REQUIRED');
-  }
-  if (declaredLen > MATERIAL_FILE_MAX_BYTES + FORM_OVERHEAD_BYTES) {
-    throw new AppError('File too large', 413, 'PAYLOAD_TOO_LARGE');
-  }
+  // Before the body is read into memory (lib/uploads/multipart).
+  const declaredLen = declaredLengthWithin(request, MATERIAL_FILE_MAX_BYTES + FORM_OVERHEAD_BYTES);
 
   // Il tetto per evento, anche questo prima di leggere il corpo: il file pesa
   // il Content-Length meno la cornice del modulo, che resta sotto
@@ -214,17 +198,7 @@ async function riceviECrea(
   /** Un relatore: solo un PDF, con la visibilità predefinita. */
   relatore: boolean,
 ): Promise<Response> {
-  let form: FormData;
-  try {
-    form = await request.formData();
-  } catch {
-    throw new AppError('Request body must be multipart/form-data', 400, 'BAD_REQUEST');
-  }
-
-  const fileField = form.get('file');
-  if (!(fileField instanceof File)) {
-    throw new ValidationError('Missing `file` field in form data');
-  }
+  const { form, file: fileField } = await readFormFile(request);
 
   const fields = uploadFieldsSchema.safeParse({
     title: textField(form, 'title'),

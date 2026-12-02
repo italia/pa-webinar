@@ -1443,10 +1443,6 @@
     "publisher": "Jordan Harband",
     "email": "ljharb@gmail.com"
   },
-  "date-fns@4.4.0": {
-    "licenses": "MIT",
-    "repository": "https://github.com/date-fns/date-fns"
-  },
   "debug@3.2.7": {
     "licenses": "MIT",
     "repository": "https://github.com/visionmedia/debug",

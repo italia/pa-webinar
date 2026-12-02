@@ -11,10 +11,9 @@
  */
 
 import { prisma } from '@/lib/db';
+import { isUuid } from '@/lib/events/event-param';
 
 export const dynamic = 'force-dynamic';
-
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 const HEADERS = {
   'Access-Control-Allow-Origin': '*',
@@ -26,7 +25,7 @@ const HEADERS = {
 
 export async function GET(_request: Request, context: { params: Promise<{ id: string }> }) {
   const { id } = await context.params;
-  if (!UUID_RE.test(id)) return new Response(null, { status: 404, headers: HEADERS });
+  if (!isUuid(id)) return new Response(null, { status: 404, headers: HEADERS });
   const foto = await prisma.profilePhoto.findUnique({
     where: { id },
     select: { bytes: true, contentType: true },

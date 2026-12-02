@@ -7,7 +7,6 @@ import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import messages from '@/i18n/messages/it.json';
-
 import type { PartecipantiNelVideo } from '@/lib/live/consent-rule';
 
 import RegistrationConsents, { type ConsensiVista, type OffertaVista } from './registration-consents';

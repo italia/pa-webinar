@@ -30,10 +30,9 @@ import { publishChat } from '@/lib/chat/pubsub';
 import { prisma } from '@/lib/db';
 import { ForbiddenError, NotFoundError, RateLimitError, ValidationError } from '@/lib/errors';
 import { rateLimit } from '@/lib/rate-limit';
+import { isUuid } from '@/lib/events/event-param';
 
 export const dynamic = 'force-dynamic';
-
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 const bodySchema = z.object({
   emoji: z.string().min(1).max(16),
@@ -46,7 +45,7 @@ export const POST = withErrorHandling(async (request, context) => {
     param: string;
     messageId: string;
   };
-  if (!UUID_RE.test(messageId)) throw new NotFoundError('Message');
+  if (!isUuid(messageId)) throw new NotFoundError('Message');
 
   const body = await parseJsonBody(request);
   const parsed = bodySchema.safeParse(body);

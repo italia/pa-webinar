@@ -59,7 +59,7 @@ import { localizedUrl } from '@/lib/utils/localized-url';
 import { defaultLocale } from '@/i18n/config';
 
 /** Perche' parte l'email: un invito (reinvio) o una nuova data. */
-export type CalendarInviteReason = 'invite' | 'date-change';
+type CalendarInviteReason = 'invite' | 'date-change';
 
 interface ReasonCopy {
   subject: (title: string) => string;

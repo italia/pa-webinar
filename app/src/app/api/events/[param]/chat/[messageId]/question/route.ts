@@ -23,7 +23,6 @@
  */
 
 import { NextResponse } from 'next/server';
-
 import { z } from 'zod';
 
 import { withErrorHandling, parseJsonBody } from '@/lib/api-handler';
@@ -36,10 +35,9 @@ import { ForbiddenError, NotFoundError, RateLimitError, ValidationError } from '
 import { rifaiRiepilogo } from '@/lib/events/recap';
 import { recordLiveAction } from '@/lib/live/actions';
 import { rateLimit } from '@/lib/rate-limit';
+import { isUuid } from '@/lib/events/event-param';
 
 export const dynamic = 'force-dynamic';
-
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 const patchSchema = z.object({
   // null = riporta la domanda tra quelle aperte (il moderatore può sbagliare).
@@ -48,7 +46,7 @@ const patchSchema = z.object({
 
 export const PATCH = withErrorHandling(async (request, context) => {
   const { param, messageId } = await context.params;
-  if (!UUID_RE.test(messageId)) throw new NotFoundError('Message');
+  if (!isUuid(messageId)) throw new NotFoundError('Message');
 
   const token = extractModeratorToken(request);
   if (!token) throw new ForbiddenError('Moderator token required');

@@ -3,18 +3,6 @@
 
 // @vitest-environment node
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-
-vi.mock('@/lib/db', () => ({
-  prisma: {
-    registration: { findUnique: vi.fn() },
-    eventModerator: { findUnique: vi.fn() },
-  },
-}));
-vi.mock('@/lib/crypto/pii', () => ({
-  hashEmail: (e: string) => `hash:${e}`,
-  tryDecryptPII: (v: string) => (v.startsWith('cifrato:') ? v.slice(8) : null),
-}));
-
 import sharp from 'sharp';
 
 import { prisma } from '@/lib/db';
@@ -26,6 +14,17 @@ import {
   resolvePhotoOwner,
   sniffImageType,
 } from './profile-photo';
+
+vi.mock('@/lib/db', () => ({
+  prisma: {
+    registration: { findUnique: vi.fn() },
+    eventModerator: { findUnique: vi.fn() },
+  },
+}));
+vi.mock('@/lib/crypto/pii', () => ({
+  hashEmail: (e: string) => `hash:${e}`,
+  tryDecryptPII: (v: string) => (v.startsWith('cifrato:') ? v.slice(8) : null),
+}));
 
 const reg = prisma.registration.findUnique as unknown as ReturnType<typeof vi.fn>;
 const grant = prisma.eventModerator.findUnique as unknown as ReturnType<typeof vi.fn>;

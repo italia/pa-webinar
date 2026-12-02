@@ -19,7 +19,6 @@ import {
   generateYahooCalendarUrl,
   generateIcsDownloadUrl,
 } from '@/lib/ical/calendar-links';
-
 import { Icon } from '@/components/ui/icon';
 import { localizedPath } from '@/lib/utils/localized-url';
 

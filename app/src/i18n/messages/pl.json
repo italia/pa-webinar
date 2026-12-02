@@ -2618,21 +2618,6 @@
       "creating": "Tworzenie...",
       "hint": "Wszyscy mogą włączyć mikrofon, kamerę i udostępniać ekran. Tylko Ty możesz nagrywać i zakończyć rozmowę."
     },
-    "files": {
-      "title": "Pliki i materiały",
-      "upload": "Prześlij plik",
-      "selectFile": "Wybierz plik",
-      "fileTitle": "Tytuł",
-      "visibility": "Widoczność",
-      "visibilityAlways": "W sali i po wydarzeniu",
-      "visibilityBefore": "Tylko przed wydarzeniem",
-      "visibilityDuring": "Tylko podczas wydarzenia",
-      "visibilityAfter": "Tylko po wydarzeniu",
-      "uploading": "Przesyłanie...",
-      "uploadBtn": "Prześlij",
-      "deleteConfirm": "Czy na pewno chcesz usunąć ten plik?",
-      "noFiles": "Brak przesłanych plików. Użyj przycisku \"Prześlij plik\", aby dodać materiały."
-    },
     "materials": {
       "title": "Materiały wydarzenia",
       "subtitle": "Załączniki, linki i zasoby udostępniane przed, w trakcie i po wydarzeniu.",
@@ -6187,18 +6172,6 @@
         "wordcloud": "Jednym słowem"
       }
     }
-  },
-  "provisioning": {
-    "loading": "Ładowanie",
-    "titleFromIdle": "Reaktywacja sali",
-    "titleColdStart": "Sala w przygotowaniu",
-    "descriptionFromIdle": "Sala została wstrzymana z powodu nieaktywności w celu ograniczenia zużycia energii. Uruchamiamy ją ponownie: zajmuje to około 2-3 minut.",
-    "descriptionColdStart": "Przygotowujemy wirtualną salę dla tego wydarzenia. Operacja trwa około 2-3 minut: zostaniesz automatycznie przekierowany, gdy tylko wszystko będzie gotowe.",
-    "progressLabel": "{seconds} s",
-    "retry": "Załaduj ponownie",
-    "tempError": "Próbujemy ponownie skontaktować się z serwerem, żadne działanie nie jest wymagane.",
-    "ended": "Wydarzenie zostało zakończone.",
-    "scaleToZeroNote": "Aby zmniejszyć wpływ na środowisko, węzły wideo są wyłączane, gdy nikt nie uczestniczy w rozmowie. Restart następuje automatycznie przy pierwszym wejściu."
   },
   "rubrica": {
     "optOut": {

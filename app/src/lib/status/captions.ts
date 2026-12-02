@@ -115,7 +115,7 @@ export function captionsStateFrom(input: {
  * Lo scaler lo tiene acceso per ogni evento in diretta, anche con i
  * sottotitoli spenti in sala (/api/internal/jvb-desired-replicas).
  */
-export async function captionsExpected(): Promise<boolean> {
+async function captionsExpected(): Promise<boolean> {
   const n = await prisma.event.count({ where: { status: { in: [...JVB_BILLABLE_STATUSES] } } });
   return n > 0;
 }

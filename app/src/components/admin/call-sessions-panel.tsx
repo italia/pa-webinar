@@ -16,6 +16,7 @@ import {
 import { Icon } from '@/components/ui/icon';
 import { useConfirm } from '@/components/ui/confirm-dialog';
 import { SkeletonLines } from '@/components/ui/skeleton';
+
 import VideoPlayer from './video-player';
 
 interface Participant {

@@ -22,7 +22,6 @@ import { Button } from 'design-react-kit';
 
 import { useConfirm } from '@/components/ui/confirm-dialog';
 import { SkeletonLines } from '@/components/ui/skeleton';
-
 import FileOrUrlInput from '@/components/ui/file-or-url-input';
 import {
   MATERIAL_VISIBILITIES,

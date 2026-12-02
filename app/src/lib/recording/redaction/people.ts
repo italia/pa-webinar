@@ -68,7 +68,7 @@ export interface IdentitaInSala {
   endpointIds: readonly string[];
 }
 
-export type TipoPersona = 'registrant' | 'host' | 'guest';
+type TipoPersona = 'registrant' | 'host' | 'guest';
 
 export interface PersonaInSala {
   /** `reg:<iscrizione>` o `seat:<posto>`: stabile per la durata della richiesta. */
@@ -91,7 +91,7 @@ function tipoDelPosto(seatId: string): TipoPersona {
 }
 
 /** Il registro di chi parla di una sessione, come lo scrive la sala. */
-export function vociDelRegistro(
+function vociDelRegistro(
   log: unknown
 ): Array<VoceDelRegistro & { displayName?: string }> {
   if (!Array.isArray(log)) return [];

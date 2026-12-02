@@ -2618,21 +2618,6 @@
       "creating": "Se creează...",
       "hint": "Toți pot activa microfonul, camera și partaja ecranul. Doar dumneavoastră puteți înregistra și încheia apelul."
     },
-    "files": {
-      "title": "Fișiere și materiale",
-      "upload": "Încărcați fișier",
-      "selectFile": "Selectați fișierul",
-      "fileTitle": "Titlu",
-      "visibility": "Vizibilitate",
-      "visibilityAlways": "În sală și după eveniment",
-      "visibilityBefore": "Doar înainte de eveniment",
-      "visibilityDuring": "Doar în timpul evenimentului",
-      "visibilityAfter": "Doar după eveniment",
-      "uploading": "Se încarcă...",
-      "uploadBtn": "Încărcați",
-      "deleteConfirm": "Sigur doriți să ștergeți acest fișier?",
-      "noFiles": "Niciun fișier încărcat. Utilizați butonul \"Încărcați fișier\" pentru a adăuga materiale."
-    },
     "materials": {
       "title": "Materialele evenimentului",
       "subtitle": "Atașamente, linkuri și resurse partajate înainte, în timpul și după eveniment.",
@@ -6187,18 +6172,6 @@
         "wordcloud": "Într-un cuvânt"
       }
     }
-  },
-  "provisioning": {
-    "loading": "Se încarcă",
-    "titleFromIdle": "Sala se reactivează",
-    "titleColdStart": "Sala se pregătește",
-    "descriptionFromIdle": "Sala fusese pusă în pauză din cauza inactivității pentru a reduce consumul de energie. O repornim acum: durează aproximativ 2-3 minute.",
-    "descriptionColdStart": "Pregătim sala virtuală pentru acest eveniment. Operațiunea durează aproximativ 2-3 minute: veți fi redirecționat automat de îndată ce totul va fi gata.",
-    "progressLabel": "{seconds} s",
-    "retry": "Reîncărcați",
-    "tempError": "Încercăm din nou să contactăm serverul, nicio acțiune necesară.",
-    "ended": "Evenimentul s-a încheiat.",
-    "scaleToZeroNote": "Pentru a reduce impactul asupra mediului, nodurile video se opresc atunci când nu este nimeni în apel. Repornirea este automată la prima intrare."
   },
   "rubrica": {
     "optOut": {

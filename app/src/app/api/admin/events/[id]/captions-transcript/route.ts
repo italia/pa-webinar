@@ -28,14 +28,13 @@ import {
 import { prisma } from '@/lib/db';
 import { titolariDeiPosti } from '@/lib/gdpr/consent-proofs';
 import { AppError, NotFoundError } from '@/lib/errors';
+import { isUuid } from '@/lib/events/event-param';
 
 export const dynamic = 'force-dynamic';
 
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
 export const GET = withErrorHandling(async (_request, context) => {
   const { id } = await context.params;
-  if (!UUID_RE.test(id)) throw new AppError('Event ID must be a UUID', 400, 'BAD_REQUEST');
+  if (!isUuid(id)) throw new AppError('Event ID must be a UUID', 400, 'BAD_REQUEST');
   await requireEventManager(await cookies(), id);
 
   const event = await prisma.event.findUnique({
@@ -89,7 +88,7 @@ export const GET = withErrorHandling(async (_request, context) => {
 
 export const POST = withErrorHandling(async (request, context) => {
   const { id } = await context.params;
-  if (!UUID_RE.test(id)) throw new AppError('Event ID must be a UUID', 400, 'BAD_REQUEST');
+  if (!isUuid(id)) throw new AppError('Event ID must be a UUID', 400, 'BAD_REQUEST');
   // Scrive la trascrizione dalle frasi dette in sala: contenuto, solo per chi
   // organizza l'evento (lib/recording/content-access). La GET, che conta e
   // basta, resta di chi lo gestisce.

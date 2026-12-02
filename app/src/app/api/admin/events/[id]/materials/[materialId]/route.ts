@@ -24,45 +24,10 @@ import {
 import { pokeLivePanel } from '@/lib/live-state/publish';
 import { endPresentationOfMaterial } from '@/lib/presentation/state';
 import { updateMaterialAdminSchema } from '@/lib/validation/materials';
+import { isUuid } from '@/lib/events/event-param';
+import { adminMaterialJson } from '@/lib/events/material-json';
 
 export const dynamic = 'force-dynamic';
-
-const UUID_RE =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
-interface MaterialRow {
-  id: string;
-  eventId: string;
-  type: string;
-  title: string;
-  url: string;
-  description: string | null;
-  addedBy: string;
-  fileName: string | null;
-  fileSize: bigint | null;
-  mimeType: string | null;
-  blobPath: string | null;
-  visibility: string;
-  createdAt: Date;
-}
-
-function serializeMaterial(m: MaterialRow) {
-  return {
-    id: m.id,
-    eventId: m.eventId,
-    type: m.type,
-    title: m.title,
-    url: m.url,
-    description: m.description,
-    addedBy: m.addedBy,
-    fileName: m.fileName,
-    fileSize: m.fileSize !== null ? Number(m.fileSize) : null,
-    mimeType: m.mimeType,
-    blobPath: m.blobPath,
-    visibility: m.visibility,
-    createdAt: m.createdAt.toISOString(),
-  };
-}
 
 async function ensureAdminAndIds(
   context: { params: Promise<{ id: string; materialId: string }> },
@@ -70,7 +35,7 @@ async function ensureAdminAndIds(
   const { id, materialId } = await context.params;
   // Di chi gestisce l'evento: l'admin, chi l'ha creato o un altro organizzatore (eventScope, ADR-014).
   await requireEventManager(await cookies(), id);
-  if (!UUID_RE.test(id) || !UUID_RE.test(materialId)) {
+  if (!isUuid(id) || !isUuid(materialId)) {
     throw new AppError('Event and material IDs must be UUIDs', 400, 'BAD_REQUEST');
   }
   return { id, materialId };
@@ -160,7 +125,7 @@ export const PATCH = withErrorHandling(async (request, context) => {
 
   pokeLivePanel(id, 'materials');
 
-  return Response.json(serializeMaterial(updated));
+  return Response.json(adminMaterialJson(updated));
 });
 
 // ── DELETE /api/admin/events/[id]/materials/[materialId] ───

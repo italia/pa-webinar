@@ -33,7 +33,7 @@ export interface IntervalloProposto extends Intervallo {
 /** Senza la durata del video, un intervallo aperto arriva fin qui: l'editor lo taglia sul video vero. */
 export const FINE_IGNOTA_S = 24 * 3600;
 /** Margine ai due lati di un intervento: il registro di chi parla e' approssimato. */
-export const MARGINE_PAROLA_S = 1;
+const MARGINE_PAROLA_S = 1;
 /** Intervalli piu' vicini di cosi' diventano uno solo. */
 export const UNIONE_S = 0.5;
 /** Oltre questo numero un elenco di intervalli non e' una richiesta credibile. */

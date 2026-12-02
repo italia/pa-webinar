@@ -16,6 +16,7 @@ import type { Prisma, PrismaClient } from '@prisma/client';
 
 import { prisma } from '@/lib/db';
 import { normalizePhoto } from '@/lib/profile-photo';
+import { isUuid } from '@/lib/events/event-param';
 
 import { PERSON_PHOTO_SIDE } from './person-photo';
 
@@ -38,8 +39,6 @@ export async function savePersonPhoto(jpeg: Buffer): Promise<string> {
   });
   return foto.id;
 }
-
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** Nessun evento la usa come foto dell'organizzatore principale e nessuna
  *  concessione, revocata o no, come foto della persona. */
@@ -83,7 +82,7 @@ export async function usablePersonPhotoId(
   db: Db = prisma
 ): Promise<string | null | undefined> {
   if (id === undefined) return undefined;
-  if (!id || !UUID_RE.test(id)) return null;
+  if (!id || !isUuid(id)) return null;
   const ammesse: Prisma.EventPersonPhotoWhereInput[] = [
     ...(writer === 'staff' ? [SENZA_RIFERIMENTI] : []),
     ...(eventId

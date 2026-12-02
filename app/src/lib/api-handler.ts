@@ -2,6 +2,7 @@
 // SPDX-FileCopyrightText: 2026 Dipartimento per la Trasformazione Digitale
 
 import { type NextRequest } from 'next/server';
+
 import { AppError, errorResponse } from './errors';
 import { httpRequestDuration, httpRequestsTotal } from './metrics';
 
@@ -12,10 +13,23 @@ type RouteHandler = (
   context: RouteContext
 ) => Promise<Response>;
 
-function normalizeRoute(pathname: string): string {
+/**
+ * `GET /api/events/{slug}/registrations/{accessToken}` porta il token di
+ * accesso dell'iscritto come segmento del percorso: una credenziale non deve
+ * arrivare né al log né all'etichetta `route` delle metriche. `enter` e
+ * `resend` sono le rotte sorelle a nome fisso e restano leggibili.
+ */
+const REGISTRATION_TOKEN_PATH =
+  /^(\/api\/events\/[^/]+\/registrations\/)(?!(?:enter|resend)\/?$)[^/]+(\/?)$/;
+
+export function redactPath(pathname: string): string {
+  return pathname.replace(REGISTRATION_TOKEN_PATH, '$1:token$2');
+}
+
+export function normalizeRoute(pathname: string): string {
   return pathname
     .replace(/\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi, '/:id')
-    .replace(/\/\d+/g, '/:id');
+    .replace(/\/\d+(?=\/|$)/g, '/:id');
 }
 
 export function withErrorHandling(handler: RouteHandler): RouteHandler {
@@ -31,7 +45,8 @@ export function withErrorHandling(handler: RouteHandler): RouteHandler {
     }
     const duration = Date.now() - start;
     const url = new URL(request.url);
-    const route = normalizeRoute(url.pathname);
+    const path = redactPath(url.pathname);
+    const route = normalizeRoute(path);
     const statusCode = String(response.status);
 
     httpRequestDuration.observe(
@@ -51,7 +66,7 @@ export function withErrorHandling(handler: RouteHandler): RouteHandler {
               ? 'warn'
               : 'info',
         method: request.method,
-        path: url.pathname,
+        path,
         status: response.status,
         duration_ms: duration,
       }),

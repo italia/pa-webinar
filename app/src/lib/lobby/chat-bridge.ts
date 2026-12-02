@@ -36,7 +36,7 @@ export interface AscoltatorePiazza {
 /** Quanto si ricorda un messaggio (la durata massima di un fumetto). */
 const RICORDO_MS = 30_000;
 /** Aprendo la piazza compaiono solo i messaggi più giovani di così. */
-export const RECENTE_MS = 20_000;
+const RECENTE_MS = 20_000;
 
 export class PonteChatPiazza {
   private readonly recenti = new Map<string, { m: MessaggioPiazza; alle: number }>();

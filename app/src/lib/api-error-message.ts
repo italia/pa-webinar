@@ -42,7 +42,7 @@ export type ApiErrorKey =
   | 'recordingRetentionLegacy';
 
 /** I codici d'errore che le rotte usano per le condizioni sopra. */
-export const API_ERROR_CODES = {
+const API_ERROR_CODES = {
   AI_PIPELINE_DISABLED: 'aiPipelineDisabled',
   RECORDING_WITHOUT_MEDIA: 'recordingWithoutMedia',
   RECORDING_WITHOUT_VIDEO: 'recordingWithoutVideo',

@@ -18,7 +18,7 @@
 import type { GlossaryEntry } from '@/lib/ai/glossary';
 
 /** Le lingue dell'interfaccia che il modello trascrive, con la variante da chiedergli. */
-export const ASR_LOCALES: Record<string, string> = {
+const ASR_LOCALES: Record<string, string> = {
   it: 'it-IT',
   en: 'en-GB',
   es: 'es-ES',

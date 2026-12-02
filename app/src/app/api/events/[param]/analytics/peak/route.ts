@@ -10,6 +10,7 @@ import { AppError, RateLimitError } from '@/lib/errors';
 import { extractModeratorToken, resolveGrantForEvent } from '@/lib/auth/moderator';
 import { rateLimit, getClientIp } from '@/lib/rate-limit';
 import { limiteDellaSala } from '@/lib/room-rate-limit';
+import { isUuid } from '@/lib/events/event-param';
 
 // Headroom added to the registration capacity for the client-reported peak
 // clamp: moderators/co-moderators/speakers/a few guests legitimately join
@@ -23,11 +24,8 @@ const ACTIVITY_STAMP_INTERVAL_MS = 60_000;
 
 export const dynamic = 'force-dynamic';
 
-const UUID_RE =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
 function eventWhereClause(param: string) {
-  return UUID_RE.test(param)
+  return isUuid(param)
     ? { OR: [{ id: param }, { slug: param }] }
     : { slug: param };
 }

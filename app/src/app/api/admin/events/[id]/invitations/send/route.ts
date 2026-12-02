@@ -26,10 +26,9 @@ import { adminRequestLocale } from '@/lib/email/moderator-link';
 import { AppError, RateLimitError, ValidationError } from '@/lib/errors';
 import { rateLimit } from '@/lib/rate-limit';
 import { getSettings } from '@/lib/settings';
+import { isUuid } from '@/lib/events/event-param';
 
 export const dynamic = 'force-dynamic';
-
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 const bodySchema = z
   .object({
@@ -39,7 +38,7 @@ const bodySchema = z
 
 export const POST = withErrorHandling(async (request, context) => {
   const { id } = await context.params;
-  if (!UUID_RE.test(id)) throw new AppError('id must be a UUID', 400, 'BAD_REQUEST');
+  if (!isUuid(id)) throw new AppError('id must be a UUID', 400, 'BAD_REQUEST');
   await requireEventManager(await cookies(), id);
 
   const parsed = bodySchema.safeParse((await parseJsonBody(request)) ?? {});

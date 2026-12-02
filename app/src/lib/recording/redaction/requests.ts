@@ -35,10 +35,10 @@ import {
 
 type Db = Prisma.TransactionClient | typeof prisma;
 
-export type OrigineRichiesta = 'self-service' | 'admin';
+type OrigineRichiesta = 'self-service' | 'admin';
 
 /** Le registrazioni di un evento da cui si puo' chiedere di essere tolti: quelle con un media. */
-export async function registrazioniConMedia(
+async function registrazioniConMedia(
   db: Db,
   eventId: string
 ): Promise<Array<{ id: string; blobKey: string; createdAt: Date }>> {
@@ -163,7 +163,7 @@ export async function chiediDaIMieiDati(
 }
 
 /** L'errore di una richiesta il cui lavoro non c'e' piu'. */
-export const SENZA_LAVORO = 'The removal job no longer exists';
+const SENZA_LAVORO = 'The removal job no longer exists';
 
 /**
  * Le richieste in elaborazione il cui lavoro e' fallito per sempre (o non c'e'

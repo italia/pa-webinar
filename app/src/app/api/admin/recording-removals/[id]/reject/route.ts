@@ -17,17 +17,16 @@ import { logAdminAction } from '@/lib/audit/admin-audit';
 import { requireAdmin } from '@/lib/auth/staff-session';
 import { NotFoundError, ValidationError } from '@/lib/errors';
 import { respingi } from '@/lib/recording/redaction/requests';
+import { isUuid } from '@/lib/events/event-param';
 
 export const dynamic = 'force-dynamic';
-
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 const corpoSchema = z.object({ note: z.string().trim().min(1).max(2000) }).strict();
 
 export const POST = withErrorHandling(async (request, context) => {
   const { id } = await (context as { params: Promise<{ id: string }> }).params;
   await requireAdmin(await cookies());
-  if (!UUID_RE.test(id)) throw new NotFoundError('Removal request');
+  if (!isUuid(id)) throw new NotFoundError('Removal request');
   const parsed = corpoSchema.safeParse(await parseJsonBody(request, 16 * 1024));
   if (!parsed.success) throw new ValidationError('A reason is required');
   await respingi(id, parsed.data.note);

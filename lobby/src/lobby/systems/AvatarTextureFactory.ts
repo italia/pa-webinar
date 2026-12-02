@@ -83,7 +83,7 @@ export function releaseAvatarTexture(scene: Phaser.Scene, key: string): void {
 }
 
 /** La texture di questo aspetto (creata la prima volta); restituisce la chiave. */
-export function ensureAvatarTexture(scene: Phaser.Scene, a: AvatarAppearance): string {
+function ensureAvatarTexture(scene: Phaser.Scene, a: AvatarAppearance): string {
   const key = appearanceKey(a);
   if (scene.textures.exists(key)) return key;
   const r = AVATAR_RISOLUZIONE;

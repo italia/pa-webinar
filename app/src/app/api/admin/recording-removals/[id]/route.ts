@@ -20,15 +20,14 @@ import { derogaPerRimozione } from '@/lib/recording/redaction/access';
 import { leggiRichiesta, vistaRichiesta } from '@/lib/recording/redaction/requests';
 import { getRecordingsStorage } from '@/lib/storage';
 import { isPostprodStorageConfigured } from '@/lib/storage/postprod';
+import { isUuid } from '@/lib/events/event-param';
 
 export const dynamic = 'force-dynamic';
-
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export const GET = withErrorHandling(async (_request, context) => {
   const { id } = await (context as { params: Promise<{ id: string }> }).params;
   const sessione = await requireAdmin(await cookies());
-  if (!UUID_RE.test(id)) throw new NotFoundError('Removal request');
+  if (!isUuid(id)) throw new NotFoundError('Removal request');
   const richiesta = await leggiRichiesta(id);
   const sito = await prisma.siteSetting.findUnique({
     where: { id: 'singleton' },

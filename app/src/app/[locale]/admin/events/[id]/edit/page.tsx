@@ -40,6 +40,7 @@ import {
 } from '@/lib/utils/permission-matrix';
 import AdminPageHeader from '@/components/admin/admin-page-header';
 import { adminPageTitle, eventPageMetadata } from '@/components/admin/admin-page-title';
+import { isUuid } from '@/lib/events/event-param';
 
 interface PageProps {
   params: Promise<{ id: string; locale: string }>;
@@ -51,8 +52,6 @@ interface PageProps {
     copia?: string | string[];
   }>;
 }
-
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** Project a stored `QuestionItem` row into the wizard's AdhocQuestionDraft. */
 function adhocFromDb(
@@ -149,7 +148,7 @@ export default async function EditEventPage({ params, searchParams }: PageProps)
   const t = await getTranslations({ locale, namespace: 'admin' });
   const tNav = await getTranslations('admin.nav');
 
-  if (!UUID_RE.test(id)) notFound();
+  if (!isUuid(id)) notFound();
 
   // Come la pagina di gestione: lo staff entra con la propria sessione (per
   // l'organizzatore solo sugli eventi che gestisce, ADR-014) e il token

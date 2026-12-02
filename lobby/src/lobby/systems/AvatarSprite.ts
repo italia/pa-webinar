@@ -20,7 +20,7 @@ import {
 
 /** Quanto resta un fumetto: almeno venti secondi, di più per i messaggi
  *  lunghi. Un messaggio nuovo della stessa persona sostituisce il precedente. */
-export const FUMETTO_MIN_MS = 20_000;
+const FUMETTO_MIN_MS = 20_000;
 const FUMETTO_MAX_MS = 30_000;
 /** Al caffè, fra chi è al tavolino, i fumetti restano di più: è una
  *  conversazione. */

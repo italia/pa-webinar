@@ -59,8 +59,8 @@ const DRAWING = `<path fill="#fff" fill-rule="evenodd" d="${FRAME}"/><path fill=
 const SVG_OPEN = '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">';
 
 /** Icona dei sottotitoli visibili e di quelli nascosti (barrata). */
-export const CAPTIONS_ICON_ON = dataUri(`${SVG_OPEN}${DRAWING}</svg>`);
-export const CAPTIONS_ICON_OFF = dataUri(
+const CAPTIONS_ICON_ON = dataUri(`${SVG_OPEN}${DRAWING}</svg>`);
+const CAPTIONS_ICON_OFF = dataUri(
   `${SVG_OPEN}<defs><mask id="taglio"><rect width="24" height="24" fill="#fff"/>` +
     '<path d="M2 2 22 22" stroke="#000" stroke-width="5"/></mask></defs>' +
     `<g mask="url(#taglio)">${DRAWING}</g>` +

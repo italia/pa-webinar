@@ -44,7 +44,6 @@ function buildClient(tag: string): RedisClient | null {
   });
 
   client.on('error', (err) => {
-    // eslint-disable-next-line no-console
     console.warn(`[redis:${tag}] ${err.message}`);
   });
   return client;

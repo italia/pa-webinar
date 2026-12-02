@@ -152,7 +152,7 @@ Before a change enters `dev`, the pre-commit [Git hook](docs/development/methodo
 
 A maintainer reviews every pull request. A non-trivial change, meaning one that touches behavior, response contracts, guards, the data model, interface logic or strings, gets a code review before it is merged. [GOVERNANCE.md](GOVERNANCE.md) describes who the maintainers are and how decisions are made.
 
-Passing tests prove only that what was tested still works, so a green CI run is not enough. Reviewers also look for regressions in the callers of what you changed, in the paths through any guard you added or removed, in the readers of anything you renamed, in defaults that change under running installations, and in shared contracts. [Regression discipline](docs/development/methodology.md#regression-discipline) explains each of these, and [Code review](docs/development/methodology.md#code-review) explains what counts as non-trivial and how findings are verified.
+Passing tests prove only that what was tested still works, so a green CI run is not enough. Reviewers also look for regressions in the callers of what you changed, in the paths through any guard you added or removed, in the readers of anything you renamed, in defaults that change under running installations, and in shared contracts. [Regression discipline](docs/development/methodology.md#regression-discipline) explains each of these, and [Code review](docs/development/methodology.md#code-review) explains what counts as non-trivial and how findings are verified. What a reviewer checks, and how a finding is rated, is in [REVIEW.md](REVIEW.md).
 
 The reviewer and the author resolve every confirmed finding before the merge, either by fixing it or by accepting it explicitly in the pull request.
 
@@ -188,7 +188,7 @@ Contribute only code and assets that you have the right to license this way. Any
 
 ## Contributions written with AI tools
 
-You may use AI tools to write a contribution. What they produce follows the same rules as the rest of the contribution, and four of those rules matter most here:
+You may use AI tools to write a contribution. [AGENTS.md](AGENTS.md) holds the instructions for the tools themselves: the commands, the hard rules of the project and where each topic is documented. What they produce follows the same rules as the rest of the contribution, and four of those rules matter most here:
 
 - **You are the author.** Whoever opens the pull request answers for every line of it: they understand it, have reviewed it and can explain it in review. Generated code passes the same gates, tests and review as any other change, and "the tool wrote it" does not answer a review comment.
 - **You have the right to license it.** The [license of contributions](#license-of-contributions) applies unchanged: a contribution must not reproduce third-party code, text or assets that cannot be released under EUPL-1.2. If part of a tool's output looks copied from an existing project, find the source and treat it as a [third-party component](THIRD-PARTY-LICENSES.md#adding-a-third-party-component), or write that part yourself.

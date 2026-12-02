@@ -16,7 +16,7 @@ import {
 import { MESI_RUBRICA_PREDEFINITI } from '@/lib/persons/retention';
 import { chiaveConsenso, type Destinazione } from '@/lib/recording/destination';
 
-export interface StatoConsensoVista {
+interface StatoConsensoVista {
   dato: boolean;
   ritiratoIl: string | null;
 }

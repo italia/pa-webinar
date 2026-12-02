@@ -8,7 +8,7 @@
  */
 
 export const DIMENSIONI_SOTTOTITOLI = ['piccoli', 'medi', 'grandi'] as const;
-export type DimensioneSottotitoli = (typeof DIMENSIONI_SOTTOTITOLI)[number];
+type DimensioneSottotitoli = (typeof DIMENSIONI_SOTTOTITOLI)[number];
 
 export interface PreferenzeSottotitoli {
   posizione: 'basso' | 'alto';

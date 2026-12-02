@@ -2618,21 +2618,6 @@
       "creating": "Létrehozás...",
       "hint": "Mindenki bekapcsolhatja a mikrofont, webkamerát és megoszthatja képernyőjét. Csak Ön rögzíthet és fejezhet be hívást."
     },
-    "files": {
-      "title": "Fájlok és anyagok",
-      "upload": "Fájl feltöltése",
-      "selectFile": "Fájl kiválasztása",
-      "fileTitle": "Cím",
-      "visibility": "Láthatóság",
-      "visibilityAlways": "A teremben és az esemény után",
-      "visibilityBefore": "Csak az esemény előtt",
-      "visibilityDuring": "Csak az esemény alatt",
-      "visibilityAfter": "Csak az esemény után",
-      "uploading": "Feltöltés...",
-      "uploadBtn": "Feltöltés",
-      "deleteConfirm": "Biztosan törölni szeretné ezt a fájlt?",
-      "noFiles": "Nincsenek feltöltött fájlok. Használja a \"Fájl feltöltése\" gombot anyagok hozzáadásához."
-    },
     "materials": {
       "title": "Az esemény anyagai",
       "subtitle": "Az esemény előtt, alatt és után megosztott mellékletek, hivatkozások és erőforrások.",
@@ -6187,18 +6172,6 @@
         "wordcloud": "Egy szóban"
       }
     }
-  },
-  "provisioning": {
-    "loading": "Betöltés",
-    "titleFromIdle": "Terem újraaktiválása",
-    "titleColdStart": "Terem előkészítése",
-    "descriptionFromIdle": "A termet az energiafogyasztás csökkentése érdekében inaktivitás miatt szüneteltettük. Most újraindítjuk: ez körülbelül 2-3 percig tart.",
-    "descriptionColdStart": "Most készítjük elő a virtuális termet ehhez az eseményhez. A művelet körülbelül 2-3 percet vesz igénybe: amint minden készen áll, automatikusan átirányítjuk.",
-    "progressLabel": "{seconds} mp",
-    "retry": "Újratöltés",
-    "tempError": "Újra megpróbáljuk elérni a szervert, nincs szükség beavatkozásra.",
-    "ended": "Az esemény befejeződött.",
-    "scaleToZeroNote": "A környezeti hatás csökkentése érdekében a videócsomópontok kikapcsolnak, amikor senki sincs hívásban. Az első belépéskor automatikusan újraindulnak."
   },
   "rubrica": {
     "optOut": {

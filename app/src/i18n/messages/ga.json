@@ -2618,21 +2618,6 @@
       "creating": "Ag cruthú...",
       "hint": "Is féidir le gach duine micreafón, ceamara gréasáin a ghníomhachtú agus an scáileán a roinnt. Ní féidir ach libhse taifeadadh agus an glao a chríochnú."
     },
-    "files": {
-      "title": "Comhaid agus ábhair",
-      "upload": "Uaslódáil comhad",
-      "selectFile": "Roghnaigh comhad",
-      "fileTitle": "Teideal",
-      "visibility": "Infheictheacht",
-      "visibilityAlways": "Sa seomra agus tar éis an imeachta",
-      "visibilityBefore": "Roimh an imeacht amháin",
-      "visibilityDuring": "Le linn an imeachta amháin",
-      "visibilityAfter": "Tar éis an imeachta amháin",
-      "uploading": "Ag uaslódáil...",
-      "uploadBtn": "Uaslódáil",
-      "deleteConfirm": "An bhfuil sibh cinnte gur mian libh an comhad seo a scriosadh?",
-      "noFiles": "Gan comhad uaslódáilte. Úsáid an cnaipe \"Uaslódáil comhad\" chun ábhair a chur leis."
-    },
     "materials": {
       "title": "Ábhair an imeachta",
       "subtitle": "Iatáin, naisc agus acmhainní comhroinnte roimh, le linn agus tar éis an imeachta.",
@@ -6187,18 +6172,6 @@
         "wordcloud": "I bhfocal amháin"
       }
     }
-  },
-  "provisioning": {
-    "loading": "Á luchtú",
-    "titleFromIdle": "Seomra á athghníomhachtú",
-    "titleColdStart": "Seomra á ullmhú",
-    "descriptionFromIdle": "Cuireadh an seomra ar shos mar gheall ar neamhghníomhaíocht chun fuinneamh a shábháil. Táimid á atosú anois — tógann sé seo timpeall 2-3 nóiméad de ghnáth.",
-    "descriptionColdStart": "Táimid ag ullmhú an tseomra fhíorúil don imeacht seo. Tógann an oibríocht timpeall 2-3 nóiméad: déanfar tú a atreorú go huathoibríoch a luaithe a bheidh gach rud réidh.",
-    "progressLabel": "{seconds} s",
-    "retry": "Athluchtaigh",
-    "tempError": "Táimid ag iarraidh teagmháil leis an bhfreastalaí arís, ní gá aon ghníomh.",
-    "ended": "Tá an t-imeacht críochnaithe.",
-    "scaleToZeroNote": "Chun an tionchar comhshaoil a laghdú, múchtar nóid físe nuair nach bhfuil aon duine i nglao. Atosaíonn siad go huathoibríoch ar an gcéad iontráil."
   },
   "rubrica": {
     "optOut": {

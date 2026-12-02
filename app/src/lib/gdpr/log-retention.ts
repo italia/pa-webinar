@@ -11,10 +11,10 @@
  */
 
 /** Giorni dopo i quali un'email inviata o fallita esce dalla coda. */
-export const EMAIL_OUTBOX_RETENTION_DAYS_DEFAULT = 30;
+const EMAIL_OUTBOX_RETENTION_DAYS_DEFAULT = 30;
 
 /** Giorni dopo i quali il registro audit perde IP, user agent e nomi. */
-export const AUDIT_LOG_PERSONAL_DATA_RETENTION_DAYS_DEFAULT = 90;
+const AUDIT_LOG_PERSONAL_DATA_RETENTION_DAYS_DEFAULT = 90;
 
 function days(name: string, fallback: number): number {
   const raw = process.env[name];
@@ -35,7 +35,7 @@ export function auditLogPersonalDataRetentionDays(): number {
 }
 
 /** Giorni senza accesso dopo i quali un account dello staff viene disattivato. */
-export const STAFF_INACTIVE_DEACTIVATE_DAYS_DEFAULT = 365;
+const STAFF_INACTIVE_DEACTIVATE_DAYS_DEFAULT = 365;
 
 /**
  * 0 spegne la disattivazione automatica: un'installazione che gestisce gli

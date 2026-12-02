@@ -1,0 +1,100 @@
+// SPDX-License-Identifier: EUPL-1.2
+// SPDX-FileCopyrightText: 2026 Dipartimento per la Trasformazione Digitale
+
+'use client';
+
+import { useId } from 'react';
+import { useTranslations } from 'next-intl';
+
+import ChiudiFascia from '@/components/live/chiudi-fascia';
+import TestoEnteFascia from '@/components/live/testo-ente-fascia';
+import { Icon } from '@/components/ui/icon';
+import { testoConsensoEvento, type PartecipantiNelVideo } from '@/lib/live/consent-rule';
+import { chiaveConsenso, type Destinazione } from '@/lib/recording/destination';
+
+/**
+ * The strip that lets someone who is in the room without consent to the
+ * recording give it: the organization's text, the text of the checkbox the
+ * click consents to, and the button. The two variants differ only in title,
+ * body and button label, and in the line about names, which applies to
+ * listen-only.
+ *
+ * The prop names are the ones the live room already passes to both notices.
+ */
+export interface ConsentNoticeProps {
+  /** The organization's text about the recording: the consent given here is for it. */
+  testoConsenso?: string | null;
+  /** The destination in force: the text being consented to. */
+  destinazione: Destinazione;
+  /** How participants appear in the video (lib/recording/availability). */
+  partecipanti: PartecipantiNelVideo;
+  onAcconsenti: () => void;
+  inCorso: boolean;
+  errore: boolean;
+  /** The consent arrived on a text no longer in force: it must be read again. */
+  testoCambiato?: boolean;
+  /** Closes the strip: consents and texts stay under "Your consents". */
+  onChiudi: () => void;
+}
+
+export default function ConsentNotice({
+  variant,
+  testoConsenso,
+  destinazione,
+  partecipanti,
+  onAcconsenti,
+  inCorso,
+  errore,
+  testoCambiato = false,
+  onChiudi,
+}: ConsentNoticeProps & { variant: 'listenOnly' | 'voiceExcluded' }) {
+  const tl = useTranslations('live.listenOnly');
+  const tv = useTranslations('live.voiceExcluded');
+  const tc = useTranslations('live.consents');
+  const tGdpr = useTranslations('gdpr.consent');
+  const textId = useId();
+  const eventText = testoConsensoEvento(testoConsenso, partecipanti);
+  const listenOnly = variant === 'listenOnly';
+  const title = listenOnly ? tl('title') : tv('title');
+  return (
+    <div className="live-listen-only" role="region" aria-label={title}>
+      <Icon
+        icon="it-hearing"
+        size="sm"
+        className="flex-shrink-0 live-listen-only__icona"
+      />
+      <p className="mb-0 flex-grow-1">
+        <strong>{title}</strong> {listenOnly ? tl('body') : tv('body')}
+        {eventText && <TestoEnteFascia testo={eventText} />}
+        <span id={textId} className="d-block small mt-1">
+          {tGdpr(chiaveConsenso(destinazione, partecipanti))}
+        </span>
+        {/* Listen-only exists where participants may appear in the video: the
+            name of someone who only follows may end up there too. */}
+        {listenOnly && partecipanti === 'visibili' && (
+          <span className="d-block small mt-1">{tGdpr('namesMayAppear')}</span>
+        )}
+      </p>
+      <button
+        type="button"
+        className="btn btn-primary btn-sm flex-shrink-0"
+        onClick={onAcconsenti}
+        disabled={inCorso}
+        aria-describedby={textId}
+      >
+        {inCorso ? tl('joining') : listenOnly ? tl('consent') : tv('consent')}
+      </button>
+      <ChiudiFascia onChiudi={onChiudi} />
+      {errore && (
+        <p className="mb-0 w-100 small text-danger" role="alert">
+          {tl('error')}
+        </p>
+      )}
+      {testoCambiato && (
+        <p className="mb-0 w-100 small text-danger" role="alert">
+          {tc('textChanged')}
+        </p>
+      )}
+    </div>
+  );
+}

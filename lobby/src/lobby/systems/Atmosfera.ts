@@ -13,7 +13,7 @@ const COLORI = [0x0066cc, 0xd9364f, 0x008758, 0xf7a11a, 0x7b5aae, 0xffffff];
 
 
 /** D'inverno, nei giorni di festa, nevica. */
-export function nevica(oggi: Date): boolean {
+function nevica(oggi: Date): boolean {
   const m = oggi.getMonth();
   const g = oggi.getDate();
   return (m === 11 && g >= 1) || (m === 0 && g <= 6);

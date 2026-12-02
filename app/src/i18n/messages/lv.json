@@ -2618,21 +2618,6 @@
       "creating": "Izveido...",
       "hint": "Visi var ieslēgt mikrofonu, kameru un kopīgot ekrānu. Tikai jūs varat ierakstīt un beigt zvanu."
     },
-    "files": {
-      "title": "Faili un materiāli",
-      "upload": "Augšupielādēt failu",
-      "selectFile": "Izvēlēties failu",
-      "fileTitle": "Nosaukums",
-      "visibility": "Redzamība",
-      "visibilityAlways": "Telpā un pēc pasākuma",
-      "visibilityBefore": "Tikai pirms pasākuma",
-      "visibilityDuring": "Tikai pasākuma laikā",
-      "visibilityAfter": "Tikai pēc pasākuma",
-      "uploading": "Augšupielādē...",
-      "uploadBtn": "Augšupielādēt",
-      "deleteConfirm": "Vai tiešām vēlaties dzēst šo failu?",
-      "noFiles": "Nav augšupielādētu failu. Izmantojiet pogu \"Augšupielādēt failu\", lai pievienotu materiālus."
-    },
     "materials": {
       "title": "Pasākuma materiāli",
       "subtitle": "Pielikumi, saites un resursi, kas koplietoti pirms, pasākuma laikā un pēc tā.",
@@ -6187,18 +6172,6 @@
         "wordcloud": "Vienā vārdā"
       }
     }
-  },
-  "provisioning": {
-    "loading": "Ielādē",
-    "titleFromIdle": "Telpa tiek atkārtoti aktivizēta",
-    "titleColdStart": "Telpa tiek sagatavota",
-    "descriptionFromIdle": "Telpa tika apturēta neaktivitātes dēļ, lai ietaupītu enerģiju. Mēs to tagad pārstartējam: tas parasti aizņem 2-3 minūtes.",
-    "descriptionColdStart": "Mēs sagatavojam virtuālo telpu šim pasākumam. Operācija aizņem aptuveni 2-3 minūtes: jūs tiksiet automātiski novirzīts, tiklīdz viss būs gatavs.",
-    "progressLabel": "{seconds} s",
-    "retry": "Pārlādēt",
-    "tempError": "Mēģinām atkārtoti sazināties ar serveri, darbības nav nepieciešamas.",
-    "ended": "Pasākums ir beidzies.",
-    "scaleToZeroNote": "Lai samazinātu ietekmi uz vidi, video mezgli tiek izslēgti, kad neviens nav zvanā. Restarts notiek automātiski pēc pirmā pievienojuma."
   },
   "rubrica": {
     "optOut": {

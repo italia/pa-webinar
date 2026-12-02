@@ -239,7 +239,7 @@ export function newFanoutReport(): FanoutReport {
  * - `failed`: rifiutata o mai arrivata. Lo scatto NON va aggiornato, cosi' il
  *   salvataggio successivo la riprova.
  */
-export type FanoutOutcome = 'ok' | 'already' | 'failed';
+type FanoutOutcome = 'ok' | 'already' | 'failed';
 
 interface FanoutResult {
   outcome: FanoutOutcome;
@@ -287,7 +287,7 @@ async function fanoutRequest(
  * `alreadyStatuses` sono gli stati che il server usa per dire che lo stato
  * voluto c'era gia': non sono errori da mostrare (vedi `FanoutOutcome`).
  */
-export async function fanoutFetch(
+async function fanoutFetch(
   report: FanoutReport,
   resource: string,
   input: string,
