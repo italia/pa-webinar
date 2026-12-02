@@ -111,4 +111,17 @@ describe('POST /api/admin/assets/upload-url', () => {
     expect(((await res.json()) as { code?: string }).code).toBe('UNSUPPORTED_MEDIA_TYPE');
     expect(storage.current.put).not.toHaveBeenCalled();
   });
+
+  it('asks for a Content-Length before reading the body', async () => {
+    const richiesta = await upload();
+    const senza = new Request(richiesta.url, {
+      method: 'POST',
+      headers: { 'content-type': richiesta.headers.get('content-type') ?? '' },
+      body: await richiesta.arrayBuffer(),
+    });
+    senza.headers.delete('content-length');
+    const res = await POST(senza as unknown as NextRequest, ctx);
+    expect(res.status).toBe(411);
+    expect(((await res.json()) as { code?: string }).code).toBe('LENGTH_REQUIRED');
+  });
 });

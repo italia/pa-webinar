@@ -54,7 +54,7 @@ import {
 } from '@/lib/utils/asset-key';
 import { contentMatchesDeclaredMime } from '@/lib/utils/mime-sniff';
 import { ASSET_MAX_BYTES, ASSET_MIME_TYPES } from '@/lib/uploads/limits';
-import { readFormFile } from '@/lib/uploads/multipart';
+import { declaredLengthWithin, readFormFile } from '@/lib/uploads/multipart';
 
 export const dynamic = 'force-dynamic';
 
@@ -85,17 +85,10 @@ export const POST = withErrorHandling(async (request: NextRequest) => {
   const url = new URL(request.url);
   const type = assertAssetKind(url.searchParams.get('type'));
 
-  // Reject oversized bodies BEFORE buffering the whole multipart payload into
-  // memory. Content-Length includes multipart framing overhead, so allow a
-  // small margin over the type's byte cap.
-  const declaredLen = Number(request.headers.get('content-length') ?? '');
-  if (Number.isFinite(declaredLen) && declaredLen > MAX_SIZE[type] + 4096) {
-    throw new AppError(
-      `File too large: declared ${declaredLen} bytes exceeds ${MAX_SIZE[type]} byte cap for assetType=${type}`,
-      413,
-      'PAYLOAD_TOO_LARGE',
-    );
-  }
+  // Prima di leggere il corpo in memoria (lib/uploads/multipart). Il
+  // Content-Length comprende l'involucro multipart: un piccolo margine sul
+  // limite del tipo.
+  declaredLengthWithin(request, MAX_SIZE[type] + 4096);
 
   const storage = getFilesStorage();
   if (!storage) {
