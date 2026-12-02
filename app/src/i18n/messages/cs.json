@@ -2618,21 +2618,6 @@
       "creating": "Vytváření...",
       "hint": "Všichni mohou zapnout mikrofon, webkameru a sdílet obrazovku. Pouze vy můžete nahrávat a ukončit hovor."
     },
-    "files": {
-      "title": "Soubory a materiály",
-      "upload": "Nahrát soubor",
-      "selectFile": "Vybrat soubor",
-      "fileTitle": "Název",
-      "visibility": "Viditelnost",
-      "visibilityAlways": "V místnosti a po události",
-      "visibilityBefore": "Pouze před událostí",
-      "visibilityDuring": "Pouze během události",
-      "visibilityAfter": "Pouze po události",
-      "uploading": "Nahrávání...",
-      "uploadBtn": "Nahrát",
-      "deleteConfirm": "Opravdu chcete smazat tento soubor?",
-      "noFiles": "Žádné nahrané soubory. Použijte tlačítko \"Nahrát soubor\" pro přidání materiálů."
-    },
     "materials": {
       "title": "Materiály události",
       "subtitle": "Přílohy, odkazy a zdroje sdílené před, během a po události.",
@@ -6187,18 +6172,6 @@
         "wordcloud": "Jedním slovem"
       }
     }
-  },
-  "provisioning": {
-    "loading": "Načítání",
-    "titleFromIdle": "Místnost se znovu aktivuje",
-    "titleColdStart": "Místnost se připravuje",
-    "descriptionFromIdle": "Místnost byla pozastavena z důvodu nečinnosti pro úsporu energie. Restartujeme ji: trvá to přibližně 2–3 minuty.",
-    "descriptionColdStart": "Připravujeme virtuální místnost pro tuto událost. Operace trvá přibližně 2–3 minuty: budete automaticky přesměrováni, jakmile bude vše připraveno.",
-    "progressLabel": "{seconds} s",
-    "retry": "Znovu načíst",
-    "tempError": "Pokoušíme se znovu spojit se serverem, není potřeba žádná akce.",
-    "ended": "Událost skončila.",
-    "scaleToZeroNote": "Pro snížení dopadu na životní prostředí se video uzly vypínají, když nikdo není v hovoru. Restart je automatický při prvním vstupu."
   },
   "rubrica": {
     "optOut": {

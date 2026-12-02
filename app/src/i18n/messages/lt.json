@@ -2618,21 +2618,6 @@
       "creating": "Kuriama...",
       "hint": "Visi gali įjungti mikrofoną, vaizdo kamerą ir bendrinti ekraną. Tik jūs galite įrašyti ir baigti skambutį."
     },
-    "files": {
-      "title": "Failai ir medžiaga",
-      "upload": "Įkelti failą",
-      "selectFile": "Pasirinkti failą",
-      "fileTitle": "Pavadinimas",
-      "visibility": "Matomumas",
-      "visibilityAlways": "Salėje ir po renginio",
-      "visibilityBefore": "Tik prieš renginį",
-      "visibilityDuring": "Tik renginio metu",
-      "visibilityAfter": "Tik po renginio",
-      "uploading": "Įkeliama...",
-      "uploadBtn": "Įkelti",
-      "deleteConfirm": "Ar tikrai norite ištrinti šį failą?",
-      "noFiles": "Failų neįkelta. Naudokite mygtuką \"Įkelti failą\", kad pridėtumėte medžiagos."
-    },
     "materials": {
       "title": "Renginio medžiaga",
       "subtitle": "Priedai, nuorodos ir ištekliai, kuriais dalijamasi prieš renginį, jo metu ir po jo.",
@@ -6187,18 +6172,6 @@
         "wordcloud": "Vienu žodžiu"
       }
     }
-  },
-  "provisioning": {
-    "loading": "Įkeliama",
-    "titleFromIdle": "Salė vėl aktyvinama",
-    "titleColdStart": "Salė ruošiama",
-    "descriptionFromIdle": "Salė buvo pristabdyta dėl neaktyvumo, siekiant taupyti energiją. Dabar ją iš naujo paleidžiame: tai užtrunka apie 2–3 minutes.",
-    "descriptionColdStart": "Ruošiame virtualią salę šiam renginiui. Operacija užtrunka apie 2–3 minutes: būsite automatiškai nukreiptas, kai tik viskas bus parengta.",
-    "progressLabel": "{seconds} s",
-    "retry": "Įkelti iš naujo",
-    "tempError": "Bandome iš naujo susisiekti su serveriu, jokio veiksmo nereikia.",
-    "ended": "Renginys baigtas.",
-    "scaleToZeroNote": "Siekiant sumažinti poveikį aplinkai, vaizdo mazgai išjungiami, kai niekas nedalyvauja skambutyje. Pirmam vartotojui prisijungus, jie automatiškai paleidžiami iš naujo."
   },
   "rubrica": {
     "optOut": {

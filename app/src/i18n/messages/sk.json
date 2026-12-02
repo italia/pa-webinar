@@ -2618,21 +2618,6 @@
       "creating": "Vytváranie...",
       "hint": "Všetci môžu zapnúť mikrofón, webkameru a zdieľať obrazovku. Iba vy môžete nahrávať a ukončiť hovor."
     },
-    "files": {
-      "title": "Súbory a materiály",
-      "upload": "Nahrať súbor",
-      "selectFile": "Vybrať súbor",
-      "fileTitle": "Názov",
-      "visibility": "Viditeľnosť",
-      "visibilityAlways": "V miestnosti a po podujatí",
-      "visibilityBefore": "Iba pred udalosťou",
-      "visibilityDuring": "Iba počas udalosti",
-      "visibilityAfter": "Iba po udalosti",
-      "uploading": "Nahrávanie...",
-      "uploadBtn": "Nahrať",
-      "deleteConfirm": "Naozaj chcete zmazať tento súbor?",
-      "noFiles": "Žiadne nahrané súbory. Použite tlačidlo \"Nahrať súbor\" pre pridanie materiálov."
-    },
     "materials": {
       "title": "Materiály podujatia",
       "subtitle": "Prílohy, odkazy a zdroje zdieľané pred, počas a po podujatí.",
@@ -6187,18 +6172,6 @@
         "wordcloud": "Jedným slovom"
       }
     }
-  },
-  "provisioning": {
-    "loading": "Načítava sa",
-    "titleFromIdle": "Reaktivácia miestnosti",
-    "titleColdStart": "Miestnosť sa pripravuje",
-    "descriptionFromIdle": "Miestnosť bola pozastavená pre nečinnosť na úsporu energie. Reštartujeme ju: trvá to približne 2–3 minúty.",
-    "descriptionColdStart": "Pripravujeme virtuálnu miestnosť pre toto podujatie. Operácia trvá približne 2–3 minúty: budete automaticky presmerovaný hneď, ako bude všetko pripravené.",
-    "progressLabel": "{seconds} s",
-    "retry": "Znova načítať",
-    "tempError": "Skúšame znova kontaktovať server, žiadna akcia nie je potrebná.",
-    "ended": "Podujatie sa skončilo.",
-    "scaleToZeroNote": "Pre zníženie environmentálneho vplyvu sa video uzly vypínajú, keď nikto nie je v hovore. Reštart je automatický pri prvom vstupe."
   },
   "rubrica": {
     "optOut": {

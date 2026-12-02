@@ -2618,21 +2618,6 @@
       "creating": "Loomine...",
       "hint": "Kõik saavad mikrofoni, veebikaamera sisse lülitada ja ekraani jagada. Ainult teie saate salvestada ja kõne lõpetada."
     },
-    "files": {
-      "title": "Failid ja materjalid",
-      "upload": "Laadi fail üles",
-      "selectFile": "Vali fail",
-      "fileTitle": "Pealkiri",
-      "visibility": "Nähtavus",
-      "visibilityAlways": "Ruumis ja pärast sündmust",
-      "visibilityBefore": "Ainult enne üritust",
-      "visibilityDuring": "Ainult ürituse ajal",
-      "visibilityAfter": "Ainult pärast üritust",
-      "uploading": "Üleslaadimine...",
-      "uploadBtn": "Laadi üles",
-      "deleteConfirm": "Kas olete kindel, et soovite selle faili kustutada?",
-      "noFiles": "Faile pole üles laaditud. Kasutage nuppu \"Laadi fail üles\", et materjale lisada."
-    },
     "materials": {
       "title": "Sündmuse materjalid",
       "subtitle": "Manused, lingid ja jagatud ressursid enne, ajal ja pärast sündmust.",
@@ -6187,18 +6172,6 @@
         "wordcloud": "Ühe sõnaga"
       }
     }
-  },
-  "provisioning": {
-    "loading": "Laadimine",
-    "titleFromIdle": "Ruum reaktiveerub",
-    "titleColdStart": "Ruum valmistub",
-    "descriptionFromIdle": "Ruum oli energiakulu vähendamiseks mitteaktiivsuse tõttu pausitud. Taaskäivitame seda nüüd: see võtab umbes 2-3 minutit.",
-    "descriptionColdStart": "Valmistame selle sündmuse jaoks virtuaalruumi. See võtab umbes 2-3 minutit: teid suunatakse automaatselt edasi, kui kõik on valmis.",
-    "progressLabel": "{seconds} s",
-    "retry": "Lae uuesti",
-    "tempError": "Proovime serveriga uuesti ühendust luua, midagi pole vaja teha.",
-    "ended": "Sündmus on lõppenud.",
-    "scaleToZeroNote": "Keskkonnamõju vähendamiseks lülitatakse videosõlmed välja, kui keegi pole kõnes. Taaskäivitus toimub automaatselt esimese sisenemise puhul."
   },
   "rubrica": {
     "optOut": {

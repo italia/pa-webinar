@@ -2618,21 +2618,6 @@
       "creating": "Ustvarjanje...",
       "hint": "Vsi lahko vklopijo mikrofon, kamero in delijo zaslon. Samo vi lahko snemate in zaključite klic."
     },
-    "files": {
-      "title": "Datoteke in gradiva",
-      "upload": "Naloži datoteko",
-      "selectFile": "Izberi datoteko",
-      "fileTitle": "Naslov",
-      "visibility": "Vidnost",
-      "visibilityAlways": "V sobi in po dogodku",
-      "visibilityBefore": "Samo pred dogodkom",
-      "visibilityDuring": "Samo med dogodkom",
-      "visibilityAfter": "Samo po dogodku",
-      "uploading": "Nalaganje...",
-      "uploadBtn": "Naloži",
-      "deleteConfirm": "Ali ste prepričani, da želite izbrisati to datoteko?",
-      "noFiles": "Ni naloženih datotek. Uporabite gumb \"Naloži datoteko\" za dodajanje gradiv."
-    },
     "materials": {
       "title": "Gradiva dogodka",
       "subtitle": "Priloge, povezave in viri, deljeni pred, med in po dogodku.",
@@ -6187,18 +6172,6 @@
         "wordcloud": "Z eno besedo"
       }
     }
-  },
-  "provisioning": {
-    "loading": "Nalaganje",
-    "titleFromIdle": "Soba se ponovno aktivira",
-    "titleColdStart": "Soba se pripravlja",
-    "descriptionFromIdle": "Soba je bila zaradi neaktivnosti zaustavljena zaradi varčevanja z energijo. Zaganjamo jo znova: traja približno 2–3 minute.",
-    "descriptionColdStart": "Pripravljamo virtualno sobo za ta dogodek. Postopek traja približno 2–3 minute: ko bo vse pripravljeno, boste samodejno preusmerjeni.",
-    "progressLabel": "{seconds} s",
-    "retry": "Ponovno naloži",
-    "tempError": "Znova poskušamo doseči strežnik, nobeno dejanje ni potrebno.",
-    "ended": "Dogodek se je zaključil.",
-    "scaleToZeroNote": "Za zmanjšanje okoljskega vpliva se video vozlišča izklopijo, ko nihče ni v klicu. Ponovni zagon je samodejen ob prvem vstopu."
   },
   "rubrica": {
     "optOut": {

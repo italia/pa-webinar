@@ -2618,21 +2618,6 @@
       "creating": "A criar...",
       "hint": "Todos podem ativar o microfone, a câmara e partilhar o ecrã. Apenas o criador pode gravar e terminar a chamada."
     },
-    "files": {
-      "title": "Ficheiros e materiais",
-      "upload": "Carregar ficheiro",
-      "selectFile": "Selecionar ficheiro",
-      "fileTitle": "Título",
-      "visibility": "Visibilidade",
-      "visibilityAlways": "Na sala e depois do evento",
-      "visibilityBefore": "Apenas antes do evento",
-      "visibilityDuring": "Apenas durante o evento",
-      "visibilityAfter": "Apenas após o evento",
-      "uploading": "A carregar...",
-      "uploadBtn": "Carregar",
-      "deleteConfirm": "Tem a certeza de que pretende eliminar este ficheiro?",
-      "noFiles": "Nenhum ficheiro carregado. Utilize o botão \"Carregar ficheiro\" para adicionar materiais."
-    },
     "materials": {
       "title": "Materiais do evento",
       "subtitle": "Anexos, ligações e recursos partilhados antes, durante e depois do evento.",
@@ -6187,18 +6172,6 @@
         "wordcloud": "Numa palavra"
       }
     }
-  },
-  "provisioning": {
-    "loading": "A carregar",
-    "titleFromIdle": "Sala a ser reativada",
-    "titleColdStart": "Sala em preparação",
-    "descriptionFromIdle": "A sala tinha sido colocada em pausa por inatividade para conter os consumos energéticos. Estamos a reiniciá-la: demora cerca de 2-3 minutos.",
-    "descriptionColdStart": "Estamos a preparar a sala virtual para este evento. A operação demora cerca de 2-3 minutos: será reencaminhado automaticamente assim que tudo estiver pronto.",
-    "progressLabel": "{seconds} s",
-    "retry": "Recarregar",
-    "tempError": "Estamos a tentar novamente contactar o servidor, nenhuma ação é necessária.",
-    "ended": "O evento terminou.",
-    "scaleToZeroNote": "Para reduzir o impacto ambiental, os nós de vídeo são desligados quando ninguém está em chamada. O reinício é automático na primeira entrada."
   },
   "rubrica": {
     "optOut": {

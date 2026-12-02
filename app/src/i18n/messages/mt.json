@@ -2618,21 +2618,6 @@
       "creating": "Qed jinħoloq...",
       "hint": "Kulħadd jista' jixgħel il-mikrofonu, il-webcam u jaqsam l-iskrin. Int biss tista' tirreġistra u ttemm il-videocall."
     },
-    "files": {
-      "title": "Fajls u materjali",
-      "upload": "Ittella' fajl",
-      "selectFile": "Agħżel fajl",
-      "fileTitle": "Titlu",
-      "visibility": "Viżibbiltà",
-      "visibilityAlways": "Fis-sala u wara l-avveniment",
-      "visibilityBefore": "Qabel l-avveniment biss",
-      "visibilityDuring": "Matul l-avveniment biss",
-      "visibilityAfter": "Wara l-avveniment biss",
-      "uploading": "Qed jittella'...",
-      "uploadBtn": "Ittella'",
-      "deleteConfirm": "Żgur li trid tħassar dan il-fajl?",
-      "noFiles": "L-ebda fajls imtella'. Uża l-buttuna \"Ittella' fajl\" biex iżżid materjali."
-    },
     "materials": {
       "title": "Materjali tal-avveniment",
       "subtitle": "Allegati, link u risorsu condivisu prima, matul u dopo l'avveniment.",
@@ -6187,18 +6172,6 @@
         "wordcloud": "Fi kelma waħda"
       }
     }
-  },
-  "provisioning": {
-    "loading": "Caricament",
-    "titleFromIdle": "Sala in riattivazione",
-    "titleColdStart": "Sala in allestimento",
-    "descriptionFromIdle": "La sala era stata messa fi pauża per inattività għal conteneru i consumi energetici. La stiamo riavviando: ci vogliono madwar 2-3 minuti.",
-    "descriptionColdStart": "Stiamo preparando il-sala virtualu per dan avveniment. L'operazzjoni richiedu madwar 2-3 minuti: verrlill- reindirizzato awtomatikament mhux hekk kif kollox ikun pronto.",
-    "progressLabel": "{seconds} s",
-    "retry": "Ricarica",
-    "tempError": "Stiamo riprovando lil tikkuntattja il-server, ebda azionu necessaria.",
-    "ended": "L'avveniment huwa terminato.",
-    "scaleToZeroNote": "Għal ridurru l'impatto ambientale, il-nodi vidjo vengono spentitajiet meta ħadd huwa in telefonata. Il ribidu huwa awtomatiku lill-ewwel dħul."
   },
   "rubrica": {
     "optOut": {

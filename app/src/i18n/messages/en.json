@@ -2618,21 +2618,6 @@
       "creating": "Creating...",
       "hint": "Everyone can enable microphone, webcam and share screen. Only you can record and end the call."
     },
-    "files": {
-      "title": "Files and materials",
-      "upload": "Upload file",
-      "selectFile": "Select file",
-      "fileTitle": "Title",
-      "visibility": "Visibility",
-      "visibilityAlways": "In the room and after the event",
-      "visibilityBefore": "Before event only",
-      "visibilityDuring": "During event only",
-      "visibilityAfter": "After event only",
-      "uploading": "Uploading...",
-      "uploadBtn": "Upload",
-      "deleteConfirm": "Are you sure you want to delete this file?",
-      "noFiles": "No files uploaded. Use the \"Upload file\" button to add materials."
-    },
     "materials": {
       "title": "Event materials",
       "subtitle": "Attachments, links and resources shared before, during and after the event.",
@@ -6187,18 +6172,6 @@
         "wordcloud": "In one word"
       }
     }
-  },
-  "provisioning": {
-    "loading": "Loading",
-    "titleFromIdle": "Reactivating room",
-    "titleColdStart": "Preparing room",
-    "descriptionFromIdle": "The room had been paused due to inactivity to save energy. We're restarting it now — this usually takes 2-3 minutes.",
-    "descriptionColdStart": "We're setting up the virtual room for this event. It takes about 2-3 minutes: you'll be redirected automatically when everything is ready.",
-    "progressLabel": "{seconds} s",
-    "retry": "Reload",
-    "tempError": "Retrying to reach the server, no action needed.",
-    "ended": "The event has ended.",
-    "scaleToZeroNote": "To reduce environmental impact, video nodes are powered off when nobody is in a call. They restart automatically on the first join."
   },
   "rubrica": {
     "optOut": {

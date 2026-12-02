@@ -2618,21 +2618,6 @@
       "creating": "Opretter...",
       "hint": "Alle kan aktivere mikrofon, webcam og dele skærm. Kun du kan optage og afslutte opkaldet."
     },
-    "files": {
-      "title": "Filer og materialer",
-      "upload": "Upload fil",
-      "selectFile": "Vælg fil",
-      "fileTitle": "Titel",
-      "visibility": "Synlighed",
-      "visibilityAlways": "I rummet og efter arrangementet",
-      "visibilityBefore": "Kun før begivenheden",
-      "visibilityDuring": "Kun under begivenheden",
-      "visibilityAfter": "Kun efter begivenheden",
-      "uploading": "Uploader...",
-      "uploadBtn": "Upload",
-      "deleteConfirm": "Er du sikker på, at du vil slette denne fil?",
-      "noFiles": "Ingen filer uploadet. Brug knappen \"Upload fil\" for at tilføje materialer."
-    },
     "materials": {
       "title": "Arrangementets materialer",
       "subtitle": "Vedhæftninger, links og ressourcer, der deles før, under og efter arrangementet.",
@@ -6187,18 +6172,6 @@
         "wordcloud": "Med ét ord"
       }
     }
-  },
-  "provisioning": {
-    "loading": "Indlæser",
-    "titleFromIdle": "Lokalet genaktiveres",
-    "titleColdStart": "Lokalet klargøres",
-    "descriptionFromIdle": "Lokalet var sat på pause på grund af inaktivitet for at spare energi. Vi genstarter det nu: det tager omkring 2-3 minutter.",
-    "descriptionColdStart": "Vi forbereder det virtuelle lokale til dette arrangement. Det tager cirka 2-3 minutter: du omdirigeres automatisk, så snart alt er klar.",
-    "progressLabel": "{seconds} s",
-    "retry": "Genindlæs",
-    "tempError": "Vi prøver at kontakte serveren igen, ingen handling nødvendig.",
-    "ended": "Arrangementet er afsluttet.",
-    "scaleToZeroNote": "For at reducere klimapåvirkningen slukkes videoknuderne, når ingen er i opkald. Genstart sker automatisk ved første deltagelse."
   },
   "rubrica": {
     "optOut": {

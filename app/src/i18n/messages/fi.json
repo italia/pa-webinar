@@ -2618,21 +2618,6 @@
       "creating": "Luodaan...",
       "hint": "Kaikki voivat ottaa mikrofonin, webkameran ja näytönjaon käyttöön. Vain sinä voit tallentaa ja päättää puhelun."
     },
-    "files": {
-      "title": "Tiedostot ja materiaalit",
-      "upload": "Lataa tiedosto",
-      "selectFile": "Valitse tiedosto",
-      "fileTitle": "Otsikko",
-      "visibility": "Näkyvyys",
-      "visibilityAlways": "Huoneessa ja tapahtuman jälkeen",
-      "visibilityBefore": "Vain ennen tapahtumaa",
-      "visibilityDuring": "Vain tapahtuman aikana",
-      "visibilityAfter": "Vain tapahtuman jälkeen",
-      "uploading": "Ladataan...",
-      "uploadBtn": "Lataa",
-      "deleteConfirm": "Haluatko varmasti poistaa tämän tiedoston?",
-      "noFiles": "Ei ladattuja tiedostoja. Käytä \"Lataa tiedosto\" -painiketta lisätäksesi materiaaleja."
-    },
     "materials": {
       "title": "Tapahtuman materiaalit",
       "subtitle": "Liitteet, linkit ja resurssit, joita jaetaan ennen tapahtumaa, sen aikana ja sen jälkeen.",
@@ -6187,18 +6172,6 @@
         "wordcloud": "Yhdellä sanalla"
       }
     }
-  },
-  "provisioning": {
-    "loading": "Ladataan",
-    "titleFromIdle": "Huone aktivoidaan uudelleen",
-    "titleColdStart": "Huonetta valmistellaan",
-    "descriptionFromIdle": "Huone oli laitettu tauolle joutilaisuuden vuoksi energiankulutuksen rajoittamiseksi. Käynnistämme sen nyt uudelleen — tämä kestää tavallisesti 2–3 minuuttia.",
-    "descriptionColdStart": "Valmistelemme tämän tapahtuman virtuaalihuonetta. Toiminto kestää noin 2–3 minuuttia: sinut ohjataan automaattisesti uudelleen heti, kun kaikki on valmista.",
-    "progressLabel": "{seconds} s",
-    "retry": "Lataa uudelleen",
-    "tempError": "Yritämme tavoittaa palvelinta uudelleen, ei toimenpiteitä tarvita.",
-    "ended": "Tapahtuma on päättynyt.",
-    "scaleToZeroNote": "Ympäristövaikutuksen vähentämiseksi videosolmut sammutetaan, kun kukaan ei ole puhelussa. Ne käynnistyvät automaattisesti uudelleen ensimmäisellä liittymisellä."
   },
   "rubrica": {
     "optOut": {

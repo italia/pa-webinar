@@ -2618,21 +2618,6 @@
       "creating": "Creando...",
       "hint": "Todos pueden activar micrófono, webcam y compartir pantalla. Solo usted puede grabar y finalizar la llamada."
     },
-    "files": {
-      "title": "Archivos y materiales",
-      "upload": "Subir archivo",
-      "selectFile": "Seleccionar archivo",
-      "fileTitle": "Título",
-      "visibility": "Visibilidad",
-      "visibilityAlways": "En la sala y después del evento",
-      "visibilityBefore": "Solo antes del evento",
-      "visibilityDuring": "Solo durante el evento",
-      "visibilityAfter": "Solo después del evento",
-      "uploading": "Subiendo...",
-      "uploadBtn": "Subir",
-      "deleteConfirm": "¿Está seguro de que desea eliminar este archivo?",
-      "noFiles": "No hay archivos subidos. Utilice el botón «Subir archivo» para añadir materiales."
-    },
     "materials": {
       "title": "Materiales del evento",
       "subtitle": "Adjuntos, enlaces y recursos compartidos antes, durante y después del evento.",
@@ -6187,18 +6172,6 @@
         "wordcloud": "En una palabra"
       }
     }
-  },
-  "provisioning": {
-    "loading": "Cargando",
-    "titleFromIdle": "Reactivando la sala",
-    "titleColdStart": "Preparando la sala",
-    "descriptionFromIdle": "La sala estaba en pausa por inactividad para reducir el consumo energético. La estamos reiniciando: tarda unos 2-3 minutos.",
-    "descriptionColdStart": "Estamos preparando la sala virtual para este evento. La operación tarda unos 2-3 minutos: se le redirigirá automáticamente cuando todo esté listo.",
-    "progressLabel": "{seconds} s",
-    "retry": "Recargar",
-    "tempError": "Estamos volviendo a contactar con el servidor; no se requiere ninguna acción.",
-    "ended": "El evento ha finalizado.",
-    "scaleToZeroNote": "Para reducir el impacto medioambiental, los nodos de vídeo se apagan cuando no hay nadie en una llamada. El reinicio es automático en la primera entrada."
   },
   "rubrica": {
     "optOut": {

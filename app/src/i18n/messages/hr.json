@@ -2618,21 +2618,6 @@
       "creating": "Stvaranje...",
       "hint": "Svi mogu uključiti mikrofon, kameru i dijeliti zaslon. Samo vi možete snimati i završiti poziv."
     },
-    "files": {
-      "title": "Datoteke i materijali",
-      "upload": "Učitaj datoteku",
-      "selectFile": "Odaberi datoteku",
-      "fileTitle": "Naslov",
-      "visibility": "Vidljivost",
-      "visibilityAlways": "U sobi i nakon događaja",
-      "visibilityBefore": "Samo prije događaja",
-      "visibilityDuring": "Samo tijekom događaja",
-      "visibilityAfter": "Samo nakon događaja",
-      "uploading": "Učitavanje...",
-      "uploadBtn": "Učitaj",
-      "deleteConfirm": "Jeste li sigurni da želite obrisati ovu datoteku?",
-      "noFiles": "Nema učitanih datoteka. Upotrijebite gumb \"Učitaj datoteku\" za dodavanje materijala."
-    },
     "materials": {
       "title": "Materijali događaja",
       "subtitle": "Privici, poveznice i resursi koji se dijele prije, tijekom i nakon događaja.",
@@ -6187,18 +6172,6 @@
         "wordcloud": "Jednom riječju"
       }
     }
-  },
-  "provisioning": {
-    "loading": "Učitavanje",
-    "titleFromIdle": "Soba se ponovno aktivira",
-    "titleColdStart": "Soba se priprema",
-    "descriptionFromIdle": "Soba je bila u pauzi zbog neaktivnosti radi smanjenja potrošnje energije. Ponovno je pokrećemo: postupak traje oko 2-3 minute.",
-    "descriptionColdStart": "Pripremamo virtualnu sobu za ovaj događaj. Postupak traje oko 2-3 minute: bit ćete automatski preusmjereni čim sve bude spremno.",
-    "progressLabel": "{seconds} s",
-    "retry": "Učitaj ponovno",
-    "tempError": "Pokušavamo ponovno doći do poslužitelja, nije potrebna nikakva radnja.",
-    "ended": "Događaj je završio.",
-    "scaleToZeroNote": "Radi smanjenja utjecaja na okoliš, videočvorovi se gase kada nitko nije u pozivu. Ponovno pokretanje je automatsko pri prvom ulasku."
   },
   "rubrica": {
     "optOut": {
