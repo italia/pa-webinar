@@ -368,7 +368,7 @@ The values below come from the route files. To list every call site with its val
 
 | Action | Route | Keyed by | Limit |
 |---|---|---|---|
-| Sign-in with the instance API key | `POST /api/admin/login` | IP | 5 per minute |
+| Sign-in with the instance API key | `POST /api/admin/login` | IP / IPv6 /64 | 5 / 20 per minute |
 | Staff sign-in link request | `POST /api/staff/login-link` | IP / address with IP / address alone | 5 per minute / 3 per 10 minutes / 20 per hour |
 | Staff sign-in link check | `POST /api/staff/login-link/verify` | IP | 10 per minute |
 | Event and instant-call creation | `POST /api/events`, `POST /api/events/instant` | IP | 5 and 10 per minute |
@@ -532,7 +532,7 @@ When the in-cluster Redis is enabled, the Bitnami Redis subchart renders its own
 ### Audit trails
 
 - **Administrative writes.** They are recorded in `admin_audit_logs` (model `AdminAuditLog`): actor, action, target, client IP address as reported by the proxy headers, and user agent ([Audit actor format](identity-and-access.md#audit-actor-format)). Besides the staff writes, the register records:
-  - failed sign-ins with the instance key (`ADMIN_LOGIN_FAILED`), with the reason and never the key that was tried. They need no authentication, so their rows are bounded by sources and time, not by requests: in each minute, each replica keeps one row per source (an IPv4 address, or an IPv6 /64) with the first address seen and the count of its failures, for up to 100 sources; the failures of any further source are counted in one row without an address (`reason: over_limit`). One writer per replica stores them, one row at a time: a new row at once, later counts every five seconds, and a failed write again at the next round. The sign-in answers without waiting for it, so the counts of the last seconds before a replica stops may be missing. Besides the limit per address, the sign-in has a looser limit per IPv6 /64;
+  - failed sign-ins with the instance key (`ADMIN_LOGIN_FAILED`), with the reason and never the key that was tried. They need no authentication, so their rows are bounded by sources and time, not by requests: in each minute, each replica keeps one row per source (an IPv4 address, or an IPv6 /64) with the first address seen and the count of its failures, for up to 100 sources; the failures of any further source are counted in one row without an address (`reason: over_limit`). One writer per replica stores them, one row at a time: a new row at once, later counts every five seconds, and a failed write again at the next rounds, up to three, after which its pending count is dropped. The sign-in answers without waiting for it, so the counts of the last seconds before a replica stops may be missing. Besides the limit per address, the sign-in has a looser limit per IPv6 /64;
   - publication and withdrawal of the video, of the transcript and of the report, with each value before and after; a video file appears only as present or absent, never by its address;
   - changes made through a moderator link, such as editing the event, deleting the video or editing the event glossary, with the seat that made them and never the token;
   - each retention run that removed something (`RETENTION_PURGE`, `AI_RETENTION_PURGE`), with the counts only;

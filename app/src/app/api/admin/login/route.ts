@@ -20,16 +20,17 @@ export const POST = withErrorHandling(async (request: NextRequest) => {
   // re-login pattern (operator typed the key wrong twice) and far
   // below what's useful for an enumeration attack.
   // An IPv6 host can rotate addresses inside its /64, so a /64 also has a
-  // looser limit of its own: hosts that share one keep their own five.
+  // looser limit of its own: hosts that share one keep their own five. The
+  // /64 is checked first, so rotating addresses past it adds no entries.
   const ip = getClientIp(request);
-  const rl = rateLimit(`admin-login:${ip}`, { limit: 5, windowMs: 60_000 });
-  if (!rl.allowed) {
-    throw new RateLimitError((rl.resetAt - Date.now()) / 1000);
-  }
   const source = failureSource(ip);
   if (source !== ip) {
     const net = rateLimit(`admin-login-net:${source}`, { limit: 20, windowMs: 60_000 });
     if (!net.allowed) throw new RateLimitError((net.resetAt - Date.now()) / 1000);
+  }
+  const rl = rateLimit(`admin-login:${ip}`, { limit: 5, windowMs: 60_000 });
+  if (!rl.allowed) {
+    throw new RateLimitError((rl.resetAt - Date.now()) / 1000);
   }
 
   const body = (await parseJsonBody(request)) as { key?: unknown } | null;

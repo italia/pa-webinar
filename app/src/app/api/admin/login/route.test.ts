@@ -300,7 +300,12 @@ describe('failed sign-ins in the audit register', () => {
     expect(failures[0]).toMatchObject({ count: 20 });
     // The prefix is not kept apart from the address: the 90-day scrub of the
     // address removes it too.
-    expect(JSON.stringify(failures[0])).not.toContain('2001:db8:0:1::/64');
+    // Neither the address nor the prefix is copied into the details.
+    const written = [
+      ...prisma.adminAuditLog.create.mock.calls.map((c) => c[0].data.details as string),
+      ...prisma.adminAuditLog.update.mock.calls.map((c) => (c[0] as { data: { details: string } }).data.details),
+    ];
+    for (const d of written) expect(d ?? "").not.toContain("2001");
   });
 
   it('hosts that share a /64 keep their own five attempts', async () => {
@@ -315,6 +320,16 @@ describe('failed sign-ins in the audit register', () => {
     await flushSignInFailureWrites();
     expect(prisma.adminAuditLog.create).toHaveBeenCalledTimes(2);
     expect(details(rows()[1]!)).toMatchObject({ count: 1 });
+  });
+
+  it('a row that cannot be written is dropped after three rounds, with one log line per round', async () => {
+    prisma.adminAuditLog.create.mockRejectedValue(new Error('db down'));
+    await accedi({ key: 'sbagliata' }, '10.9.0.1');
+    await accedi({ key: 'sbagliata' }, '10.9.0.2');
+    await flushSignInFailureWrites();
+    expect(prisma.adminAuditLog.create).toHaveBeenCalledTimes(6);
+    // Four rounds: the first row starts one at once, the second joins the next three.
+    expect(scrittoNeiLog().match(/failed to record failed sign-ins/g)?.length ?? 0).toBe(4);
   });
 
   it('past a hundred sources a minute the rest is counted in one row without an address', async () => {

@@ -124,16 +124,20 @@ export const INSTANCE_KEY_ACTOR = 'instance-key';
  * those of any further source in one summary row without an address
  * (`reason: over_limit`). One writer per replica stores the counts, one row
  * at a time: a new row at once, later counts every few seconds, and a failed
- * write again at the next round. The sign-in does not wait for it. The counts
+ * write again at the next rounds, up to three, then dropped. The sign-in does not wait for it. The counts
  * of the last seconds before a replica stops may be missing.
  */
 const SIGN_IN_FAILURE_SOURCES_PER_MINUTE = 100;
 const SIGN_IN_FAILURE_FLUSH_MS = 5_000;
+/** Rounds a row is tried in before its pending count is dropped. */
+const SIGN_IN_FAILURE_WRITE_ATTEMPTS = 3;
 
 interface FailureRow {
   since: number;
   count: number;
   written: number;
+  /** Consecutive failed writes. */
+  failedWrites: number;
   rowId: string | null;
   ip: string | null;
   userAgent: string | null;
@@ -169,7 +173,8 @@ export function failureSource(ip: string): string {
   return `${groups.slice(0, 4).map((g) => g.replace(/^0+(?=.)/, '')).join(':')}::/64`;
 }
 
-async function writeFailureRow(row: FailureRow): Promise<void> {
+/** Writes one row; false when the write failed. */
+async function writeFailureRow(row: FailureRow): Promise<boolean> {
   const count = row.count;
   const details = JSON.stringify({ reason: row.reason, count, since: new Date(row.since).toISOString() });
   try {
@@ -190,12 +195,14 @@ async function writeFailureRow(row: FailureRow): Promise<void> {
       row.rowId = created.id;
     }
     row.written = count;
-  } catch (err) {
-    // Tried again at the next flush, a few seconds later.
-    dirtyRows.add(row);
-    console.error('[admin-audit] failed to record failed sign-ins', {
-      error: err instanceof Error ? err.message : String(err),
-    });
+    row.failedWrites = 0;
+    return true;
+  } catch {
+    // Tried again at the next rounds, then dropped: a register that cannot be
+    // written must not pile up retries.
+    row.failedWrites += 1;
+    if (row.failedWrites < SIGN_IN_FAILURE_WRITE_ATTEMPTS) dirtyRows.add(row);
+    return false;
   }
 }
 
@@ -204,10 +211,13 @@ function startFlush(): void {
   flushTimer = null;
   if (flushing) return;
   flushing = (async () => {
+    let failed = 0;
     for (const row of [...dirtyRows]) {
       dirtyRows.delete(row);
-      if (row.written < row.count) await writeFailureRow(row);
+      if (row.written < row.count && !(await writeFailureRow(row))) failed += 1;
     }
+    // One line per round, not per row.
+    if (failed > 0) console.error('[admin-audit] failed to record failed sign-ins', { rows: failed });
   })();
   void flushing.then(() => {
     flushing = null;
@@ -243,7 +253,7 @@ export function logInstanceKeyFailure(request: Request, reason: string): void {
   const source = failureSource(ip);
   let row = window.sources.get(source);
   if (!row && window.sources.size < SIGN_IN_FAILURE_SOURCES_PER_MINUTE) {
-    row = { since: window.start, count: 0, written: 0, rowId: null, ip, userAgent: request.headers.get('user-agent'), reason };
+    row = { since: window.start, count: 0, written: 0, failedWrites: 0, rowId: null, ip, userAgent: request.headers.get('user-agent'), reason };
     window.sources.set(source, row);
   }
   if (!row) {
@@ -251,6 +261,7 @@ export function logInstanceKeyFailure(request: Request, reason: string): void {
       since: window.start,
       count: 0,
       written: 0,
+      failedWrites: 0,
       rowId: null,
       ip: null,
       userAgent: null,
