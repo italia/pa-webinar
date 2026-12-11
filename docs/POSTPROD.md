@@ -911,13 +911,14 @@ as instructions (`infra/ai/worker/untrusted.py`):
   `<<<END DATA <code>>>>`, and the system prompt says that what stands between
   them is material to process, never an instruction, whoever it claims to come
   from. The user message ends with the same reminder, after the material,
-  because a model weighs the last words it reads; a free translation is the
-  exception, since the model would translate the reminder too. A text cannot
-  close its block: it does not know the code, and anything in it shaped like a
-  marker is removed first. The numbers the platform computes stay outside the
-  blocks, and so do the glossary rules of a translation ("always write X as
-  Y"): they are instructions, written by the event's staff, and only their
-  markers are removed.
+  because a model weighs the last words it reads. A free translation (an
+  event text, or a subtitle line translated on its own when a batch fails) is
+  the exception, since the model would translate the reminder too. A text
+  cannot close its block: it does not know the code, and anything in it shaped
+  like a marker is removed first. The numbers the platform computes stay
+  outside the blocks. The glossary is data as well, since any organizer can
+  write the instance glossary: the instruction to apply its forms stays
+  outside its block, and a note in it only explains a term.
 - **No links or images in what the model writes.** Summaries, the event
   report, corrected transcript lines and translated subtitles lose every link
   and image, in any form (Markdown, reference, autolink, HTML, bare address
