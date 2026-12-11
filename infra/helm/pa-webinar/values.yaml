@@ -560,6 +560,12 @@ networkPolicy:
   # application, the language model, the CPU translation engine and HTTPS go
   # out. The application and the worker also refuse an engine address
   # outside the cluster (AI_ALLOW_EXTERNAL_ENDPOINT, docs/POSTPROD.md).
+  # The scheduled jobs that only call the application (cleanup, email
+  # outbox, lifecycle, reminders, retention, reconciliation): nothing comes
+  # in, and only DNS and the application's port go out.
+  cronjobs:
+    # false leaves those jobs unselected, as before this policy existed.
+    enabled: true
   postprodWorker:
     # false leaves the worker pods unselected, as before this policy existed.
     enabled: true

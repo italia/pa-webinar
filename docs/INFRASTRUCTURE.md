@@ -721,10 +721,15 @@ With `networkPolicy.enabled: true` (default `false`), the chart renders a
 policy named after the chart's full name (`pa-webinar` for the release
 `pa-webinar`). It selects only the app pods: the pods with the release's
 selector labels and no `app.kubernetes.io/component` label, or, if
-`app.podLabels` sets that label, the pods with its value. The scheduled jobs,
-the bridge scaler, the configuration-reload hook, the recorder bot and
-controller and the post-production orchestrator carry a component label and
-are not selected, so their own traffic is not restricted.
+`app.podLabels` sets that label, the pods with its value. The bridge scaler,
+the configuration-reload hook, the recorder bot and controller and the
+post-production orchestrator carry a component label and are not selected,
+so their own traffic is not restricted.
+
+The scheduled jobs that only call the app (cleanup, email outbox, lifecycle,
+reminders, retention and reconciliation) have `<fullname>-cronjobs`
+(`networkPolicy.cronjobs.enabled`, on by default): nothing comes in, and only
+DNS and the app on 3000 go out.
 
 Three components have a policy of their own, rendered when they are on:
 

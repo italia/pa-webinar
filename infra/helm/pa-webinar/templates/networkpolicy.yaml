@@ -21,12 +21,13 @@
 # Default-deny + explicit allow-list for the application pods.
 #
 # Selects ONLY the application Deployment. The other pods of the release
-# (CronJobs, JVB scaler, config-reload hook, recorder bot and controller,
-# post-production orchestrator) carry the same selector labels plus their
-# own `app.kubernetes.io/component`, and are left out on purpose: they talk
-# to the Kubernetes API server, the bridges and the GPU pool, which this
-# allow-list does not describe. The post-production workers, the live
-# captions and the CPU translation engine have policies of their own below. They still reach the
+# carry the same selector labels plus their own `app.kubernetes.io/component`.
+# The scheduled jobs that only call the application, the database copy, the
+# post-production workers, the live captions and the CPU translation engine
+# have policies of their own below. The JVB scaler, the config-reload hook,
+# the recorder bot and controller and the post-production orchestrator have
+# none: they talk to the Kubernetes API server and the bridges, which an
+# allow-list cannot describe portably. All of them still reach the
 # application, because its ingress admits every pod of the release, and so
 # do the Jibri pods when Jibri is enabled (end-of-recording upload).
 #
@@ -478,6 +479,67 @@ spec:
     {{- with (dig "mt" "extraEgressRules" list $np | default list) }}
     {{- toYaml . | nindent 4 }}
     {{- end }}
+{{- end }}
+{{- $cj := $np.cronjobs | default dict }}
+{{- if (hasKey $cj "enabled" | ternary $cj.enabled true) }}
+---
+# ─────────────────────────────────────────────────────────────
+# The scheduled jobs that only call the application (templates/cronjob-*.yaml:
+# cleanup, email outbox, lifecycle, reminders, retention and reconciliation).
+# Each one is a curl to an internal route with the cron key. Nothing comes
+# in; going out, DNS and the application's port, nothing else. The jobs that
+# talk to the Kubernetes API (bridge scaler, post-production orchestrator)
+# and the database copy are not selected here.
+# ─────────────────────────────────────────────────────────────
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "pa-webinar.fullname" . }}-cronjobs
+  labels:
+    {{- include "pa-webinar.labels" . | nindent 4 }}
+    app.kubernetes.io/component: cronjobs
+spec:
+  podSelector:
+    matchLabels:
+      {{- include "pa-webinar.selectorLabels" . | nindent 6 }}
+    matchExpressions:
+      - key: app.kubernetes.io/component
+        operator: In
+        values:
+          - cronjob-cleanup
+          - cronjob-email-outbox
+          - cronjob-lifecycle
+          - cronjob-multitrack-purge
+          - cronjob-postprod-reclaim
+          - cronjob-postprod-retention
+          - cronjob-recordings-reconcile
+          - cronjob-reminders
+          - cronjob-rubrica-retention
+  policyTypes:
+    - Ingress
+    - Egress
+  egress:
+    - to:
+        {{- toYaml (dig "dns" "to" list $np.egress) | nindent 8 }}
+      ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53
+    - to:
+        - podSelector:
+            matchLabels:
+              {{- include "pa-webinar.selectorLabels" . | nindent 14 }}
+              {{- if $componente }}
+              app.kubernetes.io/component: {{ $componente | quote }}
+              {{- else }}
+            matchExpressions:
+              - key: app.kubernetes.io/component
+                operator: DoesNotExist
+              {{- end }}
+      ports:
+        - protocol: TCP
+          port: {{ $appPort }}
 {{- end }}
 {{- $pw := $np.postprodWorker | default dict }}
 {{- if and .Values.postprod.enabled .Values.postprod.worker.enabled (hasKey $pw "enabled" | ternary $pw.enabled true) }}

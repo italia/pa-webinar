@@ -772,6 +772,39 @@ for pol in docs:
         if not {53, 443} <= porte_u:
             print(f"la NetworkPolicy {nome} dovrebbe lasciar uscire DNS e HTTPS (53, 443), non {sorted(porte_u)}")
         continue
+    # The policy of the scheduled jobs that only call the application: it
+    # selects every CronJob whose command calls an /api/cron/ route, and
+    # nothing else; nothing comes in; only DNS and the application (3000) go
+    # out, and the application is reachable.
+    if (pol["metadata"].get("labels") or {}).get("app.kubernetes.io/component") == "cronjobs":
+        def chiama_cron(m):
+            return any("/api/cron/" in " ".join(str(x) for x in (c.get("command") or []) + (c.get("args") or []))
+                       for c in (m.get("spec") or {}).get("containers") or [])
+        for t, n, m in carichi:
+            sel = seleziona(selettore, etichette(m))
+            del_cron = t == "CronJob" and chiama_cron(m)
+            if del_cron and not sel:
+                print(f"the NetworkPolicy {nome} does not select {t}/{n}, which only calls the application")
+            if sel and not del_cron:
+                print(f"the NetworkPolicy {nome} also selects {t}/{n}")
+        if spec.get("ingress") or "Ingress" not in (spec.get("policyTypes") or []):
+            print(f"the NetworkPolicy {nome} should let nothing into the scheduled jobs")
+        uscite = spec.get("egress") or []
+        porte_u = {p.get("port") for r in uscite for p in r.get("ports") or []}
+        if porte_u != {53, 3000}:
+            print(f"the NetworkPolicy {nome} should let out only DNS and the application (53, 3000), not {sorted(porte_u)}")
+        app_c = next((m for t, n, m in carichi if t == "Deployment"
+                      and "app.kubernetes.io/component" not in etichette(m)
+                      and etichette(m).get("app.kubernetes.io/name") == "pa-webinar"), None)
+        if app_c is not None and not any(
+                any(p.get("port") == 3000 for p in r.get("ports") or [])
+                and any("podSelector" in d and seleziona(d["podSelector"] or {}, etichette(app_c))
+                        for d in r.get("to") or [])
+                for r in uscite):
+            print(f"the NetworkPolicy {nome} does not let the scheduled jobs reach the application (3000)")
+        if any(not r.get("to") for r in uscite):
+            print(f"the NetworkPolicy {nome} has an egress rule with no destination")
+        continue
     # The post-production worker policy: it selects the worker pods, with
     # and without a GPU, and nothing else; nothing comes in; DNS, the
     # application (3000), the language model and HTTPS go out, and the CPU
