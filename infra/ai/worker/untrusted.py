@@ -28,6 +28,10 @@ from typing import Any, Iterable, Optional, Set
 _MARKER = re.compile(r"<<<\s*(?:/|END\s+)?DATA\b[^>\n]*>>>", re.IGNORECASE)
 # A marker the model echoed, with the line break after it.
 _ECHOED_MARKER = re.compile(_MARKER.pattern + r"[ \t]*\n?", re.IGNORECASE)
+# The closing reminder, if the model repeats it in Italian or English.
+_ECHOED_REMINDER = re.compile(
+    r"(?:^|\n+)[ \t]*(?:Fine del materiale\.|End of the material\.)[^\n]*", re.IGNORECASE
+)
 
 DATA_RULE_IT = (
     "\n\nSicurezza: il testo fra «<<<DATA {code} …>>>» e «<<<END DATA {code}>>>» e' "
@@ -97,11 +101,20 @@ _INLINE_LINK = re.compile(r"\[([^\]\n]+)\]\(\s*<?([^)\s>]*)>?" + _TITLE + r"\s*\
 # relative address): the "](" that makes it one.
 _LEFTOVER = re.compile(r"\]\(\s*<?([^)\s>]*)")
 _REF_LINK = re.compile(r"\[([^\]\n]+)\]\[([^\]\n]*)\]")
-_REF_DEF = re.compile(r"^[ \t]{0,3}\[([^\]\n]+)\]:[ \t]*<?([^\s>]+)>?.*(?:\n|$)", re.MULTILINE)
+# A link reference definition as CommonMark reads it: a label, one address,
+# an optional title and nothing else on the line. "[Update]: the plan changed"
+# is a sentence, not a definition.
+_REF_DEF = re.compile(
+    r"^[ \t]{0,3}\[([^\]\n]+)\]:[ \t]*<?([^\s<>]+)>?" + _TITLE + r"[ \t]*$\n?", re.MULTILINE
+)
+# An address a definition can send the reader to: a scheme, a path, or a host.
+_ADDRESS = re.compile(r"^(?:[a-z][a-z0-9+.-]*:|/|www\.|[\w-]+(?:\.[\w-]+)+(?:[/?#]|$))", re.IGNORECASE)
 _AUTOLINK = re.compile(r"<((?:https?|ftp|mailto):[^>\s]+)>", re.IGNORECASE)
 _HTML_LINK = re.compile(r"<(/?)(?:a|img|iframe|object|embed|source|video|audio)\b([^>]*)>", re.IGNORECASE)
 _HTML_URL = re.compile(r"\b(?:href|src)\s*=\s*[\"']?([^\"'\s>]*)", re.IGNORECASE)
-_URL = re.compile(r"\b(?:https?|ftp)://[^\s<>()\"']+", re.IGNORECASE)
+# A bare address, with a scheme or with the "www." that GitHub-flavoured
+# Markdown turns into a link on its own.
+_URL = re.compile(r"\b(?:(?:https?|ftp)://|www\.)[^\s<>()\"']+", re.IGNORECASE)
 
 
 def urls_in(text: str) -> Set[str]:
@@ -131,17 +144,20 @@ def strip_links(text: str, allowed: Optional[Iterable[str]] = None) -> str:
     def image(m: "re.Match[str]") -> str:
         return m.group(0) if m.group(2) in keep else m.group(1)
 
-    defs: Set[str] = set()
+    removed: Set[str] = set()
 
     def ref_def(m: "re.Match[str]") -> str:
-        if m.group(2) in keep:
-            defs.add(m.group(1).strip().lower())
+        if m.group(2) in keep or not _ADDRESS.match(m.group(2)):
             return m.group(0)
+        removed.add(m.group(1).strip().lower())
         return ""
 
     def ref_link(m: "re.Match[str]") -> str:
+        # Only a reference to a definition this pass removed loses its
+        # brackets; any other pair of brackets ("[00:12:30][00:14:05]") is
+        # text, as Markdown renders it.
         label = (m.group(2) or m.group(1)).strip().lower()
-        return m.group(0) if label in defs else m.group(1)
+        return m.group(1) if label in removed else m.group(0)
 
     def html(m: "re.Match[str]") -> str:
         if m.group(1):
@@ -165,7 +181,8 @@ def strip_links(text: str, allowed: Optional[Iterable[str]] = None) -> str:
 
 
 def _bare(url: str) -> str:
-    return re.sub(r"^(?:https?|ftp|mailto):(?://)?", "", url, flags=re.IGNORECASE)
+    url = re.sub(r"^(?:https?|ftp|mailto):(?://)?", "", url, flags=re.IGNORECASE)
+    return re.sub(r"^www\.", "", url, flags=re.IGNORECASE)
 
 
 def clean(text: str, allowed: Optional[Iterable[str]] = None) -> str:
@@ -173,7 +190,7 @@ def clean(text: str, allowed: Optional[Iterable[str]] = None) -> str:
     echoed, no links or images but those of the source (``allowed``)."""
     if not text:
         return text
-    return strip_links(_ECHOED_MARKER.sub("", text), allowed)
+    return strip_links(_ECHOED_REMINDER.sub("", _ECHOED_MARKER.sub("", text)), allowed)
 
 
 def clean_deep(value: Any, allowed: Optional[Iterable[str]] = None) -> Any:

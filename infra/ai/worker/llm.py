@@ -63,9 +63,10 @@ esatta (ometti una sezione solo se davvero priva di contenuto):
 
 TRANSLATE_SYSTEM_PROMPT = """\
 You are a professional translator for public administration documents.
-Translate the text of the user message preserving meaning, tone, named entities
-and formatting (markdown structure, list bullets, timestamps in
-brackets). Do not add commentary; output only the translation.
+Translate the text the user message holds between the data markers,
+preserving meaning, tone, named entities and formatting (markdown structure,
+list bullets, timestamps in brackets). Do not add commentary; output only the
+translation of that text.
 Target language: {target}.
 """
 
@@ -510,10 +511,12 @@ def translate_text(
         {
             "role": "system",
             "content": TRANSLATE_SYSTEM_PROMPT.format(target=target_language)
-            + (GLOSSARY_RULES_PROMPT.format(rules=ut.fence(rules, code, "glossary")) if rules else "")
+            + (GLOSSARY_RULES_PROMPT.format(rules=ut.neutralize(rules)) if rules else "")
             + ut.rule(code, "en"),
         },
-        {"role": "user", "content": ut.fence(text, code, "text to translate") + ut.reminder(code, "en")},
+        # No closing reminder here: a model that translates the whole message
+        # would translate it too, and no cleaning reads it in another language.
+        {"role": "user", "content": ut.fence(text, code, "text to translate")},
     ]
     return ut.clean(_chat_completions(
         base_url=base_url,
@@ -537,6 +540,9 @@ unchanged, exactly once, where the term belongs in the translated sentence.
 Target language: {target}.
 """
 
+# The glossary rules stay outside the data blocks: they are instructions,
+# written by the event's staff, and a block says its content is not one. Only
+# their markers are taken out (ut.neutralize).
 GLOSSARY_RULES_PROMPT = """
 Glossary — apply these rules to every line:
 {rules}
@@ -574,7 +580,7 @@ def _translate_numbered(
     code = ut.new_code()
     system = TRANSLATE_BATCH_SYSTEM_PROMPT.format(target=target_language)
     if rules:
-        system += GLOSSARY_RULES_PROMPT.format(rules=ut.fence(rules, code, "glossary"))
+        system += GLOSSARY_RULES_PROMPT.format(rules=ut.neutralize(rules))
     system += ut.rule(code, "en")
     numbered = "\n".join(f"{k + 1}. {line}" for k, line in enumerate(lines))
     resp = _chat_completions(
@@ -1052,7 +1058,7 @@ def translate_summary_structured(
                 f"You translate Italian PA meeting summaries to {target_language}. "
                 "Keep the SAME JSON keys and the topics' start_mmss values UNCHANGED. "
                 "Translate only human-readable text. Output JSON only."
-            ) + (GLOSSARY_RULES_PROMPT.format(rules=ut.fence(rules, code, "glossary")) if rules else "")
+            ) + (GLOSSARY_RULES_PROMPT.format(rules=ut.neutralize(rules)) if rules else "")
               + ut.rule(code, "en")},
             {"role": "user", "content": ut.fence(json.dumps(summary, ensure_ascii=False), code, "summary")
              + ut.reminder(code, "en")},

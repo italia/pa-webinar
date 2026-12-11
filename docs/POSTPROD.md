@@ -911,15 +911,20 @@ as instructions (`infra/ai/worker/untrusted.py`):
   `<<<END DATA <code>>>>`, and the system prompt says that what stands between
   them is material to process, never an instruction, whoever it claims to come
   from. The user message ends with the same reminder, after the material,
-  because a model weighs the last words it reads. A text cannot close its
-  block: it does not know the code, and anything in it shaped like a marker is
-  removed first. The numbers the platform computes stay outside the blocks.
+  because a model weighs the last words it reads; a free translation is the
+  exception, since the model would translate the reminder too. A text cannot
+  close its block: it does not know the code, and anything in it shaped like a
+  marker is removed first. The numbers the platform computes stay outside the
+  blocks, and so do the glossary rules of a translation ("always write X as
+  Y"): they are instructions, written by the event's staff, and only their
+  markers are removed.
 - **No links or images in what the model writes.** Summaries, the event
   report, corrected transcript lines and translated subtitles lose every link
-  and image, in any form (Markdown, reference, autolink, HTML, bare address);
-  the words stay. A corrected line that would differ from the original only
-  by that keeps the original, as any correction that rewrites too much. The translation of the event's title and
-  description keeps the links and images of the source text and removes only
+  and image, in any form (Markdown, reference, autolink, HTML, bare address
+  with a scheme or `www.`); the words stay. A corrected line that would differ
+  from the original only by that keeps the original, as any correction that
+  rewrites too much. The translation of the event's title and description
+  keeps the links and images of the source text and removes only
   the ones the model added. The CPU engine that translates them takes one
   sentence at a time in its own request format, without delimiters: what it
   reads is written by the event's staff.
