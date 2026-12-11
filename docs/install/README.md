@@ -438,9 +438,10 @@ the roadmap. The limitations below are the ones that decide a design.
   - Never expose the app Service directly. A request that reaches it without
     an ingress writes its own `X-Forwarded-For` and so picks its own key: in
     the lab, 12 of 12 forged requests passed the limit that way.
-  - The counters live in each process, so every limit is multiplied by the
-    number of app replicas (**Distributed rate limiting**, under
-    [Later](../ROADMAP.md#later) on the roadmap).
+  - Sign-in and the data-subject requests count in Redis, once for every
+    replica. The other counters live in each process, so those limits are
+    multiplied by the number of app replicas
+    ([How the limiter works](../architecture/security.md#how-the-limiter-works)).
 - Access logs can hold credentials. Moderator and participant links carry
   `?token=`, and the conference address carries `?jwt=` with the
   participant's name. A cloud load balancer or log agent that stores full

@@ -700,9 +700,10 @@ Rules that follow:
   the hops including the ingress, as Express's `trust proxy` does.
 - A device in front of the ingress that translates source addresses without
   appending to the header hides the clients, whatever you set.
-- The counters live in each process's memory, so every limit is multiplied by
-  the number of app replicas. See **Distributed rate limiting** in the
-  [roadmap](ROADMAP.md#later).
+- Sign-in and the data-subject requests count in Redis, once for every
+  replica. The other counters live in each process's memory, so those limits
+  are multiplied by the number of app replicas
+  ([How the limiter works](architecture/security.md#how-the-limiter-works)).
 
 ### Gateway API
 
@@ -940,7 +941,7 @@ The limitations that decide the design of an installation are in
 [Known limitations](install/README.md#known-limitations), and what the project
 still has to deliver for installations is tracked in
 [Installation and operations](ROADMAP.md#installation-and-operations) on the
-roadmap. **Distributed rate limiting** is under [Later](ROADMAP.md#later).
+roadmap.
 
 ### Chart issues found by the lab installs
 
