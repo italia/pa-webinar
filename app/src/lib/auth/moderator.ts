@@ -215,9 +215,10 @@ export async function resolveGrantForEvent(
       /** EventModerator.id per i grant per-riga; null per il primario condiviso. */
       grantId: string | null;
       /**
-       * Email decifrata del grant per-riga, quando c'è. Serve SOLO a risolvere
-       * un avatar Gravatar: il link primario è condiviso da tutto il team, non
-       * ha una persona dietro, e quindi resta `null` per costruzione.
+       * The decrypted address of a per-row grant, when it has one: the token
+       * route derives the grant's address fingerprint from it. The primary
+       * link is shared by the whole team, has no person behind it, and so is
+       * `null` by construction.
        */
       email: string | null;
     }

@@ -5,14 +5,11 @@
  * Shared avatar generation utilities.
  *
  * Used by:
- * - /api/avatar route (HTTP proxy with Gravatar fallback)
- * - JWT generation (inline data URI, the default)
+ * - the /api/avatar route (initials as an SVG image)
+ * - JWT generation (inline data URI)
  *
- * The data URI is the default because it always works and starts no request,
- * not because a remote URL is forbidden: verified on the deployed jitsi-web
- * (stable-10741), the bundle takes `avatarURL` from the JWT unconditionally,
- * preloads it, and falls back to initials if it fails to load. No CSP header is
- * served for that origin either.
+ * The avatar is drawn here, from the name, and never fetched from a third
+ * party.
  */
 
 const DEFAULT_SIZE = 200;

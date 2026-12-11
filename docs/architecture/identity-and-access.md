@@ -532,7 +532,7 @@ The portal signs every conference token. Prosody verifies it and derives the par
 |---|---|
 | `context.user.name`, `displayName` | The display name. `name` is the canonical field. `displayName` covers modules that read the other one |
 | `context.user.id` | A per-join session identifier (prefixes below), unique for each entry. Prosody's `mod_pa_occupants` reports it to the portal with the person's bridge endpoint, so that the multitrack recorder and the transcript from captions can follow each person's consent ([Who is in the room](jitsi-integration.md#who-is-in-the-room)) |
-| `context.user.avatar` | A data-URI SVG with initials, generated locally, or a link to the portal: the person's uploaded photo (`/api/avatar/photo/{id}`) or the `/api/avatar` Gravatar proxy (see [Avatars](#avatars)) |
+| `context.user.avatar` | A data-URI SVG with initials, generated locally, or a link to the person's uploaded photo on the portal (`/api/avatar/photo/{id}`, see [Avatars](#avatars)) |
 | `context.user.affiliation`, `moderator` and the top-level copies | `owner`/`true` for moderators, `member`/`false` for everyone else |
 | `context.features` | `recording` is true for moderators only. `screen-sharing` is true for everyone. `livestreaming` and `outbound-call` are false for everyone (`app/src/lib/jitsi/config.ts`) |
 | `room` | The event's `jitsiRoomName`, a UUID |
@@ -549,9 +549,9 @@ The token is signed with HS256 using `JITSI_JWT_SECRET`, which must equal Prosod
 
 | Who | `context.user.id` | Role | Lifetime | Avatar |
 |---|---|---|---|---|
-| Primary moderator link, `MODERATOR` grant | `mod-<eventId>-<8 hex>` | `owner` | 2 hours | Initials. A named grant that has an email address shows its Gravatar when enabled. Never an uploaded photo |
+| Primary moderator link, `MODERATOR` grant | `mod-<eventId>-<8 hex>` | `owner` | 2 hours | Initials. Never an uploaded photo |
 | `SPEAKER` grant | `mod-<eventId>-<8 hex>` | `member` | 90 minutes | As above |
-| Registrant, in the browser that registered | `reg-<registrationId>-<8 hex>` | `member` | 90 minutes | An uploaded photo once that browser has opened the signed entry link from an email (`ev` in its cookie), otherwise Gravatar when enabled, otherwise initials |
+| Registrant, in the browser that registered | `reg-<registrationId>-<8 hex>` | `member` | 90 minutes | An uploaded photo once that browser has opened the signed entry link from an email (`ev` in its cookie), otherwise initials |
 | Guest, or a forwarded personal link | `guest-<uuid>` | `member` | 2 hours | Initials |
 | Recorder bot, JWT path only (see [Machine credentials](#machine-credentials)) | `rec-bot-<recordingId>`, stable per recording | `member` | Time left until the event ends plus 30 minutes, clamped between 10 minutes and 6 hours | Initials |
 
@@ -559,9 +559,9 @@ A random suffix gives every entry, including a second tab, its own conference id
 
 ### Avatars
 
-The token route picks the avatar in this order: the person's uploaded photo, then Gravatar when it is enabled, then initials. A seat has a Gravatar only when an email address stands behind it: a registration, in the browser that registered, or a named grant created with an email address, whose Gravatar reference the route derives from the address staff entered. Only a registration can have a photo: the route finds it through the registration's stored `emailHash`, and only when the browser's `event_access_<eventId>` cookie carries the same token and the proof of the address (`ev`, see [Registrants](#registrants)). Named grants and the shared moderator link never carry a photo, because staff choose a grant's address and holding its link does not prove that the address belongs to whoever opens it. The photo that staff upload for an event's people in the wizard (`EventPersonPhoto`, [event journey](event-journey.md#invitations-and-named-grants)) is shown only on the public event page: the token never carries it. A link to the portal needs the absolute public URL (`NEXT_PUBLIC_APP_URL`); without it the avatar stays the initials.
+The token route picks the person's uploaded photo, otherwise initials. No avatar is looked up on an external service. Only a registration can have a photo: the route finds it through the registration's stored `emailHash`, and only when the browser's `event_access_<eventId>` cookie carries the same token and the proof of the address (`ev`, see [Registrants](#registrants)). Named grants and the shared moderator link never carry a photo, because staff choose a grant's address and holding its link does not prove that the address belongs to whoever opens it. The photo that staff upload for an event's people in the wizard (`EventPersonPhoto`, [event journey](event-journey.md#invitations-and-named-grants)) is shown only on the public event page: the token never carries it. A link to the photo needs the absolute public URL (`NEXT_PUBLIC_APP_URL`); without it the avatar stays the initials.
 
-By default the avatar is an SVG with initials, inlined as a data URI. It triggers no request and passes any restriction of the Jitsi web app.
+Without a photo the avatar is an SVG with initials, inlined as a data URI. It triggers no request and passes any restriction of the Jitsi web app. `GET /api/avatar?name=…` draws the same initials as an image, for links from older releases; it reads nothing else and calls no one.
 
 **Uploaded photo.** A registrant can upload a photo in the waiting room (`app/src/components/live/profile-photo-field.tsx`) through `GET`, `POST` and `DELETE /api/events/{slug}/profile-photo`, with the room token as `Authorization: Bearer` (`app/src/lib/profile-photo.ts`):
 
@@ -571,12 +571,7 @@ By default the avatar is an SVG with initials, inlined as a data URI. It trigger
 - **Serving.** The token carries `https://webinar.example.com/api/avatar/photo/<id>`. The id is a random UUID that reveals nothing about the address, and every upload gets a new one. The route needs no credential, because the conference runs on another origin: it answers with the stored type, `X-Content-Type-Options: nosniff`, `Content-Security-Policy: default-src 'none'; sandbox`, `Access-Control-Allow-Origin: *`, `Cross-Origin-Resource-Policy: cross-origin` and `Cache-Control: private, max-age=3600`, so only the viewer's browser keeps a copy, never a shared cache. A removed or replaced photo answers `404` with `Cache-Control: private, max-age=60`, and the room falls back to initials; a browser that has already loaded the image can keep showing it for up to an hour.
 - **Where it shows.** In the video tiles and in the participants panel, which takes the avatar from Jitsi. The chat keeps the initials: a chat seat is shared by whoever opens a forwarded registration link, so a photo there could show the registrant next to a name someone else typed ([Seats and people](#seats-and-people)).
 
-When an administrator enables Gravatar in the site settings (`gravatarEnabled`, see [Runtime settings](../configuration/runtime-settings.md)) and the seat has an email address, the avatar becomes `https://webinar.example.com/api/avatar?name=…&g=<ref>&size=200`, where:
-
-- `<ref>` is the Gravatar MD5 of the address, **encrypted** with `PII_ENCRYPTION_KEY` (`app/src/lib/gravatar-ref.ts`). Jitsi broadcasts avatar URLs to the whole room, and a bare MD5 of an address could be tested against guessed addresses. Only the portal can decrypt the reference.
-- the proxy, and never the participant's browser, calls gravatar.com. It asks with `d=404`, so a person without a Gravatar keeps their initials. It does this only while the setting is on.
-
-The shared primary link and guests have no email address, so they always show initials. A named grant with an email address shows its Gravatar or its initials.
+The shared primary link, named grants and guests always show initials.
 
 ## Machine credentials
 
@@ -612,7 +607,7 @@ The secrets that sign or check these credentials are listed below. The complete 
 | `CRON_API_KEY` | Machine calls | Every consumer must change at the same time |
 | `METRICS_API_KEY` | Metrics scrapes | Change it in the app and in the Secret the ServiceMonitor reads (`metrics.bearerTokenSecret`) together |
 | `RECORDING_WEBHOOK_SECRET` | Recording webhook signatures | The finalize script must use the same value |
-| `PII_ENCRYPTION_KEY` | Encrypts the Gravatar reference (and personal data at rest, see [Security architecture](security.md)) | Covered in [Security architecture](security.md) |
+| `PII_ENCRYPTION_KEY` | Encrypts personal data at rest (see [Security architecture](security.md)) | Covered in [Security architecture](security.md) |
 
 ## Audit actor format
 

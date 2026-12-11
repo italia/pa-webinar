@@ -305,7 +305,7 @@ The queue, the models, the GPU pool and the operating checklist are in [AI post-
 - Email addresses, most names and chat messages are encrypted at rest with AES-256-GCM, and addresses are looked up by a keyed hash. With `NODE_ENV=production`, the portal refuses an encryption key that looks like a placeholder and fails closed.
 - Jitsi never sees an email address. The conference token carries a display name, a role and the room, and no email address or usable hash of one.
 - Retention applies by default. A scheduled cleanup job deletes an event's personal data once the event has ended and its retention period has passed, and anyone can request a copy or the erasure of their data, confirmed by email.
-- There are no analytics, no tracking cookies and no third-party CDN. Fonts are self-hosted, a nonce-based Content Security Policy is enforced, and application logs carry no IP addresses. Pages embed no third-party content: a YouTube video appears as a link. Gravatar avatars are opt-in and fetched by the server.
+- There are no analytics, no tracking cookies and no third-party CDN. Fonts are self-hosted, a nonce-based Content Security Policy is enforced, and application logs carry no IP addresses. Pages embed no third-party content: a YouTube video appears as a link. Avatars are initials or a photo the person uploads.
 - Portal and job pods run as non-root with a read-only root filesystem, CI actions are pinned to commit SHAs, every release ships an SBOM, and vulnerabilities are reported privately.
 
 Each guarantee, and where it stops, is documented: [Privacy and data protection](docs/GDPR.md), [Security architecture](docs/architecture/security.md) and the [security policy](SECURITY.md).

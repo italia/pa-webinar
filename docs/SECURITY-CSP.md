@@ -438,7 +438,7 @@ Uploading the file is the reliable choice. See [Branding and white-labeling](con
 - **A new third-party embed** needs `frame-src`. If it uses the camera, microphone or screen, it
   also needs its origin in `Permissions-Policy`.
 - **A new browser-side call to another origin** needs `connect-src`. Prefer routing it through a
-  portal API route, as the Gravatar lookup (`/api/avatar`) and files (`/api/assets`) are routed. That
+  portal API route, as files (`/api/assets`) are routed. That
   keeps the policy narrow and keeps personal data away from third parties.
 - **A new storage provider or URL shape** needs a matching branch in `domainHosts()`
   (`app/src/lib/storage/provider-type.ts`) and a case in `provider-type.test.ts`, or a documented

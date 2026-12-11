@@ -121,29 +121,6 @@ export default function FeaturesTab({ settings, updateField }: TabProps) {
       </Row>
 
       <hr className="my-4" />
-      <h3 className="h5 mb-3">{t('avatarTitle')}</h3>
-      <Row>
-        <Col md={12}>
-          <FormGroup check className="mb-3">
-            <Input
-              id="gravatarEnabled"
-              type="checkbox"
-              checked={settings.gravatarEnabled ?? false}
-              onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-                updateField('gravatarEnabled', e.target.checked)
-              }
-            />
-            <Label check htmlFor="gravatarEnabled">
-              {t('gravatarEnabled')}
-            </Label>
-            <div>
-              <small className="text-muted">{t('gravatarEnabledHelp')}</small>
-            </div>
-          </FormGroup>
-        </Col>
-      </Row>
-
-      <hr className="my-4" />
       <h3 className="h5 mb-3">{t('liveCaptionsTitle')}</h3>
       <Row>
         <Col md={12}>

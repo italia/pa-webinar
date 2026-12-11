@@ -24,6 +24,7 @@ import type { SiteSetting } from '@prisma/client';
 
 /** Columns withheld from non-admin callers, each with the reason. */
 export const NON_PUBLIC_SETTING_FIELDS = {
+  gravatarEnabled: 'a retired column that no release reads any more',
   customHomeHtml:
     'operator-authored HTML for the home page; not needed by any public consumer',
   emailReplyTo:
@@ -74,8 +75,6 @@ export const PUBLIC_SETTING_FIELDS = [
   'githubUrl', 'supportEmail',
   // The sender NAME appears in every message we send: it is public by nature.
   'emailFromName',
-  // Sapere SE l'istanza usa Gravatar non rivela nulla di nessuno.
-  'gravatarEnabled',
   // Che la sala mostri i sottotitoli live lo vede chiunque entri: lo dice
   // anche l'avviso della sala d'attesa.
   'liveCaptionsEnabled',

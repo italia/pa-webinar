@@ -6,7 +6,7 @@ import { HomePageMode, Prisma, VideoQuality, WaitingRoomEngine } from '@prisma/c
 
 import { SERVER_MANAGED_SETTING_FIELDS } from '@/lib/settings/document-versions';
 
-import { updateSettingsSchema } from './site-settings';
+import { RETIRED_SETTING_FIELDS, updateSettingsSchema } from './site-settings';
 
 /**
  * Presidio sugli elenchi chiusi delle impostazioni.
@@ -80,7 +80,13 @@ describe('salvataggio di cio\' che si e\' appena letto', () => {
     // La GET restituisce la riga intera e il pannello la rimanda: una colonna
     // nuova dimenticata qui fa rifiutare ogni salvataggio (schema stretto).
     // The route also drops the document versions, which only it raises.
-    const tolte = new Set<string>(['id', 'updatedAt', ...SERVER_MANAGED_SETTING_FIELDS]);
+    // And the retired columns, which no release reads.
+    const tolte = new Set<string>([
+      'id',
+      'updatedAt',
+      ...SERVER_MANAGED_SETTING_FIELDS,
+      ...RETIRED_SETTING_FIELDS,
+    ]);
     const accettate = new Set(Object.keys(updateSettingsSchema.shape));
     const mancanti = Object.values(Prisma.SiteSettingScalarFieldEnum).filter(
       (c) => !tolte.has(c) && !accettate.has(c),

@@ -27,7 +27,7 @@ import {
   postoDaTokenSala,
   guestJitsiId,
 } from '@/lib/auth/jwt';
-import { decryptPII, encryptPII, hashEmail, tryDecryptPII } from '@/lib/crypto/pii';
+import { encryptPII, hashEmail, tryDecryptPII } from '@/lib/crypto/pii';
 import { findPhotoByEmailHash, profilePhotoUrl } from '@/lib/profile-photo';
 import { rateLimit, getClientIp } from '@/lib/rate-limit';
 import { limiteTokenOspiti } from '@/lib/room-rate-limit';
@@ -768,12 +768,6 @@ export const POST = withErrorHandling(async (request, context) => {
       uniqueId: postoModeratore,
       isModerator: !isSpeaker,
       ...mediaConduce,
-      // Chi sta sullo schermo è soprattutto chi modera e chi parla: se l'avatar
-      // Gravatar valesse solo per il pubblico, la funzione si vedrebbe dove
-      // conta meno. `grant.email` è null per il link primario — condiviso da
-      // tutto il team, nessuna persona dietro — e lì restano le iniziali.
-      email: grant.email ?? undefined,
-      useGravatar: (await getSettings()).gravatarEnabled,
     });
     const consentsRecorded = await registraConsensi(
       eventoConsensi,
@@ -971,12 +965,6 @@ export const POST = withErrorHandling(async (request, context) => {
     }
 
     const name = tryDecryptPII(registration.displayName) ?? registration.displayName;
-    let email: string | undefined;
-    try {
-      email = decryptPII(registration.email);
-    } catch {
-      // PII decryption failure — skip Gravatar, use SVG fallback
-    }
 
     // La foto vale per l'indirizzo in tutti gli eventi: si mostra solo a chi
     // ha provato che l'indirizzo e' suo aprendo il link dell'email. Iscriversi
@@ -1002,11 +990,7 @@ export const POST = withErrorHandling(async (request, context) => {
       uniqueId: postoIscritto,
       isModerator: false,
       ...mediaIscritto,
-      email: anonimo ? undefined : email,
       photoUrl: fotoIscritto && conVolto ? profilePhotoUrl(fotoIscritto) : null,
-      // La scelta è dell'amministratore, e la legge il chiamante: il minter del
-      // token resta puro (vedi JitsiTokenPayload.useGravatar).
-      useGravatar: conVolto && (await getSettings()).gravatarEnabled,
     });
     const consentsRecorded = await registraConsensi(
       eventoConsensi,

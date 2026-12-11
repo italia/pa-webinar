@@ -364,8 +364,7 @@ bodies on one installation is not supported. See
   exists. Address-book entries, recordings and AI outputs follow their own
   regimes. [Privacy and data protection](GDPR.md) is the authoritative source
   for durations.
-- Three settings involve third parties. Avatar lookup on Gravatar is off by
-  default; if you turn it on, you add a recipient to your notice. A YouTube
+- Two settings involve third parties. A YouTube
   address set on an event is shown as a link that visitors open themselves;
   the page embeds nothing from YouTube. The Jitsi subchart's default STUN server for the bridge is a
   third-party service. The chart's own values, the example profiles and

@@ -70,7 +70,6 @@ const POSTO: Record<string, [SettingsTab, string]> = {
   siteTagline: ['header', 'hdr-tagline'],
   githubUrl: ['features', 'githubUrl'],
   supportEmail: ['features', 'supportEmail'],
-  gravatarEnabled: ['features', 'gravatarEnabled'],
   addressBookEnabled: ['features', 'addressBookEnabled'],
   liveCaptionsEnabled: ['features', 'liveCaptionsEnabled'],
   emailFromName: ['features', 'emailFromName'],

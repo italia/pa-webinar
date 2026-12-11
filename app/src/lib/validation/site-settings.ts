@@ -34,6 +34,14 @@ function jsonText(v: unknown): unknown {
   }
 }
 
+/**
+ * Columns that no release reads any more. They stay in the table, because
+ * migrations only add, and the settings form sends back the row it read: the
+ * route drops them before validation, so a save never writes them and never
+ * fails on them.
+ */
+export const RETIRED_SETTING_FIELDS = ['gravatarEnabled'] as const;
+
 export const updateSettingsSchema = z.object({
   siteName: z.string().min(1).max(200).optional(),
   siteDescription: z.string().max(2000).optional(),
@@ -90,7 +98,6 @@ export const updateSettingsSchema = z.object({
   githubUrl: urlField().nullish(),
   supportEmail: z.string().email().nullish(),
   // Nome mittente mostrato in posta; stringa vuota = torna al default.
-  gravatarEnabled: z.boolean().optional(),
   // Sottotitoli live nell'istanza (ADR-018): interruttore generale.
   liveCaptionsEnabled: z.boolean().optional(),
   emailFromName: z.string().max(100).nullish(),

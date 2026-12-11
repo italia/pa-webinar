@@ -9,7 +9,7 @@ import type { Prisma } from '@prisma/client';
 import { prisma } from '@/lib/db';
 import { publicSettings } from '@/lib/settings/public-projection';
 import { isAdminAuthenticated } from '@/lib/auth/admin-session';
-import { updateSettingsSchema } from '@/lib/validation/site-settings';
+import { RETIRED_SETTING_FIELDS, updateSettingsSchema } from '@/lib/validation/site-settings';
 import { logAdminAction } from '@/lib/audit/admin-audit';
 import { withErrorHandling, parseJsonBody } from '@/lib/api-handler';
 import { UnauthorizedError, ValidationError } from '@/lib/errors';
@@ -52,6 +52,7 @@ export const PUT = withErrorHandling(async (request: NextRequest) => {
   // The form sends back the row it read: the document versions in it are the
   // server's to raise, below, never the client's to set.
   for (const field of SERVER_MANAGED_SETTING_FIELDS) delete cleanBody[field];
+  for (const field of RETIRED_SETTING_FIELDS) delete cleanBody[field];
   const parsed = updateSettingsSchema.safeParse(cleanBody);
   if (!parsed.success) {
     // Oltre al percorso, il tipo di controllo fallito e i suoi limiti: il

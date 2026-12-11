@@ -1623,11 +1623,9 @@ model SiteSetting {
   // instance that never touches this keeps the historical behaviour. The
   // ADDRESS stays in SMTP_FROM: it has to match what the SMTP relay is
   // authorised to send as, so it is deployment config, not a site setting.
-  // Avatar via Gravatar (A4). DISATTIVO di default: l'immagine passa comunque
-  // dal nostro proxy `/api/avatar` — il browser dei partecipanti non contatta
-  // mai gravatar.com — ma resta una richiesta della piattaforma a un terzo, e
-  // va dichiarata nell'informativa. Con il flag spento restano gli avatar con
-  // le iniziali generati da noi.
+  // Retired: the platform no longer looks avatars up on Gravatar, and no
+  // release reads this column. It stays because migrations only add; the
+  // settings route drops it from a save (RETIRED_SETTING_FIELDS).
   gravatarEnabled Boolean @default(false) @map("gravatar_enabled")
 
   // La rubrica dell'istanza: spenta, nessun evento la propone, qualunque sia

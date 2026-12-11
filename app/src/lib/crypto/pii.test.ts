@@ -8,7 +8,6 @@ import {
   decryptPII,
   encryptPIIOrNull,
   encryptJSON,
-  decryptPIIWithCurrentKey,
   hasPreviousPiiKey,
   hashEmail,
   previousPiiKeyState,
@@ -379,14 +378,6 @@ describe('PII_ENCRYPTION_KEY_PREVIOUS', () => {
     expect(withKeys(NEW_KEY, undefined, () => previousPiiKeyState())).toBe('unset');
     expect(withKeys(NEW_KEY, NEW_KEY, () => previousPiiKeyState())).toBe('same');
     expect(withKeys(NEW_KEY, OLD_KEY, () => previousPiiKeyState())).toBe('set');
-  });
-
-  it('decrypts what a caller sends back with the current key only', () => {
-    const hash = '0123456789abcdef0123456789abcdef';
-    const forged = withKeys(OLD_KEY, undefined, () => encryptPII(hash));
-    expect(() => withKeys(NEW_KEY, OLD_KEY, () => decryptPIIWithCurrentKey(forged))).toThrow();
-    const issued = withKeys(NEW_KEY, undefined, () => encryptPII('x'));
-    expect(withKeys(NEW_KEY, OLD_KEY, () => decryptPIIWithCurrentKey(issued))).toBe('x');
   });
 
   it('refuses a placeholder previous key in production', () => {

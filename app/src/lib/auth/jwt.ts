@@ -19,7 +19,6 @@ import type { JitsiJwtFeatures } from '@/lib/jitsi/config';
 import { moderatorFeatures, participantFeatures } from '@/lib/jitsi/config';
 import { generateAvatarDataUri } from '@/lib/avatar';
 import { appBaseUrl } from '@/lib/env';
-import { gravatarRef } from '@/lib/gravatar-ref';
 
 function getJitsiJwtSecret(): Uint8Array {
   const secret = process.env.JITSI_JWT_SECRET;
@@ -71,19 +70,9 @@ interface JitsiTokenPayload {
   uniqueId: string;
   isModerator: boolean;
   expiresInSeconds?: number;
-  /** Usata per l'avatar solo quando `useGravatar` è true (vedi sotto). */
-  email?: string;
   /**
-   * Quando true l'avatar punta al NOSTRO proxy `/api/avatar`, che interroga
-   * Gravatar lato server e ricade sull'SVG con le iniziali. La decisione arriva
-   * dal chiamante, che ha già i settings: leggerli qui accoppierebbe ogni
-   * emissione di token — cron del recorder compreso — alle impostazioni del
-   * sito, e renderebbe impuri gli unit test di questo modulo.
-   */
-  useGravatar?: boolean;
-  /**
-   * La foto che la persona ha caricato (indirizzo assoluto del portale, vedi
-   * lib/profile-photo): vince su Gravatar e sulle iniziali.
+   * The photo the person uploaded (an absolute portal address, see
+   * lib/profile-photo): it wins over the initials.
    */
   photoUrl?: string | null;
   /**
@@ -175,36 +164,11 @@ export async function generateJitsiJwt(
   const jitsiJwtAudience = getJitsiJwtAudience();
   const jitsiJwtSubject = getJitsiJwtSubject();
 
-  // Di norma un data URI SVG inline: attraversa qualunque restrizione del web
-  // Jitsi e non fa partire richieste.
-  //
-  // Con Gravatar attivo puntiamo al NOSTRO proxy `/api/avatar`, mai a
-  // gravatar.com: è il nostro server a parlare col terzo, non il browser dei
-  // partecipanti, e `docs/GDPR.md` resta vero. Quello che viaggia nell'URL è
-  // l'hash dell'email, cifrato — mai l'indirizzo: vedi `lib/gravatar-ref`.
-  //
-  // `appBaseUrl()` legge il valore a RUNTIME (via getPublicEnv): la forma
-  // `process.env.NEXT_PUBLIC_*` in notazione puntata la sostituisce webpack a
-  // build time, e l'immagine è costruita con
-  // `ARG NEXT_PUBLIC_APP_URL=http://localhost:3000` — in produzione ogni avatar
-  // avrebbe puntato al localhost di chi guarda.
-  //
-  // Se il proxy non è raggiungibile resta il data URI: `d=404` lato proxy fa
-  // ricadere sulle iniziali chi non ha un Gravatar, quindi l'unico scenario
-  // scoperto è l'URL remoto in sé — ed è per questo che l'opzione è opt-in.
+  // An inline SVG data URI with the initials: it passes any restriction of
+  // the Jitsi web app and starts no request. The only other avatar is the
+  // photo the person uploaded, served by the portal itself: no avatar in the
+  // token points at a third party.
   let avatarUrl = generateAvatarDataUri(payload.displayName);
-  if (payload.useGravatar && payload.email) {
-    const base = absoluteAppUrl();
-    const ref = gravatarRef(payload.email);
-    if (base && ref) {
-      const q = new URLSearchParams({
-        name: payload.displayName,
-        g: ref,
-        size: '200',
-      });
-      avatarUrl = `${base}/api/avatar?${q.toString()}`;
-    }
-  }
   // La foto caricata vince: e' quella che la persona ha scelto di mostrare.
   if (payload.photoUrl) avatarUrl = payload.photoUrl;
 

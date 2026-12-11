@@ -17,7 +17,6 @@ import type { NextRequest } from 'next/server';
 
 import { decryptPII, encryptPII, hashEmail } from '@/lib/crypto/pii';
 import { eventAccessCookieName, signEventAccess } from '@/lib/event-session';
-import { readGravatarRef } from '@/lib/gravatar-ref';
 import { invalidateSettingsCache } from '@/lib/settings';
 import { prisma } from '@/lib/db';
 import type * as Pseudonimo from '@/lib/live/pseudonym';
@@ -212,7 +211,8 @@ function applySettings(overrides: Partial<typeof DEFAULT_SETTINGS>) {
   invalidateSettingsCache();
 }
 
-function setGravatarEnabled(enabled: boolean) {
+/** The retired Gravatar column, switched on in an upgraded database. */
+function setRetiredGravatarColumn(enabled: boolean) {
   applySettings({ gravatarEnabled: enabled });
 }
 
@@ -801,9 +801,9 @@ describe('POST jitsi/token — evento solo su invito', () => {
   });
 });
 
-// ── Gravatar (opt-in dell'amministratore) ──
+// ── Avatar: initials or the uploaded photo, never a third party ──
 
-describe('POST jitsi/token — Gravatar', () => {
+describe('POST jitsi/token — avatar', () => {
   async function participantAvatar(opts: { emailVerified?: boolean } = {}): Promise<string> {
     vi.mocked(prisma.registration.findUnique).mockResolvedValue(
       registrationRow() as never,
@@ -817,45 +817,29 @@ describe('POST jitsi/token — Gravatar', () => {
     return user.avatar;
   }
 
-  it("una foto caricata vince su Gravatar e sulle iniziali, se l'email e' provata", async () => {
-    setGravatarEnabled(true);
+  const initials = /^data:image\/svg\+xml;base64,/;
+
+  it("una foto caricata vince sulle iniziali, se l'email e' provata", async () => {
     vi.mocked(prisma.profilePhoto.findUnique).mockResolvedValue({ id: 'foto-1' } as never);
     expect(await participantAvatar({ emailVerified: true })).toBe(`${APP_URL}/api/avatar/photo/foto-1`);
   });
 
   it("iscritto dal modulo, senza aver aperto l'email: la foto dell'indirizzo non si indossa", async () => {
-    setGravatarEnabled(false);
     vi.mocked(prisma.profilePhoto.findUnique).mockResolvedValue({ id: 'foto-1' } as never);
-    expect(await participantAvatar()).toMatch(/^data:image\/svg\+xml;base64,/);
+    expect(await participantAvatar()).toMatch(initials);
     expect(prisma.profilePhoto.findUnique).not.toHaveBeenCalled();
   });
 
-  it('spento: l\'avatar resta l\'SVG con le iniziali', async () => {
-    setGravatarEnabled(false);
-    expect(await participantAvatar()).toMatch(/^data:image\/svg\+xml;base64,/);
-  });
-
-  it('acceso: l\'avatar passa dal NOSTRO proxy, senza email né hash in chiaro', async () => {
-    // Jitsi diffonde context.user.avatar in presenza a tutta la sala: quello
-    // che finisce nell'URL è pubblico verso il pubblico dell'evento (ADR-004).
-    setGravatarEnabled(true);
+  it('a registrant without a photo gets the initials, even with the retired Gravatar column on', async () => {
+    setRetiredGravatarColumn(true);
     const avatar = await participantAvatar();
-
-    expect(avatar.startsWith(`${APP_URL}/api/avatar?`)).toBe(true);
-    expect(avatar).not.toContain('gravatar.com');
-    expect(avatar).not.toContain('mario.rossi');
-    expect(avatar).not.toContain('example.com');
+    expect(avatar).toMatch(initials);
+    expect(avatar).not.toMatch(/https?:/);
     expect(avatar).not.toContain(REGISTRANT_MD5);
-
-    const ref = new URL(avatar).searchParams.get('g');
-    expect(ref).toBeTruthy();
-    expect(readGravatarRef(ref!)).toBe(REGISTRANT_MD5);
   });
 
-  it('acceso: vale anche per un co-moderatore con email', async () => {
-    // Chi sta sullo schermo è soprattutto chi modera: se l'avatar valesse solo
-    // per il pubblico, la funzione si vedrebbe dove conta meno.
-    setGravatarEnabled(true);
+  it('a co-moderator with an email address gets the initials, with no address to call', async () => {
+    setRetiredGravatarColumn(true);
     vi.mocked(prisma.eventModerator.findUnique).mockResolvedValue({
       id: 'grant-1',
       eventId: EVENT_ID,
@@ -864,28 +848,24 @@ describe('POST jitsi/token — Gravatar', () => {
       name: encryptPII('Anna Bianchi'),
       email: encryptPII('anna.bianchi@example.com'),
     } as never);
-
     vi.mocked(prisma.profilePhoto.findUnique).mockResolvedValue({ id: 'foto-anna' } as never);
     const res = await post({ moderatorToken: GRANT_TOKEN });
     const { user } = await minted(res);
-    expect(user.avatar.startsWith(`${APP_URL}/api/avatar?`)).toBe(true);
+    expect(user.avatar).toMatch(initials);
     expect(user.avatar).not.toContain('anna.bianchi');
     // L'indirizzo di una concessione lo sceglie lo staff: non ne prova il
     // possesso, quindi niente foto caricata per quell'indirizzo.
     expect(prisma.profilePhoto.findUnique).not.toHaveBeenCalled();
   });
 
-  it('acceso: il link primario condiviso resta senza Gravatar', async () => {
-    // Nessuna persona dietro un token di team: niente email, niente avatar
-    // di qualcun altro addosso a chiunque lo apra.
-    setGravatarEnabled(true);
-
+  it('il link primario condiviso resta con le iniziali', async () => {
+    setRetiredGravatarColumn(true);
     const res = await post({
       moderatorToken: PRIMARY_TOKEN,
       displayNameOverride: 'Giulia Verdi',
     });
     const { user } = await minted(res);
-    expect(user.avatar).toMatch(/^data:image\/svg\+xml;base64,/);
+    expect(user.avatar).toMatch(initials);
   });
 });
 

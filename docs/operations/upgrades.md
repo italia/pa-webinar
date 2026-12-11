@@ -115,6 +115,12 @@ from the choice, not from the publication, so no published video is deleted at t
 ([Recording retention](../GDPR.md#recording-retention)). The first runs also send the deletion
 notice for every recording whose date is 30 days away or less.
 
+From the release that stops looking avatars up on Gravatar, **Use Gravatar when available** is gone
+from the settings, and an installation that had it on shows initials, or the photo a person uploaded,
+in its place. The platform then sends nothing to Gravatar: remove Gravatar from the privacy notice's
+recipients and transfers. The setting's column stays in the database, unread, so a rollback finds it
+as it was.
+
 Some releases add a check at start-up. From the release that checks the AI engine addresses, a portal
 in production does not start when `AI_VLLM_BASE_URL` or `AI_MT_BASE_URL` points outside the cluster,
 and the worker refuses those jobs. An installation that uses an external engine on purpose sets

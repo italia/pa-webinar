@@ -82,9 +82,8 @@ The claim table, the identifier formats and an example token are in
 ### What the token never carries
 
 - **No email address and no email hash**, in any claim. That covers the keyed `emailHash` that the
-  portal stores for lookups (HMAC-SHA-256 with `APP_SECRET`), and it covers a readable Gravatar MD5. The
-  only value derived from an address that can appear is the encrypted Gravatar reference described
-  below, which only the portal can read.
+  portal stores for lookups (HMAC-SHA-256 with `APP_SECRET`), and any other digest of an address. No
+  value derived from an address appears in the token.
 - **No registration data**, such as organization, answers or consent state, and **no event title**.
 
 The display name is the only personal data in the token that people in the room can read, and every
@@ -99,28 +98,19 @@ other participant sees it on screen anyway. The portal controls where the name c
   `userInfo` carries only the display name. The portal sets no conference statistics ID, so the logs of
   Jitsi's components, such as Jicofo's and the bridge's, carry a random one.
 
-### Avatars without a third party in the browser
+### Avatars without a third party
 
-- **By default, initials.** The avatar is an SVG with the person's initials, inlined in the token as a
-  data URI. It triggers no request to anyone.
-- **Gravatar only by opt-in, and only through the portal.** When an administrator turns Gravatar on in
-  the site settings and the seat has an email address, the avatar becomes a link to the portal's own
-  proxy. The participant's browser never contacts gravatar.com.
-- **The link carries an encrypted reference, never a bare MD5.** Gravatar's protocol needs the MD5 of
-  the address, but the whole room receives the avatar URL. Email addresses are easy to guess, so a bare
-  MD5 would let any participant test guessed addresses against everyone present. The reference in the link
-  is that MD5 encrypted under `PII_ENCRYPTION_KEY`: it reveals nothing, and only the portal can decrypt
-  it.
+- **Initials.** The avatar is an SVG with the person's initials, inlined in the token as a data URI.
+  It triggers no request to anyone.
 - **A photo the person uploads, served by the portal.** A registrant who has opened the personal link
   from an email in the same browser, which proves the address, can upload a profile photo in the
   waiting room. Named grants cannot, because staff choose their address. The photo takes precedence
-  over Gravatar and initials, and the avatar becomes a link to the portal's `/api/avatar/photo/{id}`,
-  whose id is a random UUID with nothing derived from the address.
+  over the initials, and the avatar becomes a link to the portal's `/api/avatar/photo/{id}`, whose id
+  is a random UUID with nothing derived from the address.
+- **No lookup on an external service.** The platform does not fetch avatars from Gravatar or any other
+  service, and the conference is configured not to derive one from an email address.
 
-How the proxy and the photo work, and which seats can show them, are in
-[Avatars](../architecture/identity-and-access.md#avatars). What Gravatar receives, and the legal view of
-it, are in [Privacy and data protection](../GDPR.md). The toggle is described in
-[Runtime settings](../configuration/runtime-settings.md).
+Which seats can show a photo is in [Avatars](../architecture/identity-and-access.md#avatars).
 
 ### Short lifetimes
 
@@ -149,9 +139,8 @@ The rules on who gets a token and when are in
   the page requests the token; the endpoint stores the ones it receives as proof but does not check them. The per-seat rules
   are in
   [When a Jitsi token is issued](../architecture/identity-and-access.md#when-a-jitsi-token-is-issued).
-- **The rule is tested.** `app/src/lib/auth/jwt.test.ts` asserts that the avatar never carries the
-  address, its domain or the bare MD5. It also asserts that the Gravatar link points at the portal's
-  proxy and never at gravatar.com.
+- **The rule is tested.** `app/src/lib/auth/jwt.test.ts` asserts that the avatar is the initials or
+  the uploaded photo, never an address to a third party, and never carries the email address.
 
 ### What it costs
 
@@ -237,8 +226,8 @@ out of the conference infrastructure.
 - The recorder claim and the bot's credentials: [Recording](../architecture/recording.md)
 - Helm keys, secret modes and the render guard:
   [Deploying with Helm](../DEPLOYMENT.md#the-prosody-jwt-secret)
-- Personal data and Gravatar: [Privacy and data protection](../GDPR.md)
-- Code: `app/src/lib/auth/jwt.ts`, `app/src/lib/gravatar-ref.ts`, `app/src/app/api/avatar/route.ts`,
+- Personal data: [Privacy and data protection](../GDPR.md)
+- Code: `app/src/lib/auth/jwt.ts`, `app/src/app/api/avatar/route.ts`,
   `app/src/app/api/events/[param]/jitsi/token/route.ts`,
   `app/src/app/api/internal/recorder-claim/route.ts`,
   `infra/helm/pa-webinar/templates/_guards.tpl`

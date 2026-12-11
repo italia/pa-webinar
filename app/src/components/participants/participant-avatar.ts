@@ -3,8 +3,8 @@
 
 /**
  * L'immagine dell'avatar di un partecipante, come la riporta Jitsi
- * (`avatarURL`, dal token che firma il portale): una foto caricata, il proxy
- * Gravatar, o l'SVG con le iniziali. Si mostra solo se viene dal portale
+ * (`avatarURL`, dal token che firma il portale): una foto caricata o l'SVG
+ * con le iniziali. Si mostra solo se viene dal portale
  * stesso o e' un'immagine incorporata: un indirizzo qualunque in un `<img>`
  * farebbe partire dal browser di chi guarda una richiesta verso terzi.
  */

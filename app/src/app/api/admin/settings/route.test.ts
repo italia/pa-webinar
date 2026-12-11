@@ -202,4 +202,11 @@ describe('PUT /api/admin/settings', () => {
       expect(queryRaw).not.toHaveBeenCalled();
     });
   });
+
+  it('accepts a retired column sent back by the form, and never writes it', async () => {
+    const res = await put({ siteName: 'Altro', gravatarEnabled: true });
+    expect(res.status).toBe(200);
+    const dati = update.mock.calls[0]![0].data as Record<string, unknown>;
+    expect(dati).toEqual({ siteName: 'Altro' });
+  });
 });

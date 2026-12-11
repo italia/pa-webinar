@@ -158,15 +158,6 @@ export function decryptPII(ciphertext: string): string {
 }
 
 /**
- * Decrypt with the current key only: for a ciphertext a caller sends back,
- * which the portal issued itself. During a rotation the second key may be
- * the leaked one, and its holder could forge such values.
- */
-export function decryptPIIWithCurrentKey(ciphertext: string): string {
-  return decryptWith(getKey(), Buffer.from(ciphertext, 'base64'));
-}
-
-/**
  * The value encrypted again with the current key, when it decrypts only with
  * the previous one; `null` for a value of the current key, plaintext, or
  * anything neither key opens.

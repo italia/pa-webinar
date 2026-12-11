@@ -229,7 +229,7 @@ describe('resolveGrantForEvent (risoluzione unica token→identità)', () => {
     });
   });
 
-  it('co-moderatore: espone l\'email decifrata (serve solo per Gravatar)', async () => {
+  it('co-moderatore: espone l\'email decifrata (per l\'impronta dell\'indirizzo)', async () => {
     const { prisma } = await import('@/lib/db');
     vi.mocked(prisma.eventModerator.findUnique).mockResolvedValue({
       id: 'grant-3',
