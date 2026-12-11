@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: EUPL-1.2
 // SPDX-FileCopyrightText: 2026 Dipartimento per la Trasformazione Digitale
 
-import { createHmac } from 'node:crypto';
+import { createHash, createHmac } from 'node:crypto';
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -102,7 +102,9 @@ async function replica() {
 
 const WINDOW = { limit: 5, windowMs: 60_000 };
 const hashed = (key: string) =>
-  `rl:${createHmac('sha256', process.env.APP_SECRET ?? '').update(key).digest('hex')}`;
+  `rl:${createHmac('sha256', process.env.APP_SECRET ?? '')
+    .update(key)
+    .digest('hex')}`;
 
 describe('sharedRateLimit', () => {
   let redis: FakeRedis;
@@ -140,6 +142,22 @@ describe('sharedRateLimit', () => {
     expect(redis.keys().join()).not.toContain('192.0.2.1');
     expect(r.resetAt).toBe(Date.now() + 60_000);
     expect(r.remaining).toBe(4);
+  });
+
+  it('derives the key from APP_SECRET, not from the limiter key alone', async () => {
+    vi.stubEnv('APP_SECRET', 'first-secret-'.repeat(4));
+    const { sharedRateLimit } = await replica();
+    await sharedRateLimit('admin-login:192.0.2.1', WINDOW);
+    vi.stubEnv('APP_SECRET', 'second-secret-'.repeat(4));
+    await sharedRateLimit('admin-login:192.0.2.1', WINDOW);
+    vi.unstubAllEnvs();
+    const plain = `rl:${createHash('sha256').update('admin-login:192.0.2.1').digest('hex')}`;
+    const keys = redis.keys();
+    expect(keys).toHaveLength(2);
+    expect(keys).not.toContain(plain);
+    expect(keys).not.toContain(
+      `rl:${createHmac('sha256', '').update('admin-login:192.0.2.1').digest('hex')}`
+    );
   });
 
   it('starts again once the window has passed', async () => {

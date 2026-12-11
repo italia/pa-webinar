@@ -22,7 +22,8 @@ export const POST = withErrorHandling(async (request: NextRequest) => {
   // below what's useful for an enumeration attack.
   // An IPv6 host can rotate addresses inside its /64, so a /64 also has a
   // looser limit of its own. It is read first without counting, so rotating
-  // addresses past it adds no entries; it counts only the attempts the
+  // addresses past it one request at a time adds no entries (a burst sent at
+  // once still writes one per-address entry each); it counts only the attempts the
   // per-address limit lets through, so a host that keeps going after its own
   // five does not use up its neighbours' attempts. The read alone does not
   // decide: requests sent at once all read the count before any of them

@@ -109,6 +109,8 @@ const SHARED_WAIT_MS = 1000;
  * The Redis key: an HMAC of the limiter key under APP_SECRET. A plain hash
  * of `admin-login:<IPv4 address>` gives the address back to whoever reads
  * Redis and tries the 2^32 addresses; the HMAC does not, without the secret.
+ * Without APP_SECRET, which only development runs with (production cannot
+ * sign a session), the HMAC has an empty key and gives that protection up.
  */
 const sharedKey = (key: string) =>
   `rl:${createHmac('sha256', process.env.APP_SECRET ?? '').update(key).digest('hex')}`;
