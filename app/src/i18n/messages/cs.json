@@ -1574,7 +1574,8 @@
       "closeMenu": "Zavřít nabídku",
       "recordingRemovals": "Žádosti o odstranění",
       "recordingRemovalDetail": "Žádost o odstranění",
-      "newInstantCall": "Nový rychlý hovor"
+      "newInstantCall": "Nový rychlý hovor",
+      "aiQuality": "Kvalita AI"
     },
     "publications": {
       "subtitle": "Jednotný redakční hub pro všechna publikovaná videa: plánované události, rychlé hovory, nahrané historické archivy a relace čekající na zveřejnění.",
@@ -4374,6 +4375,22 @@
       "newCodesIntro": "Zadejte aktuální kód z aplikace. Předchozí záchranné kódy přestanou fungovat.",
       "instanceKey": "Přihlásili jste se klíčem instance: není zde žádný účet k ochraně. Relace otevřená klíčem trvá 8 hodin a neprodlužuje se.",
       "cancel": "Zrušit"
+    },
+    "aiQuality": {
+      "subtitle": "Kolik lidé opravují a schvalují výsledky automatického zpracování po akci. Pouze čísla, za celou instalaci.",
+      "periodLabel": "Období",
+      "periodDays": "Posledních {days} dní",
+      "colIndicator": "Ukazatel",
+      "colValue": "Hodnota",
+      "colBasis": "Zkontrolováno z vytvořených",
+      "basisOf": "{part} z {total}",
+      "noData": "Žádná data",
+      "transcriptsWer": "Chybná slova v opravených přepisech (WER)",
+      "speakerReassigned": "Úseky přiřazené jinému hlasu v opravených přepisech",
+      "summariesChanged": "Změněná slova v opravených shrnutích",
+      "approved": "Veřejné výsledky schválené člověkem",
+      "medianApproval": "Medián doby do schválení",
+      "note": "Žádné prahy: jde o základ, který se sleduje v čase. Přepis nebo shrnutí, které nikdo neopravil, se počítá jako vytvořené, ne jako správné. Texty se čtou jen kvůli spočítání rozdílů."
     }
   },
   "email": {

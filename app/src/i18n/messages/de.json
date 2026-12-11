@@ -1574,7 +1574,8 @@
       "closeMenu": "Menü schließen",
       "recordingRemovals": "Anträge auf Entfernung",
       "recordingRemovalDetail": "Antrag auf Entfernung",
-      "newInstantCall": "Neuer Schnellanruf"
+      "newInstantCall": "Neuer Schnellanruf",
+      "aiQuality": "KI-Qualität"
     },
     "publications": {
       "subtitle": "Zentraler Redaktions-Hub für alle veröffentlichten Videos: geplante Events, Sofortanrufe, hochgeladene Archivaufzeichnungen und auf Promotion wartende Sitzungen.",
@@ -4374,6 +4375,22 @@
       "newCodesIntro": "Geben Sie einen aktuellen Code aus der App ein. Die bisherigen Wiederherstellungscodes funktionieren dann nicht mehr.",
       "instanceKey": "Sie haben sich mit dem Instanzschlüssel angemeldet: Es gibt kein Konto zu schützen. Eine mit dem Schlüssel geöffnete Sitzung dauert 8 Stunden und wird nicht verlängert.",
       "cancel": "Abbrechen"
+    },
+    "aiQuality": {
+      "subtitle": "Wie viel Menschen an den Ergebnissen der automatischen Nachbearbeitung korrigieren und freigeben. Nur Zahlen, für die gesamte Installation.",
+      "periodLabel": "Zeitraum",
+      "periodDays": "Letzte {days} Tage",
+      "colIndicator": "Kennzahl",
+      "colValue": "Wert",
+      "colBasis": "Geprüft von erstellt",
+      "basisOf": "{part} von {total}",
+      "noData": "Keine Daten",
+      "transcriptsWer": "Falsche Wörter in korrigierten Transkripten (WER)",
+      "speakerReassigned": "Abschnitte, die in korrigierten Transkripten einer anderen Stimme zugeordnet wurden",
+      "summariesChanged": "Geänderte Wörter in korrigierten Zusammenfassungen",
+      "approved": "Von einer Person freigegebene öffentliche Ergebnisse",
+      "medianApproval": "Median der Zeit bis zur Freigabe",
+      "note": "Keine Schwellenwerte: Die Zahlen sind eine Grundlage, die über die Zeit gelesen wird. Ein Transkript oder eine Zusammenfassung, die niemand korrigiert hat, zählt als erstellt, nicht als fehlerfrei. Die Texte werden nur gelesen, um die Unterschiede zu zählen."
     }
   },
   "email": {

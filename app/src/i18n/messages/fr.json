@@ -1574,7 +1574,8 @@
       "closeMenu": "Fermer le menu",
       "recordingRemovals": "Demandes de retrait",
       "recordingRemovalDetail": "Demande de retrait",
-      "newInstantCall": "Nouvel appel rapide"
+      "newInstantCall": "Nouvel appel rapide",
+      "aiQuality": "Qualité de l'IA"
     },
     "publications": {
       "subtitle": "Hub éditorial unique pour toutes les vidéos publiées : événements planifiés, appels instantanés, archives historiques téléversées et sessions en attente de promotion.",
@@ -4374,6 +4375,22 @@
       "newCodesIntro": "Saisissez un code actuel de l’application. Les anciens codes de secours ne fonctionneront plus.",
       "instanceKey": "Vous êtes connecté avec la clé de l’instance : il n’y a pas de compte à protéger. Une session ouverte avec la clé dure 8 heures et n’est pas renouvelée.",
       "cancel": "Annuler"
+    },
+    "aiQuality": {
+      "subtitle": "Dans quelle mesure les personnes corrigent et approuvent les résultats de la post-production automatique. Des chiffres uniquement, pour toute l'installation.",
+      "periodLabel": "Période",
+      "periodDays": "{days} derniers jours",
+      "colIndicator": "Indicateur",
+      "colValue": "Valeur",
+      "colBasis": "Revus sur produits",
+      "basisOf": "{part} sur {total}",
+      "noData": "Aucune donnée",
+      "transcriptsWer": "Mots erronés dans les transcriptions corrigées (WER)",
+      "speakerReassigned": "Segments attribués à une autre voix dans les transcriptions corrigées",
+      "summariesChanged": "Mots modifiés dans les synthèses corrigées",
+      "approved": "Résultats publics approuvés par une personne",
+      "medianApproval": "Délai médian avant approbation",
+      "note": "Aucun seuil : ces chiffres sont une base à suivre dans le temps. Une transcription ou une synthèse que personne n'a corrigée compte comme produite, non comme exacte. Les textes ne sont lus que pour compter les différences."
     }
   },
   "email": {

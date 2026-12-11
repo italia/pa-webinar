@@ -1574,7 +1574,8 @@
       "closeMenu": "Aizvērt izvēlni",
       "recordingRemovals": "Izņemšanas pieprasījumi",
       "recordingRemovalDetail": "Izņemšanas pieprasījums",
-      "newInstantCall": "Jauns ātrais zvans"
+      "newInstantCall": "Jauns ātrais zvans",
+      "aiQuality": "MI kvalitāte"
     },
     "publications": {
       "subtitle": "Vienots redakcionālais centrs visiem publicētajiem video: plānoti pasākumi, ātrie zvani, augšupielādēti vēsturiski arhīvi un sesijas, kas gaida publicēšanu.",
@@ -4374,6 +4375,22 @@
       "newCodesIntro": "Ievadiet pašreizējo kodu no lietotnes. Iepriekšējie atkopšanas kodi vairs nedarbosies.",
       "instanceKey": "Jūs pieteicāties ar instances atslēgu: nav konta, ko aizsargāt. Ar atslēgu atvērta sesija ilgst 8 stundas un netiek pagarināta.",
       "cancel": "Atcelt"
+    },
+    "aiQuality": {
+      "subtitle": "Cik daudz cilvēki labo un apstiprina automātiskās pēcapstrādes rezultātus. Tikai skaitļi, visai instalācijai.",
+      "periodLabel": "Periods",
+      "periodDays": "Pēdējās {days} dienas",
+      "colIndicator": "Rādītājs",
+      "colValue": "Vērtība",
+      "colBasis": "Pārskatīti no izveidotajiem",
+      "basisOf": "{part} no {total}",
+      "noData": "Nav datu",
+      "transcriptsWer": "Nepareizi vārdi labotajos transkriptos (WER)",
+      "speakerReassigned": "Segmenti, kas labotajos transkriptos piešķirti citai balsij",
+      "summariesChanged": "Mainītie vārdi labotajos kopsavilkumos",
+      "approved": "Personas apstiprināti publiskie rezultāti",
+      "medianApproval": "Mediānais laiks līdz apstiprināšanai",
+      "note": "Nav sliekšņu: tie ir pamats, ko vērot laika gaitā. Transkripts vai kopsavilkums, ko neviens nav labojis, tiek skaitīts kā izveidots, nevis kā pareizs. Teksti tiek lasīti tikai, lai saskaitītu atšķirības."
     }
   },
   "email": {

@@ -1574,7 +1574,8 @@
       "closeMenu": "Sulje valikko",
       "recordingRemovals": "Poistopyynnöt",
       "recordingRemovalDetail": "Poistopyyntö",
-      "newInstantCall": "Uusi pikapuhelu"
+      "newInstantCall": "Uusi pikapuhelu",
+      "aiQuality": "Tekoälyn laatu"
     },
     "publications": {
       "subtitle": "Yhtenäinen toimituksellinen keskus kaikille julkaistuille videoille: aikataulutetut tapahtumat, pikapuhelut, ladatut arkistotallenteet ja istunnot, jotka odottavat julkaisua.",
@@ -4374,6 +4375,22 @@
       "newCodesIntro": "Anna sovelluksen nykyinen koodi. Aiemmat palautuskoodit lakkaavat toimimasta.",
       "instanceKey": "Kirjauduit instanssin avaimella: suojattavaa tiliä ei ole. Avaimella avattu istunto kestää 8 tuntia eikä sitä uusita.",
       "cancel": "Peruuta"
+    },
+    "aiQuality": {
+      "subtitle": "Kuinka paljon ihmiset korjaavat ja hyväksyvät automaattisen jälkituotannon tuloksia. Vain lukuja, koko asennukselle.",
+      "periodLabel": "Ajanjakso",
+      "periodDays": "Viimeiset {days} päivää",
+      "colIndicator": "Mittari",
+      "colValue": "Arvo",
+      "colBasis": "Tarkastettu / tuotettu",
+      "basisOf": "{part} / {total}",
+      "noData": "Ei tietoja",
+      "transcriptsWer": "Väärät sanat korjatuissa litteroinneissa (WER)",
+      "speakerReassigned": "Korjatuissa litteroinneissa toiselle äänelle siirretyt jaksot",
+      "summariesChanged": "Muutetut sanat korjatuissa tiivistelmissä",
+      "approved": "Henkilön hyväksymät julkiset tulokset",
+      "medianApproval": "Hyväksynnän mediaaniaika",
+      "note": "Ei raja-arvoja: luvut ovat perusta, jota seurataan ajan mittaan. Litterointi tai tiivistelmä, jota kukaan ei ole korjannut, lasketaan tuotetuksi, ei oikeaksi. Tekstit luetaan vain erojen laskemiseksi."
     }
   },
   "email": {

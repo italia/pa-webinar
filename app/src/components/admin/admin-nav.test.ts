@@ -18,6 +18,7 @@ import {
   catena,
   nomePagina,
   sezioniPerRuolo,
+  voceAttiva,
 } from './admin-nav-model';
 
 /**
@@ -92,6 +93,21 @@ describe('menu dello staff', () => {
     expect(nomePagina('/admin/settings')).toBe('settingsGeneral');
     expect(nomePagina('/admin/events')).toBe('eventsList');
     expect(nomePagina('/admin/events/[id]')).toBe('eventDetail');
+  });
+
+  it('marks only the most specific entry as the current page', () => {
+    const voci = SEZIONI.flatMap((s) => s.voci);
+    const attive = (p: string) => voci.filter((v) => voceAttiva(p, v)).map((v) => v.href);
+    expect(attive('/admin/postprod/quality')).toEqual(['/admin/postprod/quality']);
+    expect(attive('/admin/postprod/[recordingId]')).toEqual(['/admin/postprod']);
+    expect(attive('/admin/postprod')).toEqual(['/admin/postprod']);
+    expect(attive('/admin/events')).toEqual(['/admin/events']);
+    expect(nomePagina('/admin/postprod/quality')).toBe('aiQuality');
+    // Every static admin page lights up the entries of one path at most (two
+    // entries may share a path, such as the two ways to create an event).
+    for (const p of percorsiStatici.filter((x) => x.startsWith('/admin/'))) {
+      expect(new Set(attive(p)).size, p).toBeLessThanOrEqual(1);
+    }
   });
 
   it('ogni etichetta del menu esiste fra i messaggi', () => {

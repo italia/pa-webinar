@@ -1574,7 +1574,8 @@
       "closeMenu": "Stäng menyn",
       "recordingRemovals": "Begäranden om borttagning",
       "recordingRemovalDetail": "Begäran om borttagning",
-      "newInstantCall": "Nytt snabbsamtal"
+      "newInstantCall": "Nytt snabbsamtal",
+      "aiQuality": "AI-kvalitet"
     },
     "publications": {
       "subtitle": "Enhetlig redaktionell hubb för alla publicerade videor: schemalagda evenemang, snabbsamtal, uppladdade arkiv och sessioner som väntar på att marknadsföras.",
@@ -4374,6 +4375,22 @@
       "newCodesIntro": "Ange en aktuell kod från appen. De tidigare återställningskoderna slutar fungera.",
       "instanceKey": "Du loggade in med instansnyckeln: det finns inget konto att skydda. En session som öppnats med nyckeln varar i 8 timmar och förnyas inte.",
       "cancel": "Avbryt"
+    },
+    "aiQuality": {
+      "subtitle": "Hur mycket människor rättar och godkänner resultaten av den automatiska efterbearbetningen. Bara siffror, för hela installationen.",
+      "periodLabel": "Period",
+      "periodDays": "Senaste {days} dagarna",
+      "colIndicator": "Indikator",
+      "colValue": "Värde",
+      "colBasis": "Granskade av skapade",
+      "basisOf": "{part} av {total}",
+      "noData": "Inga data",
+      "transcriptsWer": "Felaktiga ord i rättade transkriptioner (WER)",
+      "speakerReassigned": "Avsnitt som tilldelats en annan röst i rättade transkriptioner",
+      "summariesChanged": "Ändrade ord i rättade sammanfattningar",
+      "approved": "Offentliga resultat godkända av en person",
+      "medianApproval": "Mediantid till godkännande",
+      "note": "Inga tröskelvärden: siffrorna är en grund att följa över tid. En transkription eller sammanfattning som ingen har rättat räknas som skapad, inte som korrekt. Texterna läses bara för att räkna skillnaderna."
     }
   },
   "email": {

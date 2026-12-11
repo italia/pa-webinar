@@ -1574,7 +1574,8 @@
       "closeMenu": "Sulge menüü",
       "recordingRemovals": "Eemaldamise taotlused",
       "recordingRemovalDetail": "Eemaldamise taotlus",
-      "newInstantCall": "Uus kiirkõne"
+      "newInstantCall": "Uus kiirkõne",
+      "aiQuality": "Tehisintellekti kvaliteet"
     },
     "publications": {
       "subtitle": "Ühtne toimetuskeskus kõigi avaldatud videote jaoks: planeeritud sündmused, kiirkõned, üleslaaditud arhiivisalvestused ja avaldamist ootavad sessioonid.",
@@ -4374,6 +4375,22 @@
       "newCodesIntro": "Sisestage rakenduse praegune kood. Varasemad taastekoodid lakkavad toimimast.",
       "instanceKey": "Logisite sisse eksemplari võtmega: kaitstavat kontot ei ole. Võtmega avatud seanss kestab 8 tundi ja seda ei pikendata.",
       "cancel": "Tühista"
+    },
+    "aiQuality": {
+      "subtitle": "Kui palju inimesed parandavad ja kinnitavad automaatse järeltöötluse tulemusi. Ainult arvud, kogu paigalduse kohta.",
+      "periodLabel": "Periood",
+      "periodDays": "Viimased {days} päeva",
+      "colIndicator": "Näitaja",
+      "colValue": "Väärtus",
+      "colBasis": "Üle vaadatud / loodud",
+      "basisOf": "{part} / {total}",
+      "noData": "Andmed puuduvad",
+      "transcriptsWer": "Valed sõnad parandatud transkriptsioonides (WER)",
+      "speakerReassigned": "Parandatud transkriptsioonides teisele häälele omistatud lõigud",
+      "summariesChanged": "Muudetud sõnad parandatud kokkuvõtetes",
+      "approved": "Inimese kinnitatud avalikud tulemused",
+      "medianApproval": "Kinnitamiseni kulunud aja mediaan",
+      "note": "Lävendeid pole: arvud on alus, mida jälgida aja jooksul. Transkriptsioon või kokkuvõte, mida keegi pole parandanud, loetakse loodud, mitte õigeks. Tekste loetakse ainult erinevuste lugemiseks."
     }
   },
   "email": {

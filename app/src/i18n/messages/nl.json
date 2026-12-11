@@ -1574,7 +1574,8 @@
       "closeMenu": "Menu sluiten",
       "recordingRemovals": "Verwijderingsverzoeken",
       "recordingRemovalDetail": "Verwijderingsverzoek",
-      "newInstantCall": "Nieuwe snelle oproep"
+      "newInstantCall": "Nieuwe snelle oproep",
+      "aiQuality": "AI-kwaliteit"
     },
     "publications": {
       "subtitle": "Centrale redactiehub voor alle gepubliceerde video's: geplande evenementen, snelgesprekken, geladen archieven en sessies die wachten op promotie.",
@@ -4374,6 +4375,22 @@
       "newCodesIntro": "Voer een actuele code uit de app in. De vorige herstelcodes werken dan niet meer.",
       "instanceKey": "Je bent aangemeld met de instantiesleutel: er is geen account om te beschermen. Een sessie die met de sleutel is geopend, duurt 8 uur en wordt niet verlengd.",
       "cancel": "Annuleren"
+    },
+    "aiQuality": {
+      "subtitle": "Hoeveel mensen de resultaten van de automatische nabewerking corrigeren en goedkeuren. Alleen cijfers, voor de hele installatie.",
+      "periodLabel": "Periode",
+      "periodDays": "Laatste {days} dagen",
+      "colIndicator": "Indicator",
+      "colValue": "Waarde",
+      "colBasis": "Beoordeeld van gemaakt",
+      "basisOf": "{part} van {total}",
+      "noData": "Geen gegevens",
+      "transcriptsWer": "Verkeerde woorden in gecorrigeerde transcripties (WER)",
+      "speakerReassigned": "Segmenten die in gecorrigeerde transcripties aan een andere stem zijn toegewezen",
+      "summariesChanged": "Gewijzigde woorden in gecorrigeerde samenvattingen",
+      "approved": "Openbare resultaten goedgekeurd door een persoon",
+      "medianApproval": "Mediane tijd tot goedkeuring",
+      "note": "Geen drempels: dit is een basis om in de tijd te volgen. Een transcriptie of samenvatting die niemand heeft gecorrigeerd telt als gemaakt, niet als juist. De teksten worden alleen gelezen om de verschillen te tellen."
     }
   },
   "email": {

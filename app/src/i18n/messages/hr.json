@@ -1574,7 +1574,8 @@
       "closeMenu": "Zatvori izbornik",
       "recordingRemovals": "Zahtjevi za uklanjanje",
       "recordingRemovalDetail": "Zahtjev za uklanjanje",
-      "newInstantCall": "Novi brzi poziv"
+      "newInstantCall": "Novi brzi poziv",
+      "aiQuality": "Kvaliteta UI"
     },
     "publications": {
       "subtitle": "Jedinstveno uredničko središte za sve objavljene videozapise: planirani događaji, brzi pozivi, prenesene povijesne arhive i sesije koje čekaju promociju.",
@@ -4374,6 +4375,22 @@
       "newCodesIntro": "Unesite trenutačni kod iz aplikacije. Prethodni kodovi za oporavak prestaju vrijediti.",
       "instanceKey": "Prijavili ste se ključem instance: nema računa koji treba zaštititi. Sesija otvorena ključem traje 8 sati i ne produljuje se.",
       "cancel": "Odustani"
+    },
+    "aiQuality": {
+      "subtitle": "Koliko ljudi ispravljaju i odobravaju rezultate automatske obrade nakon događaja. Samo brojke, za cijelu instalaciju.",
+      "periodLabel": "Razdoblje",
+      "periodDays": "Posljednjih {days} dana",
+      "colIndicator": "Pokazatelj",
+      "colValue": "Vrijednost",
+      "colBasis": "Pregledano od izrađenih",
+      "basisOf": "{part} od {total}",
+      "noData": "Nema podataka",
+      "transcriptsWer": "Pogrešne riječi u ispravljenim transkriptima (WER)",
+      "speakerReassigned": "Odsječci dodijeljeni drugom glasu u ispravljenim transkriptima",
+      "summariesChanged": "Promijenjene riječi u ispravljenim sažecima",
+      "approved": "Javni rezultati koje je odobrila osoba",
+      "medianApproval": "Medijan vremena do odobrenja",
+      "note": "Nema pragova: ovo je osnova za praćenje kroz vrijeme. Transkript ili sažetak koji nitko nije ispravio računa se kao izrađen, a ne kao točan. Tekstovi se čitaju samo radi brojanja razlika."
     }
   },
   "email": {

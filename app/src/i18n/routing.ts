@@ -89,6 +89,7 @@ export const routing = defineRouting({
     '/admin/rubrica': '/admin/rubrica',
     '/admin/rubrica/[id]': '/admin/rubrica/[id]',
     '/admin/postprod': { it: '/admin/post-produzione', en: '/admin/postprod' },
+    '/admin/postprod/quality': { it: '/admin/post-produzione/qualita', en: '/admin/postprod/quality' },
     '/admin/postprod/[recordingId]': { it: '/admin/post-produzione/[recordingId]', en: '/admin/postprod/[recordingId]' },
     '/admin/settings/tags': { it: '/admin/impostazioni/tag', en: '/admin/settings/tags' },
     '/admin/glossary': { it: '/admin/glossario', en: '/admin/glossary' },

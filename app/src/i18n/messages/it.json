@@ -1784,7 +1784,8 @@
       "closeMenu": "Chiudi il menu",
       "recordingRemovals": "Richieste di rimozione",
       "recordingRemovalDetail": "Richiesta di rimozione",
-      "newInstantCall": "Nuova chiamata rapida"
+      "newInstantCall": "Nuova chiamata rapida",
+      "aiQuality": "Qualità dell'IA"
     },
     "publications": {
       "subtitle": "Hub editoriale unico per tutti i video pubblicati: eventi schedulati, call istantanee, archivi storici caricati e sessioni in attesa di promozione.",
@@ -4584,6 +4585,22 @@
       "newCodesIntro": "Inserisci un codice attuale dell’app. I codici di recupero precedenti smettono di funzionare.",
       "instanceKey": "Sei entrato con la chiave dell’istanza: non c’è un account da proteggere. La sessione con la chiave dura 8 ore e non si rinnova.",
       "cancel": "Annulla"
+    },
+    "aiQuality": {
+      "subtitle": "Quanto le persone correggono e approvano i risultati della post-produzione automatica. Solo numeri, per tutta l'istanza.",
+      "periodLabel": "Periodo",
+      "periodDays": "Ultimi {days} giorni",
+      "colIndicator": "Indicatore",
+      "colValue": "Valore",
+      "colBasis": "Rivisti su prodotti",
+      "basisOf": "{part} su {total}",
+      "noData": "Nessun dato",
+      "transcriptsWer": "Parole sbagliate nelle trascrizioni corrette (WER)",
+      "speakerReassigned": "Interventi attribuiti a un'altra voce nelle trascrizioni corrette",
+      "summariesChanged": "Parole cambiate nelle sintesi corrette",
+      "approved": "Risultati pubblici approvati da una persona",
+      "medianApproval": "Tempo mediano fino all'approvazione",
+      "note": "Nessuna soglia: sono una base da leggere nel tempo. Una trascrizione o una sintesi che nessuno ha corretto conta come prodotta, non come esatta. I testi si leggono solo per contare le differenze."
     }
   },
   "email": {

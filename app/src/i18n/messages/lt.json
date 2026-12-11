@@ -1574,7 +1574,8 @@
       "closeMenu": "Uždaryti meniu",
       "recordingRemovals": "Pašalinimo prašymai",
       "recordingRemovalDetail": "Pašalinimo prašymas",
-      "newInstantCall": "Naujas greitasis skambutis"
+      "newInstantCall": "Naujas greitasis skambutis",
+      "aiQuality": "DI kokybė"
     },
     "publications": {
       "subtitle": "Bendras redakcinis centras visiems paskelbtiems vaizdo įrašams: planuoti renginiai, greitieji skambučiai, įkelti istoriniai archyvai ir sesijos, laukiančios paskelbimo.",
@@ -4374,6 +4375,22 @@
       "newCodesIntro": "Įveskite dabartinį programėlės kodą. Ankstesni atkūrimo kodai nustos veikti.",
       "instanceKey": "Prisijungėte egzemplioriaus raktu: nėra paskyros, kurią reikėtų apsaugoti. Raktu atidaryta sesija trunka 8 valandas ir nepratęsiama.",
       "cancel": "Atšaukti"
+    },
+    "aiQuality": {
+      "subtitle": "Kiek žmonės taiso ir tvirtina automatinio apdorojimo po renginio rezultatus. Tik skaičiai, visam diegimui.",
+      "periodLabel": "Laikotarpis",
+      "periodDays": "Paskutinės {days} dienos",
+      "colIndicator": "Rodiklis",
+      "colValue": "Reikšmė",
+      "colBasis": "Peržiūrėta iš sukurtų",
+      "basisOf": "{part} iš {total}",
+      "noData": "Duomenų nėra",
+      "transcriptsWer": "Klaidingi žodžiai pataisytose transkripcijose (WER)",
+      "speakerReassigned": "Pataisytose transkripcijose kitam balsui priskirti segmentai",
+      "summariesChanged": "Pakeisti žodžiai pataisytose santraukose",
+      "approved": "Žmogaus patvirtinti vieši rezultatai",
+      "medianApproval": "Laiko iki patvirtinimo mediana",
+      "note": "Ribų nėra: tai pagrindas, kurį reikia stebėti laikui bėgant. Transkripcija ar santrauka, kurios niekas nepataisė, laikoma sukurta, o ne teisinga. Tekstai skaitomi tik skirtumams suskaičiuoti."
     }
   },
   "email": {

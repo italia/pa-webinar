@@ -1574,7 +1574,8 @@
       "closeMenu": "Zamknij menu",
       "recordingRemovals": "Wnioski o usunięcie",
       "recordingRemovalDetail": "Wniosek o usunięcie",
-      "newInstantCall": "Nowe szybkie połączenie"
+      "newInstantCall": "Nowe szybkie połączenie",
+      "aiQuality": "Jakość AI"
     },
     "publications": {
       "subtitle": "Jednolity hub redakcyjny dla wszystkich opublikowanych nagrań: zaplanowane wydarzenia, szybkie połączenia, przesłane archiwa historyczne i sesje oczekujące na promocję.",
@@ -4374,6 +4375,22 @@
       "newCodesIntro": "Wpisz aktualny kod z aplikacji. Poprzednie kody odzyskiwania przestaną działać.",
       "instanceKey": "Zalogowano kluczem instancji: nie ma konta do ochrony. Sesja otwarta kluczem trwa 8 godzin i nie jest przedłużana.",
       "cancel": "Anuluj"
+    },
+    "aiQuality": {
+      "subtitle": "Jak bardzo ludzie poprawiają i zatwierdzają wyniki automatycznej postprodukcji. Tylko liczby, dla całej instalacji.",
+      "periodLabel": "Okres",
+      "periodDays": "Ostatnie {days} dni",
+      "colIndicator": "Wskaźnik",
+      "colValue": "Wartość",
+      "colBasis": "Sprawdzone z utworzonych",
+      "basisOf": "{part} z {total}",
+      "noData": "Brak danych",
+      "transcriptsWer": "Błędne słowa w poprawionych transkrypcjach (WER)",
+      "speakerReassigned": "Fragmenty przypisane innemu głosowi w poprawionych transkrypcjach",
+      "summariesChanged": "Zmienione słowa w poprawionych streszczeniach",
+      "approved": "Publiczne wyniki zatwierdzone przez osobę",
+      "medianApproval": "Mediana czasu do zatwierdzenia",
+      "note": "Brak progów: to punkt odniesienia do obserwowania w czasie. Transkrypcja lub streszczenie, których nikt nie poprawił, liczą się jako utworzone, a nie jako poprawne. Teksty są czytane tylko po to, by policzyć różnice."
     }
   },
   "email": {

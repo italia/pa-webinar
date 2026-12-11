@@ -1815,6 +1815,34 @@ events with a published transcript, and writes one audit row
 (`AI_OUTPUT_APPROVE`, actor `system:migration`) with their count. The other
 outputs wait for a person.
 
+### Quality indicators
+
+**Video › AI quality** (administrators only) shows, for the last 30, 90 or
+365 days, how much people correct and approve what the pipeline produces
+(`app/src/lib/ai/quality.ts`). The figures come from data the platform
+already keeps; nothing is labelled for them:
+
+| Indicator | Measured on | How |
+|---|---|---|
+| Wrong words in corrected transcripts (WER) | Transcripts corrected in the editor | Word edits from the machine text, kept at the first correction, to the corrected text, divided by the words of the corrected text. Words are compared in lower case, without punctuation. All words of the period are pooled |
+| Segments given to another voice | The same transcripts | Segments whose speaker changed in the editor, over all their segments |
+| Words changed in corrected summaries | Summaries corrected by a person | As the WER, on the text of the summary |
+| Public outputs approved by a person | Every output that goes to the public, produced in the period | The share with an approval ([Human review](#human-review)) |
+| Median time to approval | The approved ones | From production to approval |
+
+Each figure says what it rests on: how many were corrected out of how many
+were produced. A transcript or summary that nobody corrected counts as
+produced, not as correct, so the WER describes the corrected ones only. A
+transcript corrected before the machine text was kept, whose original is
+uncertain, is left out, and so is one whose segments cannot be aligned.
+Translations are not edited in the platform and have no indicator.
+
+The texts are decrypted only to count the differences: the page shows
+numbers, never a word, a name or an event. There are no thresholds: the
+figures are a baseline to read over time. For live captions the baseline
+is the benchmark in `infra/captions/bench` (`event_wer.py` compares the
+machine text of a transcript from captions with the corrected one).
+
 ## Removal from a recording
 
 A person who appears in a recording can ask not to appear in it, as a request

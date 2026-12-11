@@ -1574,7 +1574,8 @@
       "closeMenu": "Fechar o menu",
       "recordingRemovals": "Pedidos de remoção",
       "recordingRemovalDetail": "Pedido de remoção",
-      "newInstantCall": "Nova chamada rápida"
+      "newInstantCall": "Nova chamada rápida",
+      "aiQuality": "Qualidade da IA"
     },
     "publications": {
       "subtitle": "Núcleo editorial único para todos os vídeos publicados: eventos planeados, chamadas rápidas, arquivos históricos carregados e sessões à espera de promoção.",
@@ -4374,6 +4375,22 @@
       "newCodesIntro": "Introduza um código atual da aplicação. Os códigos de recuperação anteriores deixam de funcionar.",
       "instanceKey": "Entrou com a chave da instância: não há nenhuma conta a proteger. Uma sessão aberta com a chave dura 8 horas e não é renovada.",
       "cancel": "Cancelar"
+    },
+    "aiQuality": {
+      "subtitle": "Quanto as pessoas corrigem e aprovam os resultados da pós-produção automática. Apenas números, para toda a instalação.",
+      "periodLabel": "Período",
+      "periodDays": "Últimos {days} dias",
+      "colIndicator": "Indicador",
+      "colValue": "Valor",
+      "colBasis": "Revistos de produzidos",
+      "basisOf": "{part} de {total}",
+      "noData": "Sem dados",
+      "transcriptsWer": "Palavras erradas nas transcrições corrigidas (WER)",
+      "speakerReassigned": "Segmentos atribuídos a outra voz nas transcrições corrigidas",
+      "summariesChanged": "Palavras alteradas nos resumos corrigidos",
+      "approved": "Resultados públicos aprovados por uma pessoa",
+      "medianApproval": "Tempo mediano até à aprovação",
+      "note": "Sem limiares: são uma base para ler ao longo do tempo. Uma transcrição ou um resumo que ninguém corrigiu conta como produzido, não como correto. Os textos só são lidos para contar as diferenças."
     }
   },
   "email": {

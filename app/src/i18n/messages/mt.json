@@ -1574,7 +1574,8 @@
       "closeMenu": "Agħlaq il-menu",
       "recordingRemovals": "Talbiet għat-tneħħija",
       "recordingRemovalDetail": "Talba għat-tneħħija",
-      "newInstantCall": "Sejħa rapida ġdida"
+      "newInstantCall": "Sejħa rapida ġdida",
+      "aiQuality": "Kwalità tal-IA"
     },
     "publications": {
       "subtitle": "Hub editorjali uniku għall-vidjos pubblikati kollha: avvenimenti skedati, telefonati istantanji, arkivji storiċi mtellgħin u sessjonijiet jistennew il-promozzjoni.",
@@ -4374,6 +4375,22 @@
       "newCodesIntro": "Daħħal kodiċi attwali mill-app. Il-kodiċijiet ta’ rkupru ta’ qabel ma jibqgħux jaħdmu.",
       "instanceKey": "Dħalt biċ-ċavetta tal-istanza: m’hemm l-ebda kont x’tipproteġi. Sessjoni miftuħa biċ-ċavetta ddum 8 sigħat u ma tiġġeddidx.",
       "cancel": "Ikkanċella"
+    },
+    "aiQuality": {
+      "subtitle": "Kemm in-nies jikkoreġu u japprovaw ir-riżultati tal-post-produzzjoni awtomatika. Numri biss, għall-installazzjoni kollha.",
+      "periodLabel": "Perjodu",
+      "periodDays": "L-aħħar {days} jum",
+      "colIndicator": "Indikatur",
+      "colValue": "Valur",
+      "colBasis": "Riveduti minn prodotti",
+      "basisOf": "{part} minn {total}",
+      "noData": "L-ebda data",
+      "transcriptsWer": "Kliem ħażin fit-traskrizzjonijiet ikkoreġuti (WER)",
+      "speakerReassigned": "Segmenti assenjati lil vuċi oħra fit-traskrizzjonijiet ikkoreġuti",
+      "summariesChanged": "Kliem mibdul fis-sommarji kkoreġuti",
+      "approved": "Riżultati pubbliċi approvati minn persuna",
+      "medianApproval": "Ħin medjan sal-approvazzjoni",
+      "note": "L-ebda limitu: huma bażi biex tinqara maż-żmien. Traskrizzjoni jew sommarju li ħadd ma kkoreġa jgħodd bħala prodott, mhux bħala korrett. It-testi jinqraw biss biex jingħaddu d-differenzi."
     }
   },
   "email": {

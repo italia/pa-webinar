@@ -1574,7 +1574,8 @@
       "closeMenu": "Luk menuen",
       "recordingRemovals": "Anmodninger om fjernelse",
       "recordingRemovalDetail": "Anmodning om fjernelse",
-      "newInstantCall": "Nyt hurtigopkald"
+      "newInstantCall": "Nyt hurtigopkald",
+      "aiQuality": "AI-kvalitet"
     },
     "publications": {
       "subtitle": "Samlet redaktionel hub for alle offentliggjorte videoer: planlagte arrangementer, hurtige opkald, uploadede arkivoptagelser og sessioner, der venter på udgivelse.",
@@ -4374,6 +4375,22 @@
       "newCodesIntro": "Indtast en aktuel kode fra appen. De tidligere gendannelseskoder holder op med at virke.",
       "instanceKey": "Du er logget ind med instansnøglen: der er ingen konto at beskytte. En session åbnet med nøglen varer 8 timer og forlænges ikke.",
       "cancel": "Annuller"
+    },
+    "aiQuality": {
+      "subtitle": "Hvor meget mennesker retter og godkender resultaterne af den automatiske efterbehandling. Kun tal, for hele installationen.",
+      "periodLabel": "Periode",
+      "periodDays": "Seneste {days} dage",
+      "colIndicator": "Indikator",
+      "colValue": "Værdi",
+      "colBasis": "Gennemgået af produceret",
+      "basisOf": "{part} af {total}",
+      "noData": "Ingen data",
+      "transcriptsWer": "Forkerte ord i rettede transskriptioner (WER)",
+      "speakerReassigned": "Afsnit tildelt en anden stemme i rettede transskriptioner",
+      "summariesChanged": "Ændrede ord i rettede resuméer",
+      "approved": "Offentlige resultater godkendt af en person",
+      "medianApproval": "Mediantid til godkendelse",
+      "note": "Ingen tærskler: tallene er et grundlag, der skal følges over tid. En transskription eller et resumé, som ingen har rettet, tæller som produceret, ikke som korrekt. Teksterne læses kun for at tælle forskellene."
     }
   },
   "email": {

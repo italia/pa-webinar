@@ -1574,7 +1574,8 @@
       "closeMenu": "Menü bezárása",
       "recordingRemovals": "Eltávolítási kérelmek",
       "recordingRemovalDetail": "Eltávolítási kérelem",
-      "newInstantCall": "Új gyorshívás"
+      "newInstantCall": "Új gyorshívás",
+      "aiQuality": "MI-minőség"
     },
     "publications": {
       "subtitle": "Egységes szerkesztőségi központ minden közzétett videóhoz: ütemezett események, azonnali hívások, feltöltött archív felvételek és előléptetésre váró munkamenetek.",
@@ -4374,6 +4375,22 @@
       "newCodesIntro": "Adjon meg egy aktuális kódot az alkalmazásból. A korábbi helyreállítási kódok érvényüket vesztik.",
       "instanceKey": "A példány kulcsával jelentkezett be: nincs védendő fiók. A kulccsal nyitott munkamenet 8 óráig tart, és nem hosszabbodik meg.",
       "cancel": "Mégse"
+    },
+    "aiQuality": {
+      "subtitle": "Mennyit javítanak és hagynak jóvá az emberek az automatikus utómunka eredményeiből. Csak számok, a teljes telepítésre.",
+      "periodLabel": "Időszak",
+      "periodDays": "Az utolsó {days} nap",
+      "colIndicator": "Mutató",
+      "colValue": "Érték",
+      "colBasis": "Ellenőrzött / elkészült",
+      "basisOf": "{part} / {total}",
+      "noData": "Nincs adat",
+      "transcriptsWer": "Hibás szavak a javított átiratokban (WER)",
+      "speakerReassigned": "A javított átiratokban más hanghoz rendelt szakaszok",
+      "summariesChanged": "Megváltoztatott szavak a javított összefoglalókban",
+      "approved": "Személy által jóváhagyott nyilvános eredmények",
+      "medianApproval": "A jóváhagyásig eltelt idő mediánja",
+      "note": "Nincsenek küszöbértékek: ezek az idővel követendő alapértékek. Az átirat vagy összefoglaló, amelyet senki sem javított, elkészültnek számít, nem hibátlannak. A szövegeket csak a különbségek megszámolásához olvassuk be."
     }
   },
   "email": {

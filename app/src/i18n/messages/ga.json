@@ -1574,7 +1574,8 @@
       "closeMenu": "Dún an roghchlár",
       "recordingRemovals": "Iarratais ar bhaint",
       "recordingRemovalDetail": "Iarratas ar bhaint",
-      "newInstantCall": "Glao tapa nua"
+      "newInstantCall": "Glao tapa nua",
+      "aiQuality": "Cáilíocht na hIS"
     },
     "publications": {
       "subtitle": "Mol eagarthóireachta amháin do gach físeán foilsithe: imeachtaí sceidealta, glaonna meara, físthaifeadtaí cartlainne uaslódáilte agus seisiúin ag fanacht le cur chun cinn.",
@@ -4374,6 +4375,22 @@
       "newCodesIntro": "Cuir isteach cód reatha ón aip. Stopfaidh na cóid aisghabhála roimhe seo ag obair.",
       "instanceKey": "Shínigh tú isteach le heochair na suiteála: níl aon chuntas le cosaint. Maireann seisiún a osclaíodh leis an eochair 8 n-uaire an chloig agus ní athnuaitear é.",
       "cancel": "Cealaigh"
+    },
+    "aiQuality": {
+      "subtitle": "An méid a cheartaíonn agus a fhaomhann daoine torthaí an iarléiriúcháin uathoibríoch. Uimhreacha amháin, don suiteáil ar fad.",
+      "periodLabel": "Tréimhse",
+      "periodDays": "Na {days} lá deireanacha",
+      "colIndicator": "Táscaire",
+      "colValue": "Luach",
+      "colBasis": "Athbhreithnithe as táirgthe",
+      "basisOf": "{part} as {total}",
+      "noData": "Gan sonraí",
+      "transcriptsWer": "Focail mhíchearta i dtrascríbhinní ceartaithe (WER)",
+      "speakerReassigned": "Míreanna a sannadh do ghuth eile i dtrascríbhinní ceartaithe",
+      "summariesChanged": "Focail a athraíodh in achoimrí ceartaithe",
+      "approved": "Torthaí poiblí a d'fhaomh duine",
+      "medianApproval": "Airmheántréimhse go faomhadh",
+      "note": "Gan tairseacha: is bonnlíne iad le leanúint thar am. Áirítear trascríbhinn nó achoimre nár cheartaigh aon duine mar tháirgthe, ní mar cheart. Ní léitear na téacsanna ach chun na difríochtaí a chomhaireamh."
     }
   },
   "email": {

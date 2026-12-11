@@ -1574,7 +1574,8 @@
       "closeMenu": "Închide meniul",
       "recordingRemovals": "Cereri de eliminare",
       "recordingRemovalDetail": "Cerere de eliminare",
-      "newInstantCall": "Apel rapid nou"
+      "newInstantCall": "Apel rapid nou",
+      "aiQuality": "Calitatea IA"
     },
     "publications": {
       "subtitle": "Hub editorial unic pentru toate clipurile video publicate: evenimente programate, apeluri instant, arhive istorice încărcate și sesiuni în așteptare de promovare.",
@@ -4374,6 +4375,22 @@
       "newCodesIntro": "Introduceți un cod actual din aplicație. Codurile de recuperare anterioare nu mai funcționează.",
       "instanceKey": "V-ați autentificat cu cheia instanței: nu există niciun cont de protejat. O sesiune deschisă cu cheia durează 8 ore și nu se reînnoiește.",
       "cancel": "Anulează"
+    },
+    "aiQuality": {
+      "subtitle": "Cât corectează și aprobă oamenii rezultatele post-producției automate. Doar cifre, pentru întreaga instalare.",
+      "periodLabel": "Perioadă",
+      "periodDays": "Ultimele {days} zile",
+      "colIndicator": "Indicator",
+      "colValue": "Valoare",
+      "colBasis": "Revizuite din produse",
+      "basisOf": "{part} din {total}",
+      "noData": "Nu există date",
+      "transcriptsWer": "Cuvinte greșite în transcrierile corectate (WER)",
+      "speakerReassigned": "Segmente atribuite altei voci în transcrierile corectate",
+      "summariesChanged": "Cuvinte modificate în rezumatele corectate",
+      "approved": "Rezultate publice aprobate de o persoană",
+      "medianApproval": "Timpul median până la aprobare",
+      "note": "Fără praguri: sunt o bază de urmărit în timp. O transcriere sau un rezumat pe care nu l-a corectat nimeni contează ca produs, nu ca exact. Textele sunt citite doar pentru a număra diferențele."
     }
   },
   "email": {

@@ -1574,7 +1574,8 @@
       "closeMenu": "Zavrieť ponuku",
       "recordingRemovals": "Žiadosti o odstránenie",
       "recordingRemovalDetail": "Žiadosť o odstránenie",
-      "newInstantCall": "Nový rýchly hovor"
+      "newInstantCall": "Nový rýchly hovor",
+      "aiQuality": "Kvalita AI"
     },
     "publications": {
       "subtitle": "Jednotný redakčný hub pre všetky zverejnené videá: naplánované podujatia, rýchle hovory, nahrané historické archívy a relácie čakajúce na zverejnenie.",
@@ -4374,6 +4375,22 @@
       "newCodesIntro": "Zadajte aktuálny kód z aplikácie. Predchádzajúce záchranné kódy prestanú fungovať.",
       "instanceKey": "Prihlásili ste sa kľúčom inštancie: nie je tu žiadny účet na ochranu. Relácia otvorená kľúčom trvá 8 hodín a nepredlžuje sa.",
       "cancel": "Zrušiť"
+    },
+    "aiQuality": {
+      "subtitle": "Koľko ľudia opravujú a schvaľujú výsledky automatického spracovania po podujatí. Iba čísla, za celú inštaláciu.",
+      "periodLabel": "Obdobie",
+      "periodDays": "Posledných {days} dní",
+      "colIndicator": "Ukazovateľ",
+      "colValue": "Hodnota",
+      "colBasis": "Skontrolované z vytvorených",
+      "basisOf": "{part} z {total}",
+      "noData": "Žiadne údaje",
+      "transcriptsWer": "Chybné slová v opravených prepisoch (WER)",
+      "speakerReassigned": "Úseky priradené inému hlasu v opravených prepisoch",
+      "summariesChanged": "Zmenené slová v opravených zhrnutiach",
+      "approved": "Verejné výsledky schválené človekom",
+      "medianApproval": "Medián času do schválenia",
+      "note": "Žiadne prahy: je to základ, ktorý sa sleduje v čase. Prepis alebo zhrnutie, ktoré nikto neopravil, sa počíta ako vytvorené, nie ako správne. Texty sa čítajú len na spočítanie rozdielov."
     }
   },
   "email": {
