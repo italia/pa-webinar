@@ -19,7 +19,7 @@ import { withErrorHandling, parseJsonBody } from '@/lib/api-handler';
 import { CAMPI_VIDEO_VUOTI, sessioniSenzaFile } from '@/lib/events/recording-fields';
 import { materialUrlSchema } from '@/lib/validation/materials';
 import { requireEventManager } from '@/lib/auth/staff-session';
-import { logAdminAction } from '@/lib/audit/admin-audit';
+import { changedFields, logAdminAction } from '@/lib/audit/admin-audit';
 import { prisma } from '@/lib/db';
 import { AppError, NotFoundError, ValidationError } from '@/lib/errors';
 import { salaGiaAperta } from '@/lib/live/room-open';
@@ -83,6 +83,7 @@ export const PATCH = withErrorHandling(async (request, context) => {
     select: {
       status: true,
       eventType: true,
+      libraryListed: true,
       postEventPublic: true,
       recordingEnabled: true,
       recordingDestination: true,
@@ -205,7 +206,15 @@ export const PATCH = withErrorHandling(async (request, context) => {
     request,
     action: 'EVENT_PUBLICATION_UPDATE',
     target: updated.id,
-    details: { fields: Object.keys(parsed.data) },
+    details: {
+      fields: Object.keys(parsed.data),
+      // Publication and withdrawal, before and after; the file by presence only.
+      changes: changedFields(
+        { ...prima, hasRecording: !!prima.recordingUrl },
+        { ...updated, hasRecording: !!updated.recordingUrl },
+        ['libraryListed', 'postEventPublic', 'recordingPublished', 'hasRecording'],
+      ),
+    },
   });
 
   return Response.json({

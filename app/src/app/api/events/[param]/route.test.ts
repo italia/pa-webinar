@@ -23,6 +23,7 @@ vi.mock('@/lib/auth/moderator', () => ({
   verifyModeratorToken: vi.fn(async () => eventoEsistente()),
   isEventModerator: vi.fn(async () => true),
   constantTimeEqual: vi.fn(() => true),
+  resolveGrantForEvent: vi.fn(async () => ({ isPrimaryShared: true, grantId: null })),
 }));
 
 const staff = vi.hoisted(() => ({
@@ -31,7 +32,8 @@ const staff = vi.hoisted(() => ({
 }));
 vi.mock('next/headers', () => ({ cookies: vi.fn(async () => ({})) }));
 vi.mock('@/lib/auth/staff-session', () => staff);
-vi.mock('@/lib/audit/admin-audit', () => ({
+vi.mock('@/lib/audit/admin-audit', async (actual) => ({
+  ...(await actual<typeof AdminAuditModule>()),
   logAdminAction: vi.fn(async () => undefined),
 }));
 
@@ -101,6 +103,7 @@ vi.mock('@/lib/db', () => ({
 }));
 
 import { constantTimeEqual, extractModeratorToken } from '@/lib/auth/moderator';
+import type * as AdminAuditModule from '@/lib/audit/admin-audit';
 import { prisma } from '@/lib/db';
 import { AppError, ForbiddenError, UnauthorizedError } from '@/lib/errors';
 import { estimateNumbers } from '@/lib/estimates';
@@ -470,6 +473,34 @@ describe('PUT /api/events/[param] — le modifiche parziali restano parziali', (
  * altrimenti resterebbe aperta per sempre e le statistiche riporterebbero la
  * finestra programmata al posto della durata vera.
  */
+describe('PUT /api/events/[param] — the audit register', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mocked.event.findUnique.mockResolvedValue(eventoEsistente());
+    mocked.event.update.mockImplementation(
+      async ({ data }: { data: Record<string, unknown> }) => ({ ...eventoEsistente(), ...data }),
+    );
+    mocked.$transaction.mockImplementation(async (fn: (tx: unknown) => unknown) => fn(prisma));
+  });
+
+  it('passes the seat of the moderator link and the status change, never the token', async () => {
+    const { resolveGrantForEvent } = await import('@/lib/auth/moderator');
+    vi.mocked(resolveGrantForEvent).mockResolvedValueOnce({
+      role: 'MODERATOR',
+      displayName: 'Anna',
+      isPrimaryShared: false,
+      grantId: 'grant-7',
+      email: null,
+    } as never);
+    expect((await PUT(richiesta({ status: 'ENDED' }), contesto as never)).status).toBe(200);
+    const { logAdminAction } = await import('@/lib/audit/admin-audit');
+    const input = vi.mocked(logAdminAction).mock.calls.at(-1)![0];
+    expect(input.seat).toBe('moderator:grant:grant-7');
+    expect(input.details).toMatchObject({ changes: { status: { from: 'PUBLISHED', to: 'ENDED' } } });
+    expect(JSON.stringify(input.details)).not.toContain('token-valido');
+  });
+});
+
 describe('PUT /api/events/[param] — la risposta non porta i campi del solo primario', () => {
   const rigaSalvata = () => ({
     ...eventoEsistente(),

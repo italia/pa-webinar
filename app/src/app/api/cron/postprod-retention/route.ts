@@ -39,6 +39,7 @@ import {
   getPostprodStorage,
   isPostprodStorageConfigured,
 } from '@/lib/storage/postprod';
+import { logRetentionPurge } from '@/lib/audit/admin-audit';
 
 export const dynamic = 'force-dynamic';
 
@@ -283,6 +284,16 @@ export const GET = withErrorHandling(async (request) => {
     });
     globalArtifactsDeleted = del.count;
   }
+
+  await logRetentionPurge('AI_RETENTION_PURGE', {
+    expiredRecordings: expired.length,
+    tracksPurged,
+    blobsDeleted,
+    blobsFailed,
+    artifactsDeleted,
+    globalBlobsDeleted,
+    globalArtifactsDeleted,
+  });
 
   return Response.json({
     ok: true,

@@ -19,6 +19,7 @@ import { CAMPI_VIDEO_VUOTI, sessioniSenzaFile } from '@/lib/events/recording-fie
 import { accessoRegistrazioneConStaff } from '@/lib/recording/audience';
 import { tracciaLetturaContenuto } from '@/lib/recording/content-access';
 import { isUuid } from '@/lib/events/event-param';
+import { logAdminAction, moderatorSeatActor } from '@/lib/audit/admin-audit';
 
 export const dynamic = 'force-dynamic';
 
@@ -155,6 +156,20 @@ export const DELETE = withErrorHandling(async (request, context) => {
       },
     }),
   ]);
+
+  // Only the primary link deletes the video: the seat is the shared link,
+  // never the token itself.
+  await logAdminAction({
+    request,
+    action: 'RECORDING_DELETE',
+    seat: moderatorSeatActor({ isPrimaryShared: true, grantId: null }),
+    target: event.id,
+    details: {
+      hadRecordingUrl: !!event.recordingUrl,
+      hadTempRecordingUrl: !!event.tempRecordingUrl,
+      wasPublished: event.recordingPublished,
+    },
+  });
 
   return Response.json({ deleted: true });
 });

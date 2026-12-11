@@ -23,9 +23,11 @@ import {
 } from '@/lib/gdpr/cleanup-selection';
 import { durataEffettiva, limiteDurataPrecedente } from '@/lib/recording/legacy-retention';
 import { getSettings } from '@/lib/settings';
+import { logRetentionPurge } from '@/lib/audit/admin-audit';
 import {
   AUDIT_ACTIONS_WITH_NAMES,
   auditLogPersonalDataRetentionDays,
+  auditLogRetentionDays,
   emailOutboxRetentionDays,
   staffInactiveDeactivateDays,
 } from '@/lib/gdpr/log-retention';
@@ -922,6 +924,20 @@ export const GET = withErrorHandling(async (request) => {
     failures.push('audit-log');
   }
 
+  // Audit rows themselves go after their own retention (365 days by default,
+  // AUDIT_LOG_RETENTION_DAYS), a separate phase from the scrub above.
+  let auditDeleted = 0;
+  try {
+    auditDeleted = (
+      await prisma.adminAuditLog.deleteMany({
+        where: { createdAt: { lt: new Date(now.getTime() - auditLogRetentionDays() * 86_400_000) } },
+      })
+    ).count;
+  } catch (err) {
+    console.error('[cron/cleanup] Failed to delete expired audit rows:', err);
+    failures.push('audit-log-retention');
+  }
+
   // L'impronta dell'indirizzo sulle concessioni nate prima che esistesse:
   // l'export e la cancellazione GDPR in autonomia cercano per impronta.
   let grantFingerprintsFilled = 0;
@@ -931,6 +947,26 @@ export const GET = withErrorHandling(async (request) => {
     console.error('[cron/cleanup] Failed to fill grant fingerprints:', err);
     failures.push('grant-fingerprints');
   }
+
+  await logRetentionPurge('RETENTION_PURGE', {
+    staffLoginLinksDeleted: staffLinks.count,
+    staffAccountsDeactivated: staffDeactivated,
+    emailOutboxDeleted: outboxDeleted,
+    emailOutboxScrubbed: outboxScrubbed,
+    profilePhotosDeleted,
+    personPhotosDeleted: personPhotosSwept,
+    auditLogRowsScrubbed: auditScrubbed,
+    auditLogRowsDeleted: auditDeleted,
+    tempRecordingsCleaned: tempRecordingEvents.length,
+    recordingsExpired,
+    unfinishedEventsArchived: unfinishedArchived,
+    registrationsDeleted: totalRegistrationsDeleted,
+    questionsAnonymized: totalQuestionsAnonymized,
+    pollVotesAnonymized: totalPollVotesAnonymized,
+    retainedConsentProofsDeleted: totalRetainedConsentProofsDeleted,
+    recordingBlobsDeleted: totalRecordingBlobsDeleted,
+    chatAttachmentBlobsDeleted: totalAttachmentBlobsDeleted,
+  });
 
   const ok = failures.length === 0;
   return Response.json(
@@ -945,6 +981,7 @@ export const GET = withErrorHandling(async (request) => {
       personPhotosDeleted: personPhotosSwept,
       emailOutboxScrubbed: outboxScrubbed,
       auditLogRowsScrubbed: auditScrubbed,
+      auditLogRowsDeleted: auditDeleted,
       tempRecordingsCleaned: tempRecordingEvents.length,
       recordingsExpired,
       recordingsDeferred,

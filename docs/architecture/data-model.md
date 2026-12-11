@@ -119,7 +119,7 @@ Most personal data is encrypted, but these fields are stored in plaintext. Reten
 | `Question.answerText` | The written answer a moderator gives to a Q&A question. |
 | `LiveAction.data` | The details of a live action: ids, counts and texts written by moderators (agenda topics, poll questions with their options and results, word-cloud prompts), and the most frequent words of a closed word-cloud round, which participants typed. No names. |
 | `EmailOutbox.subject`, `EmailOutbox.attachments`, `EmailOutbox.lastError` | The subject (the public event title), attachments other than the calendar invitation, and the last SMTP error (which can quote the recipient). The recipient, both bodies and the calendar invitation (recipient's address and personal link) are encrypted. |
-| `AdminAuditLog.ip`, `AdminAuditLog.userAgent` | The client IP address and user agent of every administrative write. No job deletes these rows. |
+| `AdminAuditLog.ip`, `AdminAuditLog.userAgent` | The client IP address and user agent of every administrative write. Emptied after `AUDIT_LOG_PERSONAL_DATA_RETENTION_DAYS`; the rows are deleted after `AUDIT_LOG_RETENTION_DAYS`. |
 | `ProfilePhoto.bytes` | The image a person uploaded to show in the room. It is served without a credential to anyone who has its address, which every participant receives in the conference. |
 
 ## Domain map

@@ -14,6 +14,7 @@ const m = vi.hoisted(() => ({
   registrazione: vi.fn(),
   impostazioni: vi.fn(async () => ({ aiJobMaxAttempts: 2 })),
   resoconto: vi.fn(),
+  audit: vi.fn(async () => ({})),
 }));
 vi.mock('@/lib/auth/cron', () => ({ assertCronApiKey: vi.fn() }));
 vi.mock('@/lib/report/job', () => ({ avanzamentoLavoroEvento: m.resoconto }));
@@ -24,6 +25,7 @@ vi.mock('@/lib/db', () => ({
     postprodJob: { findUnique: m.job, update: m.aggiorna },
     recording: { update: m.registrazione },
     siteSetting: { findUnique: m.impostazioni },
+    adminAuditLog: { create: m.audit },
   },
 }));
 
@@ -95,5 +97,40 @@ describe('POST /api/internal/postprod-progress', () => {
     expect(m.resoconto).not.toHaveBeenCalled();
     expect(m.aggiorna.mock.calls[0]![0].data).toMatchObject({ status: 'FAILED' });
     expect(m.registrazione).toHaveBeenCalledWith({ where: { id: 'rec-1' }, data: { status: 'POSTPROD_PARTIAL' } });
+  });
+
+  describe('the audit register', () => {
+    const rows = () => m.audit.mock.calls.map((c) => (c as unknown as [{ data: Record<string, unknown> }])[0].data);
+
+    it('a failure is recorded with the attempt, never with the error text', async () => {
+      m.job.mockResolvedValue(lavoro({ kind: 'SUMMARIZE', recordingId: 'rec-1' }));
+      await avanza({ status: 'FAILED', error: 'prompt quoting what Anna said', attempt: 1 });
+      expect(rows()).toHaveLength(1);
+      expect(rows()[0]).toMatchObject({
+        action: 'POSTPROD_JOB_FAILED',
+        actorHash: 'system:postprod-worker',
+        target: JOB,
+        ip: null,
+      });
+      expect(JSON.parse(rows()[0]!.details as string)).toEqual({
+        kind: 'SUMMARIZE',
+        recordingId: 'rec-1',
+        attempt: 1,
+        terminal: false,
+      });
+      expect(JSON.stringify(rows())).not.toContain('Anna');
+    });
+
+    it('an event job closed by its own rules is recorded once; progress is not', async () => {
+      m.job.mockResolvedValue(lavoro({}));
+      m.resoconto.mockResolvedValueOnce({ status: 'DONE', chiusoOra: true });
+      await avanza({ status: 'DONE', attempt: 1 });
+      expect(rows().map((r) => r.action)).toEqual(['POSTPROD_JOB_DONE']);
+
+      m.audit.mockClear();
+      m.job.mockResolvedValue(lavoro({ kind: 'SUMMARIZE', recordingId: 'rec-1' }));
+      await avanza({ status: 'RUNNING', percent: 10, attempt: 1 });
+      expect(m.audit).not.toHaveBeenCalled();
+    });
   });
 });

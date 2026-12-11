@@ -92,19 +92,36 @@ describe('chi entra', () => {
     });
   });
 
-  it('una chiave simile non basta: niente cookie e niente traccia', async () => {
-    for (const key of [
-      'sbagliata',
-      CHIAVE.slice(0, -1),
-      `${CHIAVE}x`,
-      CHIAVE.toUpperCase(),
-      '',
-    ]) {
+  it('a similar key is not enough: no cookie, and a failed attempt without the key', async () => {
+    const tried = ['sbagliata', CHIAVE.slice(0, -1), `${CHIAVE}x`, CHIAVE.toUpperCase(), ''];
+    for (const key of tried) {
       const r = await accedi({ key });
       expect(r.status).toBe(401);
       expect(r.headers.get('set-cookie')).toBeNull();
     }
-    expect(prisma.adminAuditLog.create).not.toHaveBeenCalled();
+    const rows = prisma.adminAuditLog.create.mock.calls.map((c) => c[0].data);
+    expect(rows).toHaveLength(tried.length);
+    for (const row of rows) {
+      expect(row).toMatchObject({
+        action: 'ADMIN_LOGIN_FAILED',
+        actorHash: 'instance-key',
+        details: JSON.stringify({ reason: 'invalid_key' }),
+      });
+      expect(row.ip).toMatch(/^10\.3\.0\./);
+    }
+    // Not even a fragment of what was typed reaches the row.
+    const written = JSON.stringify(rows);
+    expect(written).not.toContain('sbagliata');
+    expect(written).not.toContain(CHIAVE.slice(0, 8));
+  });
+
+  it('without a configured key the failed attempt says so', async () => {
+    delete process.env.ADMIN_API_KEY;
+    await accedi({ key: 'qualcosa' });
+    expect(prisma.adminAuditLog.create.mock.calls[0]![0].data).toMatchObject({
+      action: 'ADMIN_LOGIN_FAILED',
+      details: JSON.stringify({ reason: 'key_not_configured' }),
+    });
   });
 
   it('copiata con spazi o un a capo ai lati entra lo stesso', async () => {
@@ -168,7 +185,9 @@ describe('i tentativi', () => {
     expect(Number(fermato.headers.get('retry-after'))).toBeGreaterThan(0);
     expect(Number(fermato.headers.get('retry-after'))).toBeLessThanOrEqual(60);
     expect(fermato.headers.get('set-cookie')).toBeNull();
-    expect(prisma.adminAuditLog.create).not.toHaveBeenCalled();
+    // The five failures are recorded; the blocked attempt never reaches the key.
+    const actions = prisma.adminAuditLog.create.mock.calls.map((c) => c[0].data.action);
+    expect(actions).toEqual(Array(5).fill('ADMIN_LOGIN_FAILED'));
   });
 
   it('un indirizzo fermato non ferma gli altri', async () => {

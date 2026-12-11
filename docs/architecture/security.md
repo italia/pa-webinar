@@ -531,7 +531,13 @@ When the in-cluster Redis is enabled, the Bitnami Redis subchart renders its own
 
 ### Audit trails
 
-- **Administrative writes.** They are recorded in `admin_audit_logs` (model `AdminAuditLog`): actor, action, target, client IP address as reported by the proxy headers, and user agent. No job deletes these rows ([Audit actor format](identity-and-access.md#audit-actor-format)).
+- **Administrative writes.** They are recorded in `admin_audit_logs` (model `AdminAuditLog`): actor, action, target, client IP address as reported by the proxy headers, and user agent ([Audit actor format](identity-and-access.md#audit-actor-format)). Besides the staff writes, the register records:
+  - failed sign-ins with the instance key (`ADMIN_LOGIN_FAILED`), with the reason and never the key that was tried;
+  - publication and withdrawal of the video, of the transcript and of the report, with each value before and after; a video file appears only as present or absent, never by its address;
+  - changes made through a moderator link, such as editing the event, deleting the video or editing the event glossary, with the seat that made them and never the token;
+  - each retention run that removed something (`RETENTION_PURGE`, `AI_RETENTION_PURGE`), with the counts only;
+  - the life of each AI job: start (`POSTPROD_JOB_STARTED`), outcome (`POSTPROD_JOB_DONE`, `POSTPROD_JOB_FAILED`, never with the error text), and the model and version of the output that completed it. Human corrections of AI outputs are recorded by the editors that save them.
+- **Retention of the register.** The GDPR cleanup deletes rows older than `AUDIT_LOG_RETENTION_DAYS` (default 365) and empties the IP address and the user agent after `AUDIT_LOG_PERSONAL_DATA_RETENTION_DAYS` (default 90). A row is never deleted before its personal fields are emptied: the longer of the two periods applies.
 - **GDPR operations.** Deletions, exports and consents are recorded per event, with counts and no personal data, in `gdpr_audit_logs` (model `GdprAuditLog`). The withdrawal of an address-book entry with no registrations has a row with no event.
 
 The privacy view of both is in [Privacy and data protection](../GDPR.md).

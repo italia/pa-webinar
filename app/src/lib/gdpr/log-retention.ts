@@ -27,6 +27,21 @@ export function emailOutboxRetentionDays(): number {
   return days('EMAIL_OUTBOX_RETENTION_DAYS', EMAIL_OUTBOX_RETENTION_DAYS_DEFAULT);
 }
 
+/** Days after which an audit row is deleted altogether. */
+const AUDIT_LOG_RETENTION_DAYS_DEFAULT = 365;
+
+/**
+ * How long the audit register keeps its rows. Never shorter than the period
+ * in which a row keeps IP and user agent: those are removed first, the row
+ * after.
+ */
+export function auditLogRetentionDays(): number {
+  return Math.max(
+    days('AUDIT_LOG_RETENTION_DAYS', AUDIT_LOG_RETENTION_DAYS_DEFAULT),
+    auditLogPersonalDataRetentionDays()
+  );
+}
+
 export function auditLogPersonalDataRetentionDays(): number {
   return days(
     'AUDIT_LOG_PERSONAL_DATA_RETENTION_DAYS',

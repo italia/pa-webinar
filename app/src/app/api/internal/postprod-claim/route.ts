@@ -67,6 +67,7 @@ import {
   tracceUtilizzabili,
   type RegistrazioneConTracce,
 } from '@/lib/ai/track-inputs';
+import { logPostprodJob } from '@/lib/audit/admin-audit';
 
 export const dynamic = 'force-dynamic';
 
@@ -152,6 +153,9 @@ export const POST = withErrorHandling(async (request) => {
   // poi vada DONE o FAILED. rate(...[5m]) mostra il throughput dei
   // worker attivi.
   postprodJobAttemptsTotal.labels(row.kind).inc();
+  await logPostprodJob('POSTPROD_JOB_STARTED', { id: row.id, kind: row.kind, recordingId: row.recording_id }, {
+    attempt: row.attempts,
+  });
 
   // Re-validate the payload at claim time. A malformed row stays
   // CLAIMED with attempts++ — the orchestrator's retry policy will

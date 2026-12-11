@@ -22,7 +22,12 @@ import { tryGetAppSecret } from '@/lib/auth/app-secret';
  * server log so it's still discoverable.
  */
 export interface LogAdminActionInput {
-  request: Request;
+  /**
+   * The request that caused the action, for IP and user agent. Absent for an
+   * action of the platform itself (a cron job, the AI pipeline): then `actor`
+   * names it and the row has no network data.
+   */
+  request?: Request;
   action: string; // e.g. EVENT_CREATE, EVENT_UPDATE, RECORDING_DELETE
   target?: string | null;
   details?: Record<string, unknown> | null;
@@ -32,6 +37,13 @@ export interface LogAdminActionInput {
    * qualcun altro che ha usato lo stesso browser.
    */
   actor?: string;
+  /**
+   * The moderator seat, for an action taken through a moderator link
+   * (`moderatorSeatActor`). It is the actor when the request carries no staff
+   * session; with one, the staff account stays the actor and the seat goes
+   * into the details, because staff pages also act through the link.
+   */
+  seat?: string;
 }
 
 /**
@@ -70,16 +82,19 @@ async function deriveActor(request: Request): Promise<string> {
 }
 
 export async function logAdminAction(input: LogAdminActionInput): Promise<void> {
-  const { request, action } = input;
+  const { request, action, seat } = input;
   try {
+    const derived = input.actor ?? (request ? await deriveActor(request) : 'unknown');
+    const actorHash = seat && derived === 'unknown' ? seat : derived;
+    const details = seat && actorHash !== seat ? { ...input.details, seat } : input.details;
     await prisma.adminAuditLog.create({
       data: {
-        actorHash: input.actor ?? (await deriveActor(request)),
+        actorHash,
         action,
         target: input.target ?? null,
-        ip: getClientIp(request),
-        userAgent: request.headers.get('user-agent') ?? null,
-        details: input.details ? JSON.stringify(input.details) : null,
+        ip: request ? getClientIp(request) : null,
+        userAgent: request?.headers.get('user-agent') ?? null,
+        details: details ? JSON.stringify(details) : null,
       },
     });
   } catch (err) {
@@ -90,4 +105,81 @@ export async function logAdminAction(input: LogAdminActionInput): Promise<void> 
       error: err instanceof Error ? err.message : String(err),
     });
   }
+}
+
+/** Actors that are the platform itself, not a person. */
+export const SYSTEM_ACTOR = {
+  cleanup: 'system:cleanup',
+  postprod: 'system:postprod-worker',
+} as const;
+
+/** The instance key has no holder: failed attempts are recorded under this. */
+export const INSTANCE_KEY_ACTOR = 'instance-key';
+
+/**
+ * The actor for an action taken through a moderator link: the seat, never the
+ * token. The primary link is shared by the whole team, so it names no person;
+ * a per-person grant is named by its row id.
+ */
+export function moderatorSeatActor(seat: { isPrimaryShared: boolean; grantId: string | null }): string {
+  if (seat.isPrimaryShared || !seat.grantId) return 'moderator:primary';
+  return `moderator:grant:${seat.grantId}`;
+}
+
+/**
+ * The fields among `keys` whose value differs between `before` and `after`,
+ * as `{ field: { from, to } }`. Only plain values (flags, enums, dates as
+ * ISO strings) belong here: never a text written by a person.
+ */
+export function changedFields<T extends Record<string, unknown>>(
+  before: T,
+  after: Partial<T>,
+  keys: ReadonlyArray<keyof T & string>,
+): Record<string, { from: unknown; to: unknown }> {
+  const out: Record<string, { from: unknown; to: unknown }> = {};
+  const plain = (v: unknown) => (v instanceof Date ? v.toISOString() : v ?? null);
+  for (const key of keys) {
+    if (!(key in after)) continue;
+    const from = plain(before[key]);
+    const to = plain(after[key]);
+    if (from !== to) out[key] = { from, to };
+  }
+  return out;
+}
+
+/**
+ * One row for a retention run that removed or scrubbed something, with the
+ * counts only. A run that touched nothing leaves no row, so the register
+ * does not fill with empty runs.
+ */
+export async function logRetentionPurge(
+  action: 'RETENTION_PURGE' | 'AI_RETENTION_PURGE',
+  counts: Record<string, number>,
+): Promise<void> {
+  const touched = Object.fromEntries(Object.entries(counts).filter(([, n]) => n > 0));
+  if (Object.keys(touched).length === 0) return;
+  await logAdminAction({ action, actor: SYSTEM_ACTOR.cleanup, details: touched });
+}
+
+/**
+ * The life of an AI job in the register: claimed by a worker, finished,
+ * failed. `details` carries plain facts (kind, attempt, the model and its
+ * version), never the text the job worked on.
+ */
+export async function logPostprodJob(
+  action: 'POSTPROD_JOB_STARTED' | 'POSTPROD_JOB_DONE' | 'POSTPROD_JOB_FAILED',
+  job: { id: string; kind: string; recordingId?: string | null; eventId?: string | null },
+  details: Record<string, unknown> = {},
+): Promise<void> {
+  await logAdminAction({
+    action,
+    actor: SYSTEM_ACTOR.postprod,
+    target: job.id,
+    details: {
+      kind: job.kind,
+      ...(job.recordingId && { recordingId: job.recordingId }),
+      ...(job.eventId && { eventId: job.eventId }),
+      ...details,
+    },
+  });
 }

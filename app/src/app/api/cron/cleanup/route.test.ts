@@ -28,7 +28,11 @@ vi.mock('@/lib/db', () => ({
       deleteMany: vi.fn(async () => ({ count: 0 })),
       updateMany: vi.fn(async () => ({ count: 0 })),
     },
-    adminAuditLog: { updateMany: vi.fn(async () => ({ count: 0 })) },
+    adminAuditLog: {
+      updateMany: vi.fn(async () => ({ count: 0 })),
+      deleteMany: vi.fn(async () => ({ count: 0 })),
+      create: vi.fn(async () => ({})),
+    },
     staffAccount: { updateMany: vi.fn(async () => ({ count: 0 })) },
     gdprAuditLog: { create: vi.fn() },
     eventMaterial: {
@@ -115,7 +119,7 @@ const db = prisma as unknown as {
   event: { findMany: Mock; findFirst: Mock; findUnique: Mock; update: Mock; updateMany: Mock };
   staffLoginToken: { deleteMany: Mock };
   emailOutbox: { deleteMany: Mock; updateMany: Mock };
-  adminAuditLog: { updateMany: Mock };
+  adminAuditLog: { updateMany: Mock; deleteMany: Mock; create: Mock };
   staffAccount: { updateMany: Mock };
   gdprAuditLog: { create: Mock };
   eventMaterial: { findMany: Mock; findFirst: Mock; deleteMany: Mock; updateMany: Mock };
@@ -1311,6 +1315,37 @@ describe('GET /api/cron/cleanup', () => {
     expect(Date.now() - cutoff).toBeGreaterThanOrEqual(90 * 86_400_000 - 1000);
   });
 
+  it('deletes audit rows past their own retention, 365 days by default and configurable', async () => {
+    stubEventQueries({});
+    db.adminAuditLog.deleteMany.mockResolvedValueOnce({ count: 4 });
+    const body = (await (await runCleanup()).json()) as Record<string, unknown>;
+    expect(body.auditLogRowsDeleted).toBe(4);
+    const cutoff = (db.adminAuditLog.deleteMany.mock.calls[0]![0] as { where: { createdAt: { lt: Date } } })
+      .where.createdAt.lt.getTime();
+    expect(Date.now() - cutoff).toBeGreaterThanOrEqual(365 * 86_400_000 - 1000);
+    expect(Date.now() - cutoff).toBeLessThan(366 * 86_400_000);
+
+    vi.stubEnv('AUDIT_LOG_RETENTION_DAYS', '730');
+    await runCleanup();
+    const longer = (db.adminAuditLog.deleteMany.mock.calls[1]![0] as { where: { createdAt: { lt: Date } } })
+      .where.createdAt.lt.getTime();
+    expect(Date.now() - longer).toBeGreaterThanOrEqual(730 * 86_400_000 - 1000);
+    vi.unstubAllEnvs();
+  });
+
+  it('a run that removed something leaves one audit row with the counts; an empty run none', async () => {
+    stubEventQueries({});
+    await runCleanup();
+    expect(db.adminAuditLog.create).not.toHaveBeenCalled();
+
+    db.adminAuditLog.deleteMany.mockResolvedValueOnce({ count: 2 });
+    await runCleanup();
+    expect(db.adminAuditLog.create).toHaveBeenCalledTimes(1);
+    const row = db.adminAuditLog.create.mock.calls[0]![0].data;
+    expect(row).toMatchObject({ action: 'RETENTION_PURGE', actorHash: 'system:cleanup', ip: null, userAgent: null });
+    expect(JSON.parse(row.details)).toEqual({ auditLogRowsDeleted: 2 });
+  });
+
   it('disattiva gli account dello staff senza accesso da oltre un anno', async () => {
     stubEventQueries({});
     await runCleanup();
@@ -1364,6 +1399,7 @@ describe('GET /api/cron/cleanup', () => {
       emailOutboxDeleted: 0,
       emailOutboxScrubbed: 0,
       auditLogRowsScrubbed: 0,
+      auditLogRowsDeleted: 0,
       tempRecordingsCleaned: 0,
       recordingsExpired: 0,
       recordingsDeferred: 0,

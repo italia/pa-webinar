@@ -156,6 +156,27 @@ describe('chi puo’ pubblicare', () => {
   });
 });
 
+describe('the audit register', () => {
+  it('withdrawing the video records each publication value before and after', async () => {
+    prisma.event.findUnique.mockResolvedValue(
+      evento({ recordingUrl: 'https://storage.example.net/r.mp4', recordingPublished: true, libraryListed: true }),
+    );
+    prisma.event.update.mockImplementation(async ({ data }: { data: object }) => ({
+      ...evento({ recordingUrl: 'https://storage.example.net/r.mp4', libraryListed: true }),
+      id: EVENTO,
+      ...data,
+    }));
+    expect((await aggiorna({ recordingPublished: false, libraryListed: false })).status).toBe(200);
+    const row = prisma.adminAuditLog.create.mock.calls.at(-1)![0].data;
+    expect(row.action).toBe('EVENT_PUBLICATION_UPDATE');
+    expect(JSON.parse(row.details).changes).toEqual({
+      libraryListed: { from: true, to: false },
+      recordingPublished: { from: true, to: false },
+    });
+    expect(row.details).not.toContain('storage.example.net');
+  });
+});
+
 describe('cosa si accetta', () => {
   it('il video e’ un indirizzo http o https', async () => {
     for (const recordingUrl of ['javascript:alert(1)', 'data:text/html,x']) {
@@ -428,10 +449,11 @@ describe('la risposta e la traccia', () => {
 
   it('la traccia dice quali campi', async () => {
     await aggiorna({ libraryListed: true, postEventPublic: true });
-    expect(prisma.adminAuditLog.create.mock.calls[0]![0].data).toMatchObject({
-      action: 'EVENT_PUBLICATION_UPDATE',
-      target: EVENTO,
-      details: JSON.stringify({ fields: ['libraryListed', 'postEventPublic'] }),
-    });
+    const row = prisma.adminAuditLog.create.mock.calls[0]![0].data;
+    expect(row).toMatchObject({ action: 'EVENT_PUBLICATION_UPDATE', target: EVENTO });
+    const details = JSON.parse(row.details);
+    expect(details.fields).toEqual(['libraryListed', 'postEventPublic']);
+    expect(details.changes.libraryListed.to).toBe(true);
+    expect(details.changes.postEventPublic.to).toBe(true);
   });
 });

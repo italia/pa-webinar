@@ -32,6 +32,7 @@ import {
   verifyModeratorToken,
   isEventModerator,
   constantTimeEqual,
+  resolveGrantForEvent,
 } from '@/lib/auth/moderator';
 import { sendStaffCalendarUpdates } from '@/lib/email/calendar-invite';
 import { sendDateChangeNotifications } from '@/lib/email/notification';
@@ -45,7 +46,7 @@ import { encryptPIIOrNull, tryDecryptPII } from '@/lib/crypto/pii';
 import { calculateEstimates } from '@/lib/estimates';
 import { hashJoinPassword } from '@/lib/auth/password';
 import { getStaffSession, isEventManager, requireEventManager } from '@/lib/auth/staff-session';
-import { logAdminAction } from '@/lib/audit/admin-audit';
+import { changedFields, logAdminAction, moderatorSeatActor } from '@/lib/audit/admin-audit';
 import { coerceMatrix, togglesFromMatrix } from '@/lib/utils/permission-matrix';
 import { riconciliaTraduzioni } from '@/lib/text-translation/auto';
 import { improntaSorgente, testoSorgente } from '@/lib/text-translation/source';
@@ -982,14 +983,25 @@ export const PUT = withErrorHandling(async (request, context) => {
     await recordLiveAction({ eventId, kind: 'event.ended', actor: 'moderator' });
   }
 
+  // The change comes through a moderator link: the register names the seat
+  // (shared primary link or per-person grant), never the token. A staff
+  // session, when there is one, stays the actor.
+  const seat = await resolveGrantForEvent(event, token);
+  const changes = changedFields(
+    { ...event, hasRecording: !!event.recordingUrl },
+    { ...updated, hasRecording: !!updated.recordingUrl },
+    ['recordingPublished', 'transcriptPublished', 'postEventPublic', 'recordingAudience', 'hasRecording', 'status'],
+  );
   await logAdminAction({
     request,
     action: 'EVENT_UPDATE',
     target: eventId,
+    ...(seat && { seat: moderatorSeatActor(seat) }),
     details: {
       fields: Object.keys(data),
       dateChanged,
       ...(nuoveEtichette !== null && { tags: nuoveEtichette.map((tag) => tag.slug) }),
+      ...(Object.keys(changes).length > 0 && { changes }),
     },
   });
 

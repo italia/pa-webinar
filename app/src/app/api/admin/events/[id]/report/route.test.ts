@@ -65,8 +65,11 @@ describe('PUT /api/admin/events/[id]/report', () => {
   it('pubblica e ritira', async () => {
     m.evento.mockResolvedValue({
       postEventReport: { version: 1, sourceLanguage: 'it', narratives: { it: {} } },
+      postEventReportPublished: false,
     });
     expect((await chiama(PUT as never, { published: true }, 'PUT')).status).toBe(200);
+    // The register keeps the value before the change.
+    expect(m.audit.mock.calls[0]![0].details).toEqual({ from: false });
     expect(m.aggiorna).toHaveBeenCalledWith({ where: { id: ID }, data: { postEventReportPublished: true } });
     expect((await chiama(PUT as never, { published: false }, 'PUT')).status).toBe(200);
     expect(m.audit.mock.calls.map((c) => c[0].action)).toEqual(['EVENT_REPORT_PUBLISHED', 'EVENT_REPORT_WITHDRAWN']);

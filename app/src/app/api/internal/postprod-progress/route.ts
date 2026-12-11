@@ -34,6 +34,7 @@ import {
   postprodJobDurationSeconds,
   postprodJobsCompletedTotal,
 } from '@/lib/metrics';
+import { logPostprodJob } from '@/lib/audit/admin-audit';
 
 export const dynamic = 'force-dynamic';
 
@@ -100,6 +101,10 @@ export const POST = withErrorHandling(async (request) => {
       ritardoMs: nextAttemptDelayMs(job.attempts),
     });
     if (chiusoOra) {
+      await logPostprodJob(risposta.status === 'FAILED' ? 'POSTPROD_JOB_FAILED' : 'POSTPROD_JOB_DONE', job, {
+        attempt: job.attempts,
+        ...(risposta.status === 'FAILED' && { terminal: true }),
+      });
       postprodJobsCompletedTotal.labels(job.kind, risposta.status).inc();
       const secs = job.startedAt ? (Date.now() - job.startedAt.getTime()) / 1000 : 0;
       if (secs > 0) postprodJobDurationSeconds.labels(job.kind).observe(secs);
@@ -147,6 +152,8 @@ export const POST = withErrorHandling(async (request) => {
         completedAt: terminal ? new Date() : null,
       },
     });
+    // The error text stays on the job: it can quote the content it failed on.
+    await logPostprodJob('POSTPROD_JOB_FAILED', job, { attempt: job.attempts, terminal });
 
     // I lavori dell'evento non hanno registrazione: il loro fallimento non
     // cambia lo stato di nessuna.
@@ -184,5 +191,6 @@ export const POST = withErrorHandling(async (request) => {
       lastError: null,
     },
   });
+  await logPostprodJob('POSTPROD_JOB_DONE', job, { attempt: job.attempts, artifacts: [] });
   return Response.json({ ok: true, status: 'DONE' });
 });

@@ -593,9 +593,14 @@ Staff actions that change something are written to `admin_audit_log` (model `Adm
 | `admin:<accountId>` | A named administrator |
 | `organizer:<accountId>` | An organizer |
 | 16 hex characters | The first 16 hex digits of the SHA-256 of the session cookie. This is how instance key sessions appear, and so does a cookie that no longer resolves to an account. The value stays stable within one session and changes when the session is refreshed |
-| `unknown` | The request carried no `admin_session` cookie. This is the case, for example, when a moderator link edits an event outside the administration area |
+| `moderator:primary` | A change made through the primary moderator link of the event, with no staff session. The link is shared, so the row names the seat, not a person. When a staff session comes with the link, the account stays the actor and the seat is recorded in the detail as `seat` |
+| `moderator:grant:<grantId>` | The same for a nominal moderator or speaker link (`EventModerator`) |
+| `instance-key` | A failed sign-in with the instance key. The key that was tried is never recorded |
+| `system:cleanup` | A retention run of the cleanup jobs |
+| `system:postprod-worker` | The life of an AI post-production job, reported by the worker |
+| `unknown` | The request carried no `admin_session` cookie and the route names no other actor |
 
-The role prefix comes from the account **at the time of the action**, not from the token. A sign-in (`STAFF_LOGIN`) records its actor explicitly, because the new cookie does not exist yet. Each row also stores the action, the target id, the client IP address as reported by the proxy headers, the user agent and a small JSON detail, usually changed field names and ids. The speaker-mapping action (`POSTPROD_SPEAKER_MAP`) also records the name assigned to a transcript speaker label and the linked person id. PA Webinar has no screen for this table and no scheduled job deletes its rows. Read it from the database. The privacy implications are covered in [Privacy and data protection](../GDPR.md).
+The role prefix comes from the account **at the time of the action**, not from the token. A sign-in (`STAFF_LOGIN`) records its actor explicitly, because the new cookie does not exist yet. Each row also stores the action, the target id, the client IP address as reported by the proxy headers, the user agent and a small JSON detail, usually changed field names and ids. The speaker-mapping action (`POSTPROD_SPEAKER_MAP`) also records the name assigned to a transcript speaker label and the linked person id. PA Webinar has no screen for this table. Read it from the database. The GDPR cleanup deletes rows older than `AUDIT_LOG_RETENTION_DAYS` (default 365) and empties their personal fields after `AUDIT_LOG_PERSONAL_DATA_RETENTION_DAYS` (default 90). The privacy implications are covered in [Privacy and data protection](../GDPR.md).
 
 ## Cookie inventory
 
