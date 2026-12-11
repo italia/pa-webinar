@@ -150,6 +150,19 @@ recording box. The rules are in `app/src/lib/recording/destination.ts`.
   waiting room, and stays out of the video without a new consent. A page left
   open while the destination changes is told so: the registration form asks to
   read the text again, and the waiting room shows the current text.
+- **The publication.** Where the video is public, the voice of a participant
+  reaches it, and the texts published with it, only with the publication consent
+  as well (`effettoDeiConsensi` in `app/src/lib/live/consent-rule.ts`). A recording
+  consent's destination is the widest audience the person consented to: `PUBLIC`
+  carries the publication, and a consent given on the public video's text before
+  the publication had its own box included it. A withdrawn publication
+  (`Registration.consentPublicationWithdrawnAt`,
+  `RecordingConsent.publicationWithdrawnAt`) narrows the consent to a reserved
+  video and keeps the recording. On a public video the AI pipeline's per-person
+  tracks and the transcript from live captions keep only who holds the
+  publication, and whoever leads the event, who is in the video by the
+  controller's decision; only recordings made under the consent rule
+  (`transcriptConsentRule`) are filtered.
 - **The guard.** On a reserved event the API refuses with `409`
   (`RECORDING_DESTINATION_NOT_COVERED`) a recording shown to everyone, a video or
   transcript published for everyone, a new external video or catch-up address,
@@ -587,7 +600,11 @@ this section covers what matters for privacy.
   marks in the transcript (`untranscribed`: start and end only, with no
   speaker and no text, nearby rows merged), and the public transcript panel
   shows them as **Not transcribed: the speaker did not consent**, so a reader
-  following the transcript knows that someone spoke there. Live captions are
+  following the transcript knows that someone spoke there. Where the video is
+  public the transcript is published with it: when it is built, the sentences
+  of a seat whose person does not hold the publication consent become the same
+  marks, unless that person leads the event
+  ([Recording destination](#recording-destination)). Live captions are
   shown to everyone in the room for accessibility; the consent governs what
   is kept, not what is captioned live.
 - **The full room recording.** See

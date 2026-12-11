@@ -435,6 +435,38 @@ describe('testo letto', () => {
       recordingConsentsInRoom: [{ destination: 'PUBLIC', textVersion: 1 }],
     });
   });
+  it('reports the publication consent and its withdrawal', async () => {
+    prisma.registration.findMany.mockResolvedValue([
+      iscrizione('r1', 'e1', {
+        consentPublication: true,
+        consentPublicationWithdrawnAt: new Date('2026-12-01T09:00:00Z'),
+        recordingConsents: [
+          {
+            consentedAt: new Date('2026-10-02T08:00:00Z'),
+            locale: 'it',
+            withdrawnAt: null,
+            destination: 'PUBLIC',
+            textVersion: 2,
+            publicationConsentedAt: new Date('2026-10-02T08:00:00Z'),
+            publicationWithdrawnAt: new Date('2026-11-02T08:00:00Z'),
+          },
+        ],
+      }),
+    ]);
+    const corpo = (await (await conToken()).json()) as {
+      data: Array<{ registration: Record<string, unknown> }>;
+    };
+    expect(corpo.data[0]!.registration).toMatchObject({
+      consentPublication: true,
+      consentPublicationWithdrawnAt: '2026-12-01T09:00:00.000Z',
+      recordingConsentsInRoom: [
+        {
+          publicationConsentedAt: '2026-10-02T08:00:00.000Z',
+          publicationWithdrawnAt: '2026-11-02T08:00:00.000Z',
+        },
+      ],
+    });
+  });
 });
 
 describe('rimozione da una registrazione', () => {

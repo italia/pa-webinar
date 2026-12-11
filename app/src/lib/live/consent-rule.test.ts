@@ -4,7 +4,13 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
 
-import { conduceNelVideo, testoConsensoEvento, voceDi } from './consent-rule';
+import {
+  conduceNelVideo,
+  effettoDeiConsensi,
+  pubblicazioneRichiesta,
+  testoConsensoEvento,
+  voceDi,
+} from './consent-rule';
 
 describe('testoConsensoEvento', () => {
   it.each(['solo-voce', 'visibili'] as const)(
@@ -50,5 +56,41 @@ describe('voceDi', () => {
     expect(voceDi('esclusi')).toBe('rimovibile');
     expect(voceDi('visibili')).toBe('fissa');
     expect(voceDi('assente')).toBe('assente');
+  });
+});
+
+describe('effettoDeiConsensi: the truth table of the three consents', () => {
+  const tutte = [false, true];
+  const destinazioni = ['PUBLIC', 'REGISTRANTS', null] as const;
+  for (const destinazione of destinazioni) {
+    for (const registrazione of tutte) {
+      for (const trascrizione of tutte) {
+        for (const pubblicazione of tutte) {
+          const pubblicabile = destinazione !== 'PUBLIC' || pubblicazione;
+          it(`destination ${destinazione}, recording ${registrazione}, transcription ${trascrizione}, publication ${pubblicazione}`, () => {
+            expect(
+              effettoDeiConsensi({ registrazione, trascrizione, pubblicazione }, destinazione)
+            ).toEqual({
+              video: registrazione && pubblicabile,
+              tracce: trascrizione,
+              testiPubblicati: trascrizione && pubblicabile,
+            });
+          });
+        }
+      }
+    }
+  }
+
+  it('the publication is asked only where the video is public', () => {
+    expect(pubblicazioneRichiesta('PUBLIC')).toBe(true);
+    expect(pubblicazioneRichiesta('REGISTRANTS')).toBe(false);
+    expect(pubblicazioneRichiesta(null)).toBe(false);
+    expect(pubblicazioneRichiesta(undefined)).toBe(false);
+  });
+
+  it('without the publication, nothing of the person reaches a public video or its texts', () => {
+    expect(
+      effettoDeiConsensi({ registrazione: true, trascrizione: true, pubblicazione: false }, 'PUBLIC')
+    ).toEqual({ video: false, tracce: true, testiPubblicati: false });
   });
 });

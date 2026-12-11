@@ -21,6 +21,8 @@ function txCon(recording: Record<string, unknown>) {
   const postprodArtifact = { findFirst: vi.fn(async () => null as unknown) };
   const tx = {
     recording: { findUnique: vi.fn(async () => recording) },
+    // The video's destination: none here, so no publication is asked.
+    event: { findUnique: vi.fn(async () => ({ recordingDestination: null })) },
     postprodArtifact,
     siteSetting,
   } as unknown as Prisma.TransactionClient;

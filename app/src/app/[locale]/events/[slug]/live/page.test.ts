@@ -787,7 +787,7 @@ describe('sala — il consenso alla registrazione gia dato', () => {
     expect((await clientProps(TOKEN)).hasRecordingConsent).toBe(true);
     expect(prisma.recordingConsent.findFirst).toHaveBeenCalledWith({
       where: { eventId: EVENT_ID, registrationId: REGISTRATION_ID, withdrawnAt: null },
-      select: { destination: true, textVersion: true },
+      select: { destination: true, textVersion: true, publicationWithdrawnAt: true },
     });
   });
 

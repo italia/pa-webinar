@@ -146,6 +146,7 @@ export interface ConsensiDellIscrizione {
   consentRecordingWithdrawnAt: Date | null;
   consentRecordingDestination: Destinazione;
   consentRecordingVersion: number | null;
+  consentPublicationWithdrawnAt: Date | null;
   consentMultitrack: boolean | null;
   consentMultitrackVersion: number | null;
   consentMultitrackWithdrawnAt: Date | null;
@@ -155,6 +156,7 @@ export interface ConsensiDellIscrizione {
     withdrawnAt: Date | null;
     destination: Destinazione;
     textVersion: number | null;
+    publicationWithdrawnAt: Date | null;
   }[];
   multitrackConsents: readonly { withdrawnAt: Date | null; textVersion: number }[];
 }
@@ -180,6 +182,7 @@ export function consensiInVigore(
           {
             destination: c.consentRecordingDestination,
             textVersion: c.consentRecordingVersion,
+            publicationWithdrawnAt: c.consentPublicationWithdrawnAt,
           },
           destinazione,
           partecipanti
@@ -296,13 +299,14 @@ const CAMPI_ISCRIZIONE = {
   consentRecordingWithdrawnAt: true,
   consentRecordingDestination: true,
   consentRecordingVersion: true,
+  consentPublicationWithdrawnAt: true,
   consentMultitrack: true,
   consentMultitrackVersion: true,
   consentMultitrackWithdrawnAt: true,
   consentFutureCommunications: true,
   consentFutureCommunicationsWithdrawnAt: true,
   recordingConsents: {
-    select: { withdrawnAt: true, destination: true, textVersion: true },
+    select: { withdrawnAt: true, destination: true, textVersion: true, publicationWithdrawnAt: true },
   },
   multitrackConsents: { select: { withdrawnAt: true, textVersion: true } },
   event: { select: CAMPI_EVENTO_CONSENSI },

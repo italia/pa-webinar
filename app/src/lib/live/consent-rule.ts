@@ -149,3 +149,58 @@ export function testoConsensoEvento(
 ): string | null {
   return partecipanti === 'assente' || partecipanti === 'esclusi' ? null : testo?.trim() || null;
 }
+
+/**
+ * The three consents of the privacy notice, as one person holds them now:
+ * recording and transcription of their interventions (one box, two columns:
+ * `consentRecording` for the voice in the room's video, `consentMultitrack`
+ * for the per-person track and the transcription), and the publication, asked
+ * only where the video is public (`pubblicazioneRichiesta`).
+ */
+export interface ConsensiDellaPersona {
+  registrazione: boolean;
+  trascrizione: boolean;
+  pubblicazione: boolean;
+}
+
+/** What a person's consents let into each output of an event. */
+export interface EffettoDeiConsensi {
+  /** The voice in the full video of the room. */
+  video: boolean;
+  /** The per-person track and the transcription of their interventions,
+   *  for the staff. */
+  tracce: boolean;
+  /** The texts published with the video: the AI outputs built from the
+   *  tracks, and the transcript from the live captions. */
+  testiPubblicati: boolean;
+}
+
+/** The publication consent is asked only where the video is public. */
+export function pubblicazioneRichiesta(destinazione: 'PUBLIC' | 'REGISTRANTS' | null | undefined): boolean {
+  return destinazione === 'PUBLIC';
+}
+
+/**
+ * The rule of the three consents, in one place. Where the video is public,
+ * whatever is published with it needs the publication as well:
+ *   - video = recording ∧ (video not public ∨ publication);
+ *   - per-person tracks and transcription = transcription;
+ *   - published texts = transcription ∧ (video not public ∨ publication).
+ *
+ * The recording consent's destination carries the publication on the proofs
+ * (lib/recording/destination, `consensoCopre`): a consent whose destination is
+ * PUBLIC includes it, one given without it has REGISTRANTS. The video side of
+ * this rule is that check; the texts side reads it with `endpointConPubblicazione`
+ * (lib/captions/room).
+ */
+export function effettoDeiConsensi(
+  c: ConsensiDellaPersona,
+  destinazione: 'PUBLIC' | 'REGISTRANTS' | null | undefined
+): EffettoDeiConsensi {
+  const pubblicabile = !pubblicazioneRichiesta(destinazione) || c.pubblicazione;
+  return {
+    video: c.registrazione && pubblicabile,
+    tracce: c.trascrizione,
+    testiPubblicati: c.trascrizione && pubblicabile,
+  };
+}

@@ -8,6 +8,9 @@ import { messaggioErroreApi } from '@/lib/api-error-message';
 import { AppError } from '@/lib/errors';
 
 import {
+  destinazioneConsentita,
+  pubblicazioneDellaProva,
+  pubblicazioneDellIscrizione,
   assertEsposizioneConsentita,
   chiaveAvvisoConduce,
   chiaveAvvisoRegistrazione,
@@ -730,5 +733,62 @@ describe('dove il video della sala non c e', () => {
       false
     );
     expect(consensoCopre(null, destinazioneDelTesto(evento, 'visibili'))).toBe(false);
+  });
+});
+
+describe('the publication consent', () => {
+  const ritirata = new Date('2026-12-01T10:00:00Z');
+
+  it('a withdrawn publication narrows the consent to a reserved video, and keeps the recording', () => {
+    expect(destinazioneConsentita({ destination: 'PUBLIC', publicationWithdrawnAt: ritirata })).toBe(
+      'REGISTRANTS'
+    );
+    expect(destinazioneConsentita({ destination: 'PUBLIC' })).toBe('PUBLIC');
+    expect(destinazioneConsentita({ destination: 'REGISTRANTS', publicationWithdrawnAt: ritirata })).toBe(
+      'REGISTRANTS'
+    );
+    const prova = { destination: 'PUBLIC' as const, textVersion: 2, publicationWithdrawnAt: ritirata };
+    expect(provaCopre(prova, 'PUBLIC', 'solo-voce')).toBe(false);
+    expect(provaCopre(prova, 'REGISTRANTS', 'solo-voce')).toBe(true);
+  });
+
+  it('a proof holds the publication while its destination is public and nothing is withdrawn', () => {
+    const base = { withdrawnAt: null, destination: 'PUBLIC' as const, publicationWithdrawnAt: null };
+    expect(pubblicazioneDellaProva(base)).toBe(true);
+    expect(pubblicazioneDellaProva({ ...base, destination: 'REGISTRANTS' })).toBe(false);
+    expect(pubblicazioneDellaProva({ ...base, withdrawnAt: ritirata })).toBe(false);
+    expect(pubblicazioneDellaProva({ ...base, publicationWithdrawnAt: ritirata })).toBe(false);
+  });
+
+  it('at registration: the box when asked, the public text before it existed', () => {
+    const iscrizione = {
+      consentPublication: null,
+      consentPublicationWithdrawnAt: null,
+      consentRecording: true,
+      consentRecordingWithdrawnAt: null,
+      consentRecordingDestination: 'PUBLIC' as const,
+    };
+    // Before the box: the recording consent on a public video's text included it.
+    expect(pubblicazioneDellIscrizione(iscrizione)).toBe(true);
+    expect(pubblicazioneDellIscrizione({ ...iscrizione, consentRecordingDestination: 'REGISTRANTS' })).toBe(
+      false
+    );
+    expect(pubblicazioneDellIscrizione({ ...iscrizione, consentRecordingWithdrawnAt: ritirata })).toBe(false);
+    // The box decides once it was asked.
+    expect(pubblicazioneDellIscrizione({ ...iscrizione, consentPublication: false })).toBe(false);
+    expect(
+      pubblicazioneDellIscrizione({
+        ...iscrizione,
+        consentPublication: true,
+        consentRecordingDestination: 'PUBLIC',
+      })
+    ).toBe(true);
+    expect(
+      pubblicazioneDellIscrizione({
+        ...iscrizione,
+        consentPublication: true,
+        consentPublicationWithdrawnAt: ritirata,
+      })
+    ).toBe(false);
   });
 });

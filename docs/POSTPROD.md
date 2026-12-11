@@ -234,7 +234,8 @@ root job is not created when no track can be transcribed
 (`app/src/lib/ai/track-inputs.ts`): every track was deleted, its person withdrew
 the transcription consent from the room, or, on a recording with
 `transcriptConsentRule`, the consents do not reach the text that includes the
-name. The track manifest then does nothing, and **Generate AI** (both routes)
+name, or the video is public and its person, who does not lead the event, does
+not hold the publication consent. The track manifest then does nothing, and **Generate AI** (both routes)
 and **Re-run** answer `422 NO_TRANSCRIBABLE_TRACKS` and undo what they changed.
 A run whose root job is queued, running or done is not stopped: it can still add
 its summary and translations. A `FAILED` root job gets no such exception. While

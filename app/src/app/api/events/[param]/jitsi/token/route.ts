@@ -101,6 +101,7 @@ interface ReplicaValida {
     locale: string | null;
     destination: Destinazione;
     textVersion: number | null;
+    publicationWithdrawnAt: Date | null;
   } | null;
   tracce: { consentedAt: Date; locale: string | null; textVersion: number } | null;
 }
@@ -138,7 +139,13 @@ async function provaDellaReplica(
       ? prisma.recordingConsent.findMany({
           where: { eventId: event.id, withdrawnAt: null, OR: dove },
           orderBy: { consentedAt: 'desc' },
-          select: { consentedAt: true, locale: true, destination: true, textVersion: true },
+          select: {
+            consentedAt: true,
+            locale: true,
+            destination: true,
+            textVersion: true,
+            publicationWithdrawnAt: true,
+          },
         })
       : [],
     replica.multitrack && dove.length > 0
@@ -317,6 +324,7 @@ async function registraConsensi(
                 earlierPeriods: true,
                 destination: true,
                 textVersion: true,
+                publicationWithdrawnAt: true,
               },
             })
           : null;

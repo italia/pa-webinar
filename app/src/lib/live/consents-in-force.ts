@@ -52,6 +52,7 @@ export async function registrazioneDellIscrizione(
     consentRecordingWithdrawnAt: Date | null;
     consentRecordingDestination: Destinazione;
     consentRecordingVersion: number | null;
+    consentPublicationWithdrawnAt: Date | null;
   },
   destinazione: Destinazione,
   partecipanti: PartecipantiNelVideo
@@ -63,6 +64,7 @@ export async function registrazioneDellIscrizione(
       {
         destination: iscrizione.consentRecordingDestination,
         textVersion: iscrizione.consentRecordingVersion,
+        publicationWithdrawnAt: iscrizione.consentPublicationWithdrawnAt,
       },
       destinazione,
       partecipanti
@@ -73,7 +75,7 @@ export async function registrazioneDellIscrizione(
   if (!event.recordingEnabled) return false;
   const prova = await prisma.recordingConsent.findFirst({
     where: { eventId: event.id, registrationId: iscrizione.id, withdrawnAt: null },
-    select: { destination: true, textVersion: true },
+    select: { destination: true, textVersion: true, publicationWithdrawnAt: true },
   });
   return prova !== null && provaCopre(prova, destinazione, partecipanti);
 }
@@ -117,6 +119,7 @@ async function registrazioneInVigore(
         consentRecordingWithdrawnAt: true,
         consentRecordingDestination: true,
         consentRecordingVersion: true,
+        consentPublicationWithdrawnAt: true,
       },
     });
     return (
@@ -127,7 +130,7 @@ async function registrazioneInVigore(
   if (!event.recordingEnabled) return false;
   const prove = await prisma.recordingConsent.findMany({
     where: { eventId: event.id, jitsiUserId: { in: [...posti] }, withdrawnAt: null },
-    select: { destination: true, textVersion: true },
+    select: { destination: true, textVersion: true, publicationWithdrawnAt: true },
   });
   return prove.some((p) => provaCopre(p, destinazione, partecipanti));
 }

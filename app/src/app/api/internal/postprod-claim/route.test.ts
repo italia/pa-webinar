@@ -15,13 +15,17 @@ vi.mock('@/lib/db', () => ({
     postprodArtifact: { findFirst: vi.fn(async () => null) },
     recordingTrack: { findMany: vi.fn(async () => []) },
     adminAuditLog: { create: vi.fn(async () => ({})) },
+    // The video's destination: none here, so no publication is asked.
+    event: { findUnique: vi.fn(async () => ({ recordingDestination: null })) },
   },
 }));
 const ritirati = vi.hoisted(() => vi.fn(async () => new Set<string>()));
 const conConsenso = vi.hoisted(() => vi.fn(async () => new Set<string>()));
+const conPubblicazione = vi.hoisted(() => vi.fn(async () => new Set<string>()));
 vi.mock('@/lib/captions/room', () => ({
   endpointRitirati: ritirati,
   endpointConConsenso: conConsenso,
+  endpointConPubblicazione: conPubblicazione,
 }));
 const ingressi = vi.hoisted(() => ({
   trascrizione: vi.fn(async () => ({ downloadUrl: 'https://archivio/trascrizione', blobKey: 'postprod/e/r/001/transcript.raw.json' })),

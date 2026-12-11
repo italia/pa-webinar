@@ -115,6 +115,8 @@ export const GET = withErrorHandling(async (request) => {
           withdrawnAt: true,
           destination: true,
           textVersion: true,
+          publicationConsentedAt: true,
+          publicationWithdrawnAt: true,
         },
         orderBy: { consentedAt: 'asc' },
       },
@@ -331,6 +333,11 @@ export const GET = withErrorHandling(async (request) => {
         consentRecordingDestination: r.consentRecordingDestination ?? null,
         consentRecordingVersion: r.consentRecordingVersion ?? null,
         consentMultitrack: r.consentMultitrack,
+        // The publication box, where the video is public (null where it was
+        // not asked: before it existed, the public video's recording text
+        // included it), and its withdrawal.
+        consentPublication: r.consentPublication,
+        consentPublicationWithdrawnAt: r.consentPublicationWithdrawnAt?.toISOString() ?? null,
         // Il ritiro dalla sala dei consensi dati all'iscrizione.
         consentRecordingWithdrawnAt: r.consentRecordingWithdrawnAt?.toISOString() ?? null,
         consentMultitrackWithdrawnAt: r.consentMultitrackWithdrawnAt?.toISOString() ?? null,
@@ -364,6 +371,8 @@ export const GET = withErrorHandling(async (request) => {
           withdrawnAt: c.withdrawnAt?.toISOString() ?? null,
           destination: c.destination ?? null,
           textVersion: c.textVersion ?? null,
+          publicationConsentedAt: c.publicationConsentedAt?.toISOString() ?? null,
+          publicationWithdrawnAt: c.publicationWithdrawnAt?.toISOString() ?? null,
         })),
         // L'evento ha una registrazione da cui si puo' chiedere di essere tolti,
         // e le richieste gia' fatte per questa iscrizione, con il loro stato.

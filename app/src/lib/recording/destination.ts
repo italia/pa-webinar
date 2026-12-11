@@ -219,13 +219,65 @@ export function versioneCopre(
  * che dice cosa riprende il video.
  */
 export function provaCopre(
-  prova: { destination: Destinazione | undefined; textVersion?: number | null },
+  prova: {
+    destination: Destinazione | undefined;
+    textVersion?: number | null;
+    publicationWithdrawnAt?: Date | null;
+  },
   inVigore: Destinazione | undefined,
   partecipanti: PartecipantiNelVideo
 ): boolean {
   return (
-    consensoCopre(prova.destination, inVigore) &&
+    consensoCopre(destinazioneConsentita(prova), inVigore) &&
     versioneCopre(prova.textVersion, partecipanti)
+  );
+}
+
+/**
+ * The widest audience a recording consent covers now: its destination, which
+ * is PUBLIC only with the publication (lib/live/consent-rule), narrowed to
+ * REGISTRANTS once the publication is withdrawn. The recording itself stays.
+ */
+export function destinazioneConsentita(prova: {
+  destination: Destinazione | undefined;
+  publicationWithdrawnAt?: Date | null;
+}): Destinazione | undefined {
+  return prova.publicationWithdrawnAt && prova.destination === 'PUBLIC'
+    ? 'REGISTRANTS'
+    : prova.destination;
+}
+
+/**
+ * The publication consent of a proof, in force: a recording consent not
+ * withdrawn whose destination is still PUBLIC (`destinazioneConsentita`).
+ */
+export function pubblicazioneDellaProva(prova: {
+  withdrawnAt: Date | null;
+  destination: Destinazione | undefined;
+  publicationWithdrawnAt?: Date | null;
+}): boolean {
+  return !prova.withdrawnAt && destinazioneConsentita(prova) === 'PUBLIC';
+}
+
+/**
+ * The publication consent given at registration, in force. Asked on its own
+ * box, it is `consentPublication` until withdrawn; on registrations made
+ * before the box existed it is the recording consent given on a public
+ * video's text, which included it.
+ */
+export function pubblicazioneDellIscrizione(r: {
+  consentPublication: boolean | null;
+  consentPublicationWithdrawnAt: Date | null;
+  consentRecording: boolean | null;
+  consentRecordingWithdrawnAt: Date | null;
+  consentRecordingDestination: Destinazione | undefined;
+}): boolean {
+  if (r.consentPublicationWithdrawnAt) return false;
+  if (r.consentPublication !== null) return r.consentPublication;
+  return (
+    r.consentRecording === true &&
+    !r.consentRecordingWithdrawnAt &&
+    r.consentRecordingDestination === 'PUBLIC'
   );
 }
 

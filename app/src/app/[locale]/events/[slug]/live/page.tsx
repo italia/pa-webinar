@@ -345,6 +345,7 @@ export default async function LivePage({ params, searchParams }: LivePageProps) 
         consentMultitrackVersion: true,
         consentRecordingWithdrawnAt: true,
         consentMultitrackWithdrawnAt: true,
+        consentPublicationWithdrawnAt: true,
         joinedAt: true,
       },
     });

@@ -958,6 +958,14 @@ model Registration {
   // dopo il ritiro vale con la sua prova (RecordingConsent, MultitrackConsent).
   consentRecordingWithdrawnAt  DateTime? @map("consent_recording_withdrawn_at")
   consentMultitrackWithdrawnAt DateTime? @map("consent_multitrack_withdrawn_at")
+  // The publication consent (lib/live/consent-rule): asked only where the video
+  // is public, true or false as the box was left; null where it was not asked,
+  // and on registrations made before it existed, whose recording consent on a
+  // public video's text included the publication (`consentRecordingDestination`).
+  // The destination of the recording consent stays the widest audience the
+  // person consented to: PUBLIC only with the publication.
+  consentPublication            Boolean?  @map("consent_publication")
+  consentPublicationWithdrawnAt DateTime? @map("consent_publication_withdrawn_at")
   consentFutureCommunications Boolean  @default(false) @map("consent_future_communications")
   // Il ritiro dalla pagina dei propri dati: il consenso torna a false, l'ora resta.
   consentFutureCommunicationsWithdrawnAt DateTime? @map("consent_future_communications_withdrawn_at")
@@ -2982,6 +2990,12 @@ model RecordingConsent {
   // il testo le dichiarasse.
   destination    RecordingAudience? @map("destination")
   textVersion    Int?     @map("text_version")
+  // The publication consent given with this proof, and its withdrawal
+  // (lib/live/consent-rule). `destination` is PUBLIC only while the
+  // publication holds; proofs written before these columns carry the
+  // publication in a PUBLIC destination alone.
+  publicationConsentedAt DateTime? @map("publication_consented_at")
+  publicationWithdrawnAt DateTime? @map("publication_withdrawn_at")
 
   event          Event           @relation(fields: [eventId], references: [id], onDelete: Cascade)
   registration   Registration?   @relation(fields: [registrationId], references: [id], onDelete: Cascade)
