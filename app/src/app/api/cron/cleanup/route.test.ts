@@ -23,6 +23,7 @@ vi.mock('@/lib/db', () => ({
     },
     staffLoginToken: { deleteMany: vi.fn(async () => ({ count: 0 })) },
     $executeRaw: vi.fn(async () => 0),
+    $queryRaw: vi.fn(async (): Promise<unknown[]> => []),
     registration: { deleteMany: vi.fn(), findMany: vi.fn(async (): Promise<unknown[]> => []) },
     emailOutbox: {
       deleteMany: vi.fn(async () => ({ count: 0 })),
@@ -152,6 +153,7 @@ const db = prisma as unknown as {
   eventReminder: { deleteMany: Mock };
   registration: { deleteMany: Mock; findMany: Mock };
   $executeRaw: Mock;
+  $queryRaw: Mock;
   multitrackConsent: { deleteMany: Mock; findMany: Mock };
   recordingConsent: { deleteMany: Mock; findMany: Mock };
   entryAcknowledgement: { deleteMany: Mock };
@@ -1350,6 +1352,18 @@ describe('GET /api/cron/cleanup', () => {
       .where.createdAt.lt.getTime();
     expect(Date.now() - longer).toBeGreaterThanOrEqual(730 * 86_400_000 - 1000);
     vi.unstubAllEnvs();
+  });
+
+  it('keeps the transcript edits and redactions of a recording that still exists', async () => {
+    stubEventQueries({});
+    db.$queryRaw.mockResolvedValueOnce([{ target: 'rec-1' }]);
+    await runCleanup();
+    const where = (db.adminAuditLog.deleteMany.mock.calls[0]![0] as { where: Record<string, unknown> })
+      .where;
+    expect(where.NOT).toEqual({
+      action: { in: ['POSTPROD_TRANSCRIPT_EDIT', 'POSTPROD_TRANSCRIPT_REDACT'] },
+      target: { in: ['rec-1'] },
+    });
   });
 
   it('AUDIT_LOG_RETENTION_DAYS=0 keeps the audit rows and still empties their personal fields', async () => {

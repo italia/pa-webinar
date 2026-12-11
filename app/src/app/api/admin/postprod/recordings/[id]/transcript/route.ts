@@ -41,7 +41,11 @@ import { parseJsonBody, withErrorHandling } from '@/lib/api-handler';
 import { requireRecordingContent, tracciaLetturaContenuto } from '@/lib/recording/content-access';
 import { logAdminAction } from '@/lib/audit/admin-audit';
 import { prisma } from '@/lib/db';
-import { applicaRedazione, conservaOriginali } from '@/lib/ai/original-body';
+import {
+  applicaRedazione,
+  conservaOriginali,
+  TRANSCRIPT_REVISION_ACTIONS,
+} from '@/lib/ai/original-body';
 import { NotFoundError, ValidationError } from '@/lib/errors';
 import { encryptPII, tryDecryptPII } from '@/lib/crypto/pii';
 import { rewritePostprodBlob } from '@/lib/storage/postprod';
@@ -384,7 +388,7 @@ export const PUT = withErrorHandling(async (request, context) => {
   const correzioniPrecedenti = await prisma.adminAuditLog.count({
     where: {
       target: id,
-      action: { in: ['POSTPROD_TRANSCRIPT_EDIT', 'POSTPROD_TRANSCRIPT_REDACT'] },
+      action: { in: [...TRANSCRIPT_REVISION_ACTIONS] },
     },
   });
 

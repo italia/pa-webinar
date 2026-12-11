@@ -25,6 +25,7 @@ vi.mock('@/lib/crypto/pii', () => ({
 vi.mock('@/lib/ai/original-body', () => ({
   conservaOriginali: vi.fn(),
   applicaRedazione: vi.fn(() => 0),
+  TRANSCRIPT_REVISION_ACTIONS: ['POSTPROD_TRANSCRIPT_EDIT', 'POSTPROD_TRANSCRIPT_REDACT'],
 }));
 vi.mock('@/lib/storage/postprod', () => ({ rewritePostprodBlob: m.riscrivi }));
 vi.mock('@/lib/db', () => ({

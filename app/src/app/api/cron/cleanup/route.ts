@@ -43,6 +43,7 @@ import { conservaProve, tipiDelleProveEsistenti } from '@/lib/gdpr/retained-cons
 import { PREFISSO_RICEVUTA_CONSENSO } from '@/lib/email/outbox';
 import { deactivateInactiveAccounts, sendDeactivationNotices } from '@/lib/auth/staff-inactivity';
 import { NOTICE_EVENT_SELECT, sendRecordingDeletionNotices } from '@/lib/recording/deletion-notice';
+import { TRANSCRIPT_REVISION_ACTIONS } from '@/lib/ai/original-body';
 
 /** Giorni senza iscrizioni dopo cui una foto profilo si cancella. */
 const PROFILE_PHOTO_GRACE_DAYS = 30;
@@ -954,14 +955,28 @@ export const GET = withErrorHandling(async (request) => {
 
   // Audit rows themselves go after their own retention (365 days by default,
   // AUDIT_LOG_RETENTION_DAYS; 0 keeps them), a separate phase from the scrub
-  // above.
+  // above. The transcript edits and redactions of a recording that still
+  // exists stay: the transcript editor counts them to tell a machine text
+  // from one a person corrected before the original was kept.
   let auditDeleted = 0;
   const auditKeepDays = auditLogRetentionDays();
   try {
     if (auditKeepDays !== null) {
+      const auditRetentionCutoff = new Date(now.getTime() - auditKeepDays * 86_400_000);
+      const revised = await prisma.$queryRaw<{ target: string }[]>`
+        SELECT DISTINCT a."target" FROM "admin_audit_logs" a
+        JOIN "recordings" r ON r."id"::text = a."target"
+        WHERE a."created_at" < ${auditRetentionCutoff}
+          AND a."action" IN (${Prisma.join([...TRANSCRIPT_REVISION_ACTIONS])})`;
       auditDeleted = (
         await prisma.adminAuditLog.deleteMany({
-          where: { createdAt: { lt: new Date(now.getTime() - auditKeepDays * 86_400_000) } },
+          where: {
+            createdAt: { lt: auditRetentionCutoff },
+            NOT: {
+              action: { in: [...TRANSCRIPT_REVISION_ACTIONS] },
+              target: { in: revised.map((r) => r.target) },
+            },
+          },
         })
       ).count;
     }
