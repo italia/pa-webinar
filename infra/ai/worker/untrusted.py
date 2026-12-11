@@ -159,25 +159,42 @@ _HTML_URL = re.compile(r"\b(?:href|src)\s*=\s*[\"']?([^\"'\s>]*)", re.IGNORECASE
 # A bare address, with a scheme or with the "www." that GitHub-flavoured
 # Markdown turns into a link on its own.
 _URL = re.compile(r"\b(?:(?:https?|ftp)://|www\.)[^\s<>()\"']+", re.IGNORECASE)
-# An email address, which the same Markdown also links on its own.
-# Starting only where a run of address characters starts, with bounded
-# parts, so that a long run is read once.
-_EMAIL = re.compile(r"(?<![\w.+\-])[\w.+\-]{1,64}@[\w\-]{1,63}(?:\.[\w\-]{1,63}){1,8}")
-# Either, read in one pass, so that an address inside a web address is part
-# of that one.
-_BARE = re.compile(_URL.pattern + "|" + _EMAIL.pattern, re.IGNORECASE)
+# A run of text with an "@" in it: what the same Markdown may link as an
+# email address, in any form (bare, in angle brackets, left over from a web
+# address with a user name). It starts only where a run starts, so a long run
+# is read once.
+_RUN_CHARS = r"[^\s<>()\[\]\"'`]"
+_AT_RUN = re.compile(r"(?<!" + _RUN_CHARS + r")" + _RUN_CHARS + r"*@" + _RUN_CHARS + r"*")
+
+
+def _at_key(run: str) -> str:
+    """A run as compared with those of the source: without the punctuation or
+    emphasis that surrounds it in a sentence."""
+    return run.strip(".,;:!?*_~")
 
 
 def urls_in(text: str) -> Set[str]:
     """The web addresses that a source text contains, written as each kind of
     link writes them, so that the same link in a translation matches."""
     text = text or ""
-    found = {m.group(0).rstrip(".,;:!?") for m in _BARE.finditer(text)}
+    found = {m.group(0).rstrip(".,;:!?") for m in _URL.finditer(text)}
+    found.update(_at_key(m.group(0)) for m in _AT_RUN.finditer(text))
     for pattern in (_IMAGE, _INLINE_LINK, _REF_DEF):
         found.update(m.group(2).strip("<>") for m in pattern.finditer(text))
     found.update(m.group(1) for m in _AUTOLINK.finditer(text))
     found.update(_HTML_URL.findall(text))
     return found
+
+
+def addresses_in(text: str) -> Set[str]:
+    """The plain email addresses of a text, and nothing that could be a link
+    target: for a source that is itself untrusted (a transcript line), whose
+    addresses should read as said but whose links should not survive."""
+    return {
+        key
+        for key in (_at_key(m.group(0)) for m in _AT_RUN.finditer(text or ""))
+        if re.fullmatch(r"[^:/\\]+@[^:/\\]+", key)
+    }
 
 
 def strip_links(text: str, allowed: Optional[Iterable[str]] = None) -> str:
@@ -233,15 +250,17 @@ def strip_links(text: str, allowed: Optional[Iterable[str]] = None) -> str:
 
     def bare(m: "re.Match[str]") -> str:
         url = m.group(0)
-        if url.rstrip(".,;:!?") in keep:
-            return url
-        if _URL.match(url):
-            return _bare(url)
-        # An email address that the source does not hold keeps its text and
-        # gets an invisible break before the "@", so that it is no link.
-        return url.replace("@", _ZWSP + "@", 1)
+        return url if url.rstrip(".,;:!?") in keep else _bare(url)
 
-    return _BARE.sub(bare, out)
+    out = _URL.sub(bare, out)
+
+    # Text with an "@" that the source does not hold keeps its words and gets
+    # an invisible break before each "@", so that no email link comes of it.
+    def at_run(m: "re.Match[str]") -> str:
+        run = m.group(0)
+        return run if _at_key(run) in keep else run.replace("@", _ZWSP + "@")
+
+    return _AT_RUN.sub(at_run, out)
 
 
 def _bare(url: str) -> str:

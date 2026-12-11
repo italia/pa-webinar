@@ -452,7 +452,7 @@ def correct_transcript_segments(
         for j, original in enumerate(batch):
             fixed = parsed.get(j)
             if fixed is not None:
-                fixed = ut.clean(fixed)
+                fixed = ut.clean(fixed, ut.addresses_in(original))
             out.append(
                 fixed if fixed is not None and gl.correction_is_safe(original, fixed, allowed) else original
             )
@@ -607,7 +607,7 @@ def _translate_numbered(
     parsed = _parse_numbered_lines(resp, len(lines))
     if parsed is None:
         return None
-    return [ut.clean(t) for t in parsed]
+    return [ut.clean(t, ut.addresses_in(line)) for t, line in zip(parsed, lines)]
 
 
 def translate_segments(

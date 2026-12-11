@@ -435,10 +435,31 @@ def test_email_addresses_not_in_the_source_are_no_links():
     assert ut.clean("Scrivi a a@evil.example.") == f"Scrivi a a{z}@evil.example."
     assert ut.clean("<mailto:a@evil.example>") == f"a{z}@evil.example"
     assert ut.clean("[x]: mailto:a@evil.example") == f"[x]: mailto{z}:a{z}@evil.example"
-    source = "Scrivi a info@ente.example o vedi https://ente.example/?u=a@b.example"
+    # Left over from a web address with a user name or an address in it.
+    assert ut.clean("Info: https://attacker@evil.example") == f"Info: attacker{z}@evil.example"
+    assert ut.clean("www.a@evil.example") == f"a{z}@evil.example"
+    # Long parts, and the characters an angle-bracket autolink accepts.
+    long_local = "a" * 65 + "@evil.example"
+    assert ut.clean(long_local) == long_local.replace("@", z + "@")
+    assert ut.clean("Scrivi a <x~@evil.example>") == f"Scrivi a <x~{z}@evil.example>"
+    source = "Scrivi a **info@ente.example** o vedi https://ente.example/?u=a@b.example"
     allowed = ut.urls_in(source)
     assert ut.clean(source, allowed) == source
-    assert ut.clean("Write to info@ente.example", allowed) == "Write to info@ente.example"
+    assert ut.clean("Write to info@ente.example.", allowed) == "Write to info@ente.example."
+    # A longer address that starts like one of the source is another address.
+    assert ut.clean("info@ente.example.evil", allowed) == f"info{z}@ente.example.evil"
+
+
+def test_corrected_and_translated_lines_keep_the_addresses_said():
+    from unittest import mock
+
+    import llm
+
+    with mock.patch.object(llm, "_chat_completions", return_value="1. scrivete a info@ente.it"):
+        out = llm._translate_numbered(["scrivete a info@ente.it"], "it", "http://x", "m")
+    assert out == ["scrivete a info@ente.it"]
+    # Only plain addresses: a link in the line itself stays untrusted.
+    assert ut.addresses_in("a info@ente.it, [x](mailto:a@b.it) https://u@evil.example") == {"info@ente.it"}
 
 
 def test_long_runs_around_an_at_sign_are_read_in_linear_time():
