@@ -72,7 +72,7 @@ function reagisci(
     `http://localhost:3000/api/events/evento/chat/${messageId}/reactions`,
     {
       method: 'POST',
-      headers: { 'x-forwarded-for': indirizzo, ...headers },
+      headers: { 'content-type': 'application/json', 'x-forwarded-for': indirizzo, ...headers },
       body: typeof corpo === 'string' ? corpo : JSON.stringify(corpo),
     }
   );
@@ -244,7 +244,7 @@ describe('chi puo’ reagire', () => {
       `http://localhost:3000/api/events/evento/chat/${MESSAGGIO}/reactions?token=${TOKEN_ISCRITTO}`,
       {
         method: 'POST',
-        headers: { 'x-forwarded-for': indirizzo },
+        headers: { 'content-type': 'application/json', 'x-forwarded-for': indirizzo },
         body: JSON.stringify({ emoji: '👍' }),
       }
     );

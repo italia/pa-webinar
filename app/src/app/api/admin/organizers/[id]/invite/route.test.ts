@@ -60,6 +60,7 @@ function invita(id = DESTINATARIO, corpo?: unknown) {
     method: 'POST',
     headers: {
       'x-forwarded-for': '203.0.113.9',
+      ...(corpo === undefined ? {} : { 'content-type': 'application/json' }),
       ...(sessione ? { cookie: `admin_session=${sessione}` } : {}),
     },
     body:

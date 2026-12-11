@@ -31,7 +31,8 @@ Other pages own the neighboring topics:
 ### Validation
 
 - Structured request bodies are validated with Zod. Shared schemas live in `app/src/lib/validation/schemas.ts`, and the OpenAPI document reuses them. Schemas used by a single route sit at the top of its file.
-- Most routes read the body with `parseJsonBody()` in `app/src/lib/api-handler.ts`, which turns malformed JSON into `400 INVALID_BODY`. Some routes call `request.json()` directly instead, and answer malformed JSON differently ([Error shape](#error-shape)).
+- Most routes read the body with `parseJsonBody()` in `app/src/lib/api-handler.ts`, which answers `415 UNSUPPORTED_MEDIA_TYPE` unless the request declares `Content-Type: application/json` (or a `+json` type), and turns malformed JSON into `400 INVALID_BODY`. Uploads take only `multipart/form-data`.
+- A request that changes state (`POST`, `PUT`, `PATCH`, `DELETE`) and that a browser marks as coming from another site answers `403 CROSS_SITE_REQUEST` before the route runs ([CSRF stance](security.md#csrf-stance)). Servers that send no `Origin` header are not affected. Some routes call `request.json()` directly instead, and answer malformed JSON differently ([Error shape](#error-shape)).
 - The usual pattern is `schema.safeParse(body)`, followed on failure by `throw new ValidationError('Validation failed', parsed.error.issues.map((i) => ({ path: i.path, message: i.message })))`. A route that calls `schema.parse()` instead lets the `ZodError` reach the wrapper, which also answers 422 but puts the list in `issues` rather than `details`.
 - Bodies with one or two fields are type-checked by hand. Examples are the instance API key (`ADMIN_API_KEY`) on `POST /api/admin/login`, a join password, and the email address of a resend request.
 
@@ -243,7 +244,7 @@ curl -c cookies.txt -H 'Content-Type: application/json' \
 curl -b cookies.txt https://webinar.example.com/api/admin/analytics
 ```
 
-`POST /api/admin/login` is rate-limited per client IP address (see the `rateLimit` call in `app/src/app/api/admin/login/route.ts`). There are no CSRF tokens. Mutations rely on the `SameSite` cookie and on bearer tokens ([Security architecture](security.md)).
+`POST /api/admin/login` is rate-limited per client IP address (see the `rateLimit` call in `app/src/app/api/admin/login/route.ts`). There are no CSRF tokens. Mutations rely on the refusal of requests from another site, on the `SameSite` cookie and on bearer tokens ([CSRF stance](security.md#csrf-stance)).
 
 ### Machine credentials
 
@@ -272,6 +273,8 @@ Errors are JSON:
 | Raised by | Status | `code` | Notes |
 |---|---|---|---|
 | Malformed JSON body (`parseJsonBody`) | 400 | `INVALID_BODY` | |
+| A request from another site that changes state (`withErrorHandling`) | 403 | `CROSS_SITE_REQUEST` | `Sec-Fetch-Site: cross-site`, or an `Origin` that is not the portal's ([CSRF stance](security.md#csrf-stance)) |
+| A body that does not declare its type (`parseJsonBody`, `readFormFile`) | 415 | `UNSUPPORTED_MEDIA_TYPE` | JSON routes take `application/json` or a `+json` type, uploads `multipart/form-data` |
 | `UnauthorizedError` | 401 | `UNAUTHORIZED` | |
 | `ForbiddenError` | 403 | `FORBIDDEN` | |
 | `NotFoundError` | 404 | `NOT_FOUND` | |

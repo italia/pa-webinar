@@ -37,7 +37,7 @@
 import { z } from 'zod';
 import { cookies } from 'next/headers';
 
-import { withErrorHandling } from '@/lib/api-handler';
+import { parseJsonBody, withErrorHandling } from '@/lib/api-handler';
 import { requireRecordingContent, tracciaLetturaContenuto } from '@/lib/recording/content-access';
 import { logAdminAction } from '@/lib/audit/admin-audit';
 import { prisma } from '@/lib/db';
@@ -265,7 +265,7 @@ export const PUT = withErrorHandling(async (request, context) => {
   // Il contenuto e' di chi organizza l'evento, non dell'admin che non lo
   // organizza (lib/recording/content-access).
   await requireRecordingContent(await cookies(), id, 'trascrizione');
-  const { edits, redactOriginal } = bodySchema.parse(await request.json());
+  const { edits, redactOriginal } = bodySchema.parse(await parseJsonBody(request));
 
   const recording = await loadRecording(id);
   if (!recording) throw new NotFoundError('Recording');

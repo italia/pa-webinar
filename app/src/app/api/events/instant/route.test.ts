@@ -64,6 +64,7 @@ function crea(
   const request = new Request(`http://localhost:3000/api/events/instant${query}`, {
     method: 'POST',
     headers: {
+      'content-type': 'application/json',
       'x-forwarded-for': indirizzo,
       ...(lingua ? { 'accept-language': lingua } : {}),
     },

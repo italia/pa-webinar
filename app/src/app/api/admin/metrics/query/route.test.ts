@@ -64,6 +64,7 @@ function firma(
 function interroga(corpo: unknown) {
   const request = new Request('http://localhost:3000/api/admin/metrics/query', {
     method: 'POST',
+    headers: { 'content-type': 'application/json' },
     body: typeof corpo === 'string' ? corpo : JSON.stringify(corpo),
   });
   return POST(request as unknown as NextRequest, { params: Promise.resolve({}) });

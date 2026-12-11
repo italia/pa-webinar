@@ -120,6 +120,11 @@ of OAuth and CSRF tokens all stand as decided here. Later records added people t
   can act under their own names. The key remains for the first sign-in of a new installation, for
   emergencies and for automation. For account sessions, the role is read from the account on every
   request, not from the token.
+- The API now refuses a request that changes state when the browser marks it as coming from
+  another site (`Sec-Fetch-Site: cross-site`, or an `Origin` that is not the portal's), and reads
+  JSON only from requests that declare it. That closes the sibling-host case described under
+  [CSRF tokens](#csrf-tokens) below, with no token
+  ([CSRF stance](../architecture/security.md#csrf-stance)).
 - [ADR-024](024-staff-second-step-and-revocable-sessions.md) binds the key session to the key it was
   opened with and gives it a fixed 8-hour lifetime with no refresh, adds a second sign-in step for
   administrators, and lets account sessions be closed through a session version.

@@ -129,6 +129,7 @@ describe('un corpo che non e’ JSON', () => {
   it('e’ 400, non un errore del server', async () => {
     const request = new Request('http://localhost/x', {
       method: 'PUT',
+      headers: { 'content-type': 'application/json' },
       body: 'non json',
     });
     const r = await PUT(request as never, {

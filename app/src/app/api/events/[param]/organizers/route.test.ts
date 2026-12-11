@@ -42,7 +42,7 @@ function aggiungi(
     `http://localhost:3000/api/events/evento/organizers${query}`,
     {
       method: 'POST',
-      headers: { 'x-forwarded-for': indirizzo, ...headers },
+      headers: { 'content-type': 'application/json', 'x-forwarded-for': indirizzo, ...headers },
       body: typeof corpo === 'string' ? corpo : JSON.stringify(corpo),
     }
   );

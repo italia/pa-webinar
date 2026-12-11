@@ -41,7 +41,7 @@ let ip = 0;
 function accedi(corpo: unknown, indirizzo = `10.3.0.${(ip += 1)}`) {
   const request = new Request('http://localhost:3000/api/admin/login', {
     method: 'POST',
-    headers: { 'x-forwarded-for': indirizzo, 'user-agent': 'browser-di-prova' },
+    headers: { 'content-type': 'application/json', 'x-forwarded-for': indirizzo, 'user-agent': 'browser-di-prova' },
     body: typeof corpo === 'string' ? corpo : JSON.stringify(corpo),
   });
   return POST(request as unknown as NextRequest, { params: Promise.resolve({}) });

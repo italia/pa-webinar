@@ -67,7 +67,7 @@ function elenca() {
 function crea(corpo: unknown) {
   const request = new Request('http://localhost:3000/api/admin/organizers', {
     method: 'POST',
-    headers: { 'x-forwarded-for': '203.0.113.9', ...intestazioni() },
+    headers: { 'content-type': 'application/json', 'x-forwarded-for': '203.0.113.9', ...intestazioni() },
     body: typeof corpo === 'string' ? corpo : JSON.stringify(corpo),
   });
   return POST(request as unknown as NextRequest, { params: Promise.resolve({}) });

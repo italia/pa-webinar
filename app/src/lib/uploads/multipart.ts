@@ -51,6 +51,10 @@ export function declaredLengthWithin(request: Request, maxBytes: number): number
 export async function readFormFile(
   request: Request
 ): Promise<{ form: FormData; file: File }> {
+  const type = (request.headers.get('content-type') ?? '').toLowerCase();
+  if (!type.startsWith('multipart/form-data')) {
+    throw new AppError('Request body must be multipart/form-data', 415, 'UNSUPPORTED_MEDIA_TYPE');
+  }
   let form: FormData;
   try {
     form = await request.formData();

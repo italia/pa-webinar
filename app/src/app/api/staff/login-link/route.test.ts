@@ -48,7 +48,7 @@ let ip = 0;
 function chiedi(corpo: unknown, indirizzo = `10.6.0.${(ip += 1)}`) {
   const request = new Request('http://localhost:3000/api/staff/login-link', {
     method: 'POST',
-    headers: { 'x-forwarded-for': indirizzo },
+    headers: { 'content-type': 'application/json', 'x-forwarded-for': indirizzo },
     body: typeof corpo === 'string' ? corpo : JSON.stringify(corpo),
   });
   return POST(request as unknown as NextRequest, { params: Promise.resolve({}) });

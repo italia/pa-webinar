@@ -93,6 +93,7 @@ const salva = (edits: unknown[], redactOriginal = false) =>
   PUT(
     new Request(`http://x/api/admin/postprod/recordings/${ID}/transcript`, {
       method: 'PUT',
+      headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ edits, redactOriginal }),
     }) as never,
     { params: Promise.resolve({ id: ID }) } as never

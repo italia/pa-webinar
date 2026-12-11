@@ -45,7 +45,7 @@ function prova(
     `http://localhost:3000/api/events/${slug}/verify-password`,
     {
       method: 'POST',
-      headers: { 'x-forwarded-for': indirizzo },
+      headers: { 'content-type': 'application/json', 'x-forwarded-for': indirizzo },
       body: typeof corpo === 'string' ? corpo : JSON.stringify(corpo),
     }
   );

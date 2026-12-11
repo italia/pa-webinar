@@ -78,9 +78,19 @@ describe('readFormFile', () => {
     expect(form.get('title')).toBe('Title');
   });
 
-  it('refuses a body that is not a form', async () => {
+  it('refuses a body that is not a multipart form', async () => {
     await expect(
       readFormFile(post('{}', { 'content-type': 'application/json' }))
+    ).rejects.toMatchObject({ statusCode: 415, code: 'UNSUPPORTED_MEDIA_TYPE' });
+    // A URL-encoded form is one that another site can post without asking.
+    await expect(
+      readFormFile(post('file=x', { 'content-type': 'application/x-www-form-urlencoded' }))
+    ).rejects.toMatchObject({ statusCode: 415 });
+  });
+
+  it('refuses a multipart body that does not parse', async () => {
+    await expect(
+      readFormFile(post('not a form', { 'content-type': 'multipart/form-data; boundary=x' }))
     ).rejects.toMatchObject({ statusCode: 400, code: 'BAD_REQUEST' });
   });
 

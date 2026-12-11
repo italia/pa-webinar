@@ -35,7 +35,7 @@ function richiesta(
     `http://localhost:3000/api/events/evento/organizers/${ENTE}${query}`,
     {
       method: metodo,
-      headers,
+      headers: corpo === undefined ? headers : { 'content-type': 'application/json', ...headers },
       body:
         corpo === undefined
           ? undefined
