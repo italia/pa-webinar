@@ -118,27 +118,31 @@ def test_definitions_that_would_leave_the_page_point_to_the_site_instead():
     for dest in ("https&#58;//evil.example", "\\/\\/evil.example", "/\\evil.example", "//evil.example/<a"):
         out = ut.clean(f"Iscriviti [qui][x]\n\n[x]: {dest}\n")
         assert out.startswith("Iscriviti [qui][x]\n\n[x]: evil.example"), dest
-    assert ut.clean("[x]: javascript:alert(1)") == "[x]: alert1"
+    assert ut.clean("[x]: javascript:alert(1)") == "[x]: javascript\u200b:alert1"
     # A scheme with no slashes, controls a browser ignores, an escaped
     # bracket in the label, a quote whose destination is on the next line,
     # a definition indented inside a list item.
     for text, expected in (
-        ("[x]: http:evil.example", "[x]: evil.example"),
-        ("[x]: sms:+3900000", "[x]: +3900000"),
+        ("[x]: http:evil.example", "[x]: http\u200b:evil.example"),
+        ("[x]: sms:+3900000", "[x]: sms\u200b:+3900000"),
         ("[x]: \x01//evil.example", "[x]: evil.example"),
         ("[a\\]b]: //evil.example", "[a\\]b]: evil.example"),
         ("> [x]:\n> //evil.example", "> [x]:\n> evil.example"),
         ("10. punto\n\n    [x]: //evil.example", "10. punto\n\n    [x]: evil.example"),
-        ("[Nota]: vedi:", "[Nota]: vedi"),
-        ("[Nota]: attenzione: il piano", "[Nota]: attenzione il piano"),
+        ("[Nota]: vedi:", "[Nota]: vedi\u200b:"),
+        ("[Nota]: attenzione: il piano", "[Nota]: attenzione\u200b: il piano"),
+        ("[Huom]: EU:n komissio", "[Huom]: EU\u200b:n komissio"),
+        ("[Speaker 1]: Re:the plan", "[Speaker 1]: Re\u200b:the plan"),
         # A scheme behind slashes, entities encoded twice, Windows line
         # endings, an escaped bracket in an angle-bracket destination.
         ("[x]: //javascript:alert(1)", "[x]: alert1"),
         ("[x]: ///http:evil.example", "[x]: evil.example"),
         ("[x]: //&amp;#47;&amp;#47;evil.example", "[x]: 4747evil.example"),
         ("[x]: //&amp;//evil.example", "[x]: evil.example"),
-        ("[x]: javascript:alert(1)\r\n", "[x]: alert1\r\n"),
-        ("[x]: <http:evil.example/\\>>", "[x]: evil.example/"),
+        ("[x]: javascript:alert(1)\r\n", "[x]: javascript\u200b:alert1\n"),
+        ("Vedi [qui][x]\r\n\r\n[x]:\r\n//evil.example\r\n", "Vedi [qui][x]\n\n[x]:\nevil.example\n"),
+        ("Vedi\r[x]: //evil.example", "Vedi\n[x]: evil.example"),
+        ("[x]: <http:evil.example/\\>>", "[x]: http\u200b:evil.example/"),
     ):
         assert ut.clean(text) == expected, text
     # Entities decoded on the way never come back as markup.

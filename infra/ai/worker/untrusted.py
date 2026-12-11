@@ -113,7 +113,8 @@ _LEFTOVER = re.compile(r"\]\(\s*<?([^)\s>]*)")
 # line, behind any quote or list markers and any indentation, then a
 # destination on the same line or the next (behind the same markers). Lines
 # are never removed, since a plain-text output reads "[Speaker 1]: Okay." as
-# words: only a destination that would leave the page is changed. Every
+# words: only a destination that could leave the page is changed, see
+# strip_links. Every
 # repetition starts with a character that is not a space, so a long line
 # cannot make the pattern backtrack without end.
 _CONTAINER = r"(?:[ \t]*(?:>|[-*+](?=[ \t])|\d{1,9}[.)](?=[ \t])))"
@@ -127,6 +128,18 @@ _REF_DEF = re.compile(
 # goes to another host; a scheme opens something else than a page here.
 _SLASHES = re.compile(r"^(?:[a-z][a-z0-9+.\-]*:)?[/\\]{2}", re.IGNORECASE)
 _SCHEME = re.compile(r"^[a-z][a-z0-9+.\-]*:", re.IGNORECASE)
+
+
+def _word(text: str) -> str:
+    """Only letters, digits and ". - _ + /", never a leading slash: nothing
+    that a renderer could decode again into an address or read as markup."""
+    return re.sub(r"[^\w.\-+/]", "", text).lstrip("/")
+
+
+# Placed before the colon of a word such as "EU:n" or "Re:the", it keeps the
+# text as it reads and makes the word a path, not a scheme: a scheme is
+# letters, digits and "+ - ." only.
+_ZWSP = "\u200b"
 
 
 def _decoded(destination: str) -> str:
@@ -167,6 +180,8 @@ def strip_links(text: str, allowed: Optional[Iterable[str]] = None) -> str:
     renderer turns it into a link."""
     if not text:
         return text
+    # Every line ending as "\n": a renderer also ends a line at "\r".
+    text = re.sub(r"\r\n?", "\n", text)
     keep = set(allowed or ())
 
     def inline(m: "re.Match[str]") -> str:
@@ -180,20 +195,21 @@ def strip_links(text: str, allowed: Optional[Iterable[str]] = None) -> str:
         if dest.strip("<>") in keep:
             return m.group(0)
         decoded = _decoded(dest)
-        # A scheme ("http:host", "sms:") or "//" may leave the page. The
-        # check does not try to tell a definition from a sentence: "[Nota]:
-        # attenzione: il piano" loses its colon, a small price for a rule
-        # that no spelling gets round.
-        if not (_SLASHES.match(decoded) or _SCHEME.match(decoded)):
-            return m.group(0)
-        local, previous = decoded, None
-        while local != previous:
-            previous = local
-            local = _SCHEME.sub("", local.lstrip("/\\"), count=1)
-        # Only letters, digits and ". - _ + /", never a leading slash: nothing
-        # that a renderer could decode again into an address or read as markup.
-        word = lambda t: re.sub(r"[^\w.\-+/]", "", t).lstrip("/")  # noqa: E731
-        return m.group(1) + (word(local) or word(decoded) or "#")
+        # The check does not try to tell a definition from a sentence, so
+        # that no spelling gets round it. "//" leaves the page: what is left
+        # is a plain word. A scheme with no slashes ("http:host", "sms:",
+        # but also "EU:n" in a Finnish sentence) gets an invisible break
+        # before its colon: the text reads the same and is no scheme.
+        if _SLASHES.match(decoded):
+            local, previous = decoded, None
+            while local != previous:
+                previous = local
+                local = _SCHEME.sub("", local.lstrip("/\\"), count=1)
+            return m.group(1) + (_word(local) or _word(decoded) or "#")
+        if _SCHEME.match(decoded):
+            kept = re.sub(r"[^\w.\-+/:@?=~%]", "", decoded)
+            return m.group(1) + kept.replace(":", _ZWSP + ":", 1)
+        return m.group(0)
 
     def html(m: "re.Match[str]") -> str:
         if m.group(1):
