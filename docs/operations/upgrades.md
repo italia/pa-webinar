@@ -43,8 +43,8 @@ An upgrade moves several parts, each with its own value in the chart:
 
 | Part | Value | Notes |
 |---|---|---|
-| Portal | `app.image.tag` | The Next.js application. |
-| Migration image | `app.migration.image.tag` | The `builder` stage of the same build. It runs the database migrations before each app pod starts. |
+| Portal | `app.image.tag`, and `app.image.digest` when you pin it | The Next.js application. |
+| Migration image | `app.migration.image.tag`, and `app.migration.image.digest` when you pin it | The `builder` stage of the same build. It runs the database migrations before each app pod starts. |
 | Chart | the chart you pass to `helm upgrade` | Templates, defaults, the pinned subcharts (PostgreSQL, Redis, Jitsi Meet) and the third-party images `values.yaml` pins, the PostgreSQL server image among them. A new PostgreSQL major version needs care: see [Reading the dry run](#reading-the-dry-run). |
 | Jitsi conference images | `jitsi-meet.web.image.tag`, and `jitsi-meet.{prosody,jicofo,jvb,jibri}.image.tag` | One Jitsi release for every component, pinned in `values.yaml`; the patched web image is built by its own workflow. Changing them is a conference rollout, and the chart refuses mixed releases. See [The patched web image](../architecture/jitsi-integration.md#the-patched-web-image). |
 | Recorder bot, recorder controller, AI post-production worker | `recorder.image`, `recorder.controller.image`, `postprod.worker.image` | Empty by default: the chart uses the app image's tag, and each release from 0.13.0 publishes them with its version. See [Rollback](#making-the-dev-components-roll-back). |
@@ -358,6 +358,11 @@ app:
 - Always set both tags. A site file that already pins `app.migration.image.tag` keeps the old
   migrations if only the app tag moves. When the new release adds migrations, its pods then fail
   their readiness check against the old schema, and the rollout stalls.
+- If your site file pins digests (`app.image.digest`, `app.migration.image.digest`, or an
+  auxiliary image written with `@sha256:`), change them together with the tags, to the digests of
+  the new release you verified ([SECURITY.md](../../SECURITY.md#release-artifacts-and-sboms)), or
+  clear them. The digest decides what runs: with the old one, the pods keep the old images whatever
+  the tag says, and an old migration digest under a new app stalls the rollout as above.
 
 This is also the moment to pin anything you have not pinned yet. That includes the Jitsi image tags,
 `jitsi-meet.web.image.tag` and the same release for `prosody`, `jicofo`, `jvb` and `jibri`, so the

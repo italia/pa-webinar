@@ -214,7 +214,7 @@ As a result, code from a pull request reaches the self-hosted runner only after 
   | `dev.yml` | `contents: read` | The jobs that push images get `packages: write` |
   | `jitsi-web.yml` | `contents: read` | The job that pushes the image gets `packages: write` |
   | `release.yml` | `contents: read` | The application image job gets `packages: write` and `contents: write`. The auxiliary images job gets `packages: write`. The chart job gets `contents: write` to attach files to the GitHub Release. The attestation job, on a GitHub-hosted runner with no checkout and no third-party code, gets `id-token: write` and `attestations: write` to sign the provenance of the release files, and `contents: write` to attach it. The signing job, on a GitHub-hosted runner with no checkout, gets `id-token: write` to sign the images keylessly and `packages: write` to store the signatures next to them |
-  | `image-scan.yml` | `contents: read` | None: it reads the public images and the repository, and uploads nothing |
+  | `image-scan.yml` | `contents: read` | The scan job gets `packages: read`, to read the images that accept no anonymous pull. It uploads nothing |
   | `buildcache-cleanup.yml` | `contents: read` | The prune job gets `packages: write` to delete old untagged versions of the layer-cache package |
 
 - **Jobs without a `permissions` block.** Such a job receives the workflow default, or, when the workflow declares none, the repository's default token permissions, a repository setting that the workflow files do not show. The change-detection jobs in `dev.yml` take the workflow's read-only default.
@@ -244,7 +244,7 @@ Moving to a new upstream Jitsi web build means changing the `BASE_TAG` and `BASE
 | Trivy, repository filesystem | `ci.yml`, `Security Scan` | Pull requests to `main`, pushes to `main`, manual dispatch | Yes, on CRITICAL or HIGH findings |
 | Trivy, application image built locally (never pushed) | `ci.yml`, `Docker Build & Scan` | Same as above | Yes, on CRITICAL or HIGH findings |
 | Trivy, release application image, built locally before it is pushed | `release.yml`, `Build & Push Docker Image` | Every release tag | Yes: on a CRITICAL or HIGH finding nothing is pushed |
-| Trivy, every published image of the latest release (app, migration, auxiliary), fixable findings only | `image-scan.yml` | Weekly, manual dispatch | No: a red run means a fix exists and a patch release would ship it |
+| Trivy, every published image of the latest release (app, migration, auxiliary), known vulnerabilities with a fix only | `image-scan.yml` | Weekly, manual dispatch | No: a red run means a fix exists and a patch release would ship it |
 | CodeQL, JavaScript and TypeScript, `security-extended` queries | `codeql.yml` | Pushes and pull requests to `main` and `dev`, weekly | No (`continue-on-error`). Results go to the Security tab when code scanning is enabled in the repository settings |
 | OpenSSF Scorecard | `scorecard.yml` | Pushes to `main`, weekly | No (`continue-on-error`). Runs on a GitHub-hosted runner, the only kind from which scorecard-action accepts published results; results go to scorecard.dev, and to the Security tab when code scanning is enabled ([details](docs/development/ci-and-release.md#codeqlyml-and-scorecardyml-code-analysis)) |
 | Forbidden-license check | `ci.yml`, `License Compliance` | Same as `ci.yml` | Yes |

@@ -335,7 +335,8 @@ jobs:
     name: Sign Images
     runs-on: ubuntu-latest
     needs: [build-and-push, build-aux-images]
-    if: ${{ !cancelled() }}
+    # Not when the app job failed: then the release published nothing.
+    if: ${{ !cancelled() && needs.build-and-push.result == 'success' }}
     permissions:
       id-token: write
       packages: write
@@ -387,6 +388,9 @@ jobs:
       DOCKER_BUILD_RECORD_UPLOAD: "false"
     name: Build & Push ${{ matrix.name }}
     runs-on: arc-runner-pa-webinar
+    # After the app job: when the scan of the app image stops the release,
+    # no auxiliary image is published with its version either.
+    needs: build-and-push
     # One output per component, each set only by its own leg: a matrix merges
     # outputs of different names, and an empty one does not override another.
     # The names must match the list in the sign job.

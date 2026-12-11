@@ -2,10 +2,11 @@ name: Release image scan
 
 # Scans the images of the latest release once a week: a vulnerability
 # published after the release would otherwise go unnoticed until the next
-# one. A red run means a fix exists (unfixed findings are left out) and a
-# patch release would ship it. It reads the public images and the
-# repository, nothing else: read-only token, GitHub-hosted runners, no
-# results uploaded.
+# one. A red run means a fix exists (only known vulnerabilities, unfixed
+# ones left out) and a patch release would ship it. It reads the images and
+# the repository, nothing else: read-only token (packages: read for the
+# images that accept no anonymous pull), GitHub-hosted runners, no results
+# uploaded.
 
 on:
   schedule:
@@ -42,6 +43,9 @@ jobs:
     needs: latest
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    permissions:
+      contents: read
+      packages: read
     strategy:
       fail-fast: false
       matrix:
@@ -71,8 +75,15 @@ jobs:
 
       - name: Scan ${{ matrix.image }}:${{ needs.latest.outputs.version }}${{ matrix.suffix }}
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        env:
+          # Some images accept no anonymous pull.
+          TRIVY_USERNAME: ${{ github.actor }}
+          TRIVY_PASSWORD: ${{ github.token }}
         with:
           image-ref: ${{ env.IMAGE_PREFIX }}/${{ matrix.image }}:${{ needs.latest.outputs.version }}${{ matrix.suffix }}
           severity: "CRITICAL,HIGH"
+          # Vulnerabilities only: a secret-looking test file in a package
+          # has no fix to ship.
+          scanners: vuln
           ignore-unfixed: true
           exit-code: "1"
