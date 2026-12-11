@@ -71,6 +71,21 @@ describe('buildPipelineSnapshot', () => {
     expect(snap.tts?.license).toBe(PIPER_ENGINE_LICENSE);
   });
 
+  it('records the dubbed languages that went out without a watermark', () => {
+    const snap = buildPipelineSnapshot(
+      [
+        { type: 'DUBBED_AUDIO', language: 'fr', modelId: 'piper:fr', modelVersion: '1.2.0', watermarkType: 'audioseal' },
+        { type: 'DUBBED_AUDIO', language: 'de', modelId: 'piper:de', modelVersion: '1.2.0', watermarkType: null },
+        { type: 'TRANSLATION_VTT', language: 'en', modelId: null, modelVersion: null, watermarkType: null },
+      ],
+      [],
+      'it',
+      runAt,
+    ) as unknown as { dubbingWithoutWatermark: string[]; watermark: string[] | null };
+    expect(snap.dubbingWithoutWatermark).toEqual(['de']);
+    expect(snap.watermark).toEqual(['audioseal']);
+  });
+
   it('flags multitrack diarization and null tts when no dub', () => {
     const snap = buildPipelineSnapshot(
       [{ type: 'TRANSCRIPT_JSON', language: null, modelId: 'multitrack', modelVersion: null, watermarkType: null }],

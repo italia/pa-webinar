@@ -684,10 +684,12 @@ watermark and the waiting-room notice) is described in
 [AI post-production](../POSTPROD.md#transparency-ai-act-article-50). The gaps
 that matter for a privacy notice:
 
-- the `.srt` download and the dubbed audio carry the AI marker only in the
-  HTTP response header, because the formats have no place for it (the audio
-  also carries its watermark); subtitles served from storage instead of the
-  database copy, which happens only above the 8 MiB inline limit, carry none;
+- the dubbed audio carries the AI marker only in the HTTP response header
+  and in its watermark; the `.srt` download carries it as its first cue,
+  shown for a few seconds, and subtitles served from storage instead of the
+  database copy, above the 8 MiB inline limit, carry only the
+  machine-readable `NOTE` line;
+- the subtitles inside the archive MKV carry no marker;
 - the public transparency panel appears only on events with a summary (see
   [Processing transparency](#processing-transparency));
 - the panel names a fixed language-model vendor and license, constants in
@@ -737,7 +739,10 @@ The worker then embeds an inaudible AudioSeal watermark in the dubbed audio
 and records `watermarkType` on the output. Watermarking is best effort. If the
 AudioSeal model is missing from the model cache or the step fails, the audio
 is published without a watermark and `watermarkType` stays empty. Setting
-`AI_WATERMARK=0` on the worker turns watermarking off.
+`AI_WATERMARK=0` on the worker turns watermarking off only when the operator
+also writes the reason in `AI_WATERMARK_OFF_REASON`; without it the worker
+keeps the watermark. Either way, the pipeline snapshot lists the languages
+dubbed without a watermark (`dubbingWithoutWatermark`).
 
 ### Data sovereignty
 
@@ -1237,9 +1242,9 @@ Consent and transparency:
 - **The transparency panel names a fixed LLM vendor and license.** They are
   constants in `app/src/lib/ai/pipeline-snapshot.ts` and match only the
   default model. The model ID is the real one.
-- **Not every AI file carries the marker in its content.** The `.srt`
-  download and the dubbed audio have no place for a note, and subtitles served
-  from storage above the 8 MiB inline limit carry none (see
+- **Not every AI file carries the marker in its content.** The dubbed audio
+  has only the header and the watermark, and the subtitles inside the archive
+  MKV have none (see
   [Marking machine-generated content](#marking-machine-generated-content)).
 - **The watermark is best effort.** Dubbed audio can be published without it.
 - **The speaking timeline has no dedicated consent.** It is collected in every

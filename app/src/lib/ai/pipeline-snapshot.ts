@@ -73,6 +73,15 @@ export function buildPipelineSnapshot(
       ? { engine: 'piper', voice: dub.modelId ?? null, version: dub.modelVersion ?? null, license: PIPER_ENGINE_LICENSE }
       : null,
     watermark: watermarks.length ? watermarks : null,
+    // Languages whose dubbed audio has no watermark: it failed, or the
+    // operator turned it off with a declared reason (AI_WATERMARK_OFF_REASON).
+    dubbingWithoutWatermark: Array.from(
+      new Set(
+        artifacts
+          .filter((a) => a.type === 'DUBBED_AUDIO' && a.language && !a.watermarkType)
+          .map((a) => a.language as string),
+      ),
+    ),
     speakers: speakers.map((s) => ({
       diarLabel: s.diarLabel,
       displayName: s.displayName ?? null,

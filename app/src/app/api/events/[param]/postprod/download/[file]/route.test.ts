@@ -21,6 +21,16 @@ const { findUnique, assertPostprodAccessible, registrazionePubblica } = vi.hoist
 vi.mock('@/lib/db', () => ({ prisma: { recording: { findUnique } } }));
 vi.mock('@/lib/ai/access', () => ({ assertPostprodAccessible }));
 vi.mock('@/lib/captions/transcript', () => ({ registrazionePubblica }));
+vi.mock('next-intl/server', async () => {
+  const { createTranslator } = await import('next-intl');
+  const it = (await import('@/i18n/messages/it.json')).default;
+  const en = (await import('@/i18n/messages/en.json')).default;
+  const catalogs = { it, en } as Record<string, typeof it>;
+  return {
+    getTranslations: async ({ locale, namespace }: { locale: string; namespace: string }) =>
+      createTranslator({ locale, messages: catalogs[locale] ?? en, namespace: namespace as never }),
+  };
+});
 
 import { encryptPII } from '@/lib/crypto/pii';
 import { NotFoundError } from '@/lib/errors';
@@ -141,10 +151,35 @@ describe('trascrizione', () => {
     const r = await scarica('transcript.srt');
     const testo = await r.text();
     expect(testo).toContain(
-      '1\n00:00:00,000 --> 00:00:02,500\n<i>Anna Bianchi:</i> Buongiorno'
+      '2\n00:00:00,000 --> 00:00:02,500\n<i>Anna Bianchi:</i> Buongiorno'
     );
-    expect(testo).toContain('2\n01:01:01,250 --> 01:01:02,000');
+    expect(testo).toContain('3\n01:01:01,250 --> 01:01:02,000');
     expect(r.headers.get('content-type')).toContain('application/x-subrip');
+  });
+
+  it('the first SubRip cue is the AI notice, in the language of the subtitles', async () => {
+    const testo = await (await scarica('transcript.srt')).text();
+    expect(testo.startsWith('1\n00:00:00,000 --> 00:00:04,000\nContenuto generato da AI.\n\n2\n')).toBe(true);
+
+    registrazione([
+      artefatto('TRANSCRIPT_JSON', null, TRASCRIZIONE, { revisedAt: new Date() }),
+    ]);
+    const rivisto = await (await scarica('transcript.srt')).text();
+    expect(rivisto).toContain(
+      'Contenuto generato da AI. Il testo è stato rivisto da una persona dopo la generazione automatica.'
+    );
+  });
+
+  it('the notice cue ends before speech that starts later, and falls back to English', async () => {
+    registrazione([
+      artefatto(
+        'TRANSCRIPT_JSON',
+        null,
+        JSON.stringify({ segments: [{ start: 2.5, end: 4, text: 'x' }] })
+      ),
+    ], { sourceLanguage: 'ja' });
+    const testo = await (await scarica('transcript.srt')).text();
+    expect(testo.startsWith('1\n00:00:00,000 --> 00:00:02,500\nAI-generated content.\n')).toBe(true);
   });
 
   it('un tempo vicino al secondo non produce un timestamp impossibile', async () => {

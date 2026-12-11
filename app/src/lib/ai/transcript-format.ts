@@ -15,6 +15,7 @@
 
 import { createHash } from 'crypto';
 
+import { VTT_MARKER_LINE } from '@/lib/ai/marking';
 import { tryDecryptPII } from '@/lib/crypto/pii';
 
 /**
@@ -63,12 +64,16 @@ function formatTs(seconds: number): string {
  *
  * `speakerNames` maps diarLabel → human displayName. When a label has
  * no mapping we keep the raw diar label, exactly like the worker.
+ *
+ * Like the worker's file, it opens with the bare machine-readable AI marker
+ * (`NOTE` + `ai-generated: true`), so the file stays marked when it is served
+ * from storage rather than through `markVtt`.
  */
 export function buildVtt(
   segments: TranscriptSegmentLike[],
   speakerNames: Map<string, string> = new Map(),
 ): string {
-  const lines: string[] = ['WEBVTT', ''];
+  const lines: string[] = ['WEBVTT', '', 'NOTE', VTT_MARKER_LINE, ''];
   let i = 1;
   for (const seg of segments) {
     const text = (seg.text ?? '').trim();

@@ -38,6 +38,12 @@ def _format_ts(seconds: float) -> str:
     return f"{hours:02d}:{minutes:02d}:{secs:06.3f}"
 
 
+#: Bare AI marker block written after the WebVTT header. The portal's
+#: ``VTT_MARKER_LINE`` in app/src/lib/ai/marking.ts must stay equal to the
+#: second line.
+AI_MARKER_NOTE = ("NOTE", "ai-generated: true")
+
+
 def segments_to_vtt(
     segments: Iterable[Segment],
     *,
@@ -57,9 +63,15 @@ def segments_to_vtt(
     `speaker_names`: optional mapping ``diarLabel -> displayName``
     (e.g. ``{'SPEAKER_00': 'Mario Rossi'}``). When present, the human name
     is used; otherwise the diar label is kept.
+
+    The file opens with a machine-readable AI marker (AI Act, Art. 50): a
+    ``NOTE`` block that players ignore. It holds no human-readable text, so
+    the worker keeps no wording; the portal adds the notice when it serves
+    the file (app/src/lib/ai/marking.ts), and a file served straight from
+    storage still carries the marker.
     """
     speaker_names = speaker_names or {}
-    lines: List[str] = ["WEBVTT", ""]
+    lines: List[str] = ["WEBVTT", "", *AI_MARKER_NOTE, ""]
     for i, seg in enumerate(segments, start=1):
         start = _format_ts(float(seg.get("start", 0.0)))
         end = _format_ts(float(seg.get("end", 0.0)))
@@ -149,7 +161,19 @@ def parse_translated_vtt(vtt_text: str) -> "tuple[List[Segment], float]":
                 "speaker": current_speaker,
             })
 
+    in_note = False
+    after_blank = True
     for line in vtt_text.split("\n"):
+        # A NOTE block (the AI marker, or any comment) starts after a blank
+        # line, runs to the next blank line and holds no cue text.
+        if in_note:
+            in_note = bool(line.strip())
+            after_blank = not in_note
+            continue
+        if after_blank and (line.rstrip() == "NOTE" or line.startswith(("NOTE ", "NOTE\t"))):
+            in_note = True
+            continue
+        after_blank = not line.strip()
         if " --> " in line:
             _push()
             block_lines = []

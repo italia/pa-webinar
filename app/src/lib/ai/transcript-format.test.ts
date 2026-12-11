@@ -18,6 +18,10 @@ describe('buildVtt', () => {
       [
         'WEBVTT',
         '',
+        // bare AI marker, the same block the worker writes
+        'NOTE',
+        'ai-generated: true',
+        '',
         '1',
         '00:00:12.340 --> 00:00:15.120',
         '<v Alex>Alex: Buongiorno a tutti',

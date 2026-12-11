@@ -115,6 +115,10 @@ def worker_kinds() -> List[str]:
 
 
 # I job che hanno bisogno del worker con la GPU (app: lib/ai/job-classes).
+#: Azure blob metadata that marks a machine-generated output. Metadata names
+#: must be valid C# identifiers, so no hyphen.
+AZURE_AI_METADATA_HEADER = "x-ms-meta-aigenerated"
+
 GPU_WORKER_KINDS = frozenset({"TRANSCRIBE", "TRANSCRIBE_MULTITRACK", "DUB"})
 
 
@@ -355,39 +359,54 @@ def download_to_file(url: str, dest_path: str, *, chunk_size: int = 1 << 20) -> 
 
 
 def upload_from_file(
-    url: str, src_path: str, *, content_type: str, chunk_size: int = 1 << 20
+    url: str,
+    src_path: str,
+    *,
+    content_type: str,
+    chunk_size: int = 1 << 20,
+    ai_generated: bool = False,
 ) -> None:
     """PUT the bytes at ``src_path`` to a presigned URL."""
     with open(src_path, "rb") as f:
         r = httpx.put(
             url,
             content=f.read(),
-            headers=_put_headers(url, content_type),
+            headers=_put_headers(url, content_type, ai_generated=ai_generated),
             timeout=600.0,
         )
     r.raise_for_status()
 
 
-def _put_headers(url: str, content_type: str) -> Dict[str, str]:
+def _put_headers(url: str, content_type: str, *, ai_generated: bool = False) -> Dict[str, str]:
     """Headers for a presigned PUT.
 
     Azure Blob requires `x-ms-blob-type: BlockBlob` on PUT Blob, else it
     rejects with 400 "An HTTP header that's mandatory for this request is
     not specified." S3/GCS/MinIO presigned PUTs don't need it (and ignore
     the extra header), so we only add it for Azure blob endpoints.
+
+    `ai_generated` marks the blob as machine-generated (AI Act, Art. 50) in
+    its metadata. Only on Azure: a SAS does not sign request headers, while
+    an S3 presigned URL rejects an `x-amz-meta-*` header it did not sign. On
+    S3-compatible storage the marker is in the content (the WebVTT NOTE
+    block) and in the portal's response header.
     """
     headers = {"content-type": content_type}
     # Si guarda l'host, non una sottostringa dell'indirizzo intero.
     if (urlparse(url).hostname or "").endswith(".blob.core.windows.net"):
         headers["x-ms-blob-type"] = "BlockBlob"
+        if ai_generated:
+            headers[AZURE_AI_METADATA_HEADER] = "true"
     return headers
 
 
-def upload_bytes(url: str, body: bytes, *, content_type: str) -> None:
+def upload_bytes(
+    url: str, body: bytes, *, content_type: str, ai_generated: bool = False
+) -> None:
     r = httpx.put(
         url,
         content=body,
-        headers=_put_headers(url, content_type),
+        headers=_put_headers(url, content_type, ai_generated=ai_generated),
         timeout=600.0,
     )
     r.raise_for_status()

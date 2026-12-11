@@ -294,7 +294,7 @@ pod (`postprod.mt`), and the worker calls it over HTTP.
 between retries grows by 2 seconds per attempt, up to 15 seconds. Any other
 HTTP error fails the attempt at once
 ([Waiting for a cold language model](../../../docs/POSTPROD.md#waiting-for-a-cold-language-model)).
-The other tunables (`AI_WATERMARK`, `AUDIOSEAL_CACHE_DIR`, `WHISPERX_VERSION`,
+The other tunables (`AI_WATERMARK` with `AI_WATERMARK_OFF_REASON`, `AUDIOSEAL_CACHE_DIR`, `WHISPERX_VERSION`,
 `PIPER_VERSION`, `LOG_LEVEL`) are listed in
 [Worker environment](../../../docs/POSTPROD.md#worker-environment). Logs are
 one JSON-shaped line per record on standard error; exception tracebacks
