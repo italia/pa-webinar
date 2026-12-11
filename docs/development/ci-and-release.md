@@ -152,9 +152,9 @@ The local command for each job, and when a job may be skipped, are in [CI parity
 
 The workflow has six jobs:
 
-1. **Scan App Image**, first. It builds the app image into the runner's Docker daemon and scans it with Trivy, with the severities and `.trivyignore` of `ci.yml`. A CRITICAL or HIGH finding stops the release before any image is pushed, since every build job waits for this one: a finding published after the tagged commit passed CI is caught here. The build writes the release layer cache and hands its build date to the app job, which builds with the same arguments and so publishes the layers scanned here.
+1. **Scan App Image**, first. It builds the app image into the runner's Docker daemon and scans it with Trivy, with the severities and `.trivyignore` of `ci.yml`. A CRITICAL or HIGH finding stops the release before any image is pushed, since every build job waits for this one: a finding published after the tagged commit passed CI is caught here. The build fills the release layer cache.
 2. **Build & Push Docker Image**, after the scan.
-   - Builds and pushes the app image. The tags come from `docker/metadata-action`: `X.Y.Z`, `X.Y`, `sha-<sha>` and `latest`. The OCI labels include `org.opencontainers.image.revision`, the full commit SHA.
+   - Builds the app image into the daemon and scans it again, then builds and pushes it from the same builder and cache, so every layer published is one that this job scanned, also when only this job is re-run. The tags come from `docker/metadata-action`: `X.Y.Z`, `X.Y`, `sha-<sha>` and `latest`. The OCI labels include `org.opencontainers.image.revision`, the full commit SHA.
    - Builds and pushes the migration image (the Dockerfile's `builder` stage) as `X.Y.Z-migrate` and `vX.Y.Z-migrate`.
    - Each image carries, in its image index, an SPDX SBOM and a SLSA provenance attestation (`sbom: true`, `provenance: mode=max`). The provenance lists the build's materials and arguments, none of which is secret.
    - Generates `sbom.spdx.json`, an SPDX SBOM of the published app image, with `anchore/sbom-action`.

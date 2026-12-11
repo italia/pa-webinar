@@ -17,27 +17,26 @@ env:
   CACHE_IMAGE_NAME: italia/pa-webinar-buildcache
 
 jobs:
-  # Scan before publishing. The app image is built into the runner's daemon
-  # (the docker exporter carries no attestations, hence provenance and SBOM
-  # off here) and scanned, with the scanner, severities and .trivyignore of
-  # the Docker Build & Scan job of ci.yml: a finding published since the
-  # tagged commit passed CI stops the release before any image is pushed,
-  # since every build job waits for this one. The build writes the release
-  # layer cache and hands its build date on, so the app job, with the same
-  # arguments, publishes the layers scanned here.
+  # The early gate: the app image built into the runner's daemon and
+  # scanned, with the scanner, severities and .trivyignore of the Docker
+  # Build & Scan job of ci.yml. Every build job waits for it, so a finding
+  # published since the tagged commit passed CI stops the release before any
+  # image is pushed. The app job scans again right before its own push, on
+  # its own builder: that is the scan of the layers it publishes, also when
+  # only that job is re-run. This build fills the release layer cache.
   scan-app:
     env:
       DOCKER_BUILD_SUMMARY: "false"
       DOCKER_BUILD_RECORD_UPLOAD: "false"
     name: Scan App Image
     runs-on: arc-runner-pa-webinar
-    outputs:
-      build-date: ${{ steps.identity.outputs.iso }}
     permissions:
       contents: read
       packages: write
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
 
       - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
 
@@ -50,7 +49,7 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
 
       # The version is the tag without its "v", as docker/metadata-action
-      # writes it for the app job's tags.
+      # writes it in the app job.
       - name: Compute build identity
         id: identity
         run: |
@@ -74,7 +73,7 @@ jobs:
             type=registry,ref=${{ env.REGISTRY }}/${{ env.CACHE_IMAGE_NAME }}:app-dev
           cache-to: type=registry,ref=${{ env.REGISTRY }}/${{ env.CACHE_IMAGE_NAME }}:app-release,mode=max,image-manifest=true,oci-mediatypes=true,ignore-error=true
           platforms: linux/amd64
-          # The arguments of the published build in the app job.
+          # The arguments of the app job's build, but for the date.
           build-args: |
             NEXT_PUBLIC_BUILD_VERSION=${{ steps.identity.outputs.version }}
             NEXT_PUBLIC_BUILD_SHA=${{ steps.identity.outputs.short }}
@@ -140,6 +139,42 @@ jobs:
         id: sha
         run: echo "short=${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
 
+      - name: Compute build date
+        id: build_date
+        run: echo "iso=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_OUTPUT"
+
+      # The scan of what this job publishes: the image is built into the
+      # local daemon (the docker exporter carries no attestations, hence
+      # provenance and SBOM off here), scanned, and only then built again
+      # with push from the same builder and cache, so every layer published
+      # is one that was scanned. The build arguments are those of the push.
+      - name: Build app image for the scan
+        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
+        with:
+          context: .
+          load: true
+          push: false
+          provenance: false
+          sbom: false
+          tags: pa-webinar:release-scan
+          cache-from: |
+            type=registry,ref=${{ env.REGISTRY }}/${{ env.CACHE_IMAGE_NAME }}:app-release
+            type=registry,ref=${{ env.REGISTRY }}/${{ env.CACHE_IMAGE_NAME }}:app-dev
+          platforms: linux/amd64
+          build-args: |
+            NEXT_PUBLIC_BUILD_VERSION=${{ steps.meta.outputs.version }}
+            NEXT_PUBLIC_BUILD_SHA=${{ steps.sha.outputs.short }}
+            NEXT_PUBLIC_BUILD_CHANNEL=release
+            NEXT_PUBLIC_BUILD_DATE=${{ steps.build_date.outputs.iso }}
+            NEXT_PUBLIC_JITSI_RNNOISE_ENFORCE=false
+
+      - name: Scan the app image
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: pa-webinar:release-scan
+          severity: "CRITICAL,HIGH"
+          exit-code: "1"
+
       - name: Build and push app image
         id: app
         uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
@@ -165,7 +200,7 @@ jobs:
             NEXT_PUBLIC_BUILD_VERSION=${{ steps.meta.outputs.version }}
             NEXT_PUBLIC_BUILD_SHA=${{ steps.sha.outputs.short }}
             NEXT_PUBLIC_BUILD_CHANNEL=release
-            NEXT_PUBLIC_BUILD_DATE=${{ needs.scan-app.outputs.build-date }}
+            NEXT_PUBLIC_BUILD_DATE=${{ steps.build_date.outputs.iso }}
             # Prod serves the PATCHED jitsi/web (ghcr.io/italia/pa-webinar-jitsi-web:<release>-rnnoise,
             # noise-suppression AudioContext forced to 48 kHz), so advanced rnnoise no longer silences
             # non-48 kHz mics and is enabled. COUPLING: this ONLY holds while the patched jitsi/web image
