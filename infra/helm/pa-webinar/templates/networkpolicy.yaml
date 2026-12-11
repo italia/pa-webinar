@@ -22,10 +22,11 @@
 #
 # Selects ONLY the application Deployment. The other pods of the release
 # (CronJobs, JVB scaler, config-reload hook, recorder bot and controller,
-# post-production orchestrator and worker) carry the same selector labels
-# plus their own `app.kubernetes.io/component`, and are left out on
-# purpose: they talk to the Kubernetes API server, the bridges and the GPU
-# pool, which this allow-list does not describe. They still reach the
+# post-production orchestrator) carry the same selector labels plus their
+# own `app.kubernetes.io/component`, and are left out on purpose: they talk
+# to the Kubernetes API server, the bridges and the GPU pool, which this
+# allow-list does not describe. The post-production workers, the live
+# captions and the CPU translation engine have policies of their own below. They still reach the
 # application, because its ingress admits every pod of the release, and so
 # do the Jibri pods when Jibri is enabled (end-of-recording upload).
 #

@@ -569,7 +569,7 @@ Items with a planned fix are on the [roadmap](../ROADMAP.md). The others are des
 - **The recording webhook signature has no replay protection.**
 - **Administrator HTML is not sanitized.** See [Administrator-authored HTML](#administrator-authored-html).
 - **Security headers cover page responses only.** API responses and static files rely on the ingress.
-- **The chart NetworkPolicy covers only the portal pods.** The jobs and controllers run without one. See [NetworkPolicy](#networkpolicy).
+- **The chart's network policies leave out the jobs and controllers.** They cover the portal pods and, with their own policies, the post-production workers, the live-captions pods and the CPU translation engine; the scheduled jobs, the scaler, the recorder and the orchestrator run without one. See [NetworkPolicy](#networkpolicy).
 - **Role enforcement in the conference depends on the Jitsi wiring.** The chart and Docker Compose wire token-based roles by default. An external Jitsi, or values that replace the chart's Prosody modules or volumes, must provide the same wiring, and on Compose a participant can hold the moderator role for a moment after joining ([Server-side role enforcement](jitsi-integration.md#server-side-role-enforcement)).
 - **Organization names are public.** `GET /api/organizations/suggestions` needs no credential and has no rate limit. For any two-letter prefix, it returns up to ten distinct organization names that registrants typed, across all events.
 - **No malware scanning** of uploaded files.

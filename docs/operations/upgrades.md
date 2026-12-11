@@ -98,6 +98,12 @@ storage inside the cluster only through `networkPolicy.egress.extraRules`
 ([Network policies](../INFRASTRUCTURE.md#network-policies)); `networkPolicy.postprodWorker.enabled:
 false` leaves the worker as it was while you adjust the values.
 
+Some releases add a check at start-up. From the release that checks the AI engine addresses, a portal
+in production does not start when `AI_VLLM_BASE_URL` or `AI_MT_BASE_URL` points outside the cluster,
+and the worker refuses those jobs. An installation that uses an external engine on purpose sets
+`AI_ALLOW_EXTERNAL_ENDPOINT=true` in `app.env` and in the worker's `extraEnv` before the upgrade
+([Data sovereignty](../POSTPROD.md#data-sovereignty)).
+
 To see what runs now:
 
 ```bash
