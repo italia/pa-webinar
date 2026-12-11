@@ -914,7 +914,11 @@
       "mfaResetFor": "Repor o segundo passo de {name}",
       "mfaResetTitle": "Repor o segundo passo?",
       "mfaResetMessage": "{name} sairá de todas as sessões e voltará a configurar a aplicação de autenticação no próximo acesso (obrigatório para quem administra). Use quando a pessoa perdeu a aplicação e os códigos de recuperação.",
-      "mfaResetDone": "Segundo passo reposto"
+      "mfaResetDone": "Segundo passo reposto",
+      "ipaCode": "Código IPA da administração",
+      "ipaCodeHelp": "Opcional. O código da administração no índice italiano das administrações públicas (IPA): letras, algarismos e sublinhados. Não é verificado.",
+      "ipaCodeFor": "Código IPA de {name}",
+      "ipaCodeInvalid": "Apenas letras, algarismos e sublinhados, no máximo 20."
     },
     "fileOrUrl": {
       "choose": "Escolher no dispositivo",

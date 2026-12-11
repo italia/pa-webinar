@@ -1124,7 +1124,11 @@
       "mfaResetFor": "Azzera il secondo passaggio di {name}",
       "mfaResetTitle": "Azzerare il secondo passaggio?",
       "mfaResetMessage": "{name} esce da tutte le sessioni e al prossimo accesso configura di nuovo l’app di autenticazione (obbligatoria per chi amministra). Serve quando la persona ha perso l’app e i codici di recupero.",
-      "mfaResetDone": "Secondo passaggio azzerato"
+      "mfaResetDone": "Secondo passaggio azzerato",
+      "ipaCode": "Codice IPA dell’ente",
+      "ipaCodeHelp": "Facoltativo. Il codice dell’ente nell’Indice dei domicili digitali della pubblica amministrazione (IPA): lettere, cifre e trattino basso. Non viene verificato.",
+      "ipaCodeFor": "Codice IPA di {name}",
+      "ipaCodeInvalid": "Solo lettere, cifre e trattino basso, al massimo 20."
     },
     "fileOrUrl": {
       "choose": "Scegli dal dispositivo",

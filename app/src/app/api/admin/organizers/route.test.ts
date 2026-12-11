@@ -213,6 +213,7 @@ describe('cosa si accetta', () => {
     ['un indirizzo non valido', { ...CORPO, email: 'non-un-indirizzo' }],
     ['un ruolo sconosciuto', { ...CORPO, role: 'SUPERADMIN' }],
     ['una lingua troppo lunga', { ...CORPO, locale: 'italiano' }],
+    ['an IPA code with a hyphen', { ...CORPO, ipaCode: 'c-h501' }],
   ])('%s e’ 422', async (_nome, corpo) => {
     expect((await crea(corpo)).status).toBe(422);
     expect(prisma.staffAccount.create).not.toHaveBeenCalled();

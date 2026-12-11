@@ -914,7 +914,11 @@
       "mfaResetFor": "Atstatyti naudotojo {name} antrąjį žingsnį",
       "mfaResetTitle": "Atstatyti antrąjį žingsnį?",
       "mfaResetMessage": "{name} bus atjungtas visur ir kito prisijungimo metu iš naujo nustatys autentifikavimo programėlę (privaloma administratoriams). Naudokite, kai asmuo prarado programėlę ir atkūrimo kodus.",
-      "mfaResetDone": "Antrasis žingsnis atstatytas"
+      "mfaResetDone": "Antrasis žingsnis atstatytas",
+      "ipaCode": "Institucijos IPA kodas",
+      "ipaCodeHelp": "Neprivaloma. Institucijos kodas Italijos viešojo administravimo registre (IPA): raidės, skaitmenys ir pabraukimai. Jis netikrinamas.",
+      "ipaCodeFor": "IPA kodas: {name}",
+      "ipaCodeInvalid": "Tik raidės, skaitmenys ir pabraukimai, ne daugiau kaip 20."
     },
     "fileOrUrl": {
       "choose": "Pasirinkti iš įrenginio",

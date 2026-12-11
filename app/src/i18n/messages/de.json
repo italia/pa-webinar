@@ -914,7 +914,11 @@
       "mfaResetFor": "Zweiten Schritt von {name} zurücksetzen",
       "mfaResetTitle": "Zweiten Schritt zurücksetzen?",
       "mfaResetMessage": "{name} wird überall abgemeldet und richtet die Authentifizierungs-App bei der nächsten Anmeldung neu ein (Pflicht für Administratorinnen und Administratoren). Verwenden Sie dies, wenn die Person die App und die Wiederherstellungscodes verloren hat.",
-      "mfaResetDone": "Zweiter Schritt zurückgesetzt"
+      "mfaResetDone": "Zweiter Schritt zurückgesetzt",
+      "ipaCode": "IPA-Code der Verwaltung",
+      "ipaCodeHelp": "Optional. Der Code der Verwaltung im italienischen Verzeichnis der öffentlichen Verwaltungen (IPA): Buchstaben, Ziffern und Unterstriche. Er wird nicht geprüft.",
+      "ipaCodeFor": "IPA-Code von {name}",
+      "ipaCodeInvalid": "Nur Buchstaben, Ziffern und Unterstriche, höchstens 20."
     },
     "fileOrUrl": {
       "choose": "Vom Gerät auswählen",

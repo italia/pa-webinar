@@ -914,7 +914,11 @@
       "mfaResetFor": "Obnovit druhý krok uživatele {name}",
       "mfaResetTitle": "Obnovit druhý krok?",
       "mfaResetMessage": "{name} bude všude odhlášen a při příštím přihlášení znovu nastaví ověřovací aplikaci (povinné pro správce). Použijte, když osoba ztratila aplikaci i záchranné kódy.",
-      "mfaResetDone": "Druhý krok obnoven"
+      "mfaResetDone": "Druhý krok obnoven",
+      "ipaCode": "Kód IPA instituce",
+      "ipaCodeHelp": "Nepovinné. Kód instituce v italském rejstříku veřejné správy (IPA): písmena, číslice a podtržítka. Neověřuje se.",
+      "ipaCodeFor": "Kód IPA: {name}",
+      "ipaCodeInvalid": "Pouze písmena, číslice a podtržítka, nejvýše 20."
     },
     "fileOrUrl": {
       "choose": "Vybrat ze zařízení",

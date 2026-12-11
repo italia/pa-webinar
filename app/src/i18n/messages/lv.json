@@ -914,7 +914,11 @@
       "mfaResetFor": "Atiestatīt lietotāja {name} otro soli",
       "mfaResetTitle": "Vai atiestatīt otro soli?",
       "mfaResetMessage": "{name} tiks izrakstīts visur un nākamajā pieteikšanās reizē atkārtoti iestatīs autentifikācijas lietotni (obligāti administratoriem). Izmantojiet, ja persona ir pazaudējusi lietotni un atkopšanas kodus.",
-      "mfaResetDone": "Otrais solis atiestatīts"
+      "mfaResetDone": "Otrais solis atiestatīts",
+      "ipaCode": "Iestādes IPA kods",
+      "ipaCodeHelp": "Pēc izvēles. Iestādes kods Itālijas valsts pārvaldes reģistrā (IPA): burti, cipari un pasvītras. Tas netiek pārbaudīts.",
+      "ipaCodeFor": "IPA kods: {name}",
+      "ipaCodeInvalid": "Tikai burti, cipari un pasvītras, ne vairāk kā 20."
     },
     "fileOrUrl": {
       "choose": "Izvēlēties no ierīces",

@@ -914,7 +914,11 @@
       "mfaResetFor": "Réinitialiser la deuxième étape de {name}",
       "mfaResetTitle": "Réinitialiser la deuxième étape ?",
       "mfaResetMessage": "{name} sera déconnecté partout et configurera à nouveau l’application d’authentification à la prochaine connexion (obligatoire pour les administrateurs). À utiliser lorsque la personne a perdu l’application et les codes de secours.",
-      "mfaResetDone": "Deuxième étape réinitialisée"
+      "mfaResetDone": "Deuxième étape réinitialisée",
+      "ipaCode": "Code IPA de l’administration",
+      "ipaCodeHelp": "Facultatif. Le code de l’administration dans l’index italien des administrations publiques (IPA) : lettres, chiffres et tirets bas. Il n’est pas vérifié.",
+      "ipaCodeFor": "Code IPA de {name}",
+      "ipaCodeInvalid": "Lettres, chiffres et tirets bas uniquement, 20 au maximum."
     },
     "fileOrUrl": {
       "choose": "Choisir sur l'appareil",

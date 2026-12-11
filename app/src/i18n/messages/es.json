@@ -914,7 +914,11 @@
       "mfaResetFor": "Restablecer el segundo paso de {name}",
       "mfaResetTitle": "¿Restablecer el segundo paso?",
       "mfaResetMessage": "{name} saldrá de todas las sesiones y volverá a configurar la aplicación de autenticación en el próximo acceso (obligatorio para quienes administran). Úsalo cuando la persona haya perdido la aplicación y los códigos de recuperación.",
-      "mfaResetDone": "Segundo paso restablecido"
+      "mfaResetDone": "Segundo paso restablecido",
+      "ipaCode": "Código IPA de la administración",
+      "ipaCodeHelp": "Opcional. El código de la administración en el índice italiano de administraciones públicas (IPA): letras, cifras y guiones bajos. No se comprueba.",
+      "ipaCodeFor": "Código IPA de {name}",
+      "ipaCodeInvalid": "Solo letras, cifras y guiones bajos, 20 como máximo."
     },
     "fileOrUrl": {
       "choose": "Elegir del dispositivo",

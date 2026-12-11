@@ -914,7 +914,11 @@
       "mfaResetFor": "Tweede stap van {name} opnieuw instellen",
       "mfaResetTitle": "Tweede stap opnieuw instellen?",
       "mfaResetMessage": "{name} wordt overal afgemeld en stelt bij de volgende aanmelding de authenticatie-app opnieuw in (verplicht voor beheerders). Gebruik dit als de persoon de app en de herstelcodes kwijt is.",
-      "mfaResetDone": "Tweede stap opnieuw ingesteld"
+      "mfaResetDone": "Tweede stap opnieuw ingesteld",
+      "ipaCode": "IPA-code van de overheidsinstantie",
+      "ipaCodeHelp": "Optioneel. De code van de instantie in de Italiaanse index van overheidsinstanties (IPA): letters, cijfers en underscores. Hij wordt niet gecontroleerd.",
+      "ipaCodeFor": "IPA-code van {name}",
+      "ipaCodeInvalid": "Alleen letters, cijfers en underscores, hoogstens 20."
     },
     "fileOrUrl": {
       "choose": "Kiezen op apparaat",

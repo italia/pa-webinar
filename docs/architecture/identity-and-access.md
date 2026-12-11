@@ -203,13 +203,14 @@ After the link, every administrator, and an organizer who turned it on, gives a 
 
 ### Managing staff accounts
 
-The **Staff accounts** page (`/admin/organizers`), a top-level entry of the admin menu under **Staff and access**, is for administrators only. It lists every account with its role, state, last sign-in and number of owned events. From there an administrator can:
+The **Staff accounts** page (`/admin/organizers`), a top-level entry of the admin menu under **Staff and access**, is for administrators only. It lists every account with its role, the code of its administration, state, last sign-in and number of owned events. From there an administrator can:
 
-- **Add an account**: name, email address and role (`ORGANIZER` by default, or `ADMIN`), then **Add**. **Send the sign-in link now** is on by default, so a sign-in link goes out right away unless the administrator clears it. The account exists even if sending fails, and the link can be sent again from its row.
+- **Add an account**: name, email address, role (`ORGANIZER` by default, or `ADMIN`) and, optionally, the **IPA code of the administration** the person belongs to, then **Add**. **Send the sign-in link now** is on by default, so a sign-in link goes out right away unless the administrator clears it. The account exists even if sending fails, and the link can be sent again from its row.
 - **Make administrator**, after a confirmation step, or demote an administrator with **Change to organiser**. The change closes the account's open sessions and is logged as `STAFF_ROLE_CHANGE`: a promoted organizer signs in again, with the second step.
 - **Deactivate** an account. Its open sessions close on their next request. Unused sign-in links are deleted, and the primary moderator link of every event the account owns is rotated. **Reactivate** lets the account sign in again with a new link; the rotated moderator links stay rotated.
 - **Delete** an account. The same rotation happens. The account's events are not deleted: `createdById` becomes null, so they return to the administration.
 - Send a new sign-in link with the row's **Send link** button (`POST /api/admin/organizers/{id}/invite`).
+- Change or clear the **IPA code** in the row: the code is saved when the field is left (`PATCH /api/admin/organizers/{id}` with `ipaCode`, logged as `ORGANIZER_UPDATE`). It is the administration's code in the index of public administrations (IPA), `StaffAccount.ipaCode`: letters, digits and underscores, at most 20 (`app/src/lib/validation/ipa-code.ts`). Only the format is checked; the platform does not look it up in the index.
 
 Nobody acts on themselves. An administrator's account cannot demote, deactivate or delete itself (403 `not_on_self`). Otherwise a single mistake could leave the instance with the key as its only way in.
 

@@ -914,7 +914,11 @@
       "mfaResetFor": "Resetează al doilea pas pentru {name}",
       "mfaResetTitle": "Resetați al doilea pas?",
       "mfaResetMessage": "{name} va fi deconectat peste tot și la următoarea autentificare va configura din nou aplicația de autentificare (obligatoriu pentru administratori). Folosiți când persoana a pierdut aplicația și codurile de recuperare.",
-      "mfaResetDone": "Al doilea pas a fost resetat"
+      "mfaResetDone": "Al doilea pas a fost resetat",
+      "ipaCode": "Codul IPA al instituției",
+      "ipaCodeHelp": "Opțional. Codul instituției în indexul italian al administrațiilor publice (IPA): litere, cifre și liniuțe de subliniere. Nu este verificat.",
+      "ipaCodeFor": "Codul IPA al {name}",
+      "ipaCodeInvalid": "Doar litere, cifre și liniuțe de subliniere, cel mult 20."
     },
     "fileOrUrl": {
       "choose": "Alegeți de pe dispozitiv",

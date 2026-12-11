@@ -914,7 +914,11 @@
       "mfaResetFor": "Erġa’ ssettja t-tieni pass ta’ {name}",
       "mfaResetTitle": "Terġa’ tissettja t-tieni pass?",
       "mfaResetMessage": "{name} joħroġ minn kullimkien u fid-dħul li jmiss jerġa’ jissettja l-app tal-awtentikazzjoni (obbligatorju għall-amministraturi). Użah meta l-persuna tilfet l-app u l-kodiċijiet ta’ rkupru.",
-      "mfaResetDone": "It-tieni pass ġie ssettjat mill-ġdid"
+      "mfaResetDone": "It-tieni pass ġie ssettjat mill-ġdid",
+      "ipaCode": "Kodiċi IPA tal-amministrazzjoni",
+      "ipaCodeHelp": "Mhux obbligatorju. Il-kodiċi tal-amministrazzjoni fl-indiċi Taljan tal-amministrazzjonijiet pubbliċi (IPA): ittri, ċifri u underscores. Ma jiġix ivverifikat.",
+      "ipaCodeFor": "Kodiċi IPA ta’ {name}",
+      "ipaCodeInvalid": "Ittri, ċifri u underscores biss, mhux aktar minn 20."
     },
     "fileOrUrl": {
       "choose": "Agħżel mit-tagħmir",

@@ -914,7 +914,11 @@
       "mfaResetFor": "{name} második lépésének visszaállítása",
       "mfaResetTitle": "Visszaállítja a második lépést?",
       "mfaResetMessage": "{name} mindenhol kijelentkezik, és a következő bejelentkezéskor újra beállítja a hitelesítő alkalmazást (adminisztrátoroknak kötelező). Akkor használja, ha a személy elveszítette az alkalmazást és a helyreállítási kódokat.",
-      "mfaResetDone": "A második lépés visszaállítva"
+      "mfaResetDone": "A második lépés visszaállítva",
+      "ipaCode": "A közigazgatási szerv IPA-kódja",
+      "ipaCodeHelp": "Nem kötelező. A szerv kódja az olasz közigazgatási nyilvántartásban (IPA): betűk, számjegyek és aláhúzásjelek. Nem ellenőrizzük.",
+      "ipaCodeFor": "{name} IPA-kódja",
+      "ipaCodeInvalid": "Csak betűk, számjegyek és aláhúzásjelek, legfeljebb 20."
     },
     "fileOrUrl": {
       "choose": "Kiválasztás az eszközről",

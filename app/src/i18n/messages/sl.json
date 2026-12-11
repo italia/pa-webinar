@@ -914,7 +914,11 @@
       "mfaResetFor": "Ponastavi drugi korak za {name}",
       "mfaResetTitle": "Ponastavim drugi korak?",
       "mfaResetMessage": "{name} bo povsod odjavljen in bo ob naslednji prijavi znova nastavil aplikacijo za preverjanje pristnosti (obvezno za skrbnike). Uporabite, ko je oseba izgubila aplikacijo in obnovitvene kode.",
-      "mfaResetDone": "Drugi korak ponastavljen"
+      "mfaResetDone": "Drugi korak ponastavljen",
+      "ipaCode": "Koda IPA ustanove",
+      "ipaCodeHelp": "Neobvezno. Koda ustanove v italijanskem registru javne uprave (IPA): črke, številke in podčrtaji. Ne preverja se.",
+      "ipaCodeFor": "Koda IPA: {name}",
+      "ipaCodeInvalid": "Samo črke, številke in podčrtaji, največ 20."
     },
     "fileOrUrl": {
       "choose": "Izberi v napravi",

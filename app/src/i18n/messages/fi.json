@@ -914,7 +914,11 @@
       "mfaResetFor": "Nollaa käyttäjän {name} toinen vaihe",
       "mfaResetTitle": "Nollataanko toinen vaihe?",
       "mfaResetMessage": "{name} kirjataan ulos kaikkialta, ja hän ottaa todennussovelluksen uudelleen käyttöön seuraavalla kirjautumisella (pakollinen ylläpitäjille). Käytä, kun henkilö on kadottanut sovelluksen ja palautuskoodit.",
-      "mfaResetDone": "Toinen vaihe nollattu"
+      "mfaResetDone": "Toinen vaihe nollattu",
+      "ipaCode": "Viranomaisen IPA-koodi",
+      "ipaCodeHelp": "Valinnainen. Viranomaisen koodi Italian julkishallinnon rekisterissä (IPA): kirjaimia, numeroita ja alaviivoja. Sitä ei tarkisteta.",
+      "ipaCodeFor": "IPA-koodi: {name}",
+      "ipaCodeInvalid": "Vain kirjaimia, numeroita ja alaviivoja, enintään 20."
     },
     "fileOrUrl": {
       "choose": "Valitse laitteelta",

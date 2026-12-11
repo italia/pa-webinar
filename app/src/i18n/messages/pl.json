@@ -914,7 +914,11 @@
       "mfaResetFor": "Zresetuj drugi krok użytkownika {name}",
       "mfaResetTitle": "Zresetować drugi krok?",
       "mfaResetMessage": "{name} zostanie wylogowany wszędzie i przy następnym logowaniu ponownie skonfiguruje aplikację uwierzytelniającą (obowiązkowe dla administratorów). Użyj, gdy osoba straciła aplikację i kody odzyskiwania.",
-      "mfaResetDone": "Drugi krok zresetowany"
+      "mfaResetDone": "Drugi krok zresetowany",
+      "ipaCode": "Kod IPA instytucji",
+      "ipaCodeHelp": "Opcjonalnie. Kod instytucji we włoskim rejestrze administracji publicznej (IPA): litery, cyfry i podkreślenia. Nie jest weryfikowany.",
+      "ipaCodeFor": "Kod IPA: {name}",
+      "ipaCodeInvalid": "Tylko litery, cyfry i podkreślenia, maksymalnie 20."
     },
     "fileOrUrl": {
       "choose": "Wybierz z urządzenia",

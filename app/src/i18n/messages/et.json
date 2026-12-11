@@ -914,7 +914,11 @@
       "mfaResetFor": "Lähtesta kasutaja {name} teine samm",
       "mfaResetTitle": "Kas lähtestada teine samm?",
       "mfaResetMessage": "{name} logitakse kõikjalt välja ja järgmisel sisselogimisel seadistab ta autentimisrakenduse uuesti (administraatoritele kohustuslik). Kasutage, kui inimene on kaotanud rakenduse ja taastekoodid.",
-      "mfaResetDone": "Teine samm lähtestatud"
+      "mfaResetDone": "Teine samm lähtestatud",
+      "ipaCode": "Asutuse IPA-kood",
+      "ipaCodeHelp": "Valikuline. Asutuse kood Itaalia avaliku halduse registris (IPA): tähed, numbrid ja allkriipsud. Seda ei kontrollita.",
+      "ipaCodeFor": "IPA-kood: {name}",
+      "ipaCodeInvalid": "Ainult tähed, numbrid ja allkriipsud, kõige rohkem 20."
     },
     "fileOrUrl": {
       "choose": "Valige seadmest",

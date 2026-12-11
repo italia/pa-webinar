@@ -914,7 +914,11 @@
       "mfaResetFor": "Reset the second step of {name}",
       "mfaResetTitle": "Reset the second step?",
       "mfaResetMessage": "{name} will be signed out everywhere and will set up the authenticator app again at the next sign-in (required for administrators). Use it when the person lost the app and the recovery codes.",
-      "mfaResetDone": "Second step reset"
+      "mfaResetDone": "Second step reset",
+      "ipaCode": "IPA code of the administration",
+      "ipaCodeHelp": "Optional. The code of the administration in the Italian index of public administrations (IPA): letters, digits and underscores. It is not checked.",
+      "ipaCodeFor": "IPA code of {name}",
+      "ipaCodeInvalid": "Letters, digits and underscores only, at most 20."
     },
     "fileOrUrl": {
       "choose": "Choose from device",

@@ -9,6 +9,7 @@ import { Button } from 'design-react-kit';
 
 import { useConfirm } from '@/components/ui/confirm-dialog';
 import { useToast } from '@/components/ui/toast';
+import { IPA_CODE_MAX } from '@/lib/validation/ipa-code';
 
 /**
  * Le utenze dello staff (ADR-014): organizzatori, che gestiscono i propri
@@ -27,8 +28,12 @@ interface Riga {
   lastLoginAt: string | null;
   /** The second sign-in step is on (ADR-024). */
   mfaEnabled: boolean;
+  /** The code of the account's administration (IPA), or null. */
+  ipaCode: string | null;
   eventCount: number;
 }
+
+const IPA_PATTERN = '[A-Za-z0-9_]*';
 
 export default function OrganizersManagement() {
   const t = useTranslations('admin.organizers');
@@ -43,6 +48,7 @@ export default function OrganizersManagement() {
   const [ruolo, setRuolo] = useState<Ruolo>('ORGANIZER');
   const [email, setEmail] = useState('');
   const [invita, setInvita] = useState(true);
+  const [ipa, setIpa] = useState('');
   const [salvando, setSalvando] = useState(false);
 
   const carica = useCallback(async () => {
@@ -61,6 +67,29 @@ export default function OrganizersManagement() {
     void carica();
   }, [carica]);
 
+  /** Saves the IPA code when the field is left with a different value. */
+  async function cambiaIpa(r: Riga, campo: HTMLInputElement) {
+    const valore = campo.value.trim();
+    if (valore === (r.ipaCode ?? '')) return;
+    if (!new RegExp(`^${IPA_PATTERN}$`).test(valore)) {
+      toast.error(t('ipaCodeInvalid'));
+      campo.value = r.ipaCode ?? '';
+      return;
+    }
+    const res = await fetch(`/api/admin/organizers/${r.id}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ipaCode: valore }),
+    });
+    if (!res.ok) {
+      toast.error(t('actionError'));
+      campo.value = r.ipaCode ?? '';
+      return;
+    }
+    toast.success(t('updated'));
+    await carica();
+  }
+
   async function crea(e: FormEvent) {
     e.preventDefault();
     setSalvando(true);
@@ -68,7 +97,14 @@ export default function OrganizersManagement() {
       const res = await fetch('/api/admin/organizers', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name: nome, email, role: ruolo, invite: invita, locale }),
+        body: JSON.stringify({
+          name: nome,
+          email,
+          role: ruolo,
+          invite: invita,
+          locale,
+          ipaCode: ipa,
+        }),
       });
       if (res.status === 409) {
         toast.error(t('exists'));
@@ -83,6 +119,7 @@ export default function OrganizersManagement() {
       else toast.success(invita ? t('createdInvited') : t('created'));
       setNome('');
       setEmail('');
+      setIpa('');
       setRuolo('ORGANIZER');
       await carica();
     } finally {
@@ -237,6 +274,27 @@ export default function OrganizersManagement() {
           <p id="org-ruolo-aiuto" className="form-text mt-2 mb-3">
             {t('roleHelp')}
           </p>
+          <div className="row g-3 mb-3">
+            <div className="col-md-4">
+              <label htmlFor="org-ipa" className="form-label">
+                {t('ipaCode')}
+              </label>
+              <input
+                id="org-ipa"
+                className="form-control"
+                value={ipa}
+                onChange={(e) => setIpa(e.target.value)}
+                maxLength={IPA_CODE_MAX}
+                pattern={IPA_PATTERN}
+                title={t('ipaCodeInvalid')}
+                aria-describedby="org-ipa-aiuto"
+                autoComplete="off"
+              />
+            </div>
+          </div>
+          <p id="org-ipa-aiuto" className="form-text mt-n2 mb-3">
+            {t('ipaCodeHelp')}
+          </p>
           {/* L'opzione prima del pulsante: cambia cosa fa l'invio, e chi
               usa la tastiera deve incontrarla prima di inviare. */}
           <div className="form-check mt-0 mb-3">
@@ -271,6 +329,7 @@ export default function OrganizersManagement() {
                   <th scope="col">{t('name')}</th>
                   <th scope="col">{t('email')}</th>
                   <th scope="col">{t('role')}</th>
+                  <th scope="col">{t('ipaCode')}</th>
                   <th scope="col">{t('events')}</th>
                   <th scope="col">{t('lastLogin')}</th>
                   <th scope="col">{t('colMfa')}</th>
@@ -306,6 +365,20 @@ export default function OrganizersManagement() {
                             <option value="ADMIN">{t('roleAdmin')}</option>
                           </select>
                         )}
+                      </td>
+                      <td>
+                        <input
+                          // A new key when the saved value changes: the field
+                          // starts again from it.
+                          key={r.ipaCode ?? ''}
+                          className="form-control form-control-sm"
+                          style={{ minWidth: '8rem' }}
+                          defaultValue={r.ipaCode ?? ''}
+                          maxLength={IPA_CODE_MAX}
+                          aria-label={t('ipaCodeFor', { name: r.name })}
+                          autoComplete="off"
+                          onBlur={(e) => void cambiaIpa(r, e.currentTarget)}
+                        />
                       </td>
                       <td>{r.eventCount}</td>
                       <td>

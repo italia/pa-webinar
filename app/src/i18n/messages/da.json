@@ -914,7 +914,11 @@
       "mfaResetFor": "Nulstil andet trin for {name}",
       "mfaResetTitle": "Nulstil andet trin?",
       "mfaResetMessage": "{name} logges ud overalt og opsætter godkendelsesappen igen ved næste log-ind (påkrævet for administratorer). Brug det, når personen har mistet appen og gendannelseskoderne.",
-      "mfaResetDone": "Andet trin er nulstillet"
+      "mfaResetDone": "Andet trin er nulstillet",
+      "ipaCode": "Myndighedens IPA-kode",
+      "ipaCodeHelp": "Valgfrit. Myndighedens kode i det italienske register over offentlige myndigheder (IPA): bogstaver, cifre og understreger. Den kontrolleres ikke.",
+      "ipaCodeFor": "IPA-kode for {name}",
+      "ipaCodeInvalid": "Kun bogstaver, cifre og understreger, højst 20."
     },
     "fileOrUrl": {
       "choose": "Vælg fra enheden",

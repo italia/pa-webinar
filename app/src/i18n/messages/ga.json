@@ -914,7 +914,11 @@
       "mfaResetFor": "Athshocraigh an dara céim do {name}",
       "mfaResetTitle": "An dara céim a athshocrú?",
       "mfaResetMessage": "Sínítear {name} amach i ngach áit agus socróidh sé nó sí an aip fíordheimhnithe arís ag an gcéad síniú isteach eile (riachtanach do riarthóirí). Úsáid é nuair a chaill an duine an aip agus na cóid aisghabhála.",
-      "mfaResetDone": "An dara céim athshocraithe"
+      "mfaResetDone": "An dara céim athshocraithe",
+      "ipaCode": "Cód IPA an údaráis",
+      "ipaCodeHelp": "Roghnach. Cód an údaráis in innéacs na hIodáile de riaracháin phoiblí (IPA): litreacha, digití agus fostríocanna. Ní dhéantar é a sheiceáil.",
+      "ipaCodeFor": "Cód IPA: {name}",
+      "ipaCodeInvalid": "Litreacha, digití agus fostríocanna amháin, 20 ar a mhéad."
     },
     "fileOrUrl": {
       "choose": "Roghnaigh ón ngléas",

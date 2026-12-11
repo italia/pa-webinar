@@ -2832,6 +2832,9 @@ model StaffAccount {
   // deactivated for inactivity: it is deactivated only once the notice is
   // STAFF_INACTIVE_NOTICE_DAYS old. A sign-in or a reactivation empties it.
   deactivationNoticeAt DateTime? @map("deactivation_notice_at")
+  // The code of the public administration the account belongs to (IPA),
+  // written by an administrator; optional, never checked against the index.
+  ipaCode              String?   @map("ipa_code") @db.VarChar(20)
 
   // Two-step sign-in (TOTP, RFC 6238; ADR-024). The secret is encrypted like
   // the personal data, and stays null until the person starts the setup.

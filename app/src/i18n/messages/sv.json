@@ -914,7 +914,11 @@
       "mfaResetFor": "Återställ andra steget för {name}",
       "mfaResetTitle": "Återställa andra steget?",
       "mfaResetMessage": "{name} loggas ut överallt och konfigurerar autentiseringsappen på nytt vid nästa inloggning (obligatoriskt för administratörer). Använd det när personen har tappat bort appen och återställningskoderna.",
-      "mfaResetDone": "Andra steget har återställts"
+      "mfaResetDone": "Andra steget har återställts",
+      "ipaCode": "Myndighetens IPA-kod",
+      "ipaCodeHelp": "Valfritt. Myndighetens kod i det italienska registret över offentliga förvaltningar (IPA): bokstäver, siffror och understreck. Den kontrolleras inte.",
+      "ipaCodeFor": "IPA-kod för {name}",
+      "ipaCodeInvalid": "Endast bokstäver, siffror och understreck, högst 20."
     },
     "fileOrUrl": {
       "choose": "Välj från enheten",

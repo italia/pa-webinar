@@ -914,7 +914,11 @@
       "mfaResetFor": "Poništi drugi korak za {name}",
       "mfaResetTitle": "Poništiti drugi korak?",
       "mfaResetMessage": "{name} bit će odjavljen posvuda i pri sljedećoj prijavi ponovno će postaviti aplikaciju za autentifikaciju (obvezno za administratore). Upotrijebite kad je osoba izgubila aplikaciju i kodove za oporavak.",
-      "mfaResetDone": "Drugi korak poništen"
+      "mfaResetDone": "Drugi korak poništen",
+      "ipaCode": "IPA kôd ustanove",
+      "ipaCodeHelp": "Neobavezno. Kôd ustanove u talijanskom registru javne uprave (IPA): slova, brojke i podvlake. Ne provjerava se.",
+      "ipaCodeFor": "IPA kôd: {name}",
+      "ipaCodeInvalid": "Samo slova, brojke i podvlake, najviše 20."
     },
     "fileOrUrl": {
       "choose": "Odaberi s uređaja",

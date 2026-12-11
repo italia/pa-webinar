@@ -21,6 +21,7 @@ import { encryptPII } from '@/lib/crypto/pii';
 import { prisma } from '@/lib/db';
 import { ForbiddenError, NotFoundError, ValidationError } from '@/lib/errors';
 import { isUuid } from '@/lib/events/event-param';
+import { ipaCodeSchema } from '@/lib/validation/ipa-code';
 
 export const dynamic = 'force-dynamic';
 
@@ -29,6 +30,7 @@ const patchSchema = z
     active: z.boolean().optional(),
     name: z.string().trim().min(2).max(120).optional(),
     role: z.enum(['ORGANIZER', 'ADMIN']).optional(),
+    ipaCode: ipaCodeSchema.optional(),
   })
   .strict();
 
@@ -80,7 +82,7 @@ export const PATCH = withErrorHandling(async (request, context) => {
   const id = await idValido(context as { params: Promise<{ id: string }> });
   const parsed = patchSchema.safeParse(await parseJsonBody(request));
   if (!parsed.success) throw new ValidationError('Validation failed');
-  const { active, name, role } = parsed.data;
+  const { active, name, role, ipaCode } = parsed.data;
   if (id === io.accountId && (active === false || role === 'ORGANIZER')) {
     throw new ForbiddenError('not_on_self');
   }
@@ -99,6 +101,7 @@ export const PATCH = withErrorHandling(async (request, context) => {
           !esiste.active && { reactivatedAt: new Date(), deactivationNoticeAt: null }),
         ...(name !== undefined && { name: encryptPII(name) }),
         ...(role !== undefined && { role }),
+        ...(ipaCode !== undefined && { ipaCode }),
         // A deactivation or a change of role closes the account's open
         // sessions (ADR-024): a promoted organizer signs in again, with the
         // second step an administrator must have.
@@ -127,7 +130,12 @@ export const PATCH = withErrorHandling(async (request, context) => {
           ? 'STAFF_ROLE_CHANGE'
           : 'ORGANIZER_UPDATE',
     target: id,
-    ...(role !== undefined && { details: { role } }),
+    ...((role !== undefined || ipaCode !== undefined) && {
+      details: {
+        ...(role !== undefined && { role }),
+        ...(ipaCode !== undefined && { ipaCode }),
+      },
+    }),
   });
   return Response.json({ ok: true });
 });
