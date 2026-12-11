@@ -7,6 +7,7 @@ import type { NextConfig } from 'next';
 import createNextIntlPlugin from 'next-intl/plugin';
 
 import { repairPercentColors } from './src/lib/css/repair-percent-colors';
+import { GLOBAL_HEADERS } from './src/lib/security/global-headers';
 
 const withNextIntl = createNextIntlPlugin('./src/i18n/request.ts');
 
@@ -118,6 +119,9 @@ const nextConfig: NextConfig = {
   // propria origine: senza questi header il browser blocca la lettura.
   async headers() {
     return [
+      // HSTS and nosniff on every response, API and static files included:
+      // the middleware runs on pages only.
+      { source: '/:path*', headers: [...GLOBAL_HEADERS] },
       {
         source: '/images/virtual-backgrounds/:file*',
         headers: [

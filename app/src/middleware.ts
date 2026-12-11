@@ -12,6 +12,7 @@ import { getPublicEnv } from '@/lib/env';
 import { storageCspHosts } from '@/lib/storage/provider-type';
 import { IMMAGINI_ESTERNE_AMMESSE } from '@/lib/security/img-src';
 import { compilaWebAssembly, direttivaScript } from '@/lib/security/script-src';
+import { HSTS } from '@/lib/security/global-headers';
 import { localizedPath } from '@/lib/utils/localized-url';
 import { isUuid } from '@/lib/events/event-param';
 
@@ -138,10 +139,7 @@ function applySecurityHeaders(
       "form-action 'self'",
     ].join('; '),
   );
-  response.headers.set(
-    'Strict-Transport-Security',
-    'max-age=63072000; includeSubDomains; preload',
-  );
+  response.headers.set('Strict-Transport-Security', HSTS);
 
   return response;
 }

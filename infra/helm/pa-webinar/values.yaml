@@ -630,12 +630,10 @@ ingress:
     # `limit-burst-multiplier` — vedi values-production.yaml — ma il valore va
     # scelto guardando il traffico reale: la sala in diretta apre più
     # connessioni per partecipante, e un limite stretto la fa cadere.
-    # Oggi è l'unico limite condiviso fra le repliche che esista: quello
-    # applicativo conta per singolo processo.
-    nginx.ingress.kubernetes.io/hsts: "true"
-    nginx.ingress.kubernetes.io/hsts-max-age: "31536000"
-    nginx.ingress.kubernetes.io/hsts-include-subdomains: "true"
-    nginx.ingress.kubernetes.io/hsts-preload: "true"
+    # Which application limits count across replicas: docs/architecture/security.md.
+    # No HSTS annotation either: ingress-nginx has none per Ingress. HSTS is a
+    # key of the controller's ConfigMap (`hsts`, on by default with TLS), and
+    # the application sends its own on every response.
   # Classi di controller che non sono ingress-nginx. Con una di queste in
   # `className` il chart toglie le annotazioni `nginx.ingress.kubernetes.io/*`,
   # che quel controller ignorerebbe senza avviso. Con qualunque altra classe,

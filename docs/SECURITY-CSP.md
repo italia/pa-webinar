@@ -35,7 +35,7 @@ flowchart TD
 
   R["Incoming request"]:::req
   M{"Matched by the<br/>middleware matcher?"}:::check
-  X["No app headers<br/>/api/*, /_next/*, /_vercel/*,<br/>any path containing a dot"]:::none
+  X["HSTS and nosniff only<br/>/api/*, /_next/*, /_vercel/*,<br/>any path containing a dot"]:::none
   L{"Locale in the path<br/>disabled at runtime?"}:::check
   RL["Redirect to the default locale<br/>no app headers"]:::none
   I["next-intl middleware<br/>page, rewrite or locale redirect"]:::req
@@ -56,20 +56,24 @@ flowchart TD
 - **Pages get every header.** The matcher in `app/src/middleware.ts` is
   `/((?!api|_next|_vercel|.*\..*).*)`. It covers every localized page, including the redirects and
   rewrites that next-intl produces.
-- **API routes, build assets and static files get none.** This covers `/api/*`, `/_next/*`,
+- **Every response gets HSTS and `nosniff`.** `next.config.ts` adds `Strict-Transport-Security` and
+  `X-Content-Type-Options: nosniff` to every path (`GLOBAL_HEADERS` in
+  `app/src/lib/security/global-headers.ts`), pages, API and static files alike.
+- **A JSON response of the API gets a policy that loads nothing.** The route wrapper
+  (`withErrorHandling`) adds `Content-Security-Policy: default-src 'none'; frame-ancestors 'none'`
+  to every JSON response, errors included, unless the route set its own.
+- **API routes, build assets and static files get nothing else.** This covers `/api/*`, `/_next/*`,
   `/_vercel/*` and any path with a dot, such as `/audio/…`, `/images/…` and `/robots.txt`. An API route
   that needs a header sets it itself. For example, `/api/assets/[...path]` sends
   `X-Content-Type-Options: nosniff` and forces a download for active document types (SVG, HTML,
   XHTML, XML) and for unknown binary content (see [Security architecture](architecture/security.md)).
 - **The middleware's own redirects get none.** There are two: the redirect away from a locale
   that is disabled at runtime, and the redirect to `/admin/login`. Both have empty bodies.
-- **HSTS is host-wide anyway.** Once a browser has received `Strict-Transport-Security` on a page, it
-  applies it to every request to that host, including API and static paths. Before that first page
-  load, HSTS can come only from the ingress or reverse proxy in front of the portal. With
-  ingress-nginx, HSTS is a setting of the controller's ConfigMap (`hsts`, `hsts-max-age`,
-  `hsts-include-subdomains`, `hsts-preload`), on by default for hosts with TLS. The `hsts*` keys in
-  the chart's default ingress annotations (`infra/helm/pa-webinar/values.yaml`) are not
-  ingress-nginx annotations and have no effect.
+- **HSTS at the edge is the controller's.** ingress-nginx has no per-Ingress HSTS annotation: HSTS
+  is a setting of the controller's ConfigMap (`hsts`, `hsts-max-age`, `hsts-include-subdomains`,
+  `hsts-preload`), on by default for hosts with TLS, and it covers the conference host as well,
+  whose pages the portal does not serve. `scripts/verify-install.sh` checks that both public hosts
+  send it.
 - **The ingress may replace the app's HSTS value.** When HSTS is on, ingress-nginx sets
   `Strict-Transport-Security` on TLS responses and overwrites the header the app sent. With the
   controller's defaults, the browser then receives `max-age=31536000; includeSubDomains` rather

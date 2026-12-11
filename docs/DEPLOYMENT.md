@@ -363,7 +363,11 @@ jitsi-meet:
 | `cert-manager.io/cluster-issuer` | `letsencrypt-prod` | Certificate from cert-manager |
 | `nginx.ingress.kubernetes.io/proxy-body-size` | `30m` | Largest request body ingress-nginx accepts (its own default is `1m`). It must stay above the largest upload that passes through the portal ([Settings the defaults leave out](#settings-the-defaults-leave-out)) |
 | `nginx.ingress.kubernetes.io/proxy-buffer-size` and `proxy-buffers-number` | `16k` and `4` | The app sends large response headers (Content Security Policy, preload links, cookies). With the default 4k buffer, ingress-nginx answers 502 on the heavier pages, such as the administration area |
-| `nginx.ingress.kubernetes.io/hsts`, `hsts-max-age`, `hsts-include-subdomains`, `hsts-preload` | on, one year | HSTS at the edge. The app's middleware also sends its own `Strict-Transport-Security` header on pages |
+
+HSTS is not among them: ingress-nginx has no per-Ingress HSTS annotation. It is a setting of the
+controller's ConfigMap (`hsts`, on by default for hosts with TLS), which covers the portal and the
+conference hosts alike; the application also sends `Strict-Transport-Security` on every response.
+`scripts/verify-install.sh` warns when a public host does not send it.
 
 To drop one of these defaults, set it to `null` in your values file. When `ingress.className` is one of
 the classes listed in `ingress.nonNginxClassNames` (Traefik, HAProxy, Kong and the cloud controllers,
@@ -465,7 +469,7 @@ ones whose behavior you need into your controller's configuration:
 | `limit-rps`, `limit-burst-multiplier`, `limit-connections` (full profile, production example) | The only rate limit applied before the app replicas |
 | `permanent-redirect` (redirect Ingress) | The conference root shows Jitsi's welcome page instead of redirecting to the portal. The post-install notes warn about it when `jitsi.webIngress.ingressClassName` is in `ingress.nonNginxClassNames` |
 | `server-snippet` (production example) | Any custom location rules. Snippet annotations are nginx-only, and ingress-nginx accepts them only when the controller allows snippets |
-| `hsts*`, `ssl-redirect`, `force-ssl-redirect` | HSTS and the HTTP-to-HTTPS redirect at the edge, unless your controller does them itself |
+| `ssl-redirect`, `force-ssl-redirect` | The HTTP-to-HTTPS redirect at the edge, unless your controller does it itself. HSTS on the conference host is your controller's setting too: the portal sends it only on its own host |
 
 **Gateway API-only controllers are not supported.** The chart renders no `HTTPRoute` resources. With a
 controller that serves only the Gateway API (Envoy Gateway, for example), you would have to write and

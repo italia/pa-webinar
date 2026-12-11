@@ -6,6 +6,7 @@ import { type NextRequest } from 'next/server';
 import { appBaseUrl } from './env';
 import { AppError, errorResponse } from './errors';
 import { httpRequestDuration, httpRequestsTotal } from './metrics';
+import { API_JSON_CSP } from './security/global-headers';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type RouteContext = { params: Promise<any> };
@@ -90,6 +91,14 @@ export function withErrorHandling(handler: RouteHandler): RouteHandler {
     } catch (error) {
       response = errorResponse(error);
       previsto = error instanceof AppError && error.expected === true;
+    }
+    // A JSON body loads nothing and is framed by nobody. Other responses (a
+    // file, a stream, a redirect) keep the headers their route chose.
+    if (
+      response.headers.get('content-type')?.startsWith('application/json') &&
+      !response.headers.has('content-security-policy')
+    ) {
+      response.headers.set('Content-Security-Policy', API_JSON_CSP);
     }
     const duration = Date.now() - start;
     const url = new URL(request.url);

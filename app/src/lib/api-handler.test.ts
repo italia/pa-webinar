@@ -358,3 +358,36 @@ describe('every route that changes state goes through the check', () => {
     expect(unwrapped).toEqual([]);
   });
 });
+
+describe('headers of the API responses', () => {
+  const ctx = { params: Promise.resolve({}) };
+  const run = (body: () => Response | Promise<Response>) =>
+    withErrorHandling(async () => body())(
+      new Request('http://localhost/api/x') as unknown as NextRequest,
+      ctx,
+    );
+
+  it('gives a JSON response, an error included, a policy that loads nothing', async () => {
+    for (const r of [
+      await run(() => Response.json({ ok: true })),
+      await run(() => {
+        throw new Error('boom');
+      }),
+    ]) {
+      expect(r.headers.get('content-security-policy')).toBe(
+        "default-src 'none'; frame-ancestors 'none'",
+      );
+    }
+  });
+
+  it('leaves a file, a redirect and a policy the route chose as they are', async () => {
+    const file = await run(() => new Response('a,b', { headers: { 'content-type': 'text/csv' } }));
+    expect(file.headers.get('content-security-policy')).toBeNull();
+    const redirect = await run(() => Response.redirect('http://localhost/it', 302));
+    expect(redirect.status).toBe(302);
+    const own = await run(() =>
+      Response.json({}, { headers: { 'content-security-policy': "default-src 'self'" } }),
+    );
+    expect(own.headers.get('content-security-policy')).toBe("default-src 'self'");
+  });
+});
