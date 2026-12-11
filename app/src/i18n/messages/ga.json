@@ -2477,7 +2477,15 @@
         "gravatarEnabledHelp": "Taispeánfar an Gravatar sa seomra do dhaoine a chláraigh le seoladh ríomhphoist a bhfuil Gravatar aige; coinníonn gach duine eile na ceannlitreacha a chruthaíonn an t-ardán. Faightear an íomhá trínár bhfreastalaí féin, agus mar sin ní dhéanann brabhsálaithe na rannpháirtithe teagmháil le gravatar.com — ach déanann an t-ardán: caithfear é sin a lua i bhfógra príobháideachais an tsuímh.",
         "liveCaptionsTitle": "Fotheidil bheo",
         "liveCaptionsEnabled": "Fotheidil uathoibríocha i nglaonna físe",
-        "liveCaptionsEnabledHelp": "Tras-scríobhann seirbhís a ritheann i mbonneagar an ardáin féin guth an duine atá ag labhairt i bhfíor-am, gan seirbhísí seachtracha, agus ní choinnítear an téacs. Bíonn na fotheidil ar siúl de réir réamhshocraithe i ngach imeacht: is féidir iad a mhúchadh d'imeacht ar leith ina shocruithe, agus is féidir le modhnóirí iad a mhúchadh le linn an imeachta bheo freisin. Gan an tseirbhís a bheith suiteáilte, níl aon éifeacht ag an rogha seo. Ní thras-scríobhann an tsamhail an Ghaeilge go hiontaofa fós."
+        "liveCaptionsEnabledHelp": "Tras-scríobhann seirbhís a ritheann i mbonneagar an ardáin féin guth an duine atá ag labhairt i bhfíor-am, gan seirbhísí seachtracha, agus ní choinnítear an téacs. Bíonn na fotheidil ar siúl de réir réamhshocraithe i ngach imeacht: is féidir iad a mhúchadh d'imeacht ar leith ina shocruithe, agus is féidir le modhnóirí iad a mhúchadh le linn an imeachta bheo freisin. Gan an tseirbhís a bheith suiteáilte, níl aon éifeacht ag an rogha seo. Ní thras-scríobhann an tsamhail an Ghaeilge go hiontaofa fós.",
+        "recordingKeepForeverAllowed": "Taifeadtaí gan dáta scriosta",
+        "recordingKeepForeverAllowedHelp": "Ar siúl: is féidir le heagraithe «Gan scriosadh uathoibríoch» a roghnú do thaifeadadh. As: ní thairgtear an rogha; tosaíonn imeachtaí nua ag 365 lá, agus coinníonn na cinn nach bhfuil dáta acu cheana é go dtí go n-úsáidtear an cnaipe thíos.",
+        "applyRetention": "Cuir {days} lá i bhfeidhm ar thaifeadtaí gan dáta",
+        "applyRetentionHelp": "Tugann sé {days} lá ón lá inniu do gach imeacht nach bhfuil dáta scriosta ar a thaifeadadh. Cuirtear in iúl dóibh siúd a reáchtálann gach imeacht 30 lá roimh an scriosadh.",
+        "applyRetentionConfirmTitle": "Socraigh dáta scriosta",
+        "applyRetentionConfirm": "Gheobhaidh gach imeacht nach bhfuil dáta scriosta ar a thaifeadadh {days} lá ón lá inniu. Ní féidir é a chealú in aon chéim amháin: ina dhiaidh sin, athraítear an tréimhse imeacht ar imeacht.",
+        "applyRetentionDone": "Imeachtaí nuashonraithe: {count}",
+        "applyRetentionFailed": "Níorbh fhéidir an tréimhse a chur i bhfeidhm. Bain triail eile as."
       },
       "errors": {
         "invalid": "Níor sábháladh na socruithe: tá luach neamhbhailí. Seiceáil na réimsí a d'athraigh tú agus bain triail eile as.",
@@ -4451,6 +4459,14 @@
       "contents": "Ní scriosann díghníomhú aon rud: fanann d’imeachtaí agus a n-ábhar mar atá siad, agus is féidir le riarthóir an cuntas a athghníomhú.",
       "contact": "Chun d’ábhar a fháil, mar shampla nuair a athraíonn tú soláthraí, scríobh chuig {email}.",
       "cta": "Sínigh isteach"
+    },
+    "recordingDeletionNotice": {
+      "subject": "Scriosfar taifeadadh «{event}»",
+      "heading": "Scriosfar an taifeadadh",
+      "intro": "Dia duit {name}, scriosfar taifeadadh an imeachta «{event}» ar {date}, ag deireadh na tréimhse a roghnaíodh dó.",
+      "contents": "Scriostar le chéile an físeán agus a sheisiúin, na tras-scríbhinní agus na téacsanna a rinneadh astu.",
+      "copies": "Má d’fhoilsigh tú cóipeanna in áit eile, mar shampla ar ardán físeáin nó ar shuíomh gréasáin d’eagraíochta, bain iad roimh an dáta sin: ní scriosann an t-ardán ach a gcoinníonn sé féin.",
+      "change": "Chun é a choinneáil níos faide, is féidir le heagraí an imeachta an tréimhse a athrú i socruithe an taifeadta roimh an dáta sin."
     }
   },
   "home": {
@@ -6458,7 +6474,8 @@
     "recordingDestinationNotCovered": "Baineann toilithe an imeachta seo le taifeadadh do dhaoine cláraithe amháin: ní féidir leat é a chur le feiceáil ag cách ná físeán seachtrach a nascadh.",
     "mtUnavailable": "Níl meaistriúchán suiteáilte ar an ásc seo.",
     "recordingContentOrganizerOnly": "Ní féidir ach le heagraithe an imeachta seo ábhar a thaifeadtaí a oscailt, a athrú nó a fhoilsiú.",
-    "recordingRetentionLegacy": "Dúradh leis na daoine a chláraigh don imeacht seo go scriostar taifeadadh nach bhfoilsítear in éineacht lena sonraí: fad nach bhfuil an físeán foilsithe, is féidir a thréimhse a ghiorrú, ach ní féidir í a bhaint ná a fhadú."
+    "recordingRetentionLegacy": "Dúradh leis na daoine a chláraigh don imeacht seo go scriostar taifeadadh nach bhfoilsítear in éineacht lena sonraí: fad nach bhfuil an físeán foilsithe, is féidir a thréimhse a ghiorrú, ach ní féidir í a bhaint ná a fhadú.",
+    "recordingKeepForeverNotAllowed": "Ní choinníonn an t-ardán seo taifeadtaí gan dáta scriosta: roghnaigh tréimhse."
   },
   "recordingRemoval": {
     "cardTitle": "Ábhar bainte ar iarratas",

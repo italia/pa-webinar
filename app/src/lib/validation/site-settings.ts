@@ -136,4 +136,6 @@ export const updateSettingsSchema = z.object({
   aiConsentDisclosure: z.record(z.string(), z.string().max(2000)).optional(),
   // Spenta, nessun evento propone la rubrica.
   addressBookEnabled: z.boolean().optional(),
+  // Off: no event offers "no deletion" for its recording.
+  recordingKeepForeverAllowed: z.boolean().optional(),
 }).strict();

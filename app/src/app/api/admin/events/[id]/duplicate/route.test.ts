@@ -30,6 +30,9 @@ vi.mock('@/lib/audit/admin-audit', () => ({
   logAdminAction: vi.fn(async () => undefined),
 }));
 
+vi.mock('@/lib/settings', () => ({
+  getSettings: vi.fn(async () => ({ recordingKeepForeverAllowed: false })),
+}));
 vi.mock('@/lib/utils/slug', () => ({
   generateUniqueSlug: vi.fn(async () => 'copia-evento'),
 }));
@@ -321,6 +324,20 @@ describe('POST /api/admin/events/[id]/duplicate', () => {
       });
       expect(copia.recordingDestination).toBeNull();
       expect(copia.recordingAudience).toBe('PUBLIC');
+    });
+  });
+
+  it('the copy keeps the recording period; "no deletion" becomes 365 days where not allowed', async () => {
+    mocked.event.findUnique.mockResolvedValue({ ...sourceEvent(), recordingDeleteAfterDays: 90 });
+    await POST(request(), context as never);
+    expect(mocked.event.create.mock.calls[0]?.[0]?.data).toMatchObject({
+      recordingDeleteAfterDays: 90,
+    });
+    mocked.event.create.mockClear();
+    mocked.event.findUnique.mockResolvedValue({ ...sourceEvent(), recordingDeleteAfterDays: null });
+    await POST(request(), context as never);
+    expect(mocked.event.create.mock.calls[0]?.[0]?.data).toMatchObject({
+      recordingDeleteAfterDays: 365,
     });
   });
 

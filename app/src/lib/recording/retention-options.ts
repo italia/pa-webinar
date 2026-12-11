@@ -20,3 +20,30 @@ export const RETENTION_OPTIONS = [
   { value: 365, labelKey: 'retention.1y' },
   { value: NESSUNA_CANCELLAZIONE, labelKey: 'retention.forever' },
 ] as const;
+
+/** The period of a new event's recording, when nothing else sets one. */
+export const DEFAULT_RECORDING_RETENTION_DAYS = 365;
+
+/**
+ * The choices to show: "no deletion" only when the instance allows it
+ * (`SiteSetting.recordingKeepForeverAllowed`), or when it is the value
+ * already saved, so that the form shows what is there.
+ */
+export function retentionChoices(keepForeverAllowed: boolean, current: number | null) {
+  return RETENTION_OPTIONS.filter(
+    (o) => o.value !== NESSUNA_CANCELLAZIONE || keepForeverAllowed || current === null
+  );
+}
+
+/**
+ * The period a new event starts from: the one given, unless it is "no
+ * deletion" on an instance that does not allow it.
+ */
+export function startingRetention(
+  keepForeverAllowed: boolean,
+  given: number | null | undefined
+): number | null {
+  if (given === undefined) return DEFAULT_RECORDING_RETENTION_DAYS;
+  if (given === null && !keepForeverAllowed) return DEFAULT_RECORDING_RETENTION_DAYS;
+  return given;
+}

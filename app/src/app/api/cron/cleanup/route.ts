@@ -42,6 +42,7 @@ import {
 import { conservaProve, tipiDelleProveEsistenti } from '@/lib/gdpr/retained-consent-proofs';
 import { PREFISSO_RICEVUTA_CONSENSO } from '@/lib/email/outbox';
 import { deactivateInactiveAccounts, sendDeactivationNotices } from '@/lib/auth/staff-inactivity';
+import { NOTICE_EVENT_SELECT, sendRecordingDeletionNotices } from '@/lib/recording/deletion-notice';
 
 /** Giorni senza iscrizioni dopo cui una foto profilo si cancella. */
 const PROFILE_PHOTO_GRACE_DAYS = 30;
@@ -199,6 +200,7 @@ export const GET = withErrorHandling(async (request) => {
         where: { OR: [{ recordingUrl: { not: null } }, { recordingFilename: { not: null } }] },
         select: { recordingUrl: true, recordingFilename: true },
       },
+      ...NOTICE_EVENT_SELECT,
     },
   });
   const expiredRecordings = recordingRetentionEvents.filter((evt) =>
@@ -334,6 +336,23 @@ export const GET = withErrorHandling(async (request) => {
       console.error(`[cron/cleanup] Failed to delete the expired recording of event ${evt.id}:`, err);
       failures.push(`recording:${evt.id}`);
     }
+  }
+
+  // The recordings that are not expired yet: the people running the event are
+  // told RECORDING_DELETION_NOTICE_DAYS before (lib/recording/deletion-notice).
+  let recordingNoticesSent = 0;
+  let recordingNoticesUnaddressed = 0;
+  try {
+    const notices = await sendRecordingDeletionNotices(
+      recordingRetentionEvents.filter((evt) => !expiredRecordings.includes(evt)),
+      now
+    );
+    recordingNoticesSent = notices.sent;
+    recordingNoticesUnaddressed = notices.unaddressed;
+    if (notices.failed > 0) failures.push('recording-deletion-notices');
+  } catch (err) {
+    console.error('[cron/cleanup] Failed to send recording deletion notices:', err);
+    failures.push('recording-deletion-notices');
   }
 
   // ── Phase 3: Full event data retention cleanup ──
@@ -990,6 +1009,8 @@ export const GET = withErrorHandling(async (request) => {
       staffLoginLinksDeleted: staffLinks.count,
       staffAccountsDeactivated: staffDeactivated,
       staffDeactivationNoticesSent: staffNoticesSent,
+      recordingDeletionNoticesSent: recordingNoticesSent,
+      recordingDeletionNoticesUnaddressed: recordingNoticesUnaddressed,
       emailOutboxDeleted: outboxDeleted,
       profilePhotosDeleted,
       personPhotosDeleted: personPhotosSwept,

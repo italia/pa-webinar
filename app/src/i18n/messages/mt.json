@@ -2477,7 +2477,15 @@
         "gravatarEnabledHelp": "Min irreġistra b'email li għandha Gravatar jarah bħala stampa fil-kamra; għall-oħrajn jibqgħu l-inizjali ġġenerati mill-pjattaforma. L-istampa tgħaddi mis-server tagħna, għalhekk il-browser tal-parteċipanti qatt ma jikkuntattja lil gravatar.com — imma l-pjattaforma iva: dan irid jiġi ddikjarat fl-avviż tal-privatezza.",
         "liveCaptionsTitle": "Sottotitoli diretti",
         "liveCaptionsEnabled": "Sottotitoli awtomatiċi fis-sejħiet bil-vidjo",
-        "liveCaptionsEnabledHelp": "Il-vuċi ta' min ikun qed jitkellem tiġi traskritta f'ħin reali minn servizz li jaħdem fl-infrastruttura tal-pjattaforma stess, mingħajr servizzi esterni, u t-test ma jinżammx. Is-sottotitoli huma attivi b'mod awtomatiku f'kull avveniment: jistgħu jintfew għal avveniment wieħed fis-settings tiegħu, u l-moderaturi jistgħu jitfuhom ukoll waqt l-avveniment dirett. Mingħajr is-servizz installat, din l-għażla m'għandha l-ebda effett. Il-mudell għadu ma jittraskrivix il-Malti b'mod affidabbli."
+        "liveCaptionsEnabledHelp": "Il-vuċi ta' min ikun qed jitkellem tiġi traskritta f'ħin reali minn servizz li jaħdem fl-infrastruttura tal-pjattaforma stess, mingħajr servizzi esterni, u t-test ma jinżammx. Is-sottotitoli huma attivi b'mod awtomatiku f'kull avveniment: jistgħu jintfew għal avveniment wieħed fis-settings tiegħu, u l-moderaturi jistgħu jitfuhom ukoll waqt l-avveniment dirett. Mingħajr is-servizz installat, din l-għażla m'għandha l-ebda effett. Il-mudell għadu ma jittraskrivix il-Malti b'mod affidabbli.",
+        "recordingKeepForeverAllowed": "Reġistrazzjonijiet mingħajr data ta’ tħassir",
+        "recordingKeepForeverAllowedHelp": "Mixgħul: min jorganizza jista’ jagħżel «L-ebda tħassir awtomatiku» għal reġistrazzjoni. Mitfi: l-għażla ma tidhirx; l-avvenimenti l-ġodda jibdew minn 365 jum, u dawk li diġà m’għandhomx data jżommuha sakemm jintuża l-buttuna hawn taħt.",
+        "applyRetention": "Applika {days} jum għar-reġistrazzjonijiet mingħajr data",
+        "applyRetentionHelp": "Jagħti lil kull avveniment li r-reġistrazzjoni tiegħu m’għandhiex data ta’ tħassir {days} jum magħduda mil-lum. Dawk li jmexxu kull avveniment jirċievu avviż 30 jum qabel it-tħassir.",
+        "applyRetentionConfirmTitle": "Agħti data ta’ tħassir",
+        "applyRetentionConfirm": "Kull avveniment li r-reġistrazzjoni tiegħu m’għandhiex data ta’ tħassir jieħu {days} jum, magħduda mil-lum. Ma jitneħħiex f’daqqa: wara, il-perjodu jinbidel avveniment b’avveniment.",
+        "applyRetentionDone": "Avvenimenti aġġornati: {count}",
+        "applyRetentionFailed": "Il-perjodu ma setax jiġi applikat. Erġa’ pprova."
       },
       "errors": {
         "invalid": "L-issettjar ma ġewx issejvjati: valur mhux validu. Iċċekkja l-oqsma li biddilt u erġa' pprova.",
@@ -4451,6 +4459,14 @@
       "contents": "Id-diżattivazzjoni ma tħassar xejn: l-avvenimenti tiegħek u l-kontenut tagħhom jibqgħu kif inhuma, u amministratur jista’ jerġa’ jattiva l-kont.",
       "contact": "Biex tirċievi l-kontenut tiegħek, pereżempju meta tibdel il-fornitur, ikteb lil {email}.",
       "cta": "Idħol"
+    },
+    "recordingDeletionNotice": {
+      "subject": "Ir-reġistrazzjoni ta’ «{event}» se titħassar",
+      "heading": "Ir-reġistrazzjoni se titħassar",
+      "intro": "Bongu {name}, ir-reġistrazzjoni tal-avveniment «{event}» se titħassar {date}, fi tmiem il-perjodu magħżul għaliha.",
+      "contents": "Jitħassru flimkien il-vidjo u s-sessjonijiet tiegħu, it-traskrizzjonijiet u t-testi magħmula minnhom.",
+      "copies": "Jekk ippubblikajt kopji x’imkien ieħor, pereżempju fuq pjattaforma tal-vidjo jew fuq is-sit tal-entità tiegħek, neħħihom sa dik id-data: il-pjattaforma tħassar biss dak li żżomm hi.",
+      "change": "Biex tinżamm aktar, min jorganizza l-avveniment jista’ jibdel il-perjodu fis-settings tar-reġistrazzjoni qabel dik id-data."
     }
   },
   "home": {
@@ -6458,7 +6474,8 @@
     "recordingDestinationNotCovered": "Il-kunsensi ta' dan l-avveniment jgħoddu għal rekording riservat għar-reġistrati: ma tistax tagħmlu viżibbli għal kulħadd u lanqas torbot vidjo estern.",
     "mtUnavailable": "It-traduzzjoni awtomatika mhijiex installata f'din l-istanza.",
     "recordingContentOrganizerOnly": "L-organizzaturi ta’ dan l-avveniment biss jistgħu jiftħu, ibiddlu jew jippubblikaw il-kontenut tar-reġistrazzjonijiet tiegħu.",
-    "recordingRetentionLegacy": "Lil min irreġistra għal dan l-avveniment intqallu li rekording mhux ippubblikat jitħassar flimkien mad-dejta tagħhom: sakemm il-vidjo ma jkunx ippubblikat, il-perjodu tiegħu jista' jitqassar, iżda mhux jitneħħa jew jittawwal."
+    "recordingRetentionLegacy": "Lil min irreġistra għal dan l-avveniment intqallu li rekording mhux ippubblikat jitħassar flimkien mad-dejta tagħhom: sakemm il-vidjo ma jkunx ippubblikat, il-perjodu tiegħu jista' jitqassar, iżda mhux jitneħħa jew jittawwal.",
+    "recordingKeepForeverNotAllowed": "Din il-pjattaforma ma żżommx reġistrazzjonijiet mingħajr data ta’ tħassir: agħżel perjodu."
   },
   "recordingRemoval": {
     "cardTitle": "Kontenut imneħħi fuq talba",

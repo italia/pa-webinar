@@ -2477,7 +2477,15 @@
         "gravatarEnabledHelp": "Wer sich mit einer E-Mail-Adresse angemeldet hat, zu der es einen Gravatar gibt, wird im Raum mit diesem Bild angezeigt; für alle anderen bleiben die von der Plattform erzeugten Initialen. Das Bild läuft über unseren Server, der Browser der Teilnehmer kontaktiert also nicht gravatar.com — die Plattform hingegen schon: Das muss in der Datenschutzerklärung angegeben werden.",
         "liveCaptionsTitle": "Live-Untertitel",
         "liveCaptionsEnabled": "Automatische Untertitel in Videokonferenzen",
-        "liveCaptionsEnabledHelp": "Die Stimme der sprechenden Person wird in Echtzeit von einem Dienst in der eigenen Infrastruktur der Plattform transkribiert, ohne externe Dienste, und der Text wird nicht gespeichert. Die Untertitel sind standardmäßig in jeder Veranstaltung aktiv: Für eine einzelne Veranstaltung lassen sie sich in deren Einstellungen ausschalten, und Moderierende können sie auch während der Live-Veranstaltung ausschalten. Ohne installierten Dienst hat diese Option keine Wirkung."
+        "liveCaptionsEnabledHelp": "Die Stimme der sprechenden Person wird in Echtzeit von einem Dienst in der eigenen Infrastruktur der Plattform transkribiert, ohne externe Dienste, und der Text wird nicht gespeichert. Die Untertitel sind standardmäßig in jeder Veranstaltung aktiv: Für eine einzelne Veranstaltung lassen sie sich in deren Einstellungen ausschalten, und Moderierende können sie auch während der Live-Veranstaltung ausschalten. Ohne installierten Dienst hat diese Option keine Wirkung.",
+        "recordingKeepForeverAllowed": "Aufzeichnungen ohne Löschdatum",
+        "recordingKeepForeverAllowedHelp": "Aktiviert können Organisierende für eine Aufzeichnung „Keine automatische Löschung“ wählen. Deaktiviert gibt es diese Wahl nicht: Neue Veranstaltungen beginnen mit 365 Tagen, und solche ohne Datum behalten es, bis die Schaltfläche unten verwendet wird.",
+        "applyRetention": "{days} Tage auf Aufzeichnungen ohne Datum anwenden",
+        "applyRetentionHelp": "Gibt jeder Veranstaltung, deren Aufzeichnung kein Löschdatum hat, {days} Tage ab heute. Wer die Veranstaltung leitet, wird 30 Tage vor der Löschung benachrichtigt.",
+        "applyRetentionConfirmTitle": "Ein Löschdatum festlegen",
+        "applyRetentionConfirm": "Jede Veranstaltung, deren Aufzeichnung kein Löschdatum hat, erhält {days} Tage ab heute. Das lässt sich nicht in einem Schritt rückgängig machen: Danach wird die Dauer pro Veranstaltung geändert.",
+        "applyRetentionDone": "Aktualisierte Veranstaltungen: {count}",
+        "applyRetentionFailed": "Die Dauer konnte nicht angewendet werden. Versuchen Sie es erneut."
       },
       "errors": {
         "invalid": "Die Einstellungen wurden nicht gespeichert: Ein Wert ist ungültig. Prüfen Sie die geänderten Felder und versuchen Sie es erneut.",
@@ -4451,6 +4459,14 @@
       "contents": "Die Deaktivierung löscht nichts: Ihre Veranstaltungen und deren Inhalte bleiben unverändert, und eine Administratorin oder ein Administrator kann das Konto wieder aktivieren.",
       "contact": "Um Ihre Inhalte zu erhalten, zum Beispiel für einen Anbieterwechsel, schreiben Sie an {email}.",
       "cta": "Anmelden"
+    },
+    "recordingDeletionNotice": {
+      "subject": "Die Aufzeichnung von „{event}“ wird gelöscht",
+      "heading": "Die Aufzeichnung wird gelöscht",
+      "intro": "Guten Tag {name}, die Aufzeichnung der Veranstaltung „{event}“ wird am {date} gelöscht, am Ende der dafür gewählten Dauer.",
+      "contents": "Das Video und seine Sitzungen, die Transkripte und die daraus erstellten Texte werden zusammen gelöscht.",
+      "copies": "Wenn Sie Kopien anderswo veröffentlicht haben, etwa auf einer Videoplattform oder auf der Website Ihrer Einrichtung, entfernen Sie sie bis zu diesem Datum: Die Plattform löscht nur, was sie selbst speichert.",
+      "change": "Um sie länger aufzubewahren, kann die Organisation der Veranstaltung die Dauer vor diesem Datum in den Einstellungen der Aufzeichnung ändern."
     }
   },
   "home": {
@@ -6458,7 +6474,8 @@
     "recordingDestinationNotCovered": "Die Einwilligungen dieser Veranstaltung gelten für eine Aufzeichnung nur für Angemeldete: Sie können sie nicht für alle sichtbar machen und auch kein externes Video verknüpfen.",
     "mtUnavailable": "Die automatische Übersetzung ist auf dieser Instanz nicht installiert.",
     "recordingContentOrganizerOnly": "Nur die Veranstaltenden dieser Veranstaltung können den Inhalt ihrer Aufzeichnungen öffnen, ändern oder veröffentlichen.",
-    "recordingRetentionLegacy": "Den Angemeldeten dieser Veranstaltung wurde gesagt, dass eine nicht veröffentlichte Aufzeichnung mit ihren Daten gelöscht wird: Solange das Video nicht veröffentlicht ist, kann ihre Frist verkürzt, aber weder aufgehoben noch verlängert werden."
+    "recordingRetentionLegacy": "Den Angemeldeten dieser Veranstaltung wurde gesagt, dass eine nicht veröffentlichte Aufzeichnung mit ihren Daten gelöscht wird: Solange das Video nicht veröffentlicht ist, kann ihre Frist verkürzt, aber weder aufgehoben noch verlängert werden.",
+    "recordingKeepForeverNotAllowed": "Diese Plattform bewahrt keine Aufzeichnungen ohne Löschdatum auf: Wählen Sie eine Dauer."
   },
   "recordingRemoval": {
     "cardTitle": "Inhalt auf Antrag entfernt",

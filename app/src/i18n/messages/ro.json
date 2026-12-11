@@ -2477,7 +2477,15 @@
         "gravatarEnabledHelp": "Cei care s-au înscris cu o adresă de e-mail asociată unui Gravatar îl vor vedea ca imagine în sală; pentru toți ceilalți rămân inițialele generate de platformă. Imaginea trece prin serverul nostru, deci browserul participanților nu contactează gravatar.com — dar platforma o face: acest lucru trebuie declarat în nota de informare privind confidențialitatea.",
         "liveCaptionsTitle": "Subtitrări în direct",
         "liveCaptionsEnabled": "Subtitrări automate în apelurile video",
-        "liveCaptionsEnabledHelp": "Vocea celui care vorbește este transcrisă în timp real de un serviciu care rulează în infrastructura proprie a platformei, fără servicii externe, iar textul nu este păstrat. Subtitrările sunt active implicit la fiecare eveniment: pot fi dezactivate pentru un singur eveniment din setările acestuia, iar moderatorii le pot dezactiva și în timpul transmisiunii live. Fără serviciul instalat, această opțiune nu are efect."
+        "liveCaptionsEnabledHelp": "Vocea celui care vorbește este transcrisă în timp real de un serviciu care rulează în infrastructura proprie a platformei, fără servicii externe, iar textul nu este păstrat. Subtitrările sunt active implicit la fiecare eveniment: pot fi dezactivate pentru un singur eveniment din setările acestuia, iar moderatorii le pot dezactiva și în timpul transmisiunii live. Fără serviciul instalat, această opțiune nu are efect.",
+        "recordingKeepForeverAllowed": "Înregistrări fără dată de ștergere",
+        "recordingKeepForeverAllowedHelp": "Activată, organizatorii pot alege „Fără ștergere automată” pentru o înregistrare. Dezactivată, opțiunea nu apare: evenimentele noi pornesc de la 365 de zile, iar cele care nu au deja o dată o păstrează până la folosirea butonului de mai jos.",
+        "applyRetention": "Aplică {days} zile înregistrărilor fără dată",
+        "applyRetentionHelp": "Dă fiecărui eveniment a cărui înregistrare nu are dată de ștergere {days} zile de azi. Cei care conduc fiecare eveniment primesc un aviz cu 30 de zile înainte de ștergere.",
+        "applyRetentionConfirmTitle": "Stabilește o dată de ștergere",
+        "applyRetentionConfirm": "Fiecare eveniment a cărui înregistrare nu are dată de ștergere primește {days} zile, de azi. Nu se poate anula dintr-o dată: apoi, perioada se schimbă eveniment cu eveniment.",
+        "applyRetentionDone": "Evenimente actualizate: {count}",
+        "applyRetentionFailed": "Perioada nu a putut fi aplicată. Încercați din nou."
       },
       "errors": {
         "invalid": "Setările nu au fost salvate: o valoare nu este validă. Verificați câmpurile modificate și încercați din nou.",
@@ -4451,6 +4459,14 @@
       "contents": "Dezactivarea nu șterge nimic: evenimentele dumneavoastră și conținutul lor rămân așa cum sunt, iar un administrator poate reactiva contul.",
       "contact": "Pentru a primi conținutul dumneavoastră, de exemplu la trecerea la alt furnizor, scrieți la {email}.",
       "cta": "Conectare"
+    },
+    "recordingDeletionNotice": {
+      "subject": "Înregistrarea „{event}” va fi ștearsă",
+      "heading": "Înregistrarea va fi ștearsă",
+      "intro": "Bună ziua, {name}: înregistrarea evenimentului „{event}” va fi ștearsă pe {date}, la sfârșitul perioadei alese pentru ea.",
+      "contents": "Se șterg împreună videoclipul și sesiunile sale, transcrierile și textele produse din ele.",
+      "copies": "Dacă ați publicat copii în altă parte, de exemplu pe o platformă video sau pe site-ul instituției dumneavoastră, eliminați-le până la acea dată: platforma șterge doar ce păstrează ea.",
+      "change": "Pentru a o păstra mai mult, organizatorul evenimentului poate schimba perioada în setările înregistrării înainte de acea dată."
     }
   },
   "home": {
@@ -6458,7 +6474,8 @@
     "recordingDestinationNotCovered": "Consimțămintele acestui eveniment sunt valabile pentru o înregistrare rezervată înscrișilor: nu o poți face vizibilă pentru toți și nici nu poți lega un videoclip extern.",
     "mtUnavailable": "Traducerea automată nu este instalată pe această instanță.",
     "recordingContentOrganizerOnly": "Doar organizatorii acestui eveniment pot deschide, modifica sau publica conținutul înregistrărilor sale.",
-    "recordingRetentionLegacy": "Celor înscriși la acest eveniment li s-a spus că o înregistrare nepublicată se șterge împreună cu datele lor: cât timp videoclipul nu este publicat, perioada ei poate fi scurtată, dar nu eliminată sau prelungită."
+    "recordingRetentionLegacy": "Celor înscriși la acest eveniment li s-a spus că o înregistrare nepublicată se șterge împreună cu datele lor: cât timp videoclipul nu este publicat, perioada ei poate fi scurtată, dar nu eliminată sau prelungită.",
+    "recordingKeepForeverNotAllowed": "Această platformă nu păstrează înregistrări fără dată de ștergere: alegeți o perioadă."
   },
   "recordingRemoval": {
     "cardTitle": "Conținut eliminat la cerere",

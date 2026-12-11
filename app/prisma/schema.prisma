@@ -209,6 +209,12 @@ model Event {
   // Cosi' nessuna di queste scelte cancella la registrazione al giro dopo.
   // Null: conta dalla fine dell'evento.
   recordingRetentionFrom   DateTime? @map("recording_retention_from")
+  // When the people running the event were told that the recording is about
+  // to be deleted (GDPR cleanup, lib/recording/deletion-notice), and the
+  // deletion date they were told: an earlier date, or a later one past the
+  // notice window, gets a new notice.
+  recordingDeletionNoticeAt  DateTime? @map("recording_deletion_notice_at")
+  recordingDeletionNoticeFor DateTime? @map("recording_deletion_notice_for")
   // Evento nato prima che la registrazione si separasse dai dati dei
   // partecipanti: a chi si e' iscritto si e' detto che un video non pubblicato
   // si cancella con i loro dati. Finche' il video non e' pubblicato la
@@ -1631,6 +1637,12 @@ model SiteSetting {
   // Sottotitoli live (ADR-018): interruttore dell'istanza, attivo di default.
   // Spento, nessun evento li avvia, qualunque sia la sua impostazione.
   liveCaptionsEnabled Boolean @default(true) @map("live_captions_enabled")
+
+  // Whether an event's recording may be kept with no deletion date. Off: the
+  // choice is not offered, and the routes refuse it when the value changes;
+  // events that already have it keep it until an administrator applies a
+  // period to them.
+  recordingKeepForeverAllowed Boolean @default(false) @map("recording_keep_forever_allowed")
 
   emailFromName String? @map("email_from_name")
   // Optional Reply-To. The From address is a no-reply relay, so without this a

@@ -105,6 +105,16 @@ the notice first, and is deactivated `STAFF_INACTIVE_NOTICE_DAYS` later
 ([Inactive accounts](../architecture/identity-and-access.md#inactive-accounts)). The first run sends
 one email to each of those accounts; `STAFF_INACTIVE_NOTICE_DAYS=0` keeps the previous behavior.
 
+From the release that gives recordings a default period, events whose recording has no deletion
+date keep it: nothing is deleted at the upgrade, and the forms stop offering **No automatic
+deletion** unless an administrator turns on **Recordings with no deletion date** under **Settings →
+Features**. To give those recordings a period, an administrator uses **Apply 365 days to recordings
+with no date** in the same tab; the period counts from that moment, and the people running each
+event are told 30 days before the deletion. A period chosen for a video published long ago now counts
+from the choice, not from the publication, so no published video is deleted at the first run
+([Recording retention](../GDPR.md#recording-retention)). The first runs also send the deletion
+notice for every recording whose date is 30 days away or less.
+
 Some releases add a check at start-up. From the release that checks the AI engine addresses, a portal
 in production does not start when `AI_VLLM_BASE_URL` or `AI_MT_BASE_URL` points outside the cluster,
 and the worker refuses those jobs. An installation that uses an external engine on purpose sets

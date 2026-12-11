@@ -155,6 +155,11 @@ describe('chi puo’ creare', () => {
     expect(salvato().createdById).toBe(ACCOUNT_ID);
   });
 
+  it('the recording of an instant call goes after the default period', async () => {
+    expect((await crea(CORPO)).status).toBe(201);
+    expect(salvato().recordingDeleteAfterDays).toBe(365);
+  });
+
   it('con la chiave dell’istanza la chiamata non ha un proprietario', async () => {
     expect((await crea(CORPO)).status).toBe(201);
     expect(salvato().createdById).toBeNull();

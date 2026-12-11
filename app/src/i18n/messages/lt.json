@@ -2477,7 +2477,15 @@
         "gravatarEnabledHelp": "Užsiregistravusieji el. pašto adresu, turinčiu Gravatar, matys jį kaip nuotrauką salėje; visiems kitiems lieka platformos sugeneruoti inicialai. Paveikslėlis parsiunčiamas per mūsų serverį, todėl dalyvių naršyklės su gravatar.com nesusisiekia – bet platforma susisiekia: tai reikia nurodyti privatumo pranešime.",
         "liveCaptionsTitle": "Tiesioginiai subtitrai",
         "liveCaptionsEnabled": "Automatiniai subtitrai vaizdo skambučiuose",
-        "liveCaptionsEnabledHelp": "Kalbančiojo balsą realiuoju laiku transkribuoja paslauga, veikianti pačios platformos infrastruktūroje, be išorinių paslaugų, o tekstas nesaugomas. Subtitrai pagal numatytuosius nustatymus įjungti kiekviename renginyje: atskiram renginiui juos galima išjungti jo nustatymuose, o moderatoriai gali juos išjungti ir tiesioginės transliacijos metu. Neįdiegus paslaugos ši parinktis neveikia. Lietuvių kalbos modelis kol kas patikimai netranskribuoja."
+        "liveCaptionsEnabledHelp": "Kalbančiojo balsą realiuoju laiku transkribuoja paslauga, veikianti pačios platformos infrastruktūroje, be išorinių paslaugų, o tekstas nesaugomas. Subtitrai pagal numatytuosius nustatymus įjungti kiekviename renginyje: atskiram renginiui juos galima išjungti jo nustatymuose, o moderatoriai gali juos išjungti ir tiesioginės transliacijos metu. Neįdiegus paslaugos ši parinktis neveikia. Lietuvių kalbos modelis kol kas patikimai netranskribuoja.",
+        "recordingKeepForeverAllowed": "Įrašai be ištrynimo datos",
+        "recordingKeepForeverAllowedHelp": "Įjungta: organizatoriai įrašui gali pasirinkti „Be automatinio ištrynimo“. Išjungta: šis pasirinkimas nesiūlomas; nauji renginiai pradedami nuo 365 dienų, o tie, kurie datos jau neturi, ją išlaiko, kol bus panaudotas toliau esantis mygtukas.",
+        "applyRetention": "Taikyti {days} dienų įrašams be datos",
+        "applyRetentionHelp": "Kiekvienam renginiui, kurio įrašas neturi ištrynimo datos, suteikia {days} dienų nuo šiandien. Renginį vedantys asmenys gauna pranešimą likus 30 dienų iki ištrynimo.",
+        "applyRetentionConfirmTitle": "Nustatyti ištrynimo datą",
+        "applyRetentionConfirm": "Kiekvienas renginys, kurio įrašas neturi ištrynimo datos, gauna {days} dienų nuo šiandien. To negalima atšaukti vienu žingsniu: vėliau laikotarpis keičiamas kiekvienam renginiui atskirai.",
+        "applyRetentionDone": "Atnaujinti renginiai: {count}",
+        "applyRetentionFailed": "Laikotarpio pritaikyti nepavyko. Bandykite dar kartą."
       },
       "errors": {
         "invalid": "Nustatymai neišsaugoti: viena reikšmė netinkama. Patikrinkite pakeistus laukus ir bandykite dar kartą.",
@@ -4451,6 +4459,14 @@
       "contents": "Išjungus paskyrą niekas neištrinama: jūsų renginiai ir jų turinys lieka nepakitę, o administratorius gali paskyrą vėl įjungti.",
       "contact": "Norėdami gauti savo turinį, pavyzdžiui, keisdami paslaugų teikėją, rašykite adresu {email}.",
       "cta": "Prisijungti"
+    },
+    "recordingDeletionNotice": {
+      "subject": "Renginio „{event}“ įrašas bus ištrintas",
+      "heading": "Įrašas bus ištrintas",
+      "intro": "Sveiki, {name}, renginio „{event}“ įrašas bus ištrintas {date}, pasibaigus jam pasirinktam laikotarpiui.",
+      "contents": "Kartu ištrinami vaizdo įrašas ir jo dalys, nuorašai ir iš jų sukurti tekstai.",
+      "copies": "Jei kopijas paskelbėte kitur, pavyzdžiui, vaizdo platformoje ar savo įstaigos svetainėje, pašalinkite jas iki šios datos: platforma ištrina tik tai, ką saugo pati.",
+      "change": "Norėdamas saugoti ilgiau, renginio organizatorius iki šios datos gali pakeisti laikotarpį įrašo nustatymuose."
     }
   },
   "home": {
@@ -6458,7 +6474,8 @@
     "recordingDestinationNotCovered": "Šio renginio sutikimai galioja įrašui tik užsiregistravusiems: negalite padaryti jo matomo visiems ar susieti išorinio vaizdo įrašo.",
     "mtUnavailable": "Šioje diegtyje mašininis vertimas neįdiegtas.",
     "recordingContentOrganizerOnly": "Tik šio renginio organizatoriai gali atidaryti, keisti ar skelbti jo įrašų turinį.",
-    "recordingRetentionLegacy": "Užsiregistravusiems į šį renginį buvo pasakyta, kad nepaskelbtas įrašas ištrinamas kartu su jų duomenimis: kol vaizdo įrašas nepaskelbtas, jo laikotarpį galima sutrumpinti, bet ne panaikinti ar pratęsti."
+    "recordingRetentionLegacy": "Užsiregistravusiems į šį renginį buvo pasakyta, kad nepaskelbtas įrašas ištrinamas kartu su jų duomenimis: kol vaizdo įrašas nepaskelbtas, jo laikotarpį galima sutrumpinti, bet ne panaikinti ar pratęsti.",
+    "recordingKeepForeverNotAllowed": "Ši platforma nesaugo įrašų be ištrynimo datos: pasirinkite laikotarpį."
   },
   "recordingRemoval": {
     "cardTitle": "Turinys pašalintas pagal prašymą",

@@ -134,9 +134,9 @@ export interface RecordingRetentionRow extends CleanupCandidateRow {
   recordingPublishedAt: Date | null;
   /** La scadenza della registrazione dell'evento, in giorni; null = nessuna. */
   recordingDeleteAfterDays: number | null;
-  /** Da quando, al piu' presto, conta la scadenza della registrazione non
-   *  pubblicata: l'ultima scelta della durata, l'ultima pubblicazione tolta,
-   *  l'ultimo file agganciato. Null = dalla fine dell'evento. */
+  /** The earliest the recording's period counts from, published or not: the
+   *  last choice of the period, the last unpublication, the last file
+   *  attached. Null = from the event's end, or from the publication. */
   recordingRetentionFrom: Date | null;
   /** Evento nato prima della separazione dai dati (lib/recording/legacy-retention):
    *  non pubblicata, scade al piu' tardi con i dati dei partecipanti. */
@@ -149,8 +149,11 @@ export interface RecordingRetentionRow extends CleanupCandidateRow {
  * La registrazione e' un documento storico: non segue la conservazione dei dati
  * dei partecipanti, e senza `recordingDeleteAfterDays` resta finche' qualcuno
  * non la cancella. Con una durata, i giorni contano:
- *  - dalla pubblicazione, finche' il video e' pubblicato (come prima: la
- *    pubblicazione riapre il conto);
+ *  - from the publication while the video is published (publishing again
+ *    restarts the count), but never from before `recordingRetentionFrom`:
+ *    a period chosen, or applied by an administrator to the recordings with
+ *    no deletion date, counts from that moment and never deletes a video
+ *    published long ago at the next run;
  *  - altrimenti dalla fine dell'evento, la stessa da cui conta la conservazione
  *    dei dati (`inizioConservazione`), ma mai da prima di
  *    `recordingRetentionFrom`: scegliere la durata, togliere la pubblicazione
@@ -193,9 +196,12 @@ function scadenzaScelta(evt: RecordingRetentionRow): Date | null {
   if (!evt.recordingDeleteAfterDays) return null;
   const durata = evt.recordingDeleteAfterDays * DAY_MS;
   if (evt.recordingPublished) {
-    return evt.recordingPublishedAt
-      ? new Date(evt.recordingPublishedAt.getTime() + durata)
-      : null;
+    if (!evt.recordingPublishedAt) return null;
+    const da = Math.max(
+      evt.recordingPublishedAt.getTime(),
+      evt.recordingRetentionFrom?.getTime() ?? 0
+    );
+    return new Date(da + durata);
   }
   const inizio = inizioConservazione(evt);
   if (!inizio) return null;

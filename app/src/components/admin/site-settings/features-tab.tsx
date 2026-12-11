@@ -8,6 +8,7 @@ import { Col, FormGroup, Input, Label, Row } from 'design-react-kit';
 
 import ToggleSwitch from '@/components/ui/toggle-switch';
 
+import ApplyRecordingRetention from './apply-recording-retention';
 import type { TabProps } from './tab-props';
 
 export default function FeaturesTab({ settings, updateField }: TabProps) {
@@ -55,6 +56,19 @@ export default function FeaturesTab({ settings, updateField }: TabProps) {
           }
         />
         <small className="text-muted d-block mt-1">{t('addressBookEnabledHelp')}</small>
+      </div>
+      <div className="mb-4" data-testid="recordingKeepForeverAllowed">
+        <ToggleSwitch
+          label={t('recordingKeepForeverAllowed')}
+          checked={settings.recordingKeepForeverAllowed ?? false}
+          onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+            updateField('recordingKeepForeverAllowed', e.target.checked)
+          }
+        />
+        <small className="text-muted d-block mt-1">
+          {t('recordingKeepForeverAllowedHelp')}
+        </small>
+        <ApplyRecordingRetention />
       </div>
       <div className="mb-4">
         <ToggleSwitch

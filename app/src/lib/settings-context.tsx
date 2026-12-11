@@ -30,3 +30,11 @@ export function useSettings(): ImpostazioniPubbliche {
     throw new Error('useSettings must be used within SettingsProvider');
   return ctx;
 }
+
+/**
+ * The public settings, or null outside the provider (a component rendered on
+ * its own, as in its tests): for the components that work without them.
+ */
+export function useOptionalSettings(): ImpostazioniPubbliche | null {
+  return useContext(SettingsContext);
+}

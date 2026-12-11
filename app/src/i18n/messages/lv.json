@@ -2477,7 +2477,15 @@
         "gravatarEnabledHelp": "Tie, kas reģistrējušies ar e-pasta adresi, kurai ir Gravatar, telpā redzēs to kā attēlu; pārējiem paliek platformas ģenerētie iniciāļi. Attēls tiek ielādēts caur mūsu serveri, tāpēc dalībnieku pārlūkprogrammas nesazinās ar gravatar.com — taču platforma to dara: tas ir jānorāda privātuma paziņojumā.",
         "liveCaptionsTitle": "Tiešraides subtitri",
         "liveCaptionsEnabled": "Automātiskie subtitri videozvanos",
-        "liveCaptionsEnabledHelp": "Runātāja balsi reāllaikā transkribē pakalpojums, kas darbojas pašas platformas infrastruktūrā, bez ārējiem pakalpojumiem, un teksts netiek saglabāts. Subtitri pēc noklusējuma ir ieslēgti katrā pasākumā: atsevišķam pasākumam tos var izslēgt tā iestatījumos, un moderatori tos var izslēgt arī tiešraides laikā. Bez instalēta pakalpojuma šai opcijai nav ietekmes. Latviešu valodu modelis vēl netranskribē uzticami."
+        "liveCaptionsEnabledHelp": "Runātāja balsi reāllaikā transkribē pakalpojums, kas darbojas pašas platformas infrastruktūrā, bez ārējiem pakalpojumiem, un teksts netiek saglabāts. Subtitri pēc noklusējuma ir ieslēgti katrā pasākumā: atsevišķam pasākumam tos var izslēgt tā iestatījumos, un moderatori tos var izslēgt arī tiešraides laikā. Bez instalēta pakalpojuma šai opcijai nav ietekmes. Latviešu valodu modelis vēl netranskribē uzticami.",
+        "recordingKeepForeverAllowed": "Ieraksti bez dzēšanas datuma",
+        "recordingKeepForeverAllowedHelp": "Ieslēgts: organizatori ierakstam var izvēlēties “Bez automātiskas dzēšanas”. Izslēgts: šī izvēle netiek piedāvāta; jauni pasākumi sākas ar 365 dienām, un tie, kuriem datuma jau nav, to saglabā, līdz tiek izmantota tālāk redzamā poga.",
+        "applyRetention": "Piemērot {days} dienas ierakstiem bez datuma",
+        "applyRetentionHelp": "Katram pasākumam, kura ierakstam nav dzēšanas datuma, piešķir {days} dienas, skaitot no šodienas. Pasākuma vadītāji saņem paziņojumu 30 dienas pirms dzēšanas.",
+        "applyRetentionConfirmTitle": "Iestatīt dzēšanas datumu",
+        "applyRetentionConfirm": "Katrs pasākums, kura ierakstam nav dzēšanas datuma, saņem {days} dienas, skaitot no šodienas. To nevar atsaukt vienā solī: pēc tam termiņu maina katram pasākumam atsevišķi.",
+        "applyRetentionDone": "Atjaunināti pasākumi: {count}",
+        "applyRetentionFailed": "Termiņu neizdevās piemērot. Mēģiniet vēlreiz."
       },
       "errors": {
         "invalid": "Iestatījumi netika saglabāti: kāda vērtība nav derīga. Pārbaudiet mainītos laukus un mēģiniet vēlreiz.",
@@ -4451,6 +4459,14 @@
       "contents": "Deaktivizēšana neko neizdzēš: jūsu pasākumi un to saturs paliek nemainīgi, un administrators var kontu atkal aktivizēt.",
       "contact": "Lai saņemtu savu saturu, piemēram, pārejot pie cita pakalpojumu sniedzēja, rakstiet uz {email}.",
       "cta": "Pieteikties"
+    },
+    "recordingDeletionNotice": {
+      "subject": "Pasākuma “{event}” ieraksts tiks izdzēsts",
+      "heading": "Ieraksts tiks izdzēsts",
+      "intro": "Labdien, {name}! Pasākuma “{event}” ieraksts tiks izdzēsts {date}, tam izvēlētā termiņa beigās.",
+      "contents": "Kopā tiek dzēsts video un tā daļas, atšifrējumi un no tiem izveidotie teksti.",
+      "copies": "Ja kopijas esat publicējis citur, piemēram, video platformā vai savas iestādes tīmekļa vietnē, noņemiet tās līdz šim datumam: platforma dzēš tikai to, ko glabā pati.",
+      "change": "Lai to glabātu ilgāk, pasākuma organizators pirms šī datuma var mainīt termiņu ieraksta iestatījumos."
     }
   },
   "home": {
@@ -6458,7 +6474,8 @@
     "recordingDestinationNotCovered": "Šī pasākuma piekrišanas attiecas uz ierakstu tikai reģistrētajiem: jūs nevarat to padarīt redzamu visiem, ne pievienot ārēju video.",
     "mtUnavailable": "Šajā instancē mašīntulkošana nav instalēta.",
     "recordingContentOrganizerOnly": "Tikai šī pasākuma organizatori var atvērt, mainīt vai publicēt tā ierakstu saturu.",
-    "recordingRetentionLegacy": "Šī pasākuma reģistrētajiem tika teikts, ka nepublicēts ieraksts tiek dzēsts kopā ar viņu datiem: kamēr video nav publicēts, tā laiku var saīsināt, bet ne noņemt vai pagarināt."
+    "recordingRetentionLegacy": "Šī pasākuma reģistrētajiem tika teikts, ka nepublicēts ieraksts tiek dzēsts kopā ar viņu datiem: kamēr video nav publicēts, tā laiku var saīsināt, bet ne noņemt vai pagarināt.",
+    "recordingKeepForeverNotAllowed": "Šī platforma neglabā ierakstus bez dzēšanas datuma: izvēlieties termiņu."
   },
   "recordingRemoval": {
     "cardTitle": "Saturs izņemts pēc pieprasījuma",

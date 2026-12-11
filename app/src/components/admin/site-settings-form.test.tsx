@@ -7,6 +7,8 @@ import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { SiteSetting } from '@prisma/client';
 
+import { ConfirmProvider } from '@/components/ui/confirm-dialog';
+import { ToastProvider } from '@/components/ui/toast';
 import messages from '@/i18n/messages/it.json';
 
 import SiteSettingsForm from './site-settings-form';
@@ -32,7 +34,13 @@ function render(impostazioni: Partial<SiteSetting>) {
   act(() => {
     root.render(
       <NextIntlClientProvider locale="it" messages={messages} timeZone="Europe/Rome">
-        <SiteSettingsForm initialSettings={{ id: 'x', ...impostazioni } as SiteSetting} />
+        <ToastProvider>
+          <ConfirmProvider>
+            <SiteSettingsForm
+              initialSettings={{ id: 'x', ...impostazioni } as SiteSetting}
+            />
+          </ConfirmProvider>
+        </ToastProvider>
       </NextIntlClientProvider>
     );
   });
@@ -115,5 +123,57 @@ describe('impostazioni, rubrica', () => {
     });
     expect(document.activeElement).toBe(interruttore);
     expect(interruttore.getAttribute('aria-invalid')).toBe('true');
+  });
+});
+
+describe('settings, recordings with no deletion date', () => {
+  const button = () =>
+    Array.from(container.querySelectorAll('button')).find(
+      (b) => b.textContent?.trim() === features.applyRetention.replace('{days}', '365')
+    )!;
+
+  it('the switch starts off and is saved', async () => {
+    render({});
+    const toggle = container.querySelector<HTMLInputElement>(
+      '[data-testid="recordingKeepForeverAllowed"] input[type="checkbox"]'
+    )!;
+    expect(toggle.checked).toBe(false);
+    act(() => {
+      toggle.click();
+    });
+    const saveButton = Array.from(container.querySelectorAll('button')).find(
+      (b) => b.textContent?.trim() === messages.common.save
+    )!;
+    await act(async () => {
+      saveButton.click();
+    });
+    const [, init] = salva.mock.calls[0] as [string, RequestInit];
+    expect(JSON.parse(init.body as string).recordingKeepForeverAllowed).toBe(true);
+  });
+
+  it('the period is applied only after the confirmation', async () => {
+    salva.mockResolvedValue({
+      ok: true,
+      json: async () => ({ ok: true, events: 3, days: 365 }),
+    });
+    render({});
+    await act(async () => {
+      button().click();
+    });
+    expect(salva).not.toHaveBeenCalled();
+    const confirmButton = Array.from(
+      document.body.querySelectorAll('.modal button')
+    ).find(
+      (b) => b.textContent?.trim() === features.applyRetention.replace('{days}', '365')
+    ) as HTMLButtonElement;
+    await act(async () => {
+      confirmButton.click();
+    });
+    expect(salva).toHaveBeenCalledWith('/api/admin/settings/recording-retention', {
+      method: 'POST',
+    });
+    expect(document.body.textContent).toContain(
+      features.applyRetentionDone.replace('{count}', '3')
+    );
   });
 });

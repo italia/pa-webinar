@@ -163,6 +163,8 @@ export const NOT_DUPLICATED_EVENT_FIELDS: Record<string, string> = {
     'the promise made to the registrants of the occurrence that ran: the copy collects consents ' +
     'with the current texts',
   recordingNotifiedAt: 'artefact of the occurrence that ran: the copy has its own recording to announce',
+  recordingDeletionNoticeAt: 'artefact of the occurrence that ran: the copy has its own recording and deadline',
+  recordingDeletionNoticeFor: 'artefact of the occurrence that ran: the copy has its own recording and deadline',
   recordingDuration: 'artefact of the occurrence that ran',
   recordingFileSize: 'artefact of the occurrence that ran',
   tempRecordingUrl: 'artefact of the occurrence that ran',

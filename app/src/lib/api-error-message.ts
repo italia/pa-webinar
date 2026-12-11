@@ -39,7 +39,8 @@ export type ApiErrorKey =
   | 'mtUnavailable'
   | 'recordingDestinationNotCovered'
   | 'recordingContentOrganizerOnly'
-  | 'recordingRetentionLegacy';
+  | 'recordingRetentionLegacy'
+  | 'recordingKeepForeverNotAllowed';
 
 /** I codici d'errore che le rotte usano per le condizioni sopra. */
 const API_ERROR_CODES = {
@@ -60,6 +61,7 @@ const API_ERROR_CODES = {
   RECORDING_DESTINATION_NOT_COVERED: 'recordingDestinationNotCovered',
   RECORDING_CONTENT_ORGANIZER_ONLY: 'recordingContentOrganizerOnly',
   RECORDING_RETENTION_LEGACY: 'recordingRetentionLegacy',
+  RECORDING_KEEP_FOREVER_NOT_ALLOWED: 'recordingKeepForeverNotAllowed',
 } as const satisfies Record<string, ApiErrorKey>;
 
 const PER_STATO: Partial<Record<number, ApiErrorKey>> = {

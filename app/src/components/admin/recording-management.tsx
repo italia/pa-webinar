@@ -20,7 +20,12 @@ import { useToast } from '@/components/ui/toast';
 import { useConfirm } from '@/components/ui/confirm-dialog';
 import { codiceErrore, messaggioErroreApi } from '@/lib/api-error-message';
 import { esitoPubblicazione, type Destinazione } from '@/lib/recording/destination';
-import { NESSUNA_CANCELLAZIONE, RETENTION_OPTIONS } from '@/lib/recording/retention-options';
+import {
+  NESSUNA_CANCELLAZIONE,
+  RETENTION_OPTIONS,
+  retentionChoices,
+} from '@/lib/recording/retention-options';
+import { useOptionalSettings } from '@/lib/settings-context';
 import { durataEffettiva, limiteDurataPrecedente } from '@/lib/recording/legacy-retention';
 
 import RecordingUploadWidget from './recording-upload-widget';
@@ -89,6 +94,8 @@ export default function RecordingManagement({
   const [published, setPublished] = useState(event.recordingPublished);
   const [audience, setAudience] = useState(event.recordingAudience);
   const [retentionDays, setRetentionDays] = useState<number | null>(event.recordingDeleteAfterDays);
+  // "No deletion" only where the instance allows it, or while it is the value.
+  const keepForeverAllowed = useOptionalSettings()?.recordingKeepForeverAllowed ?? false;
   const [saving, setSaving] = useState(false);
   const [liveElapsed, setLiveElapsed] = useState('');
   const intervalRef = useRef<ReturnType<typeof setInterval>>(undefined);
@@ -108,7 +115,10 @@ export default function RecordingManagement({
     recordingDeleteAfterDays: retentionDays,
   });
   const sceltePossibili = [
-    ...RETENTION_OPTIONS.map((o) => ({ value: o.value as number, label: t(o.labelKey) })),
+    ...retentionChoices(keepForeverAllowed, retentionDays).map((o) => ({
+      value: o.value as number,
+      label: t(o.labelKey),
+    })),
     // La conservazione dei dati come scelta, se non e' gia' fra le altre.
     ...(limiteDurata !== null && !RETENTION_OPTIONS.some((o) => o.value === limiteDurata)
       ? [{ value: limiteDurata, label: t('retention.days', { count: limiteDurata }) }]

@@ -2,21 +2,21 @@
 // SPDX-FileCopyrightText: 2026 Dipartimento per la Trasformazione Digitale
 
 /**
- * La durata della registrazione negli eventi nati prima che si separasse dai
- * dati dei partecipanti (`Event.legacyRecordingRetention`). A chi si e' iscritto
- * a quegli eventi si e' detto che un video non pubblicato si cancella con i suoi
- * dati: finche' il video non e' pubblicato, la registrazione scade al piu' tardi
- * alla conservazione dei dati (`dataRetentionDays` dalla stessa fine da cui conta
- * quella, lib/gdpr/cleanup-selection), qualunque durata ci sia sull'evento. Chi
- * organizza puo' accorciarla, non toglierla ne' allungarla, e sceglierla non
- * sposta il punto di partenza. Un video pubblicato segue la sua durata dalla
- * pubblicazione, come prima; se si toglie la pubblicazione, o si aggancia un
- * file nuovo, torna la promessa, contata da quel momento come la durata di ogni
- * evento (`recordingRetentionFrom`): quella scelta non cancella il video al giro
- * dopo.
+ * The recording period on events created before recordings were separated
+ * from participant data (`Event.legacyRecordingRetention`). Their registrants
+ * were told that a video that is not published is deleted with their data:
+ * while the video is not published, the recording expires at the latest at
+ * the data retention (`dataRetentionDays` from the same end the data counts
+ * from, lib/gdpr/cleanup-selection), whatever period the event has. The
+ * organizers can shorten it, not remove or lengthen it, and choosing it does
+ * not move the start. A published video follows its period like any other,
+ * from the publication and never from before `recordingRetentionFrom`;
+ * unpublishing it, or attaching a new file, brings the promise back, counted
+ * from that moment like the period of every event (`recordingRetentionFrom`),
+ * so that choice does not delete the video at the next run.
  *
- * Il modulo e' puro: lo usano la pulizia, la rotta dell'evento, il pannello della
- * registrazione e la scheda privacy.
+ * Pure module: used by the cleanup, the event route, the recording panel and
+ * the privacy sheet.
  */
 export interface EventoDurataPrecedente {
   legacyRecordingRetention?: boolean | null;

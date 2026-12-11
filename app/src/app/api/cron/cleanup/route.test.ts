@@ -89,6 +89,13 @@ const avvisi = vi.hoisted(() =>
   vi.fn(async (_now: Date, _days: number, _notice: number) => ({ sent: 0, failed: 0 }))
 );
 const disattiva = vi.hoisted(() => vi.fn(async (_now: Date, _days: number, _notice: number) => 0));
+const avvisiRegistrazione = vi.hoisted(() =>
+  vi.fn(async (_events: readonly unknown[], _now: Date) => ({ sent: 0, failed: 0, unaddressed: 0 }))
+);
+vi.mock('@/lib/recording/deletion-notice', async (orig) => ({
+  ...(await orig<Record<string, unknown>>()),
+  sendRecordingDeletionNotices: avvisiRegistrazione,
+}));
 vi.mock('@/lib/auth/staff-inactivity', () => ({
   sendDeactivationNotices: avvisi,
   deactivateInactiveAccounts: disattiva,
@@ -1410,6 +1417,21 @@ describe('GET /api/cron/cleanup', () => {
     });
   });
 
+  it('tells the people running the event about recordings not expired yet, and reports a failure', async () => {
+    stubEventQueries({});
+    avvisiRegistrazione.mockResolvedValueOnce({ sent: 2, failed: 0, unaddressed: 1 });
+    expect(await (await runCleanup()).json()).toMatchObject({
+      recordingDeletionNoticesSent: 2,
+      recordingDeletionNoticesUnaddressed: 1,
+    });
+    avvisiRegistrazione.mockResolvedValueOnce({ sent: 1, failed: 1, unaddressed: 0 });
+    expect(await (await runCleanup()).json()).toMatchObject({
+      ok: false,
+      failures: ['recording-deletion-notices'],
+      recordingDeletionNoticesSent: 1,
+    });
+  });
+
   it('non disattiva nessun account con STAFF_INACTIVE_DEACTIVATE_DAYS=0', async () => {
     process.env.STAFF_INACTIVE_DEACTIVATE_DAYS = '0';
     try {
@@ -1447,6 +1469,8 @@ describe('GET /api/cron/cleanup', () => {
       staffLoginLinksDeleted: 0,
       staffAccountsDeactivated: 0,
       staffDeactivationNoticesSent: 0,
+      recordingDeletionNoticesSent: 0,
+      recordingDeletionNoticesUnaddressed: 0,
       emailOutboxDeleted: 0,
       emailOutboxScrubbed: 0,
       auditLogRowsScrubbed: 0,

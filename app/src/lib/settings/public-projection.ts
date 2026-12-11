@@ -79,6 +79,9 @@ export const PUBLIC_SETTING_FIELDS = [
   // Che la sala mostri i sottotitoli live lo vede chiunque entri: lo dice
   // anche l'avviso della sala d'attesa.
   'liveCaptionsEnabled',
+  // Whether the recording forms offer "no deletion": a rule of the instance,
+  // about no one.
+  'recordingKeepForeverAllowed',
   'defaultLocale', 'availableLocales', 'localeNames', 'translationOverrides',
   'jvbInactiveGraceMinutes', 'jvbPreScaleMinutes', 'waitingRoomLeadMinutes',
   'jvbEmptyCloseMinutes', 'reactionsMode',

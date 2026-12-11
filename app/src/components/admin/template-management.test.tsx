@@ -249,19 +249,20 @@ describe('TemplateManagement — i valori del formato', () => {
     });
   });
 
-  it('la durata della registrazione: nessuna in un modello nuovo, la sua in uno salvato', async () => {
+  it('the recording period: 365 days in a new template, its own in a saved one', async () => {
     render(true);
-    expect(durata().value).toBe('-1');
-    expect(durata().textContent).toContain(messages.recording.retention.forever);
+    expect(durata().value).toBe('365');
+    // "No deletion" is not offered where the instance does not allow it.
+    expect(durata().textContent).not.toContain(messages.recording.retention.forever);
     act(() => root.unmount());
     root = createRoot(container);
     apri();
     expect(durata().value).toBe('90');
     act(() => {
-      durata().value = '-1';
+      durata().value = '30';
       durata().dispatchEvent(new Event('change', { bubbles: true }));
     });
-    expect((await salva()).recordingDeleteAfterDays).toBeNull();
+    expect((await salva()).recordingDeleteAfterDays).toBe(30);
   });
 
   it('la destinazione si puo lasciare a chi crea l evento', async () => {

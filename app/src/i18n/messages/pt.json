@@ -2477,7 +2477,15 @@
         "gravatarEnabledHelp": "Quem se inscreveu com um e-mail que tem um Gravatar vê-lo-á como imagem na sala; para todos os outros ficam as iniciais geradas pela plataforma. A imagem passa pelo nosso servidor, pelo que o navegador dos participantes não contacta o gravatar.com — mas a plataforma sim: deve ser declarado na política de privacidade.",
         "liveCaptionsTitle": "Legendas em direto",
         "liveCaptionsEnabled": "Legendas automáticas nas videochamadas",
-        "liveCaptionsEnabledHelp": "A voz de quem fala é transcrita em tempo real por um serviço que funciona na infraestrutura da plataforma, sem serviços externos, e o texto não é guardado. Estão ativas por predefinição em cada evento: podem ser desativadas para um evento nas respetivas definições, e quem modera também as pode desativar durante o direto. Sem o serviço instalado, esta opção não tem efeito."
+        "liveCaptionsEnabledHelp": "A voz de quem fala é transcrita em tempo real por um serviço que funciona na infraestrutura da plataforma, sem serviços externos, e o texto não é guardado. Estão ativas por predefinição em cada evento: podem ser desativadas para um evento nas respetivas definições, e quem modera também as pode desativar durante o direto. Sem o serviço instalado, esta opção não tem efeito.",
+        "recordingKeepForeverAllowed": "Gravações sem data de eliminação",
+        "recordingKeepForeverAllowedHelp": "Ativada, quem organiza pode escolher «Sem eliminação automática» para uma gravação. Desativada, a opção não aparece: os eventos novos começam com 365 dias, e os que já não têm data mantêm-na até se usar o botão abaixo.",
+        "applyRetention": "Aplicar {days} dias às gravações sem data",
+        "applyRetentionHelp": "Dá a cada evento cuja gravação não tem data de eliminação {days} dias contados a partir de hoje. Quem conduz cada evento é avisado 30 dias antes da eliminação.",
+        "applyRetentionConfirmTitle": "Definir uma data de eliminação",
+        "applyRetentionConfirm": "Cada evento cuja gravação não tem data de eliminação recebe {days} dias, contados a partir de hoje. Não se desfaz de uma só vez: depois, o prazo muda-se evento a evento.",
+        "applyRetentionDone": "Eventos atualizados: {count}",
+        "applyRetentionFailed": "Não foi possível aplicar o prazo. Tente novamente."
       },
       "errors": {
         "invalid": "As definições não foram guardadas: um valor não é válido. Verifique os campos alterados e tente novamente.",
@@ -4451,6 +4459,14 @@
       "contents": "A desativação não apaga nada: os seus eventos e os respetivos conteúdos ficam como estão, e um administrador pode reativar a conta.",
       "contact": "Para receber os seus conteúdos, por exemplo ao mudar de fornecedor, escreva para {email}.",
       "cta": "Entrar"
+    },
+    "recordingDeletionNotice": {
+      "subject": "A gravação de «{event}» vai ser eliminada",
+      "heading": "A gravação vai ser eliminada",
+      "intro": "Olá, {name}: a gravação do evento «{event}» vai ser eliminada em {date}, no fim do prazo escolhido para ela.",
+      "contents": "São eliminados em conjunto o vídeo e as suas sessões, as transcrições e os textos produzidos a partir delas.",
+      "copies": "Se publicou cópias noutro lado, por exemplo numa plataforma de vídeo ou no sítio da sua entidade, retire-as até essa data: a plataforma só elimina o que ela própria guarda.",
+      "change": "Para a guardar mais tempo, quem organiza o evento pode mudar o prazo nas definições da gravação antes dessa data."
     }
   },
   "home": {
@@ -6458,7 +6474,8 @@
     "recordingDestinationNotCovered": "Os consentimentos deste evento valem para uma gravação reservada aos inscritos: não pode torná-la visível a todos nem associar um vídeo externo.",
     "mtUnavailable": "A tradução automática não está instalada nesta instância.",
     "recordingContentOrganizerOnly": "Só os organizadores deste evento podem abrir, alterar ou publicar o conteúdo das suas gravações.",
-    "recordingRetentionLegacy": "Aos inscritos neste evento foi dito que uma gravação não publicada é eliminada com os seus dados: enquanto o vídeo não estiver publicado, o seu prazo pode ser encurtado, mas não retirado nem alargado."
+    "recordingRetentionLegacy": "Aos inscritos neste evento foi dito que uma gravação não publicada é eliminada com os seus dados: enquanto o vídeo não estiver publicado, o seu prazo pode ser encurtado, mas não retirado nem alargado.",
+    "recordingKeepForeverNotAllowed": "Esta plataforma não guarda gravações sem data de eliminação: escolha um prazo."
   },
   "recordingRemoval": {
     "cardTitle": "Conteúdo removido a pedido",

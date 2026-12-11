@@ -2477,7 +2477,15 @@
         "gravatarEnabledHelp": "Aki olyan e-mail-címmel regisztrált, amelyhez tartozik Gravatar, azt fogja képként látni a teremben; mindenki másnál a platform által generált kezdőbetűk maradnak. A kép a saját kiszolgálónkon keresztül érkezik, így a résztvevők böngészője nem lép kapcsolatba a gravatar.com oldallal – a platform viszont igen: ezt fel kell tüntetni az adatvédelmi tájékoztatóban.",
         "liveCaptionsTitle": "Élő feliratok",
         "liveCaptionsEnabled": "Automatikus feliratok a videohívásokban",
-        "liveCaptionsEnabledHelp": "A beszélő hangját valós időben egy olyan szolgáltatás írja át, amely a platform saját infrastruktúrájában fut, külső szolgáltatások nélkül, a szöveget pedig nem őrizzük meg. A feliratok alapértelmezés szerint minden eseményen be vannak kapcsolva: egy adott eseménynél annak beállításaiban kapcsolhatók ki, a moderátorok pedig az élő adás közben is kikapcsolhatják őket. Telepített szolgáltatás nélkül ennek a beállításnak nincs hatása."
+        "liveCaptionsEnabledHelp": "A beszélő hangját valós időben egy olyan szolgáltatás írja át, amely a platform saját infrastruktúrájában fut, külső szolgáltatások nélkül, a szöveget pedig nem őrizzük meg. A feliratok alapértelmezés szerint minden eseményen be vannak kapcsolva: egy adott eseménynél annak beállításaiban kapcsolhatók ki, a moderátorok pedig az élő adás közben is kikapcsolhatják őket. Telepített szolgáltatás nélkül ennek a beállításnak nincs hatása.",
+        "recordingKeepForeverAllowed": "Törlési dátum nélküli felvételek",
+        "recordingKeepForeverAllowedHelp": "Bekapcsolva a szervezők választhatják a felvételhez az „Automatikus törlés nélkül” lehetőséget. Kikapcsolva ez nem választható: az új események 365 nappal indulnak, a dátum nélküliek pedig így maradnak, amíg nem használják az alábbi gombot.",
+        "applyRetention": "{days} nap alkalmazása a dátum nélküli felvételekre",
+        "applyRetentionHelp": "Minden olyan eseménynek, amelynek felvételén nincs törlési dátum, mától számított {days} napot ad. Az eseményt vezetők 30 nappal a törlés előtt értesítést kapnak.",
+        "applyRetentionConfirmTitle": "Törlési dátum beállítása",
+        "applyRetentionConfirm": "Minden esemény, amelynek felvételén nincs törlési dátum, mától számított {days} napot kap. Ez nem vonható vissza egy lépésben: utána az időtartam eseményenként módosítható.",
+        "applyRetentionDone": "Frissített események: {count}",
+        "applyRetentionFailed": "Az időtartamot nem sikerült alkalmazni. Próbálja újra."
       },
       "errors": {
         "invalid": "A beállítások nem lettek mentve: egy érték érvénytelen. Ellenőrizze a módosított mezőket, és próbálja újra.",
@@ -4451,6 +4459,14 @@
       "contents": "Az inaktiválás semmit sem töröl: eseményei és azok tartalma változatlanok maradnak, és egy adminisztrátor újra aktiválhatja a fiókot.",
       "contact": "Ha meg szeretné kapni tartalmait, például szolgáltatóváltáskor, írjon a(z) {email} címre.",
       "cta": "Belépés"
+    },
+    "recordingDeletionNotice": {
+      "subject": "A(z) „{event}” felvétele törlésre kerül",
+      "heading": "A felvétel törlésre kerül",
+      "intro": "Kedves {name}! A(z) „{event}” esemény felvétele {date} napon törlésre kerül, a számára választott időtartam végén.",
+      "contents": "Együtt törlődik a videó és annak részei, az átiratok és az ezekből készült szövegek.",
+      "copies": "Ha máshol is közzétett másolatokat, például egy videóplatformon vagy intézménye honlapján, távolítsa el őket eddig a dátumig: a platform csak azt törli, amit maga őriz.",
+      "change": "Ha tovább szeretné megőrizni, az esemény szervezője ezen időpont előtt módosíthatja az időtartamot a felvétel beállításaiban."
     }
   },
   "home": {
@@ -6458,7 +6474,8 @@
     "recordingDestinationNotCovered": "Az esemény hozzájárulásai csak regisztráltaknak szóló felvételre érvényesek: nem teheti mindenki számára láthatóvá, és nem kapcsolhat hozzá külső videót.",
     "mtUnavailable": "A gépi fordítás nincs telepítve ezen a példányon.",
     "recordingContentOrganizerOnly": "Az esemény felvételeinek tartalmát csak az esemény szervezői nyithatják meg, módosíthatják vagy tehetik közzé.",
-    "recordingRetentionLegacy": "Az eseményre regisztráltaknak azt mondták, hogy a nem közzétett felvétel az adataikkal együtt törlődik: amíg a videó nincs közzétéve, az időtartama lerövidíthető, de nem szüntethető meg és nem hosszabbítható meg."
+    "recordingRetentionLegacy": "Az eseményre regisztráltaknak azt mondták, hogy a nem közzétett felvétel az adataikkal együtt törlődik: amíg a videó nincs közzétéve, az időtartama lerövidíthető, de nem szüntethető meg és nem hosszabbítható meg.",
+    "recordingKeepForeverNotAllowed": "Ez a platform nem őriz törlési dátum nélküli felvételeket: válasszon időtartamot."
   },
   "recordingRemoval": {
     "cardTitle": "Kérelemre eltávolított tartalom",

@@ -893,15 +893,19 @@ stateDiagram-v2
   publication.
 - **Period.** `recordingDeleteAfterDays` is the event's choice, from a fixed
   list (`lib/recording/retention-options.ts`), in the wizard, on the recording
-  panel and on the event template; empty by default, which keeps the recording
-  until someone deletes it. It counts from publication while the video is
-  published and from the event's end otherwise, never before the period was
+  panel and on the event template; 365 days by default. Empty keeps the
+  recording until someone deletes it, and is offered only where an
+  administrator allows it (`SiteSetting.recordingKeepForeverAllowed`,
+  `lib/recording/keep-forever.ts`). It counts from publication while the video
+  is published and from the event's end otherwise, never before the period was
   chosen, the video unpublished or removed, or a new file attached
   (`Event.recordingRetentionFrom`); removing the video does not reset it. On
   an event created before this rule (`Event.legacyRecordingRetention`) a video
   that is not published goes at the latest with the participants' data,
   counted from the event's end or from a later unpublication or new file, and
   the period can only be shortened (`lib/recording/legacy-retention.ts`). At
+  30 days before its end the people running the event get an email
+  (`lib/recording/deletion-notice.ts`). At
   its end the cleanup deletes the files of every session and
   hands the outputs to `postprod-retention`
   ([Recording retention](../GDPR.md#recording-retention)). For as long as the

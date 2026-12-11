@@ -2477,7 +2477,15 @@
         "gravatarEnabledHelp": "Wie zich heeft geregistreerd met een e-mailadres dat een Gravatar heeft, ziet die als afbeelding in de zaal; voor alle anderen blijven de initialen die het platform genereert. De afbeelding loopt via onze server, dus de browser van de deelnemers neemt geen contact op met gravatar.com — het platform wel: dat moet in de privacyverklaring worden vermeld.",
         "liveCaptionsTitle": "Live-ondertiteling",
         "liveCaptionsEnabled": "Automatische ondertiteling in videogesprekken",
-        "liveCaptionsEnabledHelp": "De stem van wie spreekt wordt in realtime getranscribeerd door een dienst die in de eigen infrastructuur van het platform draait, zonder externe diensten, en de tekst wordt niet bewaard. De ondertiteling staat standaard aan in elk evenement: voor één evenement kan ze in de instellingen ervan worden uitgezet, en moderatoren kunnen haar ook tijdens de livesessie uitzetten. Zonder geïnstalleerde dienst heeft deze optie geen effect."
+        "liveCaptionsEnabledHelp": "De stem van wie spreekt wordt in realtime getranscribeerd door een dienst die in de eigen infrastructuur van het platform draait, zonder externe diensten, en de tekst wordt niet bewaard. De ondertiteling staat standaard aan in elk evenement: voor één evenement kan ze in de instellingen ervan worden uitgezet, en moderatoren kunnen haar ook tijdens de livesessie uitzetten. Zonder geïnstalleerde dienst heeft deze optie geen effect.",
+        "recordingKeepForeverAllowed": "Opnamen zonder verwijderdatum",
+        "recordingKeepForeverAllowedHelp": "Aan kunnen organisatoren voor een opname „Geen automatische verwijdering” kiezen. Uit wordt die keuze niet aangeboden: nieuwe evenementen beginnen met 365 dagen, en evenementen die al geen datum hebben, houden dat tot de knop hieronder wordt gebruikt.",
+        "applyRetention": "{days} dagen toepassen op opnamen zonder datum",
+        "applyRetentionHelp": "Geeft elk evenement waarvan de opname geen verwijderdatum heeft {days} dagen vanaf vandaag. Wie het evenement leidt, krijgt 30 dagen vóór de verwijdering bericht.",
+        "applyRetentionConfirmTitle": "Een verwijderdatum instellen",
+        "applyRetentionConfirm": "Elk evenement waarvan de opname geen verwijderdatum heeft, krijgt {days} dagen vanaf vandaag. Dit is niet in één stap ongedaan te maken: daarna wijzigt u de termijn per evenement.",
+        "applyRetentionDone": "Bijgewerkte evenementen: {count}",
+        "applyRetentionFailed": "De termijn kon niet worden toegepast. Probeer het opnieuw."
       },
       "errors": {
         "invalid": "De instellingen zijn niet opgeslagen: een waarde is ongeldig. Controleer de gewijzigde velden en probeer het opnieuw.",
@@ -4451,6 +4459,14 @@
       "contents": "Deactivering verwijdert niets: uw evenementen en hun inhoud blijven zoals ze zijn, en een beheerder kan het account weer activeren.",
       "contact": "Om uw inhoud te ontvangen, bijvoorbeeld bij een overstap naar een andere aanbieder, schrijft u naar {email}.",
       "cta": "Aanmelden"
+    },
+    "recordingDeletionNotice": {
+      "subject": "De opname van „{event}” wordt verwijderd",
+      "heading": "De opname wordt verwijderd",
+      "intro": "Hallo {name}, de opname van het evenement „{event}” wordt op {date} verwijderd, aan het einde van de daarvoor gekozen termijn.",
+      "contents": "De video en de sessies ervan, de transcripties en de teksten die daaruit zijn gemaakt, worden samen verwijderd.",
+      "copies": "Als u elders kopieën hebt gepubliceerd, bijvoorbeeld op een videoplatform of op de website van uw organisatie, verwijder ze dan vóór die datum: het platform verwijdert alleen wat het zelf bewaart.",
+      "change": "Om de opname langer te bewaren, kan de organisator van het evenement de termijn vóór die datum wijzigen in de opname-instellingen."
     }
   },
   "home": {
@@ -6458,7 +6474,8 @@
     "recordingDestinationNotCovered": "De toestemmingen voor dit evenement gelden voor een opname alleen voor ingeschrevenen: je kunt haar niet voor iedereen zichtbaar maken en geen externe video koppelen.",
     "mtUnavailable": "Automatische vertaling is niet geïnstalleerd op deze instantie.",
     "recordingContentOrganizerOnly": "Alleen de organisatoren van dit evenement kunnen de inhoud van de opnamen openen, wijzigen of publiceren.",
-    "recordingRetentionLegacy": "Aan de ingeschrevenen voor dit evenement is gezegd dat een niet-gepubliceerde opname samen met hun gegevens wordt verwijderd: zolang de video niet is gepubliceerd, kan de termijn worden ingekort, maar niet weggehaald of verlengd."
+    "recordingRetentionLegacy": "Aan de ingeschrevenen voor dit evenement is gezegd dat een niet-gepubliceerde opname samen met hun gegevens wordt verwijderd: zolang de video niet is gepubliceerd, kan de termijn worden ingekort, maar niet weggehaald of verlengd.",
+    "recordingKeepForeverNotAllowed": "Dit platform bewaart geen opnamen zonder verwijderdatum: kies een termijn."
   },
   "recordingRemoval": {
     "cardTitle": "Inhoud op verzoek verwijderd",

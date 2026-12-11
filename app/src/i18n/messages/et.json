@@ -2477,7 +2477,15 @@
         "gravatarEnabledHelp": "Osalejad, kes registreerusid e-posti aadressiga, millel on Gravatar, näevad seda ruumis pildina; kõigil teistel jäävad platvormi loodud initsiaalid. Pilt tuuakse läbi meie enda serveri, seega osalejate brauserid ei võta ühendust saidiga gravatar.com – küll aga teeb seda platvorm: märgi see privaatsusteatesse.",
         "liveCaptionsTitle": "Otsesubtiitrid",
         "liveCaptionsEnabled": "Automaatsed subtiitrid videokõnedes",
-        "liveCaptionsEnabledHelp": "Kõneleja häält transkribeerib reaalajas teenus, mis töötab platvormi enda taristus ilma väliste teenusteta, ja teksti ei säilitata. Subtiitrid on vaikimisi sisse lülitatud igal üritusel: üksiku ürituse jaoks saab need välja lülitada selle seadetes ja moderaatorid saavad need välja lülitada ka otseülekande ajal. Ilma paigaldatud teenuseta ei ole sellel valikul mõju."
+        "liveCaptionsEnabledHelp": "Kõneleja häält transkribeerib reaalajas teenus, mis töötab platvormi enda taristus ilma väliste teenusteta, ja teksti ei säilitata. Subtiitrid on vaikimisi sisse lülitatud igal üritusel: üksiku ürituse jaoks saab need välja lülitada selle seadetes ja moderaatorid saavad need välja lülitada ka otseülekande ajal. Ilma paigaldatud teenuseta ei ole sellel valikul mõju.",
+        "recordingKeepForeverAllowed": "Salvestised ilma kustutamiskuupäevata",
+        "recordingKeepForeverAllowedHelp": "Sees: korraldajad saavad salvestisele valida „Automaatne kustutamine puudub“. Väljas: seda valikut ei pakuta; uued üritused algavad 365 päevaga ja need, millel kuupäeva juba pole, jäävad selliseks, kuni kasutatakse allolevat nuppu.",
+        "applyRetention": "Rakenda {days} päeva kuupäevata salvestistele",
+        "applyRetentionHelp": "Annab igale üritusele, mille salvestisel pole kustutamiskuupäeva, {days} päeva alates tänasest. Ürituse läbiviijad saavad teate 30 päeva enne kustutamist.",
+        "applyRetentionConfirmTitle": "Määra kustutamiskuupäev",
+        "applyRetentionConfirm": "Iga üritus, mille salvestisel pole kustutamiskuupäeva, saab {days} päeva alates tänasest. Seda ei saa ühe sammuga tagasi võtta: hiljem muudetakse tähtaega ürituse kaupa.",
+        "applyRetentionDone": "Uuendatud üritused: {count}",
+        "applyRetentionFailed": "Tähtaega ei õnnestunud rakendada. Proovige uuesti."
       },
       "errors": {
         "invalid": "Seadeid ei salvestatud: üks väärtus on vigane. Kontrollige muudetud välju ja proovige uuesti.",
@@ -4451,6 +4459,14 @@
       "contents": "Deaktiveerimine ei kustuta midagi: teie üritused ja nende sisu jäävad alles, ja administraator saab konto uuesti aktiveerida.",
       "contact": "Oma sisu saamiseks, näiteks teenusepakkuja vahetamisel, kirjutage aadressile {email}.",
       "cta": "Logi sisse"
+    },
+    "recordingDeletionNotice": {
+      "subject": "Ürituse „{event}“ salvestis kustutatakse",
+      "heading": "Salvestis kustutatakse",
+      "intro": "Tere, {name}! Ürituse „{event}“ salvestis kustutatakse {date}, selle jaoks valitud tähtaja lõpus.",
+      "contents": "Koos kustutatakse video ja selle osad, transkriptsioonid ning nende põhjal loodud tekstid.",
+      "copies": "Kui avaldasite koopiaid mujal, näiteks videoplatvormil või oma asutuse veebilehel, eemaldage need selleks kuupäevaks: platvorm kustutab ainult selle, mida ta ise hoiab.",
+      "change": "Kauem säilitamiseks saab ürituse korraldaja enne seda kuupäeva salvestise seadetes tähtaega muuta."
     }
   },
   "home": {
@@ -6458,7 +6474,8 @@
     "recordingDestinationNotCovered": "Selle ürituse nõusolekud kehtivad salvestisele, mis on ainult registreerunutele: sa ei saa seda kõigile nähtavaks teha ega välist videot linkida.",
     "mtUnavailable": "Masintõlge ei ole selles eksemplaris paigaldatud.",
     "recordingContentOrganizerOnly": "Selle ürituse salvestiste sisu saavad avada, muuta või avaldada ainult selle korraldajad.",
-    "recordingRetentionLegacy": "Selle ürituse registreerunutele öeldi, et avaldamata salvestis kustutatakse koos nende andmetega: kuni video pole avaldatud, saab selle aega lühendada, kuid mitte eemaldada ega pikendada."
+    "recordingRetentionLegacy": "Selle ürituse registreerunutele öeldi, et avaldamata salvestis kustutatakse koos nende andmetega: kuni video pole avaldatud, saab selle aega lühendada, kuid mitte eemaldada ega pikendada.",
+    "recordingKeepForeverNotAllowed": "See platvorm ei säilita kustutamiskuupäevata salvestisi: valige tähtaeg."
   },
   "recordingRemoval": {
     "cardTitle": "Sisu eemaldatud taotluse alusel",

@@ -2477,7 +2477,15 @@
         "gravatarEnabledHelp": "Tko se prijavio e-adresom koja ima Gravatar vidjet će ga kao sliku u sobi; svima ostalima ostaju inicijali koje generira platforma. Slika se dohvaća preko našeg poslužitelja pa preglednici sudionika ne kontaktiraju gravatar.com — ali platforma da: to treba navesti u izjavi o privatnosti.",
         "liveCaptionsTitle": "Titlovi uživo",
         "liveCaptionsEnabled": "Automatski titlovi u videopozivima",
-        "liveCaptionsEnabledHelp": "Glas osobe koja govori transkribira u stvarnom vremenu usluga koja radi u vlastitoj infrastrukturi platforme, bez vanjskih usluga, a tekst se ne čuva. Titlovi su prema zadanim postavkama uključeni na svakom događanju: za pojedino događanje mogu se isključiti u njegovim postavkama, a moderatori ih mogu isključiti i tijekom prijenosa uživo. Bez instalirane usluge ova opcija nema učinka."
+        "liveCaptionsEnabledHelp": "Glas osobe koja govori transkribira u stvarnom vremenu usluga koja radi u vlastitoj infrastrukturi platforme, bez vanjskih usluga, a tekst se ne čuva. Titlovi su prema zadanim postavkama uključeni na svakom događanju: za pojedino događanje mogu se isključiti u njegovim postavkama, a moderatori ih mogu isključiti i tijekom prijenosa uživo. Bez instalirane usluge ova opcija nema učinka.",
+        "recordingKeepForeverAllowed": "Snimke bez datuma brisanja",
+        "recordingKeepForeverAllowedHelp": "Uključeno: organizatori za snimku mogu odabrati „Bez automatskog brisanja”. Isključeno: taj se izbor ne nudi; nova događanja počinju s 365 dana, a ona koja već nemaju datum zadržavaju to dok se ne upotrijebi gumb u nastavku.",
+        "applyRetention": "Primijeni {days} dana na snimke bez datuma",
+        "applyRetentionHelp": "Svakom događanju čija snimka nema datum brisanja daje {days} dana od danas. Oni koji vode događanje dobivaju obavijest 30 dana prije brisanja.",
+        "applyRetentionConfirmTitle": "Odredi datum brisanja",
+        "applyRetentionConfirm": "Svako događanje čija snimka nema datum brisanja dobiva {days} dana od danas. To se ne može poništiti jednim korakom: nakon toga razdoblje se mijenja za svako događanje posebno.",
+        "applyRetentionDone": "Ažurirana događanja: {count}",
+        "applyRetentionFailed": "Razdoblje nije bilo moguće primijeniti. Pokušajte ponovno."
       },
       "errors": {
         "invalid": "Postavke nisu spremljene: jedna vrijednost nije valjana. Provjerite izmijenjena polja i pokušajte ponovno.",
@@ -4451,6 +4459,14 @@
       "contents": "Deaktivacija ništa ne briše: vaša događanja i njihov sadržaj ostaju kakvi jesu, a administrator može ponovno aktivirati račun.",
       "contact": "Ako želite primiti svoj sadržaj, primjerice pri prelasku na drugog pružatelja usluga, pišite na {email}.",
       "cta": "Prijava"
+    },
+    "recordingDeletionNotice": {
+      "subject": "Snimka „{event}” bit će izbrisana",
+      "heading": "Snimka će biti izbrisana",
+      "intro": "Pozdrav {name}, snimka događanja „{event}” bit će izbrisana {date}, na kraju razdoblja odabranog za nju.",
+      "contents": "Zajedno se brišu video i njegovi dijelovi, transkripti i tekstovi izrađeni iz njih.",
+      "copies": "Ako ste kopije objavili drugdje, primjerice na video platformi ili na mrežnim stranicama vaše ustanove, uklonite ih do tog datuma: platforma briše samo ono što sama čuva.",
+      "change": "Kako biste je zadržali dulje, organizator događanja može promijeniti razdoblje u postavkama snimke prije tog datuma."
     }
   },
   "home": {
@@ -6458,7 +6474,8 @@
     "recordingDestinationNotCovered": "Privole za ovaj događaj vrijede za snimku samo za prijavljene: ne možete je učiniti vidljivom svima ni povezati vanjski videozapis.",
     "mtUnavailable": "Strojno prevođenje nije instalirano na ovoj instanci.",
     "recordingContentOrganizerOnly": "Sadržaj snimki ovog događaja mogu otvarati, mijenjati ili objavljivati samo njegovi organizatori.",
-    "recordingRetentionLegacy": "Prijavljenima na ovaj događaj rečeno je da se neobjavljena snimka briše zajedno s njihovim podacima: dok videozapis nije objavljen, njezino se razdoblje može skratiti, ali ne i ukloniti ni produljiti."
+    "recordingRetentionLegacy": "Prijavljenima na ovaj događaj rečeno je da se neobjavljena snimka briše zajedno s njihovim podacima: dok videozapis nije objavljen, njezino se razdoblje može skratiti, ali ne i ukloniti ni produljiti.",
+    "recordingKeepForeverNotAllowed": "Ova platforma ne čuva snimke bez datuma brisanja: odaberite razdoblje."
   },
   "recordingRemoval": {
     "cardTitle": "Sadržaj uklonjen na zahtjev",

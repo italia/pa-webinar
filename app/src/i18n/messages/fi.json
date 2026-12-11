@@ -2477,7 +2477,15 @@
         "gravatarEnabledHelp": "Osallistujat, jotka ilmoittautuivat Gravatariin liitetyllä sähköpostiosoitteella, näkyvät huoneessa kuvallaan; muilla säilyvät alustan luomat nimikirjaimet. Kuva haetaan oman palvelimemme kautta, joten osallistujien selaimet eivät ota yhteyttä gravatar.comiin — mutta alusta ottaa: tämä on mainittava tietosuojaselosteessa.",
         "liveCaptionsTitle": "Reaaliaikainen tekstitys",
         "liveCaptionsEnabled": "Automaattinen tekstitys videopuheluissa",
-        "liveCaptionsEnabledHelp": "Puhujan ääni litteroidaan reaaliaikaisesti palvelulla, joka toimii alustan omassa infrastruktuurissa ilman ulkoisia palveluja, eikä tekstiä tallenneta. Tekstitys on oletuksena käytössä jokaisessa tapahtumassa: yksittäisessä tapahtumassa sen voi poistaa käytöstä tapahtuman asetuksista, ja moderaattorit voivat poistaa sen käytöstä myös suoran lähetyksen aikana. Ilman asennettua palvelua asetuksella ei ole vaikutusta."
+        "liveCaptionsEnabledHelp": "Puhujan ääni litteroidaan reaaliaikaisesti palvelulla, joka toimii alustan omassa infrastruktuurissa ilman ulkoisia palveluja, eikä tekstiä tallenneta. Tekstitys on oletuksena käytössä jokaisessa tapahtumassa: yksittäisessä tapahtumassa sen voi poistaa käytöstä tapahtuman asetuksista, ja moderaattorit voivat poistaa sen käytöstä myös suoran lähetyksen aikana. Ilman asennettua palvelua asetuksella ei ole vaikutusta.",
+        "recordingKeepForeverAllowed": "Tallenteet ilman poistopäivää",
+        "recordingKeepForeverAllowedHelp": "Päällä: järjestäjät voivat valita tallenteelle ”Ei automaattista poistoa”. Pois: valintaa ei tarjota; uudet tapahtumat alkavat 365 päivästä, ja ne, joilla ei jo ole päivää, säilyttävät sen, kunnes alla olevaa painiketta käytetään.",
+        "applyRetention": "Käytä {days} päivää tallenteisiin ilman päivää",
+        "applyRetentionHelp": "Antaa jokaiselle tapahtumalle, jonka tallenteella ei ole poistopäivää, {days} päivää tästä päivästä. Tapahtuman vetäjät saavat ilmoituksen 30 päivää ennen poistoa.",
+        "applyRetentionConfirmTitle": "Aseta poistopäivä",
+        "applyRetentionConfirm": "Jokainen tapahtuma, jonka tallenteella ei ole poistopäivää, saa {days} päivää tästä päivästä. Tätä ei voi perua yhdellä kertaa: sen jälkeen aikaa muutetaan tapahtuma kerrallaan.",
+        "applyRetentionDone": "Päivitetyt tapahtumat: {count}",
+        "applyRetentionFailed": "Aikaa ei voitu käyttää. Yritä uudelleen."
       },
       "errors": {
         "invalid": "Asetuksia ei tallennettu: arvo ei kelpaa. Tarkista muuttamasi kentät ja yritä uudelleen.",
@@ -4451,6 +4459,14 @@
       "contents": "Käytöstä poistaminen ei poista mitään: tapahtumasi ja niiden sisältö säilyvät ennallaan, ja ylläpitäjä voi ottaa tilin uudelleen käyttöön.",
       "contact": "Jos haluat saada sisältösi, esimerkiksi palveluntarjoajan vaihtuessa, kirjoita osoitteeseen {email}.",
       "cta": "Kirjaudu"
+    },
+    "recordingDeletionNotice": {
+      "subject": "Tapahtuman ”{event}” tallenne poistetaan",
+      "heading": "Tallenne poistetaan",
+      "intro": "Hei {name}, tapahtuman ”{event}” tallenne poistetaan {date}, sille valitun ajan päättyessä.",
+      "contents": "Video ja sen osat, litteroinnit ja niistä tuotetut tekstit poistetaan yhdessä.",
+      "copies": "Jos olet julkaissut kopioita muualla, esimerkiksi videopalvelussa tai organisaatiosi verkkosivuilla, poista ne tähän päivään mennessä: alusta poistaa vain sen, mitä se itse säilyttää.",
+      "change": "Jos tallenne halutaan säilyttää pidempään, tapahtuman järjestäjä voi muuttaa aikaa tallenteen asetuksissa ennen tätä päivää."
     }
   },
   "home": {
@@ -6458,7 +6474,8 @@
     "recordingDestinationNotCovered": "Tämän tapahtuman suostumukset koskevat tallennetta, joka on vain ilmoittautuneille: et voi tehdä siitä kaikille näkyvää etkä liittää ulkoista videota.",
     "mtUnavailable": "Konekäännöstä ei ole asennettu tähän instanssiin.",
     "recordingContentOrganizerOnly": "Vain tämän tapahtuman järjestäjät voivat avata, muuttaa tai julkaista sen tallenteiden sisällön.",
-    "recordingRetentionLegacy": "Tähän tapahtumaan ilmoittautuneille kerrottiin, että julkaisematon tallenne poistetaan heidän tietojensa mukana: niin kauan kuin videota ei ole julkaistu, säilytysaikaa voi lyhentää, mutta ei poistaa tai pidentää."
+    "recordingRetentionLegacy": "Tähän tapahtumaan ilmoittautuneille kerrottiin, että julkaisematon tallenne poistetaan heidän tietojensa mukana: niin kauan kuin videota ei ole julkaistu, säilytysaikaa voi lyhentää, mutta ei poistaa tai pidentää.",
+    "recordingKeepForeverNotAllowed": "Tämä alusta ei säilytä tallenteita ilman poistopäivää: valitse aika."
   },
   "recordingRemoval": {
     "cardTitle": "Sisältö poistettu pyynnöstä",

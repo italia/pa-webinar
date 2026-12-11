@@ -32,6 +32,32 @@ vi.mock('@/lib/storage/postprod', () => ({
   getPostprodStorage: () => ({ delete: m.cancellaDallaPostProduzione }),
 }));
 
+// The real catalogs, with ICU placeholders filled in: the cleanup tells the
+// people running an event before its recording goes, and outside Next
+// `getTranslations` has no request to read the language from.
+vi.mock('next-intl/server', () => ({
+  getTranslations: async ({
+    locale,
+    namespace,
+  }: {
+    locale: string;
+    namespace: string;
+  }) => {
+    const { default: messages } = await import(`@/i18n/messages/${locale}.json`);
+    const root = namespace
+      .split('.')
+      .reduce<Record<string, unknown>>(
+        (o, k) => o[k] as Record<string, unknown>,
+        messages
+      );
+    return (key: string, values: Record<string, string> = {}) =>
+      (root[key] as string).replace(
+        /\{(\w+)\}/g,
+        (_, k: string) => values[k] ?? `{${k}}`
+      );
+  },
+}));
+
 import { GET as pulizia } from '@/app/api/cron/cleanup/route';
 import { GET as puliziaPostProduzione } from '@/app/api/cron/postprod-retention/route';
 import { DELETE as togliVideo } from '@/app/api/events/[param]/recording/route';
@@ -39,6 +65,7 @@ import { PUT as aggiornaEvento } from '@/app/api/events/[param]/route';
 import { CAPTIONS_TRANSCRIPT_MODEL } from '@/lib/captions/transcript';
 import { encryptPII, hashEmail } from '@/lib/crypto/pii';
 import { prisma } from '@/lib/db';
+import { invalidateSettingsCache } from '@/lib/settings';
 
 import {
   creaEvento,
@@ -662,6 +689,26 @@ describe('gli eventi nati prima della regola', () => {
     ).toBe(true);
   });
 
+  it('a period chosen for a video published long ago counts from the choice', async () => {
+    const { evento } = await eventoRegistrato({
+      legacyRecordingRetention: true,
+      recordingPublished: true,
+      recordingPublishedAt: giorniFa(800),
+    });
+    const risposta = await aggiornaEvento(
+      richiesta(
+        `/api/events/${evento.id}`,
+        'PUT',
+        { recordingDeleteAfterDays: 365 },
+        evento.moderatorToken
+      ) as never,
+      { params: Promise.resolve({ param: evento.id }) }
+    );
+    expect(risposta.status).toBe(200);
+    expect((await giroDiPulizia()).recordingsExpired).toBe(0);
+    expect(m.cancellaVideo).not.toHaveBeenCalled();
+  });
+
   it('la durata si accorcia, non si toglie ne’ si allunga finche’ il video non e’ pubblicato', async () => {
     const evento = await creaEvento({
       status: 'ENDED',
@@ -692,7 +739,14 @@ describe('gli eventi nati prima della regola', () => {
       })
     ).toEqual({ recordingDeleteAfterDays: 7, recordingRetentionFrom: null });
 
-    // Pubblicato, la durata conta dalla pubblicazione come prima: si sceglie liberamente.
+    // Published, the period counts from the publication: it is chosen freely,
+    // "no deletion" included where the instance allows it.
+    await prisma.siteSetting.upsert({
+      where: { id: 'singleton' },
+      create: { id: 'singleton', recordingKeepForeverAllowed: true },
+      update: { recordingKeepForeverAllowed: true },
+    });
+    invalidateSettingsCache();
     expect(
       (
         await modifica(evento.id, evento.moderatorToken, {

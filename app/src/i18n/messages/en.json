@@ -2477,7 +2477,15 @@
         "gravatarEnabledHelp": "Attendees who registered with an email that has a Gravatar will show it in the room; everyone else keeps the initials avatar the platform generates. The image is fetched through our own server, so participants’ browsers never contact gravatar.com — but the platform does: declare it in your privacy notice.",
         "liveCaptionsTitle": "Live captions",
         "liveCaptionsEnabled": "Automatic captions in video calls",
-        "liveCaptionsEnabledHelp": "The voice of whoever is speaking is transcribed in real time by a service that runs in the platform's own infrastructure, with no external services, and the text is not kept. Captions are on by default in every event: they can be turned off for a single event in its settings, and moderators can also turn them off during the live event. Without the service installed, this option has no effect."
+        "liveCaptionsEnabledHelp": "The voice of whoever is speaking is transcribed in real time by a service that runs in the platform's own infrastructure, with no external services, and the text is not kept. Captions are on by default in every event: they can be turned off for a single event in its settings, and moderators can also turn them off during the live event. Without the service installed, this option has no effect.",
+        "recordingKeepForeverAllowed": "Recordings with no deletion date",
+        "recordingKeepForeverAllowedHelp": "On, organizers can choose «No automatic deletion» for a recording. Off, the choice is not offered: new events start from 365 days, and those that already have no date keep it until the button below is used.",
+        "applyRetention": "Apply {days} days to recordings with no date",
+        "applyRetentionHelp": "Gives every event whose recording has no deletion date {days} days counted from today. The people running each event are told 30 days before the deletion.",
+        "applyRetentionConfirmTitle": "Set a deletion date",
+        "applyRetentionConfirm": "Every event whose recording has no deletion date gets {days} days, counted from today. It cannot be undone in one step: afterwards, the period is changed event by event.",
+        "applyRetentionDone": "Events updated: {count}",
+        "applyRetentionFailed": "The period could not be applied. Try again."
       },
       "errors": {
         "invalid": "The settings were not saved: a value is not valid. Check the fields you changed and try again.",
@@ -4451,6 +4459,14 @@
       "contents": "Deactivation deletes nothing: your events and their contents stay as they are, and an administrator can reactivate the account.",
       "contact": "To receive your contents, for example when moving to another provider, write to {email}.",
       "cta": "Sign in"
+    },
+    "recordingDeletionNotice": {
+      "subject": "The recording of «{event}» will be deleted",
+      "heading": "The recording will be deleted",
+      "intro": "Hello {name}, the recording of the event «{event}» will be deleted on {date}, at the end of the period chosen for it.",
+      "contents": "The video and its sessions, the transcripts and the texts produced from them are deleted together.",
+      "copies": "If you published copies elsewhere, for example on a video platform or on your organization’s website, remove them by that date: the platform deletes only what it holds.",
+      "change": "To keep it longer, whoever organizes the event can change the period in its recording settings before that date."
     }
   },
   "home": {
@@ -6458,7 +6474,8 @@
     "recordingDestinationNotCovered": "The consents for this event cover a reserved recording: you cannot make it visible to everyone or link an external video.",
     "mtUnavailable": "Machine translation is not installed on this instance.",
     "recordingContentOrganizerOnly": "Only the organizers of this event can open, change or publish the content of its recordings.",
-    "recordingRetentionLegacy": "People registered for this event were told that an unpublished recording is deleted with their data: while the video is not published, its period can be shortened, not removed or extended."
+    "recordingRetentionLegacy": "People registered for this event were told that an unpublished recording is deleted with their data: while the video is not published, its period can be shortened, not removed or extended.",
+    "recordingKeepForeverNotAllowed": "This platform does not keep recordings with no deletion date: choose a period."
   },
   "recordingRemoval": {
     "cardTitle": "Content removed on request",

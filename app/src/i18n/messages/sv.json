@@ -2477,7 +2477,15 @@
         "gravatarEnabledHelp": "Den som har anmält sig med en e-postadress som har en Gravatar får den som bild i rummet; för alla andra visas initialerna som plattformen genererar. Bilden hämtas via vår egen server, så deltagarnas webbläsare kontaktar aldrig gravatar.com – men plattformen gör det: det måste anges i integritetspolicyn.",
         "liveCaptionsTitle": "Direktundertexter",
         "liveCaptionsEnabled": "Automatiska undertexter i videosamtal",
-        "liveCaptionsEnabledHelp": "Rösten hos den som talar transkriberas i realtid av en tjänst som körs i plattformens egen infrastruktur, utan externa tjänster, och texten sparas inte. Undertexterna är som standard på i alla evenemang: de kan stängas av för ett enskilt evenemang i dess inställningar, och moderatorer kan också stänga av dem under livesändningen. Utan installerad tjänst har alternativet ingen effekt."
+        "liveCaptionsEnabledHelp": "Rösten hos den som talar transkriberas i realtid av en tjänst som körs i plattformens egen infrastruktur, utan externa tjänster, och texten sparas inte. Undertexterna är som standard på i alla evenemang: de kan stängas av för ett enskilt evenemang i dess inställningar, och moderatorer kan också stänga av dem under livesändningen. Utan installerad tjänst har alternativet ingen effekt.",
+        "recordingKeepForeverAllowed": "Inspelningar utan raderingsdatum",
+        "recordingKeepForeverAllowedHelp": "På: arrangörer kan välja ”Ingen automatisk radering” för en inspelning. Av: valet erbjuds inte; nya evenemang börjar med 365 dagar, och de som redan saknar datum behåller det tills knappen nedan används.",
+        "applyRetention": "Tillämpa {days} dagar på inspelningar utan datum",
+        "applyRetentionHelp": "Ger varje evenemang vars inspelning saknar raderingsdatum {days} dagar räknat från i dag. De som leder evenemanget får besked 30 dagar före raderingen.",
+        "applyRetentionConfirmTitle": "Ange ett raderingsdatum",
+        "applyRetentionConfirm": "Varje evenemang vars inspelning saknar raderingsdatum får {days} dagar räknat från i dag. Det går inte att ångra i ett steg: därefter ändras perioden evenemang för evenemang.",
+        "applyRetentionDone": "Uppdaterade evenemang: {count}",
+        "applyRetentionFailed": "Perioden kunde inte tillämpas. Försök igen."
       },
       "errors": {
         "invalid": "Inställningarna sparades inte: ett värde är ogiltigt. Kontrollera de ändrade fälten och försök igen.",
@@ -4451,6 +4459,14 @@
       "contents": "Inaktiveringen raderar ingenting: dina evenemang och deras innehåll finns kvar som de är, och en administratör kan återaktivera kontot.",
       "contact": "För att få ut ditt innehåll, till exempel vid byte till en annan leverantör, skriv till {email}.",
       "cta": "Logga in"
+    },
+    "recordingDeletionNotice": {
+      "subject": "Inspelningen av ”{event}” kommer att raderas",
+      "heading": "Inspelningen kommer att raderas",
+      "intro": "Hej {name}, inspelningen av evenemanget ”{event}” raderas {date}, när den period som valts för den löper ut.",
+      "contents": "Videon och dess delar, transkriptionerna och de texter som gjorts utifrån dem raderas tillsammans.",
+      "copies": "Om du har publicerat kopior någon annanstans, till exempel på en videoplattform eller på din organisations webbplats, ta bort dem före det datumet: plattformen raderar bara det den själv lagrar.",
+      "change": "För att behålla den längre kan den som organiserar evenemanget ändra perioden i inspelningens inställningar före det datumet."
     }
   },
   "home": {
@@ -6458,7 +6474,8 @@
     "recordingDestinationNotCovered": "Samtyckena för det här evenemanget gäller en inspelning endast för anmälda: du kan inte göra den synlig för alla eller länka en extern video.",
     "mtUnavailable": "Maskinöversättning är inte installerad på den här instansen.",
     "recordingContentOrganizerOnly": "Endast arrangörerna av det här evenemanget kan öppna, ändra eller publicera innehållet i dess inspelningar.",
-    "recordingRetentionLegacy": "De anmälda till det här evenemanget har fått veta att en inspelning som inte publiceras raderas tillsammans med deras uppgifter: så länge videon inte är publicerad kan perioden förkortas, men inte tas bort eller förlängas."
+    "recordingRetentionLegacy": "De anmälda till det här evenemanget har fått veta att en inspelning som inte publiceras raderas tillsammans med deras uppgifter: så länge videon inte är publicerad kan perioden förkortas, men inte tas bort eller förlängas.",
+    "recordingKeepForeverNotAllowed": "Den här plattformen sparar inte inspelningar utan raderingsdatum: välj en period."
   },
   "recordingRemoval": {
     "cardTitle": "Innehåll borttaget på begäran",

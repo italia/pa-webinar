@@ -1319,11 +1319,12 @@ Consent and transparency:
 
 Retention and deletion:
 
-- **A recording without a period stays.** With **No automatic deletion**, the
-  default, the video and its outputs stay after the participants' data is
-  gone, until someone deletes them; deleting the video by hand leaves the
-  outputs. Choose a period in the recording panel, the wizard or the template
-  where the notice promises one.
+- **A recording without a period stays.** With **No automatic deletion**,
+  offered only where an administrator allows it, the video and its outputs
+  stay after the participants' data is gone, until someone deletes them;
+  deleting the video by hand leaves the outputs. New events start from 1 year.
+  Events that already have no deletion date keep it until an administrator
+  applies the default period to them (**Settings → Features**).
 - **The outputs of an expired recording need `postprod-retention`.** The
   cleanup deletes the video files and what lives only in the database, and
   marks the rest; with `postprod.retention.enabled` off, the stored outputs and

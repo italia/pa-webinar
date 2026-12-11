@@ -2477,7 +2477,15 @@
         "gravatarEnabledHelp": "Les personnes inscrites avec une adresse e-mail associée à un Gravatar le verront s'afficher comme image dans la salle ; pour toutes les autres, les initiales générées par la plateforme sont conservées. L'image transite par notre propre serveur : le navigateur des participants ne contacte donc jamais gravatar.com — mais la plateforme, si : cela doit être déclaré dans votre politique de confidentialité.",
         "liveCaptionsTitle": "Sous-titres en direct",
         "liveCaptionsEnabled": "Sous-titres automatiques dans les visioconférences",
-        "liveCaptionsEnabledHelp": "La voix de la personne qui parle est transcrite en temps réel par un service qui fonctionne dans l'infrastructure de la plateforme, sans service externe, et le texte n'est pas conservé. Les sous-titres sont activés par défaut dans chaque événement : on peut les désactiver pour un événement dans ses paramètres, et les modérateurs peuvent aussi les désactiver pendant le direct. Sans le service installé, cette option est sans effet."
+        "liveCaptionsEnabledHelp": "La voix de la personne qui parle est transcrite en temps réel par un service qui fonctionne dans l'infrastructure de la plateforme, sans service externe, et le texte n'est pas conservé. Les sous-titres sont activés par défaut dans chaque événement : on peut les désactiver pour un événement dans ses paramètres, et les modérateurs peuvent aussi les désactiver pendant le direct. Sans le service installé, cette option est sans effet.",
+        "recordingKeepForeverAllowed": "Enregistrements sans date de suppression",
+        "recordingKeepForeverAllowedHelp": "Activé, les organisateurs peuvent choisir « Aucune suppression automatique » pour un enregistrement. Désactivé, ce choix n’est pas proposé : les nouveaux événements partent de 365 jours, et ceux qui n’ont déjà pas de date la gardent jusqu’à l’utilisation du bouton ci-dessous.",
+        "applyRetention": "Appliquer {days} jours aux enregistrements sans date",
+        "applyRetentionHelp": "Donne à chaque événement dont l’enregistrement n’a pas de date de suppression {days} jours à compter d’aujourd’hui. Les personnes qui animent chaque événement sont prévenues 30 jours avant la suppression.",
+        "applyRetentionConfirmTitle": "Fixer une date de suppression",
+        "applyRetentionConfirm": "Chaque événement dont l’enregistrement n’a pas de date de suppression reçoit {days} jours, à compter d’aujourd’hui. Cela ne s’annule pas en une fois : ensuite, la durée se modifie événement par événement.",
+        "applyRetentionDone": "Événements mis à jour : {count}",
+        "applyRetentionFailed": "La durée n’a pas pu être appliquée. Réessayez."
       },
       "errors": {
         "invalid": "Les paramètres n'ont pas été enregistrés : une valeur n'est pas valide. Vérifiez les champs modifiés et réessayez.",
@@ -4451,6 +4459,14 @@
       "contents": "La désactivation ne supprime rien : vos événements et leurs contenus restent tels quels, et un administrateur peut réactiver le compte.",
       "contact": "Pour recevoir vos contenus, par exemple en cas de changement de fournisseur, écrivez à {email}.",
       "cta": "Se connecter"
+    },
+    "recordingDeletionNotice": {
+      "subject": "L’enregistrement de « {event} » sera supprimé",
+      "heading": "L’enregistrement sera supprimé",
+      "intro": "Bonjour {name}, l’enregistrement de l’événement « {event} » sera supprimé le {date}, à la fin de la durée choisie pour lui.",
+      "contents": "La vidéo et ses sessions, les transcriptions et les textes produits à partir d’elles sont supprimés ensemble.",
+      "copies": "Si vous en avez publié des copies ailleurs, par exemple sur une plateforme vidéo ou sur le site de votre organisme, retirez-les avant cette date : la plateforme ne supprime que ce qu’elle conserve.",
+      "change": "Pour la conserver plus longtemps, l’organisateur de l’événement peut modifier la durée dans les paramètres de l’enregistrement avant cette date."
     }
   },
   "home": {
@@ -6458,7 +6474,8 @@
     "recordingDestinationNotCovered": "Les consentements de cet événement valent pour un enregistrement réservé aux inscrits : vous ne pouvez pas le rendre visible par tous ni lier une vidéo externe.",
     "mtUnavailable": "La traduction automatique n'est pas installée sur cette instance.",
     "recordingContentOrganizerOnly": "Seuls les organisateurs de cet événement peuvent ouvrir, modifier ou publier le contenu de ses enregistrements.",
-    "recordingRetentionLegacy": "Les inscrits à cet événement ont été informés qu'un enregistrement non publié est supprimé avec leurs données : tant que la vidéo n'est pas publiée, sa durée peut être raccourcie, mais pas supprimée ni allongée."
+    "recordingRetentionLegacy": "Les inscrits à cet événement ont été informés qu'un enregistrement non publié est supprimé avec leurs données : tant que la vidéo n'est pas publiée, sa durée peut être raccourcie, mais pas supprimée ni allongée.",
+    "recordingKeepForeverNotAllowed": "Cette plateforme ne conserve pas d’enregistrements sans date de suppression : choisissez une durée."
   },
   "recordingRemoval": {
     "cardTitle": "Contenu retiré sur demande",

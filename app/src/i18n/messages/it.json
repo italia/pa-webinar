@@ -2687,7 +2687,15 @@
         "gravatarEnabledHelp": "Chi si è iscritto con un'email che ha un Gravatar lo vedrà come immagine in sala; per tutti gli altri restano le iniziali generate dalla piattaforma. L'immagine passa dal nostro server, quindi il browser dei partecipanti non contatta gravatar.com — ma la piattaforma sì: va dichiarato nell'informativa privacy.",
         "liveCaptionsTitle": "Sottotitoli live",
         "liveCaptionsEnabled": "Sottotitoli automatici nelle videochiamate",
-        "liveCaptionsEnabledHelp": "La voce di chi parla viene trascritta in tempo reale da un servizio che gira nell'infrastruttura della piattaforma, senza servizi esterni, e il testo non viene conservato. Sono accesi di default in ogni evento: si spengono per un singolo evento nelle sue impostazioni, e chi modera può spegnerli anche durante la diretta. Senza il servizio installato l'opzione non ha effetto."
+        "liveCaptionsEnabledHelp": "La voce di chi parla viene trascritta in tempo reale da un servizio che gira nell'infrastruttura della piattaforma, senza servizi esterni, e il testo non viene conservato. Sono accesi di default in ogni evento: si spengono per un singolo evento nelle sue impostazioni, e chi modera può spegnerli anche durante la diretta. Senza il servizio installato l'opzione non ha effetto.",
+        "recordingKeepForeverAllowed": "Registrazioni senza data di cancellazione",
+        "recordingKeepForeverAllowedHelp": "Accesa, chi organizza può scegliere «Nessuna cancellazione automatica» per una registrazione. Spenta, la scelta non c’è: gli eventi nuovi partono da 365 giorni, e quelli che già non hanno una data la tengono finché non si usa il pulsante qui sotto.",
+        "applyRetention": "Applica {days} giorni alle registrazioni senza data",
+        "applyRetentionHelp": "Dà a ogni evento la cui registrazione non ha data di cancellazione {days} giorni contati da oggi. Chi conduce ogni evento riceve un avviso 30 giorni prima della cancellazione.",
+        "applyRetentionConfirmTitle": "Dare una data di cancellazione",
+        "applyRetentionConfirm": "Ogni evento la cui registrazione non ha una data di cancellazione riceve {days} giorni, contati da oggi. Non si annulla in un colpo solo: dopo, la durata si cambia evento per evento.",
+        "applyRetentionDone": "Eventi aggiornati: {count}",
+        "applyRetentionFailed": "Non è stato possibile applicare la durata. Riprova."
       },
       "errors": {
         "invalid": "Le impostazioni non sono state salvate: un valore non è valido. Controlla i campi modificati e riprova.",
@@ -4661,6 +4669,14 @@
       "contents": "La disattivazione non cancella nulla: i tuoi eventi e i loro contenuti restano come sono, e un amministratore può riattivare l’account.",
       "contact": "Per ricevere i tuoi contenuti, ad esempio per il passaggio a un altro fornitore, scrivi a {email}.",
       "cta": "Entra"
+    },
+    "recordingDeletionNotice": {
+      "subject": "La registrazione di «{event}» sarà cancellata",
+      "heading": "La registrazione sarà cancellata",
+      "intro": "Ciao {name}, la registrazione dell’evento «{event}» sarà cancellata {date}, alla fine della durata scelta per lei.",
+      "contents": "Se ne vanno insieme il video e le sue sessioni, le trascrizioni e i testi prodotti da essi.",
+      "copies": "Se ne hai pubblicato copie altrove, ad esempio su una piattaforma video o sul sito del tuo ente, toglile entro quella data: la piattaforma cancella solo ciò che conserva lei.",
+      "change": "Per tenerla più a lungo, chi organizza l’evento può cambiare la durata nelle impostazioni della registrazione prima di quella data."
     }
   },
   "home": {
@@ -6458,7 +6474,8 @@
     "recordingDestinationNotCovered": "I consensi di questo evento valgono per una registrazione riservata: non puoi renderla visibile a tutti né collegare un video esterno.",
     "mtUnavailable": "La traduzione automatica non è installata su questa istanza.",
     "recordingContentOrganizerOnly": "Solo chi organizza questo evento può aprire, modificare o pubblicare il contenuto delle sue registrazioni.",
-    "recordingRetentionLegacy": "A chi si è iscritto a questo evento è stato detto che una registrazione non pubblicata si cancella con i suoi dati: finché il video non è pubblicato, la sua durata si può accorciare, non togliere né allungare."
+    "recordingRetentionLegacy": "A chi si è iscritto a questo evento è stato detto che una registrazione non pubblicata si cancella con i suoi dati: finché il video non è pubblicato, la sua durata si può accorciare, non togliere né allungare.",
+    "recordingKeepForeverNotAllowed": "Questa piattaforma non tiene registrazioni senza data di cancellazione: scegli una durata."
   },
   "recordingRemoval": {
     "cardTitle": "Contenuto rimosso su richiesta",

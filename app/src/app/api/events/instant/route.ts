@@ -18,6 +18,7 @@ import { localizedUrl } from '@/lib/utils/localized-url';
 import { calculateEstimates } from '@/lib/estimates';
 import { hashJoinPassword } from '@/lib/auth/password';
 import { ensurePostEventQuestionnaire } from '@/lib/feedback/default-questionnaire';
+import { DEFAULT_RECORDING_RETENTION_DAYS } from '@/lib/recording/retention-options';
 
 export const dynamic = 'force-dynamic';
 
@@ -97,6 +98,8 @@ export const POST = withErrorHandling(async (request) => {
       // dichiararla. Niente blocco e un avviso a chi pubblica
       // (lib/recording/destination).
       recordingEnabled: true,
+      // As every new event: the recording goes after the default period.
+      recordingDeleteAfterDays: DEFAULT_RECORDING_RETENTION_DAYS,
       participantsCanUnmute: true,
       participantsCanStartVideo: true,
       participantsCanShareScreen: true,

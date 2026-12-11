@@ -2477,7 +2477,15 @@
         "gravatarEnabledHelp": "Účastníci, ktorí sa zaregistrovali e-mailom s Gravatarom, ho v miestnosti uvidia ako obrázok; ostatným zostanú iniciály generované platformou. Obrázok sa načítava cez náš server, takže prehliadače účastníkov gravatar.com nikdy nekontaktujú — platforma áno: uveďte to vo svojich zásadách ochrany osobných údajov.",
         "liveCaptionsTitle": "Živé titulky",
         "liveCaptionsEnabled": "Automatické titulky vo videohovoroch",
-        "liveCaptionsEnabledHelp": "Hlas toho, kto hovorí, sa prepisuje v reálnom čase službou, ktorá beží vo vlastnej infraštruktúre platformy, bez externých služieb, a text sa neuchováva. Titulky sú predvolene zapnuté v každom podujatí: pre jednotlivé podujatie ich možno vypnúť v jeho nastaveniach a moderátori ich môžu vypnúť aj počas priameho prenosu. Bez nainštalovanej služby nemá táto možnosť žiadny účinok."
+        "liveCaptionsEnabledHelp": "Hlas toho, kto hovorí, sa prepisuje v reálnom čase službou, ktorá beží vo vlastnej infraštruktúre platformy, bez externých služieb, a text sa neuchováva. Titulky sú predvolene zapnuté v každom podujatí: pre jednotlivé podujatie ich možno vypnúť v jeho nastaveniach a moderátori ich môžu vypnúť aj počas priameho prenosu. Bez nainštalovanej služby nemá táto možnosť žiadny účinok.",
+        "recordingKeepForeverAllowed": "Záznamy bez dátumu vymazania",
+        "recordingKeepForeverAllowedHelp": "Zapnuté: organizátori môžu pri zázname zvoliť „Bez automatického vymazania“. Vypnuté: táto voľba sa neponúka; nové podujatia začínajú na 365 dňoch a tie, ktoré dátum už nemajú, si to ponechajú, kým sa nepoužije tlačidlo nižšie.",
+        "applyRetention": "Použiť {days} dní na záznamy bez dátumu",
+        "applyRetentionHelp": "Dá každému podujatiu, ktorého záznam nemá dátum vymazania, {days} dní počítaných od dnes. Tí, ktorí podujatie vedú, dostanú upozornenie 30 dní pred vymazaním.",
+        "applyRetentionConfirmTitle": "Nastaviť dátum vymazania",
+        "applyRetentionConfirm": "Každé podujatie, ktorého záznam nemá dátum vymazania, dostane {days} dní počítaných od dnes. Nedá sa to vrátiť jedným krokom: dobu potom možno meniť pri každom podujatí zvlášť.",
+        "applyRetentionDone": "Aktualizované podujatia: {count}",
+        "applyRetentionFailed": "Dobu sa nepodarilo použiť. Skúste to znova."
       },
       "errors": {
         "invalid": "Nastavenia sa neuložili: jedna hodnota nie je platná. Skontrolujte zmenené polia a skúste to znova.",
@@ -4451,6 +4459,14 @@
       "contents": "Deaktivácia nič nemaže: vaše podujatia a ich obsah zostanú tak, ako sú, a administrátor môže účet znova aktivovať.",
       "contact": "Ak chcete získať svoj obsah, napríklad pri prechode k inému poskytovateľovi, napíšte na {email}.",
       "cta": "Prihlásiť sa"
+    },
+    "recordingDeletionNotice": {
+      "subject": "Záznam „{event}“ bude vymazaný",
+      "heading": "Záznam bude vymazaný",
+      "intro": "Dobrý deň {name}, záznam podujatia „{event}“ bude vymazaný {date}, na konci doby, ktorá bola preň zvolená.",
+      "contents": "Spolu sa vymaže video a jeho časti, prepisy aj texty z nich vytvorené.",
+      "copies": "Ak ste kópie zverejnili inde, napríklad na video platforme alebo na webe vašej inštitúcie, odstráňte ich do tohto dátumu: platforma maže len to, čo sama uchováva.",
+      "change": "Ak ho chcete uchovať dlhšie, organizátor podujatia môže zmeniť dobu v nastaveniach záznamu pred týmto dátumom."
     }
   },
   "home": {
@@ -6458,7 +6474,8 @@
     "recordingDestinationNotCovered": "Súhlasy pre toto podujatie platia pre záznam len pre registrovaných: nemôžete ho sprístupniť všetkým ani pripojiť externé video.",
     "mtUnavailable": "Strojový preklad nie je na tejto inštancii nainštalovaný.",
     "recordingContentOrganizerOnly": "Obsah záznamov tohto podujatia môžu otvárať, meniť alebo zverejňovať len jeho organizátori.",
-    "recordingRetentionLegacy": "Registrovaným na toto podujatie bolo povedané, že nezverejnený záznam sa vymaže spolu s ich údajmi: kým video nie je zverejnené, jeho dobu možno skrátiť, ale nie zrušiť ani predĺžiť."
+    "recordingRetentionLegacy": "Registrovaným na toto podujatie bolo povedané, že nezverejnený záznam sa vymaže spolu s ich údajmi: kým video nie je zverejnené, jeho dobu možno skrátiť, ale nie zrušiť ani predĺžiť.",
+    "recordingKeepForeverNotAllowed": "Táto platforma neuchováva záznamy bez dátumu vymazania: zvoľte dobu."
   },
   "recordingRemoval": {
     "cardTitle": "Obsah odstránený na žiadosť",

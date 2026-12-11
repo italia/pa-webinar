@@ -150,7 +150,7 @@ describe('dal modello all evento', () => {
     });
   });
 
-  it('la durata della registrazione passa dal modello all evento; senza, nessuna', async () => {
+  it('the recording period goes from the template to the event; without one, 365 days', async () => {
     await entraCome('ADMIN');
     const { id } = await salvaModello({
       name: 'Archivio',
@@ -180,7 +180,12 @@ describe('dal modello all evento', () => {
     };
 
     expect((await crea(id)).recordingDeleteAfterDays).toBe(365);
-    expect((await crea(senza)).recordingDeleteAfterDays).toBeNull();
+    // A template saved without a period gets the default one.
+    expect(
+      (await prisma.eventTemplate.findUniqueOrThrow({ where: { id: senza } }))
+        .recordingDeleteAfterDays
+    ).toBe(365);
+    expect((await crea(senza)).recordingDeleteAfterDays).toBe(365);
   });
 
   it('un modello che non registra non accende chi conduce', async () => {

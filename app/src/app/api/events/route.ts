@@ -18,6 +18,8 @@ import {
   destinazioneDiPartenza,
 } from '@/lib/recording/destination';
 import { videoDellApp, videoPerTutti } from '@/lib/recording/audience';
+import { assertKeepForeverAllowed } from '@/lib/recording/keep-forever';
+import { DEFAULT_RECORDING_RETENTION_DAYS } from '@/lib/recording/retention-options';
 import { createEventSchema } from '@/lib/validation/schemas';
 import { rateLimit, getClientIp } from '@/lib/rate-limit';
 import { generateUniqueSlug } from '@/lib/utils/slug';
@@ -76,6 +78,8 @@ export const POST = withErrorHandling(async (request) => {
 
   // An unknown GDPR template is a field error.
   await assertGdprTemplateExists(data.gdprTemplateId);
+  // "No deletion" only where the instance allows it; nothing given: 365 days.
+  await assertKeepForeverAllowed(data.recordingDeleteAfterDays, undefined);
 
   // Il modello da cui l'evento nasce, per il catalogo: come per l'informativa,
   // un id che non esiste e' un errore sul campo, non un 500. Se ne fotografa il
@@ -223,7 +227,10 @@ export const POST = withErrorHandling(async (request) => {
       templateName: catalogo.templateName,
       formatClass: catalogo.formatClass,
       dataRetentionDays: data.dataRetentionDays,
-      recordingDeleteAfterDays: data.recordingDeleteAfterDays ?? null,
+      recordingDeleteAfterDays:
+        data.recordingDeleteAfterDays === undefined
+          ? DEFAULT_RECORDING_RETENTION_DAYS
+          : data.recordingDeleteAfterDays,
       privacyPolicyUrl: data.privacyPolicyUrl,
       privacyPolicyText: data.privacyPolicyText,
       // Accettati dallo schema e inviati dai moduli, ma finora mai scritti:

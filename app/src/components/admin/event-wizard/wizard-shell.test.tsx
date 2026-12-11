@@ -1650,12 +1650,12 @@ describe('creazione — i default del modello', () => {
     expect(payloadInviato().recordingDeleteAfterDays).toBe(90);
   });
 
-  it('senza una durata nel modello la registrazione non ha scadenza', async () => {
+  it('without a period in the template the recording starts from 365 days', async () => {
     renderWizard({ template: modello });
     compila();
     goToStep('review');
     await press(button(w.saveDraft));
-    expect(payloadInviato().recordingDeleteAfterDays).toBeNull();
+    expect(payloadInviato().recordingDeleteAfterDays).toBe(365);
   });
 
   it('il sopratitolo ha il suo campo, e si salva con il titolo', async () => {

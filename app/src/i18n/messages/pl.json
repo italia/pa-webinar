@@ -2477,7 +2477,15 @@
         "gravatarEnabledHelp": "Osoby, które zarejestrowały się adresem e-mail powiązanym z Gravatarem, zobaczą go jako zdjęcie w sali; pozostali zachowają inicjały generowane przez platformę. Obraz jest pobierany przez nasz serwer, więc przeglądarki uczestników nie łączą się z gravatar.com — ale platforma tak: należy to zadeklarować w informacji o ochronie prywatności.",
         "liveCaptionsTitle": "Napisy na żywo",
         "liveCaptionsEnabled": "Napisy automatyczne w wideorozmowach",
-        "liveCaptionsEnabledHelp": "Głos osoby mówiącej jest transkrybowany w czasie rzeczywistym przez usługę działającą we własnej infrastrukturze platformy, bez usług zewnętrznych, a tekst nie jest przechowywany. Napisy są domyślnie włączone w każdym wydarzeniu: dla pojedynczego wydarzenia można je wyłączyć w jego ustawieniach, a moderatorzy mogą je wyłączyć także w trakcie transmisji. Bez zainstalowanej usługi ta opcja nie działa."
+        "liveCaptionsEnabledHelp": "Głos osoby mówiącej jest transkrybowany w czasie rzeczywistym przez usługę działającą we własnej infrastrukturze platformy, bez usług zewnętrznych, a tekst nie jest przechowywany. Napisy są domyślnie włączone w każdym wydarzeniu: dla pojedynczego wydarzenia można je wyłączyć w jego ustawieniach, a moderatorzy mogą je wyłączyć także w trakcie transmisji. Bez zainstalowanej usługi ta opcja nie działa.",
+        "recordingKeepForeverAllowed": "Nagrania bez daty usunięcia",
+        "recordingKeepForeverAllowedHelp": "Po włączeniu organizatorzy mogą wybrać dla nagrania „Bez automatycznego usuwania”. Po wyłączeniu tej opcji nie ma: nowe wydarzenia zaczynają od 365 dni, a te, które już nie mają daty, zachowują to do użycia przycisku poniżej.",
+        "applyRetention": "Zastosuj {days} dni do nagrań bez daty",
+        "applyRetentionHelp": "Nadaje każdemu wydarzeniu, którego nagranie nie ma daty usunięcia, {days} dni liczonych od dziś. Osoby prowadzące każde wydarzenie dostają powiadomienie 30 dni przed usunięciem.",
+        "applyRetentionConfirmTitle": "Ustal datę usunięcia",
+        "applyRetentionConfirm": "Każde wydarzenie, którego nagranie nie ma daty usunięcia, otrzyma {days} dni liczonych od dziś. Nie da się tego cofnąć jednym ruchem: potem okres zmienia się dla każdego wydarzenia osobno.",
+        "applyRetentionDone": "Zaktualizowane wydarzenia: {count}",
+        "applyRetentionFailed": "Nie udało się zastosować okresu. Spróbuj ponownie."
       },
       "errors": {
         "invalid": "Ustawienia nie zostały zapisane: jedna z wartości jest nieprawidłowa. Sprawdź zmienione pola i spróbuj ponownie.",
@@ -4451,6 +4459,14 @@
       "contents": "Dezaktywacja niczego nie usuwa: Twoje wydarzenia i ich zawartość pozostają bez zmian, a administrator może ponownie aktywować konto.",
       "contact": "Aby otrzymać swoje treści, na przykład przy zmianie dostawcy, napisz na adres {email}.",
       "cta": "Zaloguj się"
+    },
+    "recordingDeletionNotice": {
+      "subject": "Nagranie „{event}” zostanie usunięte",
+      "heading": "Nagranie zostanie usunięte",
+      "intro": "Dzień dobry {name}, nagranie wydarzenia „{event}” zostanie usunięte {date}, na koniec wybranego dla niego okresu.",
+      "contents": "Razem usuwane są wideo i jego sesje, transkrypcje oraz teksty z nich utworzone.",
+      "copies": "Jeśli opublikowano kopie gdzie indziej, na przykład na platformie wideo lub na stronie Twojej instytucji, usuń je do tej daty: platforma usuwa tylko to, co sama przechowuje.",
+      "change": "Aby przechowywać je dłużej, organizator wydarzenia może zmienić okres w ustawieniach nagrania przed tą datą."
     }
   },
   "home": {
@@ -6458,7 +6474,8 @@
     "recordingDestinationNotCovered": "Zgody dla tego wydarzenia dotyczą nagrania tylko dla zarejestrowanych: nie możesz udostępnić go wszystkim ani dodać linku do zewnętrznego wideo.",
     "mtUnavailable": "Tłumaczenie maszynowe nie jest zainstalowane w tej instancji.",
     "recordingContentOrganizerOnly": "Tylko organizatorzy tego wydarzenia mogą otwierać, zmieniać lub publikować zawartość jego nagrań.",
-    "recordingRetentionLegacy": "Zarejestrowanym na to wydarzenie powiedziano, że nieopublikowane nagranie jest usuwane razem z ich danymi: dopóki wideo nie jest opublikowane, jego okres można skrócić, ale nie usunąć ani wydłużyć."
+    "recordingRetentionLegacy": "Zarejestrowanym na to wydarzenie powiedziano, że nieopublikowane nagranie jest usuwane razem z ich danymi: dopóki wideo nie jest opublikowane, jego okres można skrócić, ale nie usunąć ani wydłużyć.",
+    "recordingKeepForeverNotAllowed": "Ta platforma nie przechowuje nagrań bez daty usunięcia: wybierz okres."
   },
   "recordingRemoval": {
     "cardTitle": "Treść usunięta na wniosek",

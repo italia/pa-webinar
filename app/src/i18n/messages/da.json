@@ -2477,7 +2477,15 @@
         "gravatarEnabledHelp": "Deltagere, der har tilmeldt sig med en e-mail, der har en Gravatar, får den vist som billede i mødelokalet; for alle andre bruges de initialer, platformen genererer. Billedet hentes via vores egen server, så deltagernes browser kontakter aldrig gravatar.com — men det gør platformen: det skal fremgå af privatlivspolitikken.",
         "liveCaptionsTitle": "Liveundertekster",
         "liveCaptionsEnabled": "Automatiske undertekster i videoopkald",
-        "liveCaptionsEnabledHelp": "Stemmen hos den, der taler, transskriberes i realtid af en tjeneste, der kører i platformens egen infrastruktur, uden eksterne tjenester, og teksten gemmes ikke. Underteksterne er som standard slået til i alle arrangementer: de kan slås fra for et enkelt arrangement i dets indstillinger, og moderatorer kan også slå dem fra under livebegivenheden. Uden installeret tjeneste har indstillingen ingen virkning."
+        "liveCaptionsEnabledHelp": "Stemmen hos den, der taler, transskriberes i realtid af en tjeneste, der kører i platformens egen infrastruktur, uden eksterne tjenester, og teksten gemmes ikke. Underteksterne er som standard slået til i alle arrangementer: de kan slås fra for et enkelt arrangement i dets indstillinger, og moderatorer kan også slå dem fra under livebegivenheden. Uden installeret tjeneste har indstillingen ingen virkning.",
+        "recordingKeepForeverAllowed": "Optagelser uden sletningsdato",
+        "recordingKeepForeverAllowedHelp": "Til: arrangører kan vælge »Ingen automatisk sletning« for en optagelse. Fra: valget tilbydes ikke; nye arrangementer starter med 365 dage, og dem, der allerede ikke har en dato, beholder det, indtil knappen nedenfor bruges.",
+        "applyRetention": "Anvend {days} dage på optagelser uden dato",
+        "applyRetentionHelp": "Giver hvert arrangement, hvis optagelse ikke har en sletningsdato, {days} dage regnet fra i dag. Dem, der leder arrangementet, får besked 30 dage før sletningen.",
+        "applyRetentionConfirmTitle": "Fastsæt en sletningsdato",
+        "applyRetentionConfirm": "Hvert arrangement, hvis optagelse ikke har en sletningsdato, får {days} dage regnet fra i dag. Det kan ikke fortrydes i ét trin: bagefter ændres perioden arrangement for arrangement.",
+        "applyRetentionDone": "Opdaterede arrangementer: {count}",
+        "applyRetentionFailed": "Perioden kunne ikke anvendes. Prøv igen."
       },
       "errors": {
         "invalid": "Indstillingerne blev ikke gemt: en værdi er ugyldig. Kontroller de ændrede felter, og prøv igen.",
@@ -4451,6 +4459,14 @@
       "contents": "Deaktivering sletter intet: dine arrangementer og deres indhold forbliver som de er, og en administrator kan genaktivere kontoen.",
       "contact": "Hvis du vil have dit indhold udleveret, for eksempel ved skift til en anden udbyder, så skriv til {email}.",
       "cta": "Log ind"
+    },
+    "recordingDeletionNotice": {
+      "subject": "Optagelsen af »{event}« bliver slettet",
+      "heading": "Optagelsen bliver slettet",
+      "intro": "Hej {name}, optagelsen af arrangementet »{event}« bliver slettet {date}, ved udløbet af den periode, der er valgt for den.",
+      "contents": "Videoen og dens dele, transskriptionerne og de tekster, der er lavet ud fra dem, slettes samlet.",
+      "copies": "Hvis du har offentliggjort kopier andre steder, for eksempel på en videoplatform eller på din organisations websted, så fjern dem inden den dato: platformen sletter kun det, den selv opbevarer.",
+      "change": "For at beholde den længere kan arrangøren af arrangementet ændre perioden i optagelsens indstillinger inden den dato."
     }
   },
   "home": {
@@ -6458,7 +6474,8 @@
     "recordingDestinationNotCovered": "Samtykkerne til dette arrangement gælder en optagelse kun for tilmeldte: du kan ikke gøre den synlig for alle eller tilknytte en ekstern video.",
     "mtUnavailable": "Maskinoversættelse er ikke installeret på denne instans.",
     "recordingContentOrganizerOnly": "Kun arrangørerne af dette arrangement kan åbne, ændre eller udgive indholdet af dets optagelser.",
-    "recordingRetentionLegacy": "De tilmeldte til dette arrangement har fået at vide, at en optagelse, der ikke er offentliggjort, slettes sammen med deres data: så længe videoen ikke er offentliggjort, kan perioden forkortes, men ikke fjernes eller forlænges."
+    "recordingRetentionLegacy": "De tilmeldte til dette arrangement har fået at vide, at en optagelse, der ikke er offentliggjort, slettes sammen med deres data: så længe videoen ikke er offentliggjort, kan perioden forkortes, men ikke fjernes eller forlænges.",
+    "recordingKeepForeverNotAllowed": "Denne platform gemmer ikke optagelser uden sletningsdato: vælg en periode."
   },
   "recordingRemoval": {
     "cardTitle": "Indhold fjernet efter anmodning",
