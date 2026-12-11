@@ -532,7 +532,7 @@ When the in-cluster Redis is enabled, the Bitnami Redis subchart renders its own
 ### Audit trails
 
 - **Administrative writes.** They are recorded in `admin_audit_logs` (model `AdminAuditLog`): actor, action, target, client IP address as reported by the proxy headers, and user agent ([Audit actor format](identity-and-access.md#audit-actor-format)). Besides the staff writes, the register records:
-  - failed sign-ins with the instance key (`ADMIN_LOGIN_FAILED`), with the reason and never the key that was tried. They need no authentication, so each replica records at most ten a minute; the rest of that minute is counted and recorded as one row (`reason: over_limit`, with the count) when the next failure arrives;
+  - failed sign-ins with the instance key (`ADMIN_LOGIN_FAILED`), with the reason and never the key that was tried. They need no authentication, so their rows are bounded: in each minute, each replica records the first failure from each address, for up to 100 addresses, with the address; every other failure of that minute is counted in one row without an address (`reason: over_limit`), written at the first one and updated as the count grows;
   - publication and withdrawal of the video, of the transcript and of the report, with each value before and after; a video file appears only as present or absent, never by its address;
   - changes made through a moderator link, such as editing the event, deleting the video or editing the event glossary, with the seat that made them and never the token;
   - each retention run that removed something (`RETENTION_PURGE`, `AI_RETENTION_PURGE`), with the counts only;

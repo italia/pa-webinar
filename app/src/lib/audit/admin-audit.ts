@@ -117,38 +117,72 @@ export const SYSTEM_ACTOR = {
 export const INSTANCE_KEY_ACTOR = 'instance-key';
 
 /**
- * Failed instance-key sign-ins need no authentication to happen, so their
- * rows are capped: at most this many a minute per replica. Further failures
- * in the same minute are counted and recorded as one row, with the count,
- * when the next failure arrives after that minute.
+ * Failed instance-key sign-ins need no authentication, so their rows are
+ * bounded per replica and per minute. The first failure from each address
+ * gets its own row, for up to this many addresses; every other failure of
+ * that minute is counted in one summary row (`reason: over_limit`), written
+ * at the first one and updated with the count as more arrive, so the count
+ * survives a restart and does not wait for later traffic.
  */
-const SIGN_IN_FAILURE_ROWS_PER_MINUTE = 10;
-let signInFailures = { windowStart: 0, recorded: 0, notRecorded: 0 };
+const SIGN_IN_FAILURE_ADDRESSES_PER_MINUTE = 100;
+
+interface SignInFailureWindow {
+  start: number;
+  addresses: Set<string>;
+  overflow: number;
+  overflowRowId: string | null;
+  writes: Promise<void>;
+}
+
+const newWindow = (start: number): SignInFailureWindow => ({
+  start,
+  addresses: new Set(),
+  overflow: 0,
+  overflowRowId: null,
+  writes: Promise.resolve(),
+});
+
+let signInFailures = newWindow(0);
 
 /** For tests: start from an empty minute. */
 export function resetSignInFailureBudget(): void {
-  signInFailures = { windowStart: 0, recorded: 0, notRecorded: 0 };
+  signInFailures = newWindow(0);
+}
+
+async function writeOverflow(window: SignInFailureWindow, count: number): Promise<void> {
+  const details = JSON.stringify({ reason: 'over_limit', count, since: new Date(window.start).toISOString() });
+  try {
+    if (window.overflowRowId) {
+      await prisma.adminAuditLog.update({ where: { id: window.overflowRowId }, data: { details } });
+    } else {
+      const row = await prisma.adminAuditLog.create({
+        data: { actorHash: INSTANCE_KEY_ACTOR, action: 'ADMIN_LOGIN_FAILED', target: null, ip: null, userAgent: null, details },
+        select: { id: true },
+      });
+      window.overflowRowId = row.id;
+    }
+  } catch (err) {
+    console.error('[admin-audit] failed to record sign-in failures over the limit', {
+      error: err instanceof Error ? err.message : String(err),
+    });
+  }
 }
 
 export async function logInstanceKeyFailure(request: Request, reason: string): Promise<void> {
   const now = Date.now();
-  if (now - signInFailures.windowStart >= 60_000) {
-    const { notRecorded, windowStart } = signInFailures;
-    signInFailures = { windowStart: now, recorded: 0, notRecorded: 0 };
-    if (notRecorded > 0) {
-      await logAdminAction({
-        action: 'ADMIN_LOGIN_FAILED',
-        actor: INSTANCE_KEY_ACTOR,
-        details: { reason: 'over_limit', count: notRecorded, since: new Date(windowStart).toISOString() },
-      });
-    }
-  }
-  if (signInFailures.recorded >= SIGN_IN_FAILURE_ROWS_PER_MINUTE) {
-    signInFailures.notRecorded += 1;
+  if (now - signInFailures.start >= 60_000) signInFailures = newWindow(now);
+  const window = signInFailures;
+  const address = getClientIp(request);
+  if (!window.addresses.has(address) && window.addresses.size < SIGN_IN_FAILURE_ADDRESSES_PER_MINUTE) {
+    window.addresses.add(address);
+    await logAdminAction({ request, action: 'ADMIN_LOGIN_FAILED', actor: INSTANCE_KEY_ACTOR, details: { reason } });
     return;
   }
-  signInFailures.recorded += 1;
-  await logAdminAction({ request, action: 'ADMIN_LOGIN_FAILED', actor: INSTANCE_KEY_ACTOR, details: { reason } });
+  window.overflow += 1;
+  const count = window.overflow;
+  // One write at a time, so the row is created once and its count only grows.
+  window.writes = window.writes.then(() => writeOverflow(window, count));
+  await window.writes;
 }
 
 /**

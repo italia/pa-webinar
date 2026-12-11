@@ -13,7 +13,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const { prisma } = vi.hoisted(() => ({
   prisma: {
-    adminAuditLog: { create: vi.fn() },
+    adminAuditLog: { create: vi.fn(), update: vi.fn() },
     staffAccount: { findUnique: vi.fn() },
   },
 }));
@@ -187,9 +187,12 @@ describe('i tentativi', () => {
     expect(Number(fermato.headers.get('retry-after'))).toBeGreaterThan(0);
     expect(Number(fermato.headers.get('retry-after'))).toBeLessThanOrEqual(60);
     expect(fermato.headers.get('set-cookie')).toBeNull();
-    // The five failures are recorded; the blocked attempt never reaches the key.
+    // The first failure has its row, the next four are counted in one; the
+    // blocked attempt never reaches the key.
     const actions = prisma.adminAuditLog.create.mock.calls.map((c) => c[0].data.action);
-    expect(actions).toEqual(Array(5).fill('ADMIN_LOGIN_FAILED'));
+    expect(actions).toEqual(['ADMIN_LOGIN_FAILED', 'ADMIN_LOGIN_FAILED']);
+    const last = prisma.adminAuditLog.update.mock.calls.at(-1)![0] as { data: { details: string } };
+    expect(JSON.parse(last.data.details)).toMatchObject({ reason: 'over_limit', count: 4 });
   });
 
   it('un indirizzo fermato non ferma gli altri', async () => {
@@ -256,21 +259,38 @@ describe('la traccia dell’accesso', () => {
 });
 
 describe('failed sign-ins in the audit register', () => {
-  it('records at most ten a minute per replica, then one row with the count', async () => {
+  const rows = () => prisma.adminAuditLog.create.mock.calls.map((c) => c[0].data as Record<string, unknown>);
+
+  it('the first failure of each address has its own row, with the address', async () => {
+    for (let i = 1; i <= 3; i += 1) await accedi({ key: 'sbagliata' }, `10.4.0.${i}`);
+    expect(rows()).toHaveLength(3);
+    expect(rows().map((r) => r.ip)).toEqual(['10.4.0.1', '10.4.0.2', '10.4.0.3']);
+    expect(prisma.adminAuditLog.update).not.toHaveBeenCalled();
+  });
+
+  it('past a hundred addresses a minute the rest is counted in one row, written at once', async () => {
+    prisma.adminAuditLog.create.mockImplementation(async () => ({ id: 'summary-row' }));
+    for (let i = 0; i < 103; i += 1) {
+      expect((await accedi({ key: 'sbagliata' }, `10.5.${Math.floor(i / 200)}.${(i % 200) + 1}`)).status).toBe(401);
+    }
+    expect(rows()).toHaveLength(101);
+    const summary = rows()[100]!;
+    expect(summary).toMatchObject({ action: 'ADMIN_LOGIN_FAILED', actorHash: 'instance-key', ip: null });
+    expect(JSON.parse(summary.details as string)).toMatchObject({ reason: 'over_limit', count: 1 });
+    // The same row grows with the count; no second summary row.
+    const updates = prisma.adminAuditLog.update.mock.calls.map((c) => c[0] as { where: { id: string }; data: { details: string } });
+    expect(updates.map((u) => u.where.id)).toEqual(['summary-row', 'summary-row']);
+    expect(JSON.parse(updates.at(-1)!.data.details)).toMatchObject({ count: 3 });
+  });
+
+  it('a new minute starts with an empty budget', async () => {
     vi.useFakeTimers({ toFake: ['Date'] });
     try {
-      for (let i = 0; i < 14; i += 1) {
-        expect((await accedi({ key: 'sbagliata' })).status).toBe(401);
-      }
-      const rows = () => prisma.adminAuditLog.create.mock.calls.map((c) => c[0].data as Record<string, unknown>);
-      expect(rows()).toHaveLength(10);
-
+      await accedi({ key: 'sbagliata' }, '10.6.0.1');
+      await accedi({ key: 'sbagliata' }, '10.6.0.1');
       vi.setSystemTime(Date.now() + 61_000);
-      await accedi({ key: 'sbagliata' });
-      const [summary, next] = rows().slice(10);
-      expect(summary).toMatchObject({ action: 'ADMIN_LOGIN_FAILED', actorHash: 'instance-key', ip: null });
-      expect(JSON.parse(summary!.details as string)).toMatchObject({ reason: 'over_limit', count: 4 });
-      expect(JSON.parse(next!.details as string)).toEqual({ reason: 'invalid_key' });
+      await accedi({ key: 'sbagliata' }, '10.6.0.1');
+      expect(rows().map((r) => (r.ip ? 'row' : 'summary'))).toEqual(['row', 'summary', 'row']);
     } finally {
       vi.useRealTimers();
     }
