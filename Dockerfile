@@ -143,6 +143,12 @@ RUN find .next/standalone -name '.env*' -type f -delete && \
 # ── Stage 3: Production runner ───────────────────────────────
 FROM ${NODE_BASE} AS runner
 
+# A release passes its run here, so the package upgrade below runs again
+# instead of coming from the layer cache, which keeps the Alpine packages of
+# the day it was built and fails the release scan. The scan build and the
+# push build of a run pass the same value: the layer published is the one
+# scanned. Empty, the default, keeps the cache.
+ARG RUNNER_REFRESH=
 RUN apk upgrade --no-cache && apk add --no-cache tini && \
     npm cache clean --force && rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx
 

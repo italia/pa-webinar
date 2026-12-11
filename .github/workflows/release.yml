@@ -78,6 +78,7 @@ jobs:
             NEXT_PUBLIC_BUILD_VERSION=${{ steps.identity.outputs.version }}
             NEXT_PUBLIC_BUILD_SHA=${{ steps.identity.outputs.short }}
             NEXT_PUBLIC_BUILD_CHANNEL=release
+            RUNNER_REFRESH=${{ github.run_id }}-${{ github.run_attempt }}
             NEXT_PUBLIC_BUILD_DATE=${{ steps.identity.outputs.iso }}
             NEXT_PUBLIC_JITSI_RNNOISE_ENFORCE=false
 
@@ -168,6 +169,7 @@ jobs:
             NEXT_PUBLIC_BUILD_VERSION=${{ steps.meta.outputs.version }}
             NEXT_PUBLIC_BUILD_SHA=${{ steps.sha.outputs.short }}
             NEXT_PUBLIC_BUILD_CHANNEL=release
+            RUNNER_REFRESH=${{ github.run_id }}-${{ github.run_attempt }}
             NEXT_PUBLIC_BUILD_DATE=${{ steps.build_date.outputs.iso }}
             NEXT_PUBLIC_JITSI_RNNOISE_ENFORCE=false
 
@@ -203,6 +205,7 @@ jobs:
             NEXT_PUBLIC_BUILD_VERSION=${{ steps.meta.outputs.version }}
             NEXT_PUBLIC_BUILD_SHA=${{ steps.sha.outputs.short }}
             NEXT_PUBLIC_BUILD_CHANNEL=release
+            RUNNER_REFRESH=${{ github.run_id }}-${{ github.run_attempt }}
             NEXT_PUBLIC_BUILD_DATE=${{ steps.build_date.outputs.iso }}
             # Prod serves the PATCHED jitsi/web (ghcr.io/italia/pa-webinar-jitsi-web:<release>-rnnoise,
             # noise-suppression AudioContext forced to 48 kHz), so advanced rnnoise no longer silences
