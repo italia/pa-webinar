@@ -2047,6 +2047,15 @@ deve_fallire "Jibri with an empty conference text" "jitsi.participantsMayAppearI
 deve_fallire "external Jibri with a conference text that drops the recorder exclusion" "hiddenFromRecorderFeatureEnabled" \
   --set jitsi-meet.jibri.enabled=true --set jitsi-meet.jibri.useExternalJibri=true \
   --set-string 'jitsi-meet.web.custom.configs._custom_config_js=// own lines'
+deve_fallire "Jibri with the recorder exclusion set to false" "hiddenFromRecorderFeatureEnabled" \
+  --set jitsi-meet.jibri.enabled=true \
+  --set-string 'jitsi-meet.web.custom.configs._custom_config_js=config.hiddenFromRecorderFeatureEnabled = false;'
+deve_fallire "Jibri with the recorder exclusion only in a comment" "hiddenFromRecorderFeatureEnabled" \
+  --set jitsi-meet.jibri.enabled=true \
+  --set-string 'jitsi-meet.web.custom.configs._custom_config_js=// config.hiddenFromRecorderFeatureEnabled = true;'
+deve_fallire "participants declared with the string false" "jitsi.participantsMayAppearInVideo" \
+  --set jitsi-meet.jibri.enabled=true --set-string jitsi.participantsMayAppearInVideo=false \
+  --set-string 'jitsi-meet.web.custom.configs._custom_config_js=// own lines'
 if ! reso_dichiarato=$(helm template videocall "$CHART" -n videocall "${comuni[@]}" \
     -f "$CHART/examples/values-simple.yaml" --set jitsi-meet.jibri.enabled=true \
     --set jitsi.participantsMayAppearInVideo=true \

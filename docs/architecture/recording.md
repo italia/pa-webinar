@@ -98,9 +98,14 @@ The two capture paths treat consent differently.
   the video ([Jitsi integration](jitsi-integration.md)). The session needs `hiddenFromRecorderFeatureEnabled`
   (`jitsi-meet.web.custom.configs._custom_config_js` in the chart,
   `infra/jitsi/web/custom-config.js` for Docker Compose). A values file that sets
-  `_custom_config_js` replaces that text and has to carry it over: without it
-  `RECORDING_VOICE_EXCLUSION` is unset and a person without the consent listens
-  only. The same fallback holds with a Jitsi other than the chart's. There
+  `_custom_config_js` replaces that text and has to carry it over. With Jibri
+  on, the chart refuses to render a replaced text without the line
+  `config.hiddenFromRecorderFeatureEnabled = true`, unless the operator declares
+  `jitsi.participantsMayAppearInVideo: true` ([A replaced conference
+  text](../operations/upgrades.md#a-replaced-conference-text)). With that
+  declaration, or without Jibri, `RECORDING_VOICE_EXCLUSION` is unset and a
+  person without the consent listens only. The same fallback holds with a Jitsi
+  other than the chart's. There
   participants can appear with face and name, so the box shows the text that
   covers name, voice and image (version 1), and the form, the waiting room and
   the listen-only notice add that the name a person takes part with can appear
