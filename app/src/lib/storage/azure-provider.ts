@@ -95,7 +95,7 @@ export class AzureStorageProvider implements StorageProvider {
     key: string,
     body: Buffer | Uint8Array,
     contentType: string,
-    opts: { signal?: AbortSignal } = {},
+    opts: { signal?: AbortSignal; metadata?: Record<string, string> } = {},
   ): Promise<{ publicUrl: string }> {
     const blockBlob = this.client
       .getContainerClient(this.bucket)
@@ -103,6 +103,7 @@ export class AzureStorageProvider implements StorageProvider {
     const buf = Buffer.isBuffer(body) ? body : Buffer.from(body);
     await blockBlob.uploadData(buf, {
       blobHTTPHeaders: { blobContentType: contentType },
+      ...(opts.metadata && { metadata: opts.metadata }),
       ...(opts.signal && { abortSignal: opts.signal }),
     });
     return { publicUrl: this.publicUrl(key) };

@@ -65,6 +65,14 @@ describe('put', () => {
     await provider().put('postprod/a.json', Buffer.from('x'), 'application/json', { signal });
     expect(send).toHaveBeenCalledWith(expect.anything(), { abortSignal: signal });
   });
+
+  it('writes the object metadata it is given, signed by the client', async () => {
+    send.mockResolvedValue({});
+    await provider().put('postprod/a.vtt', Buffer.from('x'), 'text/vtt', { metadata: { aigenerated: 'true' } });
+    expect((send.mock.calls.at(-1)![0] as { input: Record<string, unknown> }).input.Metadata).toEqual({
+      aigenerated: 'true',
+    });
+  });
 });
 
 describe('getUploadUrl', () => {

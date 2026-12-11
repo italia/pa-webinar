@@ -688,7 +688,7 @@ that matter for a privacy notice:
   and in its watermark; the `.srt` download carries it as its first cue,
   shown for a few seconds, and subtitles served from storage instead of the
   database copy, above the 8 MiB inline limit, carry only the
-  machine-readable `NOTE` line;
+  machine-readable `NOTE` line, and translated subtitles in that case none;
 - the subtitles inside the archive MKV carry no marker;
 - the public transparency panel appears only on events with a summary (see
   [Processing transparency](#processing-transparency));

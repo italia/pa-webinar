@@ -148,7 +148,11 @@ export interface StorageProvider {
     body: Buffer | Uint8Array,
     contentType: string,
     /** Interrompe il caricamento (per esempio dopo un tempo massimo). */
-    opts?: { signal?: AbortSignal },
+    opts?: {
+      signal?: AbortSignal;
+      /** Object metadata (names: lower-case letters and digits only). */
+      metadata?: Record<string, string>;
+    },
   ): Promise<{ publicUrl: string }>;
 
   /**

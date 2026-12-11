@@ -49,6 +49,7 @@ def segments_to_vtt(
     *,
     include_speaker: bool = True,
     speaker_names: Optional[dict] = None,
+    ai_marker: bool = True,
 ) -> str:
     """Serialise segments to a WebVTT string.
 
@@ -69,9 +70,14 @@ def segments_to_vtt(
     the worker keeps no wording; the portal adds the notice when it serves
     the file (app/src/lib/ai/marking.ts), and a file served straight from
     storage still carries the marker.
+
+    ``ai_marker=False`` leaves the block out. Translations use it: the
+    dubbing job of the previous release parses them without skipping NOTE
+    blocks and would speak the marker, so a rollback must find translations
+    without it. The portal still adds the full block when it serves them.
     """
     speaker_names = speaker_names or {}
-    lines: List[str] = ["WEBVTT", "", *AI_MARKER_NOTE, ""]
+    lines: List[str] = ["WEBVTT", "", *((*AI_MARKER_NOTE, "") if ai_marker else ())]
     for i, seg in enumerate(segments, start=1):
         start = _format_ts(float(seg.get("start", 0.0)))
         end = _format_ts(float(seg.get("end", 0.0)))

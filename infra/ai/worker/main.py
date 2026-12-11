@@ -574,7 +574,10 @@ def run_translate(app: cli.AppClient, job: cli.ClaimResponse) -> None:
         )
 
         # TRANSLATION_VTT (subtitle track in the target language).
-        vtt_bytes = vttmod.segments_to_vtt(translated_segments, speaker_names=names).encode("utf-8")
+        # No stored marker on translations: see segments_to_vtt(ai_marker).
+        vtt_bytes = vttmod.segments_to_vtt(
+            translated_segments, speaker_names=names, ai_marker=False
+        ).encode("utf-8")
         _write_and_upload(
             app,
             job.jobId,
