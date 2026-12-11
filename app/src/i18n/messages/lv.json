@@ -5661,7 +5661,7 @@
         "title": "Dublēšana",
         "hint": "Runas sintēze audio izveidei mērķa valodās.",
         "engine": "Dzinējs",
-        "license": "Licence",
+        "license": "Dzinēja licence",
         "policy": "Balsu piešķiršanas noteikums"
       },
       "languages": {

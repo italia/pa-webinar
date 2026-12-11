@@ -305,7 +305,7 @@ The `rhasspy/piper-voices` repository declares MIT. Each voice's `MODEL_CARD` na
 | `es_ES-davefx-medium` | Baked into the image; used for `es` dubbing. Also named in `DEFAULT_VOICES` as the voice to seed under `/models/piper/es/`. | CC0, fine-tuned from `lessac` | |
 | `es_AR-daniela-high` | Baked into the image; used for `es` dubbing | CC BY-SA 4.0 (OpenSLR 61) | **To verify.** Attribution and share-alike. |
 
-The baked voices are listed in `infra/ai/Dockerfile.worker`. The worker builds its pool from every voice in `/models/piper/<lang>/` (the default of `AI_TTS_VOICES_PATH` in `app/src/lib/ai/providers.ts`), or in the baked folder when that is empty; `DEFAULT_VOICES` in `infra/ai/worker/tts.py` only names the voice suggested for seeding. An operator who seeds other voices takes on their terms.
+The baked voices are listed in `infra/ai/Dockerfile.worker`, which downloads them from a fixed commit of `rhasspy/piper-voices` and checks every file against its SHA-256; the registry records the same commit and checksums. The worker builds its pool from every voice in `/models/piper/<lang>/` (the default of `AI_TTS_VOICES_PATH` in `app/src/lib/ai/providers.ts`), or in the baked folder when that is empty; `DEFAULT_VOICES` in `infra/ai/worker/tts.py` only names the voice suggested for seeding. An operator who seeds other voices takes on their terms.
 
 ## Bundled assets
 

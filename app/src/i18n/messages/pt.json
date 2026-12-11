@@ -5661,7 +5661,7 @@
         "title": "Dobragem",
         "hint": "Síntese de voz para gerar o áudio nos idiomas de destino.",
         "engine": "Motor",
-        "license": "Licença",
+        "license": "Licença do motor",
         "policy": "Regra de atribuição das vozes"
       },
       "languages": {

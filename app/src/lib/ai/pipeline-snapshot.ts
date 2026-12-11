@@ -14,6 +14,9 @@
 
 import { getPublicEnv } from '@/lib/env';
 
+/** License of the Piper engine package that the worker installs. */
+export const PIPER_ENGINE_LICENSE = 'MIT';
+
 export interface SnapshotArtifact {
   type: string;
   language: string | null;
@@ -63,8 +66,11 @@ export function buildPipelineSnapshot(
       method: isMultitrack ? 'per-participant-track' : 'blind-diarization',
     },
     llm: { engine: 'vllm', model: summary?.modelId ?? null, vendor: 'Mistral AI', license: 'Apache-2.0' },
+    // `license` is the license of the Piper engine (piper-tts, pinned in
+    // infra/ai/worker/requirements.txt), not of the voices: each voice has
+    // its own terms, recorded in scripts/licenses/models.json.
     tts: dub
-      ? { engine: 'piper', voice: dub.modelId ?? null, version: dub.modelVersion ?? null, license: 'MIT' }
+      ? { engine: 'piper', voice: dub.modelId ?? null, version: dub.modelVersion ?? null, license: PIPER_ENGINE_LICENSE }
       : null,
     watermark: watermarks.length ? watermarks : null,
     speakers: speakers.map((s) => ({

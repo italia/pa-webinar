@@ -5661,7 +5661,7 @@
         "title": "Doppiaggio",
         "hint": "Sintesi vocale per generare l'audio nelle lingue target.",
         "engine": "Motore",
-        "license": "Licenza",
+        "license": "Licenza del motore",
         "policy": "Regola di assegnazione voci"
       },
       "languages": {

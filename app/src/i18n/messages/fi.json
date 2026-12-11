@@ -5661,7 +5661,7 @@
         "title": "Dubbaus",
         "hint": "Puhesynteesi äänen tuottamiseksi kohdekielillä.",
         "engine": "Moottori",
-        "license": "Lisenssi",
+        "license": "Moottorin lisenssi",
         "policy": "Äänten valintasääntö"
       },
       "languages": {

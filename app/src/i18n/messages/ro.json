@@ -5661,7 +5661,7 @@
         "title": "Dublaj",
         "hint": "Sinteză vocală pentru generarea sunetului în limbile țintă.",
         "engine": "Motor",
-        "license": "Licență",
+        "license": "Licența motorului",
         "policy": "Regula de atribuire a vocilor"
       },
       "languages": {

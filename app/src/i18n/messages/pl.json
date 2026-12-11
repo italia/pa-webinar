@@ -5661,7 +5661,7 @@
         "title": "Dubbing",
         "hint": "Synteza mowy generująca dźwięk w językach docelowych.",
         "engine": "Silnik",
-        "license": "Licencja",
+        "license": "Licencja silnika",
         "policy": "Zasada przypisywania głosów"
       },
       "languages": {

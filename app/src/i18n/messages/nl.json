@@ -5661,7 +5661,7 @@
         "title": "Nasynchronisatie",
         "hint": "Spraaksynthese om de audio in de doeltalen te genereren.",
         "engine": "Engine",
-        "license": "Licentie",
+        "license": "Licentie van de engine",
         "policy": "Regel voor de toewijzing van de stemmen"
       },
       "languages": {

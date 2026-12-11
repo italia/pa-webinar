@@ -5661,7 +5661,7 @@
         "title": "Eftersynkronisering",
         "hint": "Talesyntese til at generere lyden på målsprogene.",
         "engine": "Motor",
-        "license": "Licens",
+        "license": "Motorens licens",
         "policy": "Regel for tildeling af stemmer"
       },
       "languages": {

@@ -5661,7 +5661,7 @@
         "title": "Dubbning",
         "hint": "Talsyntes för att generera ljudet på målspråken.",
         "engine": "Motor",
-        "license": "Licens",
+        "license": "Motorns licens",
         "policy": "Regel för rösttilldelning"
       },
       "languages": {

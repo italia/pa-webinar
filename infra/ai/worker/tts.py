@@ -9,8 +9,12 @@ problemi Art. 9 GDPR (voice cloning = dato biometrico) e dare comunque
 un audio sincronizzato con i sottotitoli tradotti.
 
 Piper è un wrapper C++ ONNX, gira su CPU (la GPU sta servendo Whisper/
-vLLM). Voci pre-trained scaricabili da huggingface.co/rhasspy/piper-voices
-(MIT license sui modelli). Pre-bake nella PVC /models/piper/<lang>/.
+vLLM). Voci pre-trained scaricabili da huggingface.co/rhasspy/piper-voices.
+Pre-bake nella PVC /models/piper/<lang>/.
+
+Each voice has its own license, set by the dataset it was trained on: the
+model registry (scripts/licenses/models.json) and THIRD-PARTY-LICENSES.md
+list them. MIT covers the engine package only.
 
 Output: file audio AAC in MP4 container (.m4a) con segmenti TTS
 allineati ai timestamp del transcript tradotto. Stesso minutaggio del

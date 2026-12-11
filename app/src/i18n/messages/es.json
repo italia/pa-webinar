@@ -5661,7 +5661,7 @@
         "title": "Doblaje",
         "hint": "Síntesis de voz para generar el audio en los idiomas de destino.",
         "engine": "Motor",
-        "license": "Licencia",
+        "license": "Licencia del motor",
         "policy": "Regla de asignación de las voces"
       },
       "languages": {

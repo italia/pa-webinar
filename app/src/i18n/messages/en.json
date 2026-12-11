@@ -5661,7 +5661,7 @@
         "title": "Dubbing",
         "hint": "Speech synthesis for the audio in the target languages.",
         "engine": "Engine",
-        "license": "License",
+        "license": "Engine license",
         "policy": "Voice assignment rule"
       },
       "languages": {

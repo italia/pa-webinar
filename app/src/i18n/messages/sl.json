@@ -5661,7 +5661,7 @@
         "title": "Sinhronizacija",
         "hint": "Sinteza govora za zvok v ciljnih jezikih.",
         "engine": "Pogon",
-        "license": "Licenca",
+        "license": "Licenca pogona",
         "policy": "Pravilo dodeljevanja glasov"
       },
       "languages": {

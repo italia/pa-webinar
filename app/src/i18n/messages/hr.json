@@ -5661,7 +5661,7 @@
         "title": "Sinkronizacija",
         "hint": "Sinteza govora za izradu zvuka na ciljnim jezicima.",
         "engine": "Motor",
-        "license": "Licencija",
+        "license": "Licencija motora",
         "policy": "Pravilo dodjele glasova"
       },
       "languages": {

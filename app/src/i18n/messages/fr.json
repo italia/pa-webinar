@@ -5661,7 +5661,7 @@
         "title": "Doublage",
         "hint": "Synthèse vocale pour générer l'audio dans les langues cibles.",
         "engine": "Moteur",
-        "license": "Licence",
+        "license": "Licence du moteur",
         "policy": "Règle d'attribution des voix"
       },
       "languages": {

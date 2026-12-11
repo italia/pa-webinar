@@ -61,8 +61,10 @@ assessment belongs to the controller of each installation.
   per-participant tracks**), or when transcription never completes. It then
   goes at the event's retention, provided the purge job runs.
 - The event page labels transcripts, summaries and dubbed audio as
-  machine-generated. Subtitles in the player and downloaded files carry no
-  marker. The models used for a recording appear on the event page only when
+  machine-generated, and the files the portal serves carry a marker: a note in
+  WebVTT subtitles and in the `.txt` and `.md` downloads, and an HTTP header on
+  every AI output. The `.srt` download and the dubbed audio carry only the
+  header. The models used for a recording appear on the event page only when
   the pipeline produced a summary.
 - Dubbing uses catalog synthetic voices, never a participant's voice, assigned
   by speaking time. Nothing is inferred about the speaker from their name.
@@ -1235,9 +1237,10 @@ Consent and transparency:
 - **The transparency panel names a fixed LLM vendor and license.** They are
   constants in `app/src/lib/ai/pipeline-snapshot.ts` and match only the
   default model. The model ID is the real one.
-- **Subtitles and downloaded files are not marked.** Subtitles in the player
-  and downloaded files (`.txt`, `.srt`, `.vtt`, `.md`) carry no AI marker; the
-  disclosure comes from the transcript panel and the transparency panel.
+- **Not every AI file carries the marker in its content.** The `.srt`
+  download and the dubbed audio have no place for a note, and subtitles served
+  from storage above the 8 MiB inline limit carry none (see
+  [Marking machine-generated content](#marking-machine-generated-content)).
 - **The watermark is best effort.** Dubbed audio can be published without it.
 - **The speaking timeline has no dedicated consent.** It is collected in every
   live room that a moderator attends and stored with plain-text names until the

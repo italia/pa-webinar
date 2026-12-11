@@ -5661,7 +5661,7 @@
         "title": "Szinkron",
         "hint": "Beszédszintézis a célnyelvi hang előállításához.",
         "engine": "Motor",
-        "license": "Licenc",
+        "license": "A motor licence",
         "policy": "Hangkiosztási szabály"
       },
       "languages": {

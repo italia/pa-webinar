@@ -5661,7 +5661,7 @@
         "title": "Synchronisation",
         "hint": "Sprachsynthese zur Erzeugung des Audios in den Zielsprachen.",
         "engine": "Engine",
-        "license": "Lizenz",
+        "license": "Lizenz der Engine",
         "policy": "Regel für die Stimmzuweisung"
       },
       "languages": {

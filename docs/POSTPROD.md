@@ -734,7 +734,7 @@ it with backoff.
 | Diarization | `pyannote/speaker-diarization-3.1` through WhisperX | `DIARIZATION_MODEL` in `infra/ai/worker/transcribe.py` | Gated model; mixed-audio recordings only |
 | Summary and translation | `mistralai/Mistral-Small-3.2-24B-Instruct-2506` served by vLLM | `AI_VLLM_MODEL_ID` on the app, default in `providers.ts` | OpenAI-compatible `/v1/chat/completions` |
 | Event title and description | `utter-project/EuroLLM-9B-Instruct-2512`, GGUF `Q4_K_M`, served by llama.cpp on CPU | `postprod.mt.model` in the chart, which sets `AI_MT_BASE_URL` and `AI_MT_MODEL_ID` on the app | OpenAI-compatible `/v1/chat/completions`; no GPU ([Event text translation](#event-text-translation)) |
-| Dubbing | Piper voices | `AI_TTS_VOICES_PATH` on the app (default `/models/piper`) | Voices for `en`, `fr`, `de`, `es` and `it` are baked into the image under `/opt/piper-voices` |
+| Dubbing | Piper voices | `AI_TTS_VOICES_PATH` on the app (default `/models/piper`) | Voices for `en`, `fr`, `de`, `es` and `it` are baked into the image under `/opt/piper-voices`, downloaded from a fixed commit and checked against their SHA-256. Each voice has its own license; MIT covers only the Piper engine |
 | Watermark | AudioSeal `audioseal_wm_16bits` | `infra/ai/worker/tts.py` | Dubbed audio only; `AI_WATERMARK=0` on the worker turns it off |
 
 Licenses of the models and libraries are listed in
@@ -2649,8 +2649,6 @@ Several of these are tracked in the [Roadmap](ROADMAP.md).
   `HF_TOKEN` reference whenever the `hfTokenSecret` map exists, so an empty
   `postprod.worker.hfTokenSecret.name` breaks the worker template
   ([checklist](#operational-checklist), step 3).
-- **The worker image has no release tag.** It is published only as `:dev`
-  and `:dev-<sha>` ([Roadmap](ROADMAP.md#installation-and-operations)).
 - **No transcription on CPU.** The worker loads WhisperX on `cuda` and offers
   no setting to change it. A workstation GPU can run it: see
   [AI on your own hardware](install/minikube.md#ai-on-your-own-hardware).

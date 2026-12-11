@@ -5661,7 +5661,7 @@
         "title": "Dabing",
         "hint": "Syntéza reči na vytvorenie zvuku v cieľových jazykoch.",
         "engine": "Motor",
-        "license": "Licencia",
+        "license": "Licencia motora",
         "policy": "Pravidlo priraďovania hlasov"
       },
       "languages": {

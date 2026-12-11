@@ -5661,7 +5661,7 @@
         "title": "Įgarsinimas",
         "hint": "Kalbos sintezė garsui tikslinėmis kalbomis sukurti.",
         "engine": "Variklis",
-        "license": "Licencija",
+        "license": "Variklio licencija",
         "policy": "Balsų priskyrimo taisyklė"
       },
       "languages": {
