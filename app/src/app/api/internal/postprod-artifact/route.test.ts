@@ -99,14 +99,20 @@ describe('POST /api/internal/postprod-artifact — trascrizione AI dopo quella d
     expect(ordine(tx.speaker.deleteMany)).toBeLessThan(ordine(tx.speaker.upsert));
   });
 
-  it('a new run of an output clears its approval: a person approves the new version', async () => {
+  it('a new run of an output leaves its approval to the trigger on the content hash', async () => {
     tx.postprodArtifact.findFirst.mockResolvedValue({ id: 'art-1', modelId: 'whisperx' });
     await invia();
     expect(tx.postprodArtifact.update).toHaveBeenCalledWith(
       expect.objectContaining({
         where: { id: 'art-1' },
-        data: expect.objectContaining({ approvedAt: null, approvedByStaffId: null, revisedAt: null }),
+        data: expect.objectContaining({ revisedAt: null }),
       }),
+    );
+    // Not cleared here: the same output keeps the approval a person gave it,
+    // a different one loses it in the database (approvazione-output.db.test).
+    expect(tx.postprodArtifact.update.mock.calls[0]![0].data).not.toHaveProperty('approvedAt');
+    expect(tx.postprodArtifact.update.mock.calls[0]![0].data).not.toHaveProperty(
+      'approvedContentHash',
     );
     // The new content is dated now, not at the row's first run.
     const data = tx.postprodArtifact.update.mock.calls[0]![0].data as { producedAt: Date };

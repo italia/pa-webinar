@@ -196,6 +196,37 @@ describe('the transcript from live captions of a public video', () => {
     const corpo = await costruita('REGISTRANTS');
     expect(corpo).toContain('Frase di Senza pubblicazione');
   });
+
+  it('built again, the same text keeps its approval and a changed one loses it', async () => {
+    const e = await creaEvento({
+      recordingEnabled: true,
+      recordingDestination: 'REGISTRANTS',
+    });
+    await frase(e.id, `mod-${e.id}-primary`, 'Relatrice', 1);
+    const prima = await costruisciTrascrizioneDaiSottotitoli(e.id);
+    if (prima.stato !== 'scritta') throw new Error(prima.stato);
+    const dove = { recordingId: prima.recordingId, type: 'TRANSCRIPT_JSON' as const };
+    const artefatto = await prisma.postprodArtifact.findFirstOrThrow({ where: dove });
+    await prisma.postprodArtifact.update({
+      where: { id: artefatto.id },
+      data: { approvedAt: ORA, approvedContentHash: artefatto.contentHash },
+    });
+
+    await costruisciTrascrizioneDaiSottotitoli(e.id);
+    await expect(
+      prisma.postprodArtifact.findFirstOrThrow({ where: dove })
+    ).resolves.toMatchObject({
+      contentHash: artefatto.contentHash,
+      approvedAt: ORA,
+      approvedContentHash: artefatto.contentHash,
+    });
+
+    await frase(e.id, `mod-${e.id}-primary`, 'Relatrice', 2);
+    await costruisciTrascrizioneDaiSottotitoli(e.id);
+    const dopo = await prisma.postprodArtifact.findFirstOrThrow({ where: dove });
+    expect(dopo.contentHash).not.toBe(artefatto.contentHash);
+    expect(dopo).toMatchObject({ approvedAt: null, approvedContentHash: null });
+  });
 });
 
 describe("the publication given from the page of one's own data", () => {

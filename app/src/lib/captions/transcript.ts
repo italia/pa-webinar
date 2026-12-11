@@ -535,10 +535,12 @@ export async function costruisciTrascrizioneDaiSottotitoli(eventId: string): Pro
       producedAt: new Date(),
     };
     if (artefatto) {
-      // Built again: a person approves the new text before the public sees it.
+      // Built again. An approval holds for the content a person approved: a
+      // changed text loses it to the trigger on content_hash and waits for a
+      // person, the same text keeps it and stays public.
       await tx.postprodArtifact.update({
         where: { id: artefatto.id },
-        data: { ...dati, approvedAt: null, approvedByStaffId: null, approvedContentHash: null },
+        data: dati,
       });
     } else {
       await tx.postprodArtifact.create({

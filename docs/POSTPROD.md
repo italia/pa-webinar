@@ -1746,7 +1746,8 @@ event. Semantics worth knowing:
   jobs keep the new run from completing ([Recording status](#recording-status)).
 - **A new output needs a new approval.** Every output that a run registers
   again, a removal regenerates, **Update from captions** rebuilds or a person
-  corrects arrives unapproved, even when the previous version was approved
+  corrects arrives unapproved when its content changed, even when the previous
+  version was approved. The same content keeps its approval
   ([Human review](#human-review)).
 - **Re-run replaces manual work.** When the new run registers its transcript,
   the corrected version is replaced, `revisedAt` is cleared and the preserved
@@ -1801,8 +1802,10 @@ When an output changed since the page was loaded, the request answers `409`,
 approves nothing, and the page shows the new content. A database trigger
 clears the approval whenever a write changes the content and does not carry
 the new hash as approved: a new run, a regeneration after a removal, a
-rebuild from captions and a person's correction all need a new approval,
-whichever release writes them, during an upgrade or after a rollback too. The
+rebuild from captions and a person's correction all need a new approval when
+they change the content, whichever release writes them, during an upgrade or
+after a rollback too. A run or a rebuild that writes the same content keeps
+the approval, so an approved transcript stays public through it. The
 only write that keeps the approval is the erasure of a person's sentences from
 a transcript from captions, which takes text out of what was approved.
 

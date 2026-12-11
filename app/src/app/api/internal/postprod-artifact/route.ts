@@ -175,10 +175,9 @@ export const POST = withErrorHandling(async (request) => {
           // La macchina ha riparlato: questa versione non è più la revisione
           // manuale di nulla.
           revisedAt: null,
-          // Nor has a person approved it: a new run needs a new approval.
-          approvedAt: null,
-          approvedByStaffId: null,
-          approvedContentHash: null,
+          // An approval holds for the content a person approved: output that
+          // differs loses it to the trigger on content_hash, the same output
+          // keeps it.
         },
       });
       // E il testo originale conservato apparteneva alla corsa PRECEDENTE:
