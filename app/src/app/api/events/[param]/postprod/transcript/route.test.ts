@@ -164,6 +164,10 @@ describe('accesso', () => {
       select: { artifacts: { where: Record<string, unknown> } };
     };
     expect(query.select.artifacts.where).toMatchObject({ approvedAt: { not: null } });
+    // Every type the answer uses is read, edited subtitles included.
+    expect(query.select.artifacts.where).toMatchObject({
+      type: { in: expect.arrayContaining(['TRANSCRIPT_VTT', 'TRANSLATION_VTT', 'SUBTITLE_VTT']) },
+    });
   });
 
   it('senza registrazione pubblica, o se e’ sparita, e’ 404', async () => {

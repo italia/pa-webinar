@@ -148,6 +148,7 @@ describe('the close-the-event card counts what the public would get', () => {
         | 'TRANSCRIPT_VTT'
         | 'SUBTITLE_VTT'
         | 'TRANSLATION_VTT'
+        | 'TRANSLATION_MD'
         | 'DUBBED_AUDIO',
       language: string | null,
       approvato: boolean
@@ -168,13 +169,15 @@ describe('the close-the-event card counts what the public would get', () => {
     // On the public recording: counted, the source subtitles included.
     await output(pubblica.id, lavoro.id, 'TRANSCRIPT_VTT', 'it', false);
     await output(pubblica.id, lavoro.id, 'SUBTITLE_VTT', 'de', false);
+    await output(pubblica.id, lavoro.id, 'DUBBED_AUDIO', 'it', false);
+    await output(pubblica.id, lavoro.id, 'TRANSLATION_MD', 'en', false);
     // On an older recording: the public page never offers them.
     await output(vecchia.id, lavoroVecchio.id, 'TRANSLATION_VTT', 'en', false);
     await output(vecchia.id, lavoroVecchio.id, 'DUBBED_AUDIO', 'en', false);
 
     expect((await caricaDatiChiusura(evento.id))?.daApprovare).toEqual({
       recordingId: pubblica.id,
-      count: 2,
+      count: 4,
     });
 
     // With only the transcript published, the subtitles are not shown.

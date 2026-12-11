@@ -1679,9 +1679,9 @@ a recorded exception ([Who can see recording content](privacy/recordings-and-ai.
 Each change writes one audit row with the outputs it touched. The
 **Close the event** card of the event says how many outputs of the public
 recording wait, among those the published scope would show, and links to that
-recording. The public page offers transcript, summaries, subtitles and
-dubbing from that recording only, so the outputs of another recording of the
-event are not counted.
+recording. The public page shows the transcript and summaries of that
+recording and lists its subtitle and dubbing languages from it, so the
+outputs of another recording of the event are not counted.
 
 An approval holds for the content a person saw. The page sends the content
 hash of each output it shows, and the approval stores it

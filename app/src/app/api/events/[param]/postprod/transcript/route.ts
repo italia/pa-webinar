@@ -124,6 +124,8 @@ export const GET = withErrorHandling(async (request, context) => {
               'TRANSCRIPT_JSON',
               'TRANSCRIPT_VTT',
               'TRANSLATION_VTT',
+              // Edited subtitles: listed among the tracks below.
+              'SUBTITLE_VTT',
               'SUMMARY_MD',
               'SUMMARY_JSON',
               'TRANSLATION_MD',

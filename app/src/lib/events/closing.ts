@@ -505,8 +505,8 @@ export async function caricaDatiChiusura(eventId: string): Promise<DatiChiusura 
     pubblica && artefatto ? null : await videoDaConfermare(eventId, evento, impostazioni);
   // The outputs the public would get once approved: those of the recording
   // the public page uses, of the types its scope serves (lib/ai/access).
-  // The page offers subtitles and dubbing only from that recording, so the
-  // outputs of another one stay out. Asked only when something is
+  // The page lists its subtitle and dubbing languages from that recording,
+  // so the outputs of another one stay out. Asked only when something is
   // published: the card polls this loader.
   const inAttesa =
     impostazioni.aiOutputsRequireApproval &&
