@@ -34,6 +34,7 @@ export function normalizeRoute(pathname: string): string {
 }
 
 const MUTATING_METHODS = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
+const LOOPBACK = /^(?:localhost|127(?:\.\d{1,3}){3}|\[::1\])$/;
 
 function crossSite(): AppError {
   return new AppError('Request from another site refused', 403, 'CROSS_SITE_REQUEST');
@@ -52,8 +53,11 @@ function isOwnOrigin(origin: string, request: Request): boolean {
   try {
     const url = new URL(origin);
     // A portal served over https takes nothing from a plain-http page, even
-    // on its own host: that page could be anyone's on the way.
-    if (app?.protocol === 'https:' && url.protocol !== 'https:') return false;
+    // on its own host: that page could be anyone's on the way. A loopback
+    // address (a port-forward to the pod) is no one else's.
+    if (app?.protocol === 'https:' && url.protocol !== 'https:' && !LOOPBACK.test(url.hostname)) {
+      return false;
+    }
     return url.host === host.toLowerCase();
   } catch {
     // "null", sent by sandboxed frames and opaque origins.

@@ -276,6 +276,16 @@ describe('requests from another site', () => {
     },
   );
 
+  it('accepts a plain-http loopback page on an https portal: a port-forward', async () => {
+    process.env.NEXT_PUBLIC_APP_URL = 'https://webinar.example.it';
+    for (const host of ['localhost:3000', '127.0.0.1:3000', '[::1]:3000']) {
+      expect(await call('POST', { origin: `http://${host}`, host })).toEqual({
+        status: 204,
+        called: true,
+      });
+    }
+  });
+
   it('accepts the host the request was sent to, as in a local stack', async () => {
     process.env.NEXT_PUBLIC_APP_URL = 'http://localhost:3000';
     expect(await call('POST', { origin: 'http://127.0.0.1:3000', host: '127.0.0.1:3000' })).toEqual({
