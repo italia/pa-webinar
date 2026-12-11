@@ -43,8 +43,8 @@ An upgrade moves several parts, each with its own value in the chart:
 
 | Part | Value | Notes |
 |---|---|---|
-| Portal | `app.image.tag` | The Next.js application. |
-| Migration image | `app.migration.image.tag` | The `builder` stage of the same build. It runs the database migrations before each app pod starts. |
+| Portal | `app.image.tag`, and `app.image.digest` when you pin it | The Next.js application. |
+| Migration image | `app.migration.image.tag`, and `app.migration.image.digest` when you pin it | The `builder` stage of the same build. It runs the database migrations before each app pod starts. |
 | Chart | the chart you pass to `helm upgrade` | Templates, defaults, the pinned subcharts (PostgreSQL, Redis, Jitsi Meet) and the third-party images `values.yaml` pins, the PostgreSQL server image among them. A new PostgreSQL major version needs care: see [Reading the dry run](#reading-the-dry-run). |
 | Jitsi conference images | `jitsi-meet.web.image.tag`, and `jitsi-meet.{prosody,jicofo,jvb,jibri}.image.tag` | One Jitsi release for every component, pinned in `values.yaml`; the patched web image is built by its own workflow. Changing them is a conference rollout, and the chart refuses mixed releases. See [The patched web image](../architecture/jitsi-integration.md#the-patched-web-image). |
 | Recorder bot, recorder controller, AI post-production worker | `recorder.image`, `recorder.controller.image`, `postprod.worker.image` | Empty by default: the chart uses the app image's tag, and each release from 0.13.0 publishes them with its version. See [Rollback](#making-the-dev-components-roll-back). |
@@ -91,6 +91,52 @@ Some behavior changes need no migration and no new value, yet change what the pu
 that are already published: for example, which event materials a public page lists before the start.
 The release notes flag them. After such an upgrade, check the upcoming events with their organizers.
 
+Some releases put pods that had no network policy under one. With `networkPolicy.enabled`, those
+pods then reach only what the policy lists: before the upgrade, check that every service they call
+is covered. The post-production worker's policy, for example, reaches vLLM on one port and object
+storage inside the cluster only through `networkPolicy.egress.extraRules`
+([Network policies](../INFRASTRUCTURE.md#network-policies)); `networkPolicy.postprodWorker.enabled:
+false` leaves the worker as it was while you adjust the values.
+
+Some releases change what the GDPR cleanup does on its first run after the upgrade. From the release
+that notifies inactive staff accounts before deactivating them, an account already past
+`STAFF_INACTIVE_DEACTIVATE_DAYS` without a sign-in is no longer deactivated at the next run: it gets
+the notice first, and is deactivated `STAFF_INACTIVE_NOTICE_DAYS` later
+([Inactive accounts](../architecture/identity-and-access.md#inactive-accounts)). The first run sends
+one email to each of those accounts; `STAFF_INACTIVE_NOTICE_DAYS=0` keeps the previous behavior.
+
+From the release that gives recordings a default period, events whose recording has no deletion
+date keep it: nothing is deleted at the upgrade, and the forms stop offering **No automatic
+deletion** unless an administrator turns on **Recordings with no deletion date** under **Settings →
+Features**. To give those recordings a period, an administrator uses **Apply 365 days to recordings
+with no date** in the same tab; the period counts from that moment, and the people running each
+event are told 30 days before the deletion. A period chosen for a video published long ago now counts
+from the choice, not from the publication, so no published video is deleted at the first run
+([Recording retention](../GDPR.md#recording-retention)). The first runs also send the deletion
+notice for every recording whose date is 30 days away or less.
+
+From the release that stops looking avatars up on Gravatar, **Use Gravatar when available** is gone
+from the settings, and an installation that had it on shows initials, or the photo a person uploaded,
+in its place. The platform then sends nothing to Gravatar: remove Gravatar from the privacy notice's
+recipients and transfers. The setting's column stays in the database, unread, so a rollback finds it
+as it was.
+
+Some releases add a check at start-up. From the release that checks the AI engine addresses, a portal
+in production does not start when `AI_VLLM_BASE_URL` or `AI_MT_BASE_URL` points outside the cluster,
+and the worker refuses those jobs. An installation that uses an external engine on purpose sets
+`AI_ALLOW_EXTERNAL_ENDPOINT=true` in `app.env` and in the worker's `extraEnv` before the upgrade.
+A cluster whose Services or pods have public addresses used privately, other than GKE's default
+Service range, lists those ranges in `AI_INTERNAL_CIDRS` in the same places
+([Data sovereignty](../POSTPROD.md#data-sovereignty)).
+
+From the same release, the internal routes (`/api/internal/*`, `/api/cron/*`,
+`/api/webhooks/recording`, `/api/metrics`) answer `404` to a request that came through the ingress or names the public host. The chart's
+and Compose's callers use the internal address and need nothing. A caller that reaches the portal
+only by its public address (a Jitsi or Jibri on another network, an external scheduler, a Prometheus
+outside the cluster) needs `ALLOW_INTERNAL_ROUTES_ON_PUBLIC_HOST=true` in `app.env`. A
+`METRICS_API_KEY` in the app Secret, named in `metrics.bearerTokenSecret`, gives Prometheus a key that
+reads only the metrics ([Monitoring and health](monitoring.md)).
+
 To see what runs now:
 
 ```bash
@@ -125,6 +171,12 @@ like "no events". Open `/api/status` in a browser signed in as an administrator 
 event list in the administration area.
 
 The statuses are explained in [Event lifecycle](../architecture/event-lifecycle.md).
+
+Upgrading to the first release with the entry box on the privacy notice and terms
+([ADR-023](../adr/023-entry-acknowledgement.md)) needs this window more than any other. Pages opened
+before the upgrade do not send the box, so the token route refuses their next entry: a guest, a
+moderator or a speaker whose connection drops in a room that stays open sees an error and must
+reload the page, then tick the box. A registrant on their own link is not affected.
 
 ### Take a backup
 
@@ -251,6 +303,21 @@ docker buildx imagetools inspect ghcr.io/italia/pa-webinar-postprod-worker-cpu:d
 
 A pod that is running shows the digest it actually pulled in `.status.containerStatuses[*].imageID`.
 
+### A replaced conference text
+
+If your values file sets `jitsi-meet.web.custom.configs._custom_config_js` and Jibri is on, the chart
+checks that the text still turns on the hidden-from-recorder feature that keeps participants out of the
+recorded video. When it does not, the render stops before anything changes, with a message that names
+the line to restore. Choose one of the two:
+
+- copy the chart's text from `values.yaml` into your own, before your lines. The portal then promises
+  that participants never appear in the video, and Jibri's session keeps that promise;
+- set `jitsi.participantsMayAppearInVideo: true` if participants may appear in the video on purpose.
+  The portal tells them so in the registration form, the waiting room and the privacy sheet.
+
+The check runs on `helm template` and on a dry run, so you see it before the upgrade window
+([Reading the dry run](#reading-the-dry-run)).
+
 ## The upgrade procedure
 
 <a id="the-drift-safe-procedure"></a>The values of a running installation are whatever its last
@@ -337,6 +404,11 @@ app:
 - Always set both tags. A site file that already pins `app.migration.image.tag` keeps the old
   migrations if only the app tag moves. When the new release adds migrations, its pods then fail
   their readiness check against the old schema, and the rollout stalls.
+- If your site file pins digests (`app.image.digest`, `app.migration.image.digest`, or an
+  auxiliary image written with `@sha256:`), change them together with the tags, to the digests of
+  the new release you verified ([SECURITY.md](../../SECURITY.md#release-artifacts-and-sboms)), or
+  clear them. The digest decides what runs: with the old one, the pods keep the old images whatever
+  the tag says, and an old migration digest under a new app stalls the rollout as above.
 
 This is also the moment to pin anything you have not pinned yet. That includes the Jitsi image tags,
 `jitsi-meet.web.image.tag` and the same release for `prosody`, `jicofo`, `jvb` and `jibri`, so the
@@ -936,6 +1008,32 @@ Restore in this order: the keys and the installation's files first, then the dat
 store, from the same moment. The state archive in a backup (`stato.tar`) is never restored by the
 script: it holds the keys and the files to reinstall with. The drill that proves your backups restore
 is in [Restore drill](../install/checklists.md#restore-drill).
+
+### Recovery objectives
+
+How much an installation can lose (the recovery point objective, RPO) and how long it can stay down
+(the recovery time objective, RTO) are the administration's to set, by how critical its events are.
+The platform decides what each part contributes:
+
+| Part | How it comes back | What can be lost |
+|---|---|---|
+| Database | `scripts/backup.sh`, the chart's nightly dump (`backup.enabled`, off by default; `backup.schedule` 03:30 UTC, `backup.retention` 7 dumps) or the managed database's own backups | Everything written since the last copy that survived: with the nightly dump alone, up to a day |
+| Keys and installation files | The state folder and the vault copy of the keys | Nothing, if they are kept with every backup: without `PII_ENCRYPTION_KEY` and `APP_SECRET` the database cannot be read or searched |
+| Object store (recordings, files, AI outputs) | `--include-storage` for a store on a volume of the cluster, the provider's versioning or copies otherwise | What was uploaded since its last copy; a database older than the store leaves recordings to review under **Orphans** |
+| Redis | Not backed up: rebuilt empty | The live state of rooms running at that moment (timer, reaction counters, presence), which expires anyway |
+| Model weights | Downloaded again, pinned by revision and checksum, or seeded from the models volume | Nothing; the AI pipeline waits until they are back |
+| Jitsi credentials | The pinned values in your values files ([Pin the generated credentials](#pin-the-generated-credentials)) | Nothing, if pinned |
+
+- **To shorten the RPO**, run the dump more often (`backup.schedule`) or use a database with
+  point-in-time recovery, and copy each dump off the cluster as soon as it is taken.
+  `backup.retention` counts dumps, not days: with a dump every hour, a week back takes
+  `retention: 168`, and leaving it at 7 keeps only the last seven hours.
+- **The RTO** is the time to reinstall the chart when the cluster is lost, plus the restore of the
+  database and the files, plus the installation check. Measure it: the
+  [restore drill](../install/checklists.md#restore-drill) records how long it took, and that time,
+  not an estimate, is the RTO to declare.
+- **Avoid events during the window.** A restore refuses while an event is live, and what a live
+  event writes after the backup is lost.
 
 ### Making the `:dev` components roll back
 

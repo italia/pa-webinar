@@ -10,7 +10,7 @@
 
 const MIN_APP_SECRET_BYTES = 32;
 
-export function register() {
+export async function register() {
   const required = [
     'APP_SECRET',
     'DATABASE_URL',
@@ -37,6 +37,29 @@ export function register() {
       throw new Error(msg);
     }
     console.warn(msg + ' Allowed in non-production only.');
+  }
+
+  // The AI engines must run inside the cluster: the worker sends them
+  // transcripts. An address known to be outside is fatal in production, as a
+  // weak signing key is; one that cannot be checked now is only reported.
+  if (process.env.NEXT_RUNTIME === 'nodejs') {
+    const { checkAiEndpoints } = await import('./lib/ai/endpoint-policy');
+    const { outside, unverified } = await checkAiEndpoints();
+    if (unverified.length > 0) {
+      console.warn(
+        `[pa-webinar] AI engine address not checked: ${unverified.join('; ')}. ` +
+          'The worker checks it again before each job.',
+      );
+    }
+    if (outside.length > 0) {
+      const msg =
+        `[pa-webinar] AI engines must run inside the cluster: ${outside.join('; ')}. ` +
+        'When the engine runs in the cluster on public addresses, list the ' +
+        "cluster's ranges in AI_INTERNAL_CIDRS; set AI_ALLOW_EXTERNAL_ENDPOINT=true " +
+        'to send transcripts to an engine outside it on purpose.';
+      if (process.env.NODE_ENV === 'production') throw new Error(msg);
+      console.warn(msg + ' Allowed in non-production only.');
+    }
   }
 
   const recommended = ['CRON_API_KEY', 'ADMIN_API_KEY', 'SMTP_HOST'];

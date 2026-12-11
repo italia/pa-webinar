@@ -49,6 +49,17 @@ interface Transazione {
 }
 
 /**
+ * The audit actions of a person correcting or redacting a transcript. The
+ * editor counts them to know whether the text it is about to keep as the
+ * original was already corrected; the audit retention keeps them while the
+ * recording exists.
+ */
+export const TRANSCRIPT_REVISION_ACTIONS = [
+  'POSTPROD_TRANSCRIPT_EDIT',
+  'POSTPROD_TRANSCRIPT_REDACT',
+] as const;
+
+/**
  * Copia il corpo corrente degli artefatti indicati, saltando quelli che hanno
  * già un originale conservato e quelli senza corpo inline (il testo vive nel
  * solo archivio: lì non c'è nulla da copiare qui).

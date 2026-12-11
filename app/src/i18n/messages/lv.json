@@ -110,7 +110,8 @@
     "roleAdmin": "Administrators",
     "roleOrganizer": "Organizators",
     "instanceKey": "Instances atslēga",
-    "signOutFailed": "Iziešana neizdevās: mēģiniet vēlreiz."
+    "signOutFailed": "Iziešana neizdevās: mēģiniet vēlreiz.",
+    "accountSecurity": "Konta drošība"
   },
   "header": {
     "followUs": "Sekojiet mums"
@@ -244,6 +245,7 @@
     "email": "E-pasts",
     "emailPlaceholder": "Jūs saņemsiet piekļuves saiti pasākumam",
     "gdprConsent": "Esmu izlasījis(-usi) privātuma politiku par personas datu (vārds, e-pasts) apstrādi dalībai šajā pasākumā.",
+    "gdprConsentWithTerms": "Esmu izlasījis(-usi) privātuma politiku par personas datu (vārds, e-pasts) apstrādi dalībai šajā pasākumā un piekrītu <terms>noteikumiem un nosacījumiem</terms>.",
     "consentsLegend": "Privātuma politika un piekrišanas",
     "requiredMark": "obligāti",
     "optionalMark": "pēc izvēles",
@@ -299,6 +301,7 @@
       "questionnaireRequired": "Lai reģistrētos, atbildiet uz anketas jautājumiem.",
       "questionnaireIncomplete": "Atbildiet uz visiem anketas obligātajiem jautājumiem.",
       "recordingDestinationChanged": "Teksts par ierakstu mainījās, kamēr aizpildījāt veidlapu: pārlādējiet lapu un izlasiet to vēlreiz.",
+      "documentsChanged": "Kamēr veidlapa bija atvērta, privātuma politika vai noteikumi mainījās: pārlādējiet lapu, izlasiet tos vēlreiz un atkal atzīmējiet rūtiņu.",
       "questionnaireChanged": "Anketa tika mainīta, kamēr aizpildījāt veidlapu: pārlādējiet lapu un atbildiet vēlreiz."
     }
   },
@@ -668,6 +671,7 @@
     "listenOnly": {
       "title": "Jūs tikai klausāties.",
       "body": "Jūs nepiekritāt ierakstīšanai: sekojat un rakstāt tērzēšanā, bet mikrofons, kamera un ekrāns paliek izslēgti, pat ja vadītājs dod jums vārdu. Lai runātu, piekrītiet.",
+      "bodyPublication": "Jūs devāt piekrišanu ierakstam, bet ne publicēšanai: video ir publisks, un šeit balsi no tā nevar izņemt. Jūs sekojat un rakstāt tērzēšanā, bet mikrofons, kamera un ekrāns paliek izslēgti. Lai runātu, piekrītiet publicēšanai.",
       "consent": "Piekrītu ierakstīšanai un piedalos",
       "joining": "Atkārtota ieiešana telpā…",
       "error": "Neizdevās atgriezties: mēģiniet vēlreiz."
@@ -714,6 +718,14 @@
         "giveEffect": "Jūsu runa tiek iekļauta pasākuma atšifrējumā ar jūsu vārdu. Bez piekrišanas jūs tāpat piedalāties.",
         "withdrawEffect": "Ja to atsaucat, jūsu no subtitriem jau atšifrētie teikumi zaudē tekstu un vārdu, un turpmāk jūsu balss netiek ierakstīta atsevišķā celiņā un netiek atšifrēta. Par jau izveidotu video atšifrējumu vērsieties pie organizatoriem.",
         "needsRecording": "To var dot pēc piekrišanas ierakstam."
+      },
+      "publication": {
+        "title": "Publicēšana",
+        "give": "Piekrītu publicēšanai",
+        "giveEffect": "Jūsu balss un jūsu teiktais var tikt iekļauti publicētajā video un publicētajos tekstos. Bez piekrišanas tie paliek ārpus tiem, un jūs tāpat piedalāties.",
+        "giveEffectListenOnly": "Jūsu balss un runas var nonākt publicētajā video un publicētajos tekstos. Bez tās jūs sekojat tikai klausoties: šeit balsi nevar izņemt no video.",
+        "withdrawEffect": "Ja to atsaucat, no šī brīža jūsu balss paliek ārpus publicētā video un publicēto tekstu. Tas, kas jau publicēts, paliek: lai to izņemtu, rakstiet organizatoriem.",
+        "needsRecording": "To var dot pēc piekrišanas ierakstam un atšifrēšanai."
       }
     },
     "recordingQuestion": {
@@ -727,7 +739,8 @@
     "voiceExcluded": {
       "title": "Jūs piedalāties bez ierakstīšanas.",
       "consent": "Piekrītu ierakstīšanai",
-      "body": "Jūs neesat devis piekrišanu ierakstīšanai: jūs piedalāties kā visi, bet jūsu balss paliek ārpus ieraksta. Jūsu seja un vārds video tik un tā nekad neparādās."
+      "body": "Jūs neesat devis piekrišanu ierakstīšanai: jūs piedalāties kā visi, bet jūsu balss paliek ārpus ieraksta. Jūsu seja un vārds video tik un tā nekad neparādās.",
+      "bodyPublication": "Jūs devāt piekrišanu ierakstam, bet ne publicēšanai: video ir publisks, tāpēc jūsu balss paliek ārpus tā. Jūs piedalāties tāpat kā visi. Jūsu seja un vārds video tik un tā nekad neparādās."
     },
     "nickname": {
       "reserved": "Moderators,Moderatore,Runātājs,Runātāja,Lektors,Lektore,Dalībnieks,Dalībniece,Viesis,Viešņa,Organizators,Organizatore,Administrators,Administratore",
@@ -757,6 +770,11 @@
       "reconnecting": "Pievienojas no jauna…",
       "done": "Gatavs: tagad esat redzams kā “{nickname}”.",
       "doneRemoved": "Gatavs: segvārds ir noņemts."
+    },
+    "consentEmail": {
+      "label": "Jūsu e-pasts piekrišanas došanai",
+      "help": "Mēs nosūtīsim apstiprinājumu. Ar šo adresi piekrišanu varat atsaukt jebkurā laikā lapā “Mani dati”. Kopā ar piekrišanu glabājam tikai adreses nospiedumu; pašu adresi izmantojam tikai apstiprinājuma nosūtīšanai.",
+      "missing": "Ievadiet derīgu e-pasta adresi, lai dotu piekrišanu, vai nedodiet to."
     }
   },
   "qa": {
@@ -888,7 +906,19 @@
       "demoteMessage": "{name} nekavējoties zaudēs piekļuvi iestatījumiem un citu pasākumiem un redzēs tikai savus.",
       "demote": "Atgriezt organizatora lomu",
       "you": "jūs",
-      "selfLocked": "Jūsu kontu pārvalda cits administrators"
+      "selfLocked": "Jūsu kontu pārvalda cits administrators",
+      "colMfa": "Otrais solis",
+      "mfaOn": "Ieslēgts",
+      "mfaOff": "Izslēgts",
+      "mfaReset": "Atiestatīt otro soli",
+      "mfaResetFor": "Atiestatīt lietotāja {name} otro soli",
+      "mfaResetTitle": "Vai atiestatīt otro soli?",
+      "mfaResetMessage": "{name} tiks izrakstīts visur un nākamajā pieteikšanās reizē atkārtoti iestatīs autentifikācijas lietotni (obligāti administratoriem). Izmantojiet, ja persona ir pazaudējusi lietotni un atkopšanas kodus.",
+      "mfaResetDone": "Otrais solis atiestatīts",
+      "ipaCode": "Iestādes IPA kods",
+      "ipaCodeHelp": "Pēc izvēles. Iestādes kods Itālijas valsts pārvaldes reģistrā (IPA): burti, cipari un pasvītras. Tas netiek pārbaudīts.",
+      "ipaCodeFor": "IPA kods: {name}",
+      "ipaCodeInvalid": "Tikai burti, cipari un pasvītras, ne vairāk kā 20."
     },
     "fileOrUrl": {
       "choose": "Izvēlēties no ierīces",
@@ -1080,7 +1110,7 @@
         "recordingDestinationReserved": "Tikai reģistrētajiem",
         "recordingDestinationReservedDesc": "To redz organizatori, kā arī reģistrētie, kamēr tiek glabāti viņu reģistrācijas dati. Tas netiek publicēts. Pēc telpas atvēršanas to vairs nevar padarīt publisku.",
         "recordingDestinationPublic": "Publisks",
-        "recordingDestinationPublicDesc": "To var publicēt pasākuma lapā un video bibliotēkā. Dalībnieki piekrīt arī tam.",
+        "recordingDestinationPublicDesc": "To var publicēt pasākuma lapā un video bibliotēkā. Publicēšana ir atsevišķa piekrišana: kas to nedod, paliek ārpus publicētā video un publicētajiem tekstiem.",
         "recordingDestinationNotSet": "Nav norādīts: pasākums izveidots pirms šīs izvēles ieviešanas.",
         "recordingDestinationStaffOnly": "Kur nonāk ieraksts, izvēlas pasākuma komanda: pagaidām tas nav norādīts.",
         "recordingDestinationStartsReserved": "Ieraksts sākotnēji ir pieejams tikai reģistrētajiem: pasākuma komanda var to padarīt publisku līdz telpas atvēršanai.",
@@ -1411,6 +1441,7 @@
         "consentRecordingNotice": "par ierakstu tikai paziņojums (dalībnieki nerunā un nav redzami)",
         "consentRecordingHostsOnly": "par ierakstu tikai paziņojums (video redzami tikai vadītāji)",
         "consentTranscription": "savas runas atšifrēšana, brīvprātīga",
+        "consentPublication": "publicēšana, brīvprātīga (bez tās balss un runas paliek ārpus publicētā video un tekstiem)",
         "consentsNone": "Nav jālūdz piekrišana: reģistrējoties pietiek ar iepazīšanos ar privātuma politiku.",
         "consentsWithdraw": "Dalībnieki tās var atsaukt telpā ar pogu “Piekrišanas”.",
         "participantListShown": "Dalībnieku saraksts: redzams visiem.",
@@ -1497,6 +1528,8 @@
         "trace": "Ja uzstājas ierakstīšanas laikā, piezīme blakus video norāda, ka trūkst uzstāšanās, un transkripcijā ir *** ar laiku.",
         "anytime": "Piekrišanu var dot un atsaukt telpā jebkurā brīdī.",
         "transcription": "Savu uzstāšanos transkripcija ir atsevišķa, neobligāta piekrišana.",
+        "transcriptionJoined": "Savu runu transkripcija tiek lūgta kopā ar ierakstu, tajā pašā lodziņā; telpā tās atsauc pa vienai.",
+        "publication": "Video ir publisks: publicēšana ir atsevišķa, brīvprātīga piekrišana. Kas to nedod, paliek ārpus publicētā video un publicētajiem tekstiem.",
         "fixedVoice": "Šī instalācija nevar izņemt balsi no video: kas nepiekrīt, paliek tikai klausītājs, un telpas bloķēšana seko piekrišanai.",
         "fixedNotice": "Šī instalācija nevar izņemt balsi no video: kam dod vārdu, nonāk ierakstā, un paziņojums to norāda.",
         "questionTranscription": "Vai ir dota piekrišana transkripcijai?",
@@ -1550,7 +1583,8 @@
       "closeMenu": "Aizvērt izvēlni",
       "recordingRemovals": "Izņemšanas pieprasījumi",
       "recordingRemovalDetail": "Izņemšanas pieprasījums",
-      "newInstantCall": "Jauns ātrais zvans"
+      "newInstantCall": "Jauns ātrais zvans",
+      "aiQuality": "MI kvalitāte"
     },
     "publications": {
       "subtitle": "Vienots redakcionālais centrs visiem publicētajiem video: plānoti pasākumi, ātrie zvani, augšupielādēti vēsturiski arhīvi un sesijas, kas gaida publicēšanu.",
@@ -2201,6 +2235,8 @@
         "prerequisitesNote": "Pēcapstrāde darbojas ar pilnu ierakstu pēc pasākuma beigām. Īpašais GPU kopums ieslēdzas, kad rindā nonāk pirmais darbs, un izslēdzas, kad rinda ir tukša, lai ierobežotu izmaksas. Pirms konveijera ieslēgšanas pārliecinieties, ka klasterī ir konfigurēts GPU kopums, instalēts NVIDIA operators, vārdtelpā pieejami HuggingFace akreditācijas dati un īpašajā sējumā iepriekš ielādēti modeļu svari. Praktiskais kontrolsaraksts atrodams docs/POSTPROD.md.",
         "pipelineEnabled": "Pēcpasākuma konveijers ir aktīvs",
         "pipelineEnabledHelp": "Galvenais slēdzis. Kad tas ir izslēgts, jauniem pasākumiem netiek veidota ne transkripcija, ne kopsavilkums, ne tulkojums, ne dublējums — pat ja atsevišķiem pasākumiem pēcapstrāde ir ieslēgta. Jau izveidotie artefakti netiek publiski rādīti, līdz slēdzi atkal ieslēdzat. Noder, lai apturētu konveijeru bez lietotnes atkārtotas izvietošanas.",
+        "outputsRequireApproval": "MI rezultātiem nepieciešams apstiprinājums",
+        "outputsRequireApprovalHelp": "Ja ieslēgts, MI veidotie atšifrējumi, kopsavilkumi, subtitri un dublējumi nenonāk pie publikas, kamēr tos neapstiprina pasākuma pārvaldītājs; darbinieki un pasākuma dalībnieki tos tik un tā redz. Izslēdziet tikai tad, ja cilvēks tos pirms publicēšanas pārskata citādi.",
         "timingNote": "Konveijers neiejaucas tiešraidē. Viss notiek pēc pasākuma beigām, kad ieraksts tiek arhivēts: subtitri un kopsavilkums nekad nav pieejami reāllaikā. Šī izvēle par prioritāti izvirza transkripcijas kvalitāti un samazina GPU patēriņu salīdzinājumā ar tiešraides subtitrēšanu.",
         "providersSection": "Mākslīgā intelekta dzinēji",
         "providersIntro": "Transkripcijai, kopsavilkumu veidošanai un dublēšanai izmantotie dzinēji tiek noteikti izvietošanas brīdī. Jauna dzinēja pievienošanai nepieciešams iejaukties infrastruktūrā (izvietot dzinēju klasterī, reģistrēt to atbalstīto nodrošinātāju sarakstā, atjaunināt shēmu). Zemāk redzamajos sarakstos ir šajā instancē pašlaik pieejamie dzinēji.",
@@ -2214,7 +2250,7 @@
         "ttsEngineHelp": "Sintezē audio izvēlētajās valodās, izmantojot iepriekš apmācītas publiskas balsis. Ja runātāju ir vairāki, katrs runātājs saņem citu balsi no pieejamā kopuma, lai sarunu būtu vieglāk uztvert: piešķīrums ir patvaļīgs un nekādā veidā neatveido dalībnieku īsto balsi. Dublējums tiek veidots tikai tad, ja organizators to pieprasa konkrētajam pasākumam.",
         "ttsOptionPiper": "Piper TTS · iepriekš apmācītas sintētiskās balsis",
         "voiceCloningSection": "Redakcionālā nostāja par balsi",
-        "voiceCloningNote": "Sistēma izmanto tikai vispārīgas sintētiskās balsis (Piper TTS, publiski modeļi ar MIT licenci). Tā neanalizē, neuzglabā un neatveido reālo dalībnieku balsi: katrs runātājs tiek attēlots ar balsi no kopuma, kas izvēlēta deterministiski pēc runāšanas ilguma, bez jebkādas saiknes ar runātāja balss identitāti. Piešķirtā balss mainās atkarībā no katra pasākuma runātāju sastāva, tāpēc viens un tas pats runātājs dažādos pasākumos var tikt dublēts ar dažādām balsīm. Šī izvēle ļauj izvairīties no biometrisko datu apstrādes, ko regulē VDAR 9. pants.",
+        "voiceCloningNote": "Sistēma izmanto tikai vispārīgas sintētiskās balsis (Piper TTS, publiski modeļi, katrs ar savu licenci). Tā neanalizē, neuzglabā un neatveido reālo dalībnieku balsi: katrs runātājs tiek attēlots ar balsi no kopuma, kas izvēlēta deterministiski pēc runāšanas ilguma, bez jebkādas saiknes ar runātāja balss identitāti. Piešķirtā balss mainās atkarībā no katra pasākuma runātāju sastāva, tāpēc viens un tas pats runātājs dažādos pasākumos var tikt dublēts ar dažādām balsīm. Šī izvēle ļauj izvairīties no biometrisko datu apstrādes, ko regulē VDAR 9. pants.",
         "limitsSection": "Darbības ierobežojumi",
         "maxConcurrentJobs": "Paralēlie darbi",
         "maxConcurrentJobsHelp": "Maksimālais darbu skaits, ko konveijers vienlaikus izpilda GPU kopumā. Vairāk paralēlu darbu ātrāk iztukšo rindu, kad pēc kārtas beidzas vairāki pasākumi, taču nepieciešami pieejami GPU. Tipiskā vērtība ir 2.",
@@ -2375,6 +2411,10 @@
         "privacyIt": "Saturs (itāliešu val.)",
         "privacyEn": "Saturs (angļu val.)",
         "privacyLabel": "Privātuma paziņojuma saturs",
+        "termsTitle": "Lietošanas noteikumi",
+        "termsHelp": "Atstājiet tukšu, ja instance nepublicē noteikumus: lapa un saite kājenē parādās tikai tad, ja ir teksts.",
+        "termsIt": "Saturs (itāliešu val.)",
+        "termsEn": "Saturs (angļu val.)",
         "accessibilityTitle": "Pieejamības paziņojums",
         "accessibilityIt": "Saturs (itāliešu val.)",
         "accessibilityEn": "Saturs (angļu val.)",
@@ -2436,12 +2476,17 @@
         "emailFromNameHelp": "Tukšs = tiek izmantots izvietojumā konfigurētais vārds (SMTP_FROM_NAME). E-pasti joprojām tiek sūtīti no sistēmas adreses.",
         "emailReplyTo": "Atbilžu adrese",
         "emailReplyToHelp": "E-pasti tiek sūtīti no adreses, uz kuru nevar atbildēt: bez šī iestatījuma atbilde nesasniegs nevienu.",
-        "avatarTitle": "Dalībnieku attēli",
-        "gravatarEnabled": "Izmantot Gravatar, kad tas ir pieejams",
-        "gravatarEnabledHelp": "Tie, kas reģistrējušies ar e-pasta adresi, kurai ir Gravatar, telpā redzēs to kā attēlu; pārējiem paliek platformas ģenerētie iniciāļi. Attēls tiek ielādēts caur mūsu serveri, tāpēc dalībnieku pārlūkprogrammas nesazinās ar gravatar.com — taču platforma to dara: tas ir jānorāda privātuma paziņojumā.",
         "liveCaptionsTitle": "Tiešraides subtitri",
         "liveCaptionsEnabled": "Automātiskie subtitri videozvanos",
-        "liveCaptionsEnabledHelp": "Runātāja balsi reāllaikā transkribē pakalpojums, kas darbojas pašas platformas infrastruktūrā, bez ārējiem pakalpojumiem, un teksts netiek saglabāts. Subtitri pēc noklusējuma ir ieslēgti katrā pasākumā: atsevišķam pasākumam tos var izslēgt tā iestatījumos, un moderatori tos var izslēgt arī tiešraides laikā. Bez instalēta pakalpojuma šai opcijai nav ietekmes. Latviešu valodu modelis vēl netranskribē uzticami."
+        "liveCaptionsEnabledHelp": "Runātāja balsi reāllaikā transkribē pakalpojums, kas darbojas pašas platformas infrastruktūrā, bez ārējiem pakalpojumiem, un teksts netiek saglabāts. Subtitri pēc noklusējuma ir ieslēgti katrā pasākumā: atsevišķam pasākumam tos var izslēgt tā iestatījumos, un moderatori tos var izslēgt arī tiešraides laikā. Bez instalēta pakalpojuma šai opcijai nav ietekmes. Latviešu valodu modelis vēl netranskribē uzticami.",
+        "recordingKeepForeverAllowed": "Ieraksti bez dzēšanas datuma",
+        "recordingKeepForeverAllowedHelp": "Ieslēgts: organizatori ierakstam var izvēlēties “Bez automātiskas dzēšanas”. Izslēgts: šī izvēle netiek piedāvāta; jauni pasākumi sākas ar 365 dienām, un tie, kuriem datuma jau nav, to saglabā, līdz tiek izmantota tālāk redzamā poga.",
+        "applyRetention": "Piemērot {days} dienas ierakstiem bez datuma",
+        "applyRetentionHelp": "Katram pasākumam, kura ierakstam nav dzēšanas datuma, piešķir {days} dienas, skaitot no šodienas. Pasākuma vadītāji saņem paziņojumu 30 dienas pirms dzēšanas.",
+        "applyRetentionConfirmTitle": "Iestatīt dzēšanas datumu",
+        "applyRetentionConfirm": "Katrs pasākums, kura ierakstam nav dzēšanas datuma, saņem {days} dienas, skaitot no šodienas. To nevar atsaukt vienā solī: pēc tam termiņu maina katram pasākumam atsevišķi.",
+        "applyRetentionDone": "Atjaunināti pasākumi: {count}",
+        "applyRetentionFailed": "Termiņu neizdevās piemērot. Mēģiniet vēlreiz."
       },
       "errors": {
         "invalid": "Iestatījumi netika saglabāti: kāda vērtība nav derīga. Pārbaudiet mainītos laukus un mēģiniet vēlreiz.",
@@ -3390,7 +3435,22 @@
         "chars": "rakstzīmes",
         "model": "Modelis",
         "notAvailable": "n/p",
-        "contentHidden": "Pieejams tikai pasākuma organizatoriem."
+        "contentHidden": "Pieejams tikai pasākuma organizatoriem.",
+        "approvalTitle": "Apstiprināšana pirms publiskošanas",
+        "approvalIntro": "Ja instance to pieprasa, MI rezultāti nonāk pie publikas tikai pēc tam, kad cilvēks tos ir apstiprinājis. Jauna apstrāde atceļ apstiprinājumu tam, ko tā izveido no jauna.",
+        "approvalPending": "Jāapstiprina: {n}",
+        "approveAll": "Apstiprināt visu",
+        "colOutput": "Rezultāts",
+        "colStatus": "Statuss",
+        "colAction": "Darbība",
+        "approved": "Apstiprināts",
+        "notApproved": "Jāapstiprina",
+        "approve": "Apstiprināt",
+        "withdrawApproval": "Atsaukt apstiprinājumu",
+        "approvalDone": "Apstiprinājums reģistrēts.",
+        "approvalWithdrawn": "Apstiprinājums atsaukts.",
+        "approvalFailed": "Apstiprinājumu neizdevās atjaunināt.",
+        "approvalStale": "Rezultāts ir mainījies kopš lapas atvēršanas: pārbaudiet to vēlreiz un apstipriniet no jauna."
       },
       "rel": {
         "title": "MI uzticamība",
@@ -3917,6 +3977,7 @@
       "trascrizione": {
         "title": "Atšifrējums",
         "pubblicata": "Publicēts.",
+        "daApprovare": "Publicēts, bet MI rezultāti gaida apstiprinājumu: {n}. Publika tos neredz, kamēr jūs tos neapstiprināt.",
         "prontaAi": "Gatavs no pēcapstrādes: pārskatiet to; tas tiek publicēts kopā ar video.",
         "prontaSottotitoli": "Gatavs no subtitriem: pārbaudiet vārdus un publicējiet to.",
         "daConfermare": "Jāsāk: video tiek atšifrēts tikai ar apstiprinājumu, ka visi, kas tajā runā, ir piekrituši.",
@@ -4124,7 +4185,8 @@
       "none": "Šim pasākumam nav piekrišanu ierakstam vai atšifrēšanai.",
       "kinds": {
         "recording": "Ieraksts",
-        "transcription": "Runas atšifrēšana"
+        "transcription": "Runas atšifrēšana",
+        "publication": "Publicēšana"
       },
       "counts": "piekrīt {given} · atsaukuši {withdrawn}",
       "download": "Lejupielādēt sarakstu (CSV)",
@@ -4149,7 +4211,8 @@
         },
         "kinds": {
           "recording": "Ieraksts",
-          "transcription": "Runas atšifrēšana"
+          "transcription": "Runas atšifrēšana",
+          "publication": "Publicēšana"
         },
         "sources": {
           "registration": "reģistrācija",
@@ -4282,6 +4345,66 @@
         "LEGACY": "Importēta publikācija",
         "UNCATALOGED": "Nav katalogizēts"
       }
+    },
+    "mfa": {
+      "codeTitle": "Verifikācijas kods",
+      "codeIntro": "Ievadiet 6 ciparu kodu, ko rāda jūsu autentifikācijas lietotne.",
+      "codeLabel": "Kods",
+      "recoveryLabel": "Atkopšanas kods",
+      "recoveryIntro": "Ievadiet vienu no atkopšanas kodiem, ko saglabājāt, ieslēdzot otro soli. Katrs kods derīgs vienu reizi.",
+      "useRecovery": "Izmantot atkopšanas kodu",
+      "useApp": "Izmantot autentifikācijas lietotni",
+      "verify": "Pārbaudīt",
+      "verifying": "Notiek pārbaude…",
+      "invalidCode": "Kods nav derīgs. Pārbaudiet laiku tālrunī un mēģiniet vēlreiz.",
+      "tooMany": "Pārāk daudz mēģinājumu. Pagaidiet minūti un mēģiniet vēlreiz.",
+      "expired": "Pieteikšanās ir beigusies. Pieprasiet jaunu saiti.",
+      "actionError": "Darbība neizdevās. Mēģiniet vēlreiz.",
+      "loadError": "Konta stāvokli neizdevās ielādēt.",
+      "setupTitle": "Ieslēgt otro soli",
+      "setupIntro": "Administratori apstiprina katru pieteikšanos ar kodu no autentifikācijas lietotnes tālrunī (der jebkura lietotne, kas veido TOTP kodus).",
+      "setupStep1": "Pievienojiet kontu lietotnei: atveriet saiti tālrunī vai ierakstiet atslēgu manuāli.",
+      "openInApp": "Atvērt autentifikācijas lietotnē",
+      "secretLabel": "Manuāli ievadāmā atslēga",
+      "setupStep2": "Lai apstiprinātu, ievadiet kodu, ko rāda lietotne.",
+      "confirm": "Apstiprināt",
+      "setupFailed": "Iestatīšanu neizdevās sākt. Pārlādējiet lapu un mēģiniet vēlreiz.",
+      "codesTitle": "Atkopšanas kodi",
+      "codesIntro": "Glabājiet šos kodus drošā vietā, atsevišķi no tālruņa. Ja pazaudējat lietotni, katrs kods vienu reizi atver sadaļu. Tie tiek rādīti tikai tagad.",
+      "copy": "Kopēt kodus",
+      "copied": "Kodi nokopēti",
+      "codesSaved": "Esmu tos saglabājis, turpināt",
+      "accountTitle": "Konta drošība",
+      "accountIntro": "Otrais solis aizsargā kontu, ja kāds iegūst pieteikšanās saiti.",
+      "statusOn": "Otrais solis ieslēgts",
+      "statusOff": "Otrais solis izslēgts",
+      "requiredForAdmins": "Obligāts administratoriem. Ja pazaudējat lietotni un atkopšanas kodus, cits administrators to var atiestatīt.",
+      "optionalForOrganizers": "Pēc izvēles organizatoriem.",
+      "recoveryLeft": "Atlikušie atkopšanas kodi: {n}",
+      "turnOn": "Ieslēgt",
+      "turnOff": "Izslēgt",
+      "turnOffIntro": "Lai izslēgtu otro soli, ievadiet pašreizējo kodu no lietotnes. Pārējās jūsu konta atvērtās sesijas tiks aizvērtas.",
+      "turnedOff": "Otrais solis izslēgts",
+      "newCodes": "Jauni atkopšanas kodi",
+      "newCodesIntro": "Ievadiet pašreizējo kodu no lietotnes. Iepriekšējie atkopšanas kodi vairs nedarbosies.",
+      "instanceKey": "Jūs pieteicāties ar instances atslēgu: nav konta, ko aizsargāt. Ar atslēgu atvērta sesija ilgst 8 stundas un netiek pagarināta.",
+      "cancel": "Atcelt"
+    },
+    "aiQuality": {
+      "subtitle": "Cik daudz cilvēki labo un apstiprina automātiskās pēcapstrādes rezultātus. Tikai skaitļi, visai instalācijai.",
+      "periodLabel": "Periods",
+      "periodDays": "Pēdējās {days} dienas",
+      "colIndicator": "Rādītājs",
+      "colValue": "Vērtība",
+      "colBasis": "Pārskatīti no izveidotajiem",
+      "basisOf": "{part} no {total}",
+      "noData": "Nav datu",
+      "transcriptsWer": "Nepareizi vārdi labotajos transkriptos (WER)",
+      "speakerReassigned": "Segmenti, kas labotajos transkriptos piešķirti citai balsij",
+      "summariesChanged": "Mainītie vārdi labotajos kopsavilkumos",
+      "approved": "Personas apstiprināti publiskie rezultāti",
+      "medianApproval": "Mediānais laiks līdz apstiprināšanai",
+      "note": "Nav sliekšņu: tie ir pamats, ko vērot laika gaitā. Transkripts vai kopsavilkums, ko neviens nav labojis, tiek skaitīts kā izveidots, nevis kā pareizs. Teksti tiek lasīti tikai, lai saskaitītu atšķirības."
     }
   },
   "email": {
@@ -4313,6 +4436,38 @@
       "codeLabel": "Kods ir:",
       "instructions": "Ievadiet to lapā “Mani dati”, no kuras iesniedzāt pieprasījumu. Tas ir derīgs {minutes, plural, zero {# minūtes} one {# minūte} other {# minūtes}}.",
       "ignore": "Ja pieprasījumu neiesniedzāt jūs, ignorējiet šo e-pastu: bez koda nekas nemainās. Nevienam neatklājiet kodu."
+    },
+    "consentReceipt": {
+      "subject": "Jūsu piekrišanas pasākumam “{event}”",
+      "heading": "Jūsu piekrišanas ir mainījušās",
+      "intro": "Pasākums “{event}”, {date} plkst. {time}:",
+      "given": "dota: {consent}",
+      "withdrawn": "atsaukta: {consent}",
+      "kinds": {
+        "recording": "pasākuma ierakstīšana",
+        "transcription": "jūsu runu transkripcija",
+        "publication": "video un tekstu publicēšana",
+        "futureCommunications": "jaunumi par nākamajiem pasākumiem"
+      },
+      "myData": "Savas piekrišanas varat jebkurā laikā apskatīt un atsaukt lapā “Mani dati”, izmantojot šo e-pasta adresi.",
+      "notYou": "Ja šo piekrišanu nedevāt jūs, varat to atsaukt tajā pašā lapā."
+    },
+    "staffDeactivationNotice": {
+      "subject": "Jūsu konts vietnē {site} tiks deaktivizēts",
+      "heading": "Jūsu konts tiks deaktivizēts",
+      "intro": "Labdien, {name}! Ar jūsu kontu jau sen neviens nav pieteicies {site} administrēšanas sadaļā. Ja nepieteiksieties, tas tiks deaktivizēts {date}.",
+      "keep": "Lai tas paliktu aktīvs, pietiek pieteikties pirms šī datuma: pieprasiet pieteikšanās saiti tālāk norādītajā lapā.",
+      "contents": "Deaktivizēšana neko neizdzēš: jūsu pasākumi un to saturs paliek nemainīgi, un administrators var kontu atkal aktivizēt.",
+      "contact": "Lai saņemtu savu saturu, piemēram, pārejot pie cita pakalpojumu sniedzēja, rakstiet uz {email}.",
+      "cta": "Pieteikties"
+    },
+    "recordingDeletionNotice": {
+      "subject": "Pasākuma “{event}” ieraksts tiks izdzēsts",
+      "heading": "Ieraksts tiks izdzēsts",
+      "intro": "Labdien, {name}! Pasākuma “{event}” ieraksts tiks izdzēsts {date}, tam izvēlētā termiņa beigās.",
+      "contents": "Kopā tiek dzēsts video un tā daļas, atšifrējumi un no tiem izveidotie teksti.",
+      "copies": "Ja kopijas esat publicējis citur, piemēram, video platformā vai savas iestādes tīmekļa vietnē, noņemiet tās līdz šim datumam: platforma dzēš tikai to, ko glabā pati.",
+      "change": "Lai to glabātu ilgāk, pasākuma organizators pirms šī datuma var mainīt termiņu ieraksta iestatījumos."
     }
   },
   "home": {
@@ -4687,6 +4842,16 @@
       "recordingVisible": "Piekrītu šī pasākuma audio/video ierakstīšanai.",
       "recordingVisibleReserved": "Piekrītu šī pasākuma audio un video ierakstīšanai. Video paliek pieejams tikai organizatoriem un reģistrētajiem: tas netiek publicēts. Reģistrētie to var skatīties, kamēr tiek glabāti viņu reģistrācijas dati.",
       "recordingVisiblePublic": "Piekrītu šī pasākuma audio un video ierakstīšanai un ieraksta publicēšanai: video pasākuma lapā un video bibliotēkā var skatīties ikviens.",
+      "recordingAndTranscription": "Piekrītu savu uzstāšanos ierakstīšanai un atšifrēšanai: mana balss, kad es runāju, tiek iekļauta pasākuma ierakstā, un tas, ko es saku, ar manu vārdu tiek iekļauts atšifrējumā pārskatam. Mana seja un mans vārds video nekad neparādās.",
+      "recordingAndTranscriptionVisible": "Piekrītu pasākuma audio un video ierakstīšanai un savu uzstāšanos atšifrēšanai ar manu vārdu pasākuma pārskatam.",
+      "recordingAndTranscriptionNoVideo": "Piekrītu savu uzstāšanos ierakstīšanai un atšifrēšanai ar manu vārdu pasākuma pārskatam. Telpas video netiek ierakstīts.",
+      "tracksNote": "Ja pasākumā katram cilvēkam tiek ierakstīts atsevišķs audio celiņš, mana balss tiek ierakstīta arī tajā, tikai atšifrēšanai, un celiņš pēc atšifrēšanas tiek dzēsts; to neizmanto manas balss identificēšanai vai atveidošanai.",
+      "tracksNoteRetained": "Ja pasākumā katram cilvēkam tiek ierakstīts atsevišķs audio celiņš, mana balss tiek ierakstīta arī tajā, tikai atšifrēšanai, un celiņš tiek glabāts kopā ar pasākuma datiem; to neizmanto manas balss identificēšanai vai atveidošanai.",
+      "reservedNote": "Video paliek pieejams tikai organizatoriem un reģistrētajiem: tas netiek publicēts. Reģistrētie to var skatīties, kamēr tiek glabāti viņu reģistrācijas dati.",
+      "publication": "Piekrītu publicēšanai: mana balss un tas, ko es saku, var parādīties video un no tā veidotajos tekstos, piemēram, atšifrējumā un kopsavilkumā, ko ikviens var redzēt pasākuma lapā un video bibliotēkā.",
+      "publicationOptional": "Tas nav obligāti: bez šīs piekrišanas jūsu balss un jūsu teiktais paliek ārpus publicētā video un publicēto tekstu.",
+      "publicationOptionalListenOnly": "Tā ir brīvprātīga, taču šeit runātāja balsi nevar izņemt no video: bez tās jūs piedalāties tikai klausoties. Jūs sekojat un rakstāt tērzēšanā, bet mikrofons, kamera un ekrāns paliek izslēgti.",
+      "publicationNeedsConsent": "To dod kopā ar piekrišanu ierakstīšanai un atšifrēšanai.",
       "recordingNoVideo": "Piekrītu pasākuma ierakstīšanai. Telpas video netiek ierakstīts: paliek tikai to personu audio celiņi, kas piekrīt atšifrēšanai, ja pasākumā tie ir paredzēti.",
       "multitrack": "Piekrītu, ka manas uzstāšanās tiek atšifrētas ar manu vārdu pasākuma pārskatam. Ja pasākumā katram cilvēkam tiek ierakstīts atsevišķs audio celiņš, mana balss tiek ierakstīta tikai šim nolūkam un celiņš pēc atšifrēšanas tiek dzēsts; to neizmanto manas balss identificēšanai vai atveidošanai.",
       "multitrackRetained": "Piekrītu, ka manas uzstāšanās tiek atšifrētas ar manu vārdu pasākuma pārskatam. Ja pasākumā katram cilvēkam tiek ierakstīts atsevišķs audio celiņš, mana balss tiek ierakstīta tikai šim nolūkam un celiņš tiek glabāts kopā ar pasākuma datiem; to neizmanto manas balss identificēšanai vai atveidošanai.",
@@ -4828,11 +4993,13 @@
       "proofSuperseded": "Aizstāta ar vēlāku piekrišanu",
       "proofWithdrawEffect": {
         "recording": "Atsaucat arī piekrišanu atšifrēšanai: jūsu teikumi un vārds tiek izņemti no subtitru atšifrējuma. Tas, kas jau ir video, paliek, tāpat kā atšifrējums, kas izveidots no video vai audio celiņiem: lai tos izņemtu, rakstiet datu pārzinim. Šajā lapā atsaukumu nevar atcelt.",
-        "transcription": "Jūsu teikumi un vārds tiek izņemti no subtitru atšifrējuma. Atšifrējums, kas izveidots no video vai audio celiņiem, paliek: lai to izņemtu, rakstiet datu pārzinim. Šajā lapā atsaukumu nevar atcelt."
+        "transcription": "Jūsu teikumi un vārds tiek izņemti no subtitru atšifrējuma. Atšifrējums, kas izveidots no video vai audio celiņiem, paliek: lai to izņemtu, rakstiet datu pārzinim. Šajā lapā atsaukumu nevar atcelt.",
+        "publication": "Atsaukums paliek kopā ar pierādījumu. Tas, kas jau publicēts, video vai teksti, paliek: lai to noņemtu, raksti pārzinim. Atsaukumu šajā lapā nevar atcelt."
       },
+      "proofWithdrawEndsPublication": "Beidzas arī šī pasākuma publicēšana, ja tā balstās uz šo piekrišanu.",
       "proofWithdrawHost": "Senāki subtitru atšifrējumi neatpazīst vadītājus: tajos jūsu teikumi un vārds paliek, un, lai tos izņemtu, jums jāraksta datu pārzinim.",
-      "roomProofsTitle": "Piekrišanas, kas dotas, vadot pasākumu",
-      "roomProofsIntro": "Piekrišanas ierakstīšanai un atšifrēšanai, ko devāt, ienākot telpā ar lomu pasākumā. Telpas logā “Piekrišanas” var atsaukt pašreizējās ienākšanas piekrišanas un ar jūsu darbinieka kontu arī iepriekšējo ienākšanu piekrišanas; pārējām, kā arī pēc pasākuma beigām, atliek jūsu datu dzēšana.",
+      "roomProofsTitle": "Telpā bez reģistrācijas dotās piekrišanas",
+      "roomProofsIntro": "Piekrišanas, ko devāt, ienākot telpā bez reģistrācijas: vadot pasākumu vai kā viesis ar šo e-pasta adresi. Tās, kas vēl ir spēkā, atsaucat šeit, tāpat kā telpas logā “Piekrišanas”.",
       "addressBookTitle": "Pasākumu kontaktu grāmata",
       "addressBookIntro": "Jūs izvēlējāties palikt kontaktu grāmatā, lai jūs aicinātu uz līdzīgiem pasākumiem. Šos datus glabājam līdz {date}, ja vien neatsaucat piekrišanu vai nedodat jaunu.",
       "addressBookOptOut": "Izņemt manus datus no kontaktu grāmatas",
@@ -4997,6 +5164,10 @@
           "body": "Lai gan tiek piemēroti atbilstoši tehniskie un organizatoriskie pasākumi, platformas īpašnieks nevar garantēt pilnīgu pārtraukumu vai darbības traucējumu neesamību neparedzamu apstākļu, uzturēšanas darbu vai ārējo faktoru dēļ. Juridiskā atbildība ir noteikta piemērojamos tiesību aktos."
         }
       }
+    },
+    "terms": {
+      "metaTitle": "Lietošanas noteikumi",
+      "title": "Lietošanas noteikumi"
     },
     "security": {
       "metaTitle": "Drošība un pārredzamība",
@@ -5504,6 +5675,7 @@
     "privacy": "Privātuma politika",
     "accessibility": "Pieejamības paziņojums",
     "legalNotes": "Juridiskās piezīmes",
+    "terms": "Lietošanas noteikumi",
     "systemStatus": "Sistēmas statuss",
     "transparency": "Drošība un pārredzamība",
     "serviceInventory": "Pakalpojumu inventārs",
@@ -5661,7 +5833,7 @@
         "title": "Dublēšana",
         "hint": "Runas sintēze audio izveidei mērķa valodās.",
         "engine": "Dzinējs",
-        "license": "Licence",
+        "license": "Dzinēja licence",
         "policy": "Balsu piešķiršanas noteikums"
       },
       "languages": {
@@ -5732,6 +5904,12 @@
     "nameHelp": "Tas būs redzams citiem dalībniekiem",
     "nameRequiredToEnter": "Lai ienāktu, ievadiet savu vārdu (vismaz 2 rakstzīmes).",
     "roomOpenNameMissing": "Telpa ir atvērta: lai ienāktu, ievadiet savu vārdu.",
+    "entryAcknowledgement": "Esmu izlasījis(-usi) <privacy>privātuma politiku</privacy>.",
+    "entryAcknowledgementWithTerms": "Esmu izlasījis(-usi) <privacy>privātuma politiku</privacy> un piekrītu <terms>noteikumiem un nosacījumiem</terms>.",
+    "entryAcknowledgementRequired": "Lai ienāktu, atzīmējiet rūtiņu par privātuma politiku.",
+    "entryAcknowledgementChanged": "Kopš atvērāt šo lapu, privātuma politika vai noteikumi ir mainījušies: izlasiet tos vēlreiz un, lai ienāktu, atkal atzīmējiet rūtiņu.",
+    "entryAcknowledgementHostImage": "Jūs vadāt šo pasākumu vai uzstājaties tajā: noteikumi ietver arī atļauju izmantot jūsu attēlu un balsi.",
+    "roomOpenAcknowledgementMissing": "Telpa ir atvērta: lai ienāktu, atzīmējiet rūtiņu par privātuma politiku.",
     "joinNowBtn": "Ieiet tagad",
     "roomOpen": "Telpa ir atvērta",
     "whileYouWait": "Kamēr gaidāt",
@@ -5990,7 +6168,9 @@
     "startEarlyYes": "Sākt tagad",
     "startEarlyNo": "Gaidīt plānoto laiku",
     "anonymousNameHelp": "Šajā pasākumā auditorija ir anonīma: citi neredz jūsu vārdu, bet pseidonīmu ar kodu.",
-    "registeredNameHelp": "Šis ir vārds, ar kuru reģistrējāties: tā jūs redzēs telpā."
+    "registeredNameHelp": "Šis ir vārds, ar kuru reģistrējāties: tā jūs redzēs telpā.",
+    "consentEmailRequired": "Lai dotu piekrišanu, ievadiet savu e-pastu vai noņemiet atzīmi.",
+    "roomOpenConsentEmailMissing": "Telpa ir atvērta: lai dotu piekrišanu, ievadiet savu e-pastu vai noņemiet atzīmi."
   },
   "recording": {
     "management": "Video ieraksts",
@@ -6295,7 +6475,8 @@
     "recordingDestinationNotCovered": "Šī pasākuma piekrišanas attiecas uz ierakstu tikai reģistrētajiem: jūs nevarat to padarīt redzamu visiem, ne pievienot ārēju video.",
     "mtUnavailable": "Šajā instancē mašīntulkošana nav instalēta.",
     "recordingContentOrganizerOnly": "Tikai šī pasākuma organizatori var atvērt, mainīt vai publicēt tā ierakstu saturu.",
-    "recordingRetentionLegacy": "Šī pasākuma reģistrētajiem tika teikts, ka nepublicēts ieraksts tiek dzēsts kopā ar viņu datiem: kamēr video nav publicēts, tā laiku var saīsināt, bet ne noņemt vai pagarināt."
+    "recordingRetentionLegacy": "Šī pasākuma reģistrētajiem tika teikts, ka nepublicēts ieraksts tiek dzēsts kopā ar viņu datiem: kamēr video nav publicēts, tā laiku var saīsināt, bet ne noņemt vai pagarināt.",
+    "recordingKeepForeverNotAllowed": "Šī platforma neglabā ierakstus bez dzēšanas datuma: izvēlieties termiņu."
   },
   "recordingRemoval": {
     "cardTitle": "Saturs izņemts pēc pieprasījuma",

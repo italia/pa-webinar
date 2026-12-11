@@ -17,10 +17,17 @@
  */
 import { Prisma, type PrismaClient } from '@prisma/client';
 
-import { endpointConConsenso, endpointRitirati } from '@/lib/captions/room';
+import {
+  endpointConConsenso,
+  endpointConPubblicazione,
+  endpointRitirati,
+} from '@/lib/captions/room';
 import { prisma } from '@/lib/db';
 import { AppError } from '@/lib/errors';
 import { postprodJobsCompletedTotal } from '@/lib/metrics';
+import { pubblicazioneRichiesta } from '@/lib/live/consent-rule';
+import { partecipantiNelVideo } from '@/lib/recording/availability';
+import { destinazioneDelTesto } from '@/lib/recording/destination';
 import { VERSIONE_TESTO_TRASCRIZIONE } from '@/lib/registration/consents';
 
 type Db = PrismaClient | Prisma.TransactionClient;
@@ -65,20 +72,50 @@ export async function tracceUtilizzabili(
     orderBy: { startOffsetMs: 'asc' },
   });
   const endpoint = [...new Set(tracks.map((tr) => tr.participantId))];
-  const [ritirati, nominabili] = await Promise.all([
+  const [ritirati, nominabili, pubblicabili] = await Promise.all([
     endpointRitirati(recording.eventId, endpoint),
     recording.transcriptConsentRule
       ? endpointConConsenso(recording.eventId, endpoint, VERSIONE_TESTO_TRASCRIZIONE)
+      : null,
+    // Only what is transcribed can be published with the video: the archive of
+    // the tracks stays with the staff, and follows the transcription consent.
+    recording.transcriptConsentRule && daTrascrivere
+      ? endpointPubblicabili(db, recording.eventId, endpoint)
       : null,
   ]);
   const utilizzabili: TracciaUtilizzabile[] = [];
   for (const tr of tracks) {
     if (ritirati.has(tr.participantId)) continue;
+    if (pubblicabili && !pubblicabili.has(tr.participantId)) continue;
     const nominabile = nominabili?.has(tr.participantId) ?? true;
     if (daTrascrivere && !nominabile) continue;
     utilizzabili.push({ ...tr, nominabile });
   }
   return utilizzabili;
+}
+
+/**
+ * Where the video is public, the endpoints whose voice may reach the texts
+ * published with it: who holds the publication consent, and who leads the
+ * event (lib/live/consent-rule, `effettoDeiConsensi`). Null where the
+ * publication is not asked. Only for recordings made under the consent rule:
+ * older ones asked nothing of anyone.
+ */
+async function endpointPubblicabili(
+  db: Db,
+  eventId: string,
+  endpoint: readonly string[]
+): Promise<Set<string> | null> {
+  const evento = await db.event.findUnique({
+    where: { id: eventId },
+    select: { recordingDestination: true },
+  });
+  const destinazione = destinazioneDelTesto(
+    evento?.recordingDestination ?? null,
+    partecipantiNelVideo()
+  );
+  if (!pubblicazioneRichiesta(destinazione)) return null;
+  return endpointConPubblicazione(eventId, endpoint);
 }
 
 /**

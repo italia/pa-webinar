@@ -33,6 +33,7 @@ export const routing = defineRouting({
     '/calendar': { it: '/calendario', en: '/calendar' },
     '/accessibility': { it: '/accessibilita', en: '/accessibility' },
     '/legal-notice': { it: '/note-legali', en: '/legal-notice' },
+    '/terms': { it: '/termini-e-condizioni', en: '/terms' },
     '/privacy': '/privacy',
     '/privacy/my-data': { it: '/privacy/i-miei-dati', en: '/privacy/my-data' },
     '/privacy/my-data/erasure': { it: '/privacy/i-miei-dati/cancellazione', en: '/privacy/my-data/erasure' },
@@ -66,6 +67,8 @@ export const routing = defineRouting({
     '/admin/organizers': { it: '/admin/organizzatori', en: '/admin/organizers' },
     // L'atterraggio del link d'accesso mandato per email (ADR-014).
     '/admin/access': { it: '/admin/accesso', en: '/admin/access' },
+    // The signed-in account's own security (ADR-024).
+    '/admin/account': { it: '/admin/account', en: '/admin/account' },
     '/admin/gdpr-audit': { it: '/admin/gdpr-audit', en: '/admin/gdpr-audit' },
     '/admin/recording-removals': { it: '/admin/rimozioni-video', en: '/admin/recording-removals' },
     '/admin/recording-removals/[id]': {
@@ -86,6 +89,7 @@ export const routing = defineRouting({
     '/admin/rubrica': '/admin/rubrica',
     '/admin/rubrica/[id]': '/admin/rubrica/[id]',
     '/admin/postprod': { it: '/admin/post-produzione', en: '/admin/postprod' },
+    '/admin/postprod/quality': { it: '/admin/post-produzione/qualita', en: '/admin/postprod/quality' },
     '/admin/postprod/[recordingId]': { it: '/admin/post-produzione/[recordingId]', en: '/admin/postprod/[recordingId]' },
     '/admin/settings/tags': { it: '/admin/impostazioni/tag', en: '/admin/settings/tags' },
     '/admin/glossary': { it: '/admin/glossario', en: '/admin/glossary' },

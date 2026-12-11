@@ -23,16 +23,20 @@ import { withErrorHandling } from '@/lib/api-handler';
 import { AppError, RateLimitError } from '@/lib/errors';
 import { prisma } from '@/lib/db';
 import { decryptPII, tryDecryptPII } from '@/lib/crypto/pii';
-import { getClientIp, rateLimit } from '@/lib/rate-limit';
+import { getClientIp, sharedRateLimit } from '@/lib/rate-limit';
 import { voceDi } from '@/lib/live/consent-rule';
 import { partecipantiNelVideo } from '@/lib/recording/availability';
 import { isFinishedEventStatus } from '@/lib/gdpr/cleanup-selection';
-import { proveDiSalaDiChiConduce } from '@/lib/gdpr/consent-proofs';
+import { periodiPubblicazione, proveDiSalaSenzaIscrizione } from '@/lib/gdpr/consent-proofs';
 import { CAMPI_EVENTO_CONSENSI, offertaConsensi } from '@/lib/gdpr/consent-giving';
 import { consensiDellIscrizione } from '@/lib/gdpr/consent-state';
 import { issueGdprToken, verifyGdprToken } from '@/lib/gdpr/request-token';
 import { proveConservateDellaPersona } from '@/lib/gdpr/retained-consent-proofs';
-import { iscrizioniConRegistrazione, richiesteDellaPersona } from '@/lib/recording/redaction/requests';
+import {
+  iscrizioniConRegistrazione,
+  richiesteDellaPersona,
+  rimozioniSenzaIscrizione,
+} from '@/lib/recording/redaction/requests';
 import { rubricaProposta } from '@/lib/persons/address-book';
 import { issueRubricaOptOutToken } from '@/lib/persons/opt-out-token';
 import { scadenzaRubrica } from '@/lib/persons/retention';
@@ -42,7 +46,7 @@ export const dynamic = 'force-dynamic';
 
 export const GET = withErrorHandling(async (request) => {
   const ip = getClientIp(request);
-  const rl = rateLimit(`gdpr-export-get:${ip}`, {
+  const rl = await sharedRateLimit(`gdpr-export-get:${ip}`, {
     limit: 10,
     windowMs: 3_600_000,
   });
@@ -103,7 +107,16 @@ export const GET = withErrorHandling(async (request) => {
       // Le prove del consenso alla registrazione per partecipante date in sala
       // d'attesa: quando e in quale lingua (il nome e' quello dell'iscrizione).
       multitrackConsents: {
-        select: { consentedAt: true, locale: true, withdrawnAt: true, textVersion: true },
+        select: {
+          consentedAt: true,
+          locale: true,
+          withdrawnAt: true,
+          textVersion: true,
+          publicationConsentedAt: true,
+          publicationWithdrawnAt: true,
+          publicationSource: true,
+          publicationEarlierPeriods: true,
+        },
         orderBy: { consentedAt: 'asc' },
       },
       // Lo stesso per il consenso alla registrazione dell'evento dato in sala
@@ -115,6 +128,10 @@ export const GET = withErrorHandling(async (request) => {
           withdrawnAt: true,
           destination: true,
           textVersion: true,
+          publicationConsentedAt: true,
+          publicationWithdrawnAt: true,
+          publicationSource: true,
+          publicationEarlierPeriods: true,
         },
         orderBy: { consentedAt: 'asc' },
       },
@@ -217,11 +234,40 @@ export const GET = withErrorHandling(async (request) => {
     where: { emailHash },
     select: { id: true },
   });
-  const roomConsentProofs = await proveDiSalaDiChiConduce(prisma, {
+  const roomConsentProofs = await proveDiSalaSenzaIscrizione(prisma, {
     emailHash,
     grantIds: concessioni.map((g) => g.id),
     staffAccountIds: account ? [account.id] : [],
   });
+  // Asking to be taken out of a recording, for the events of those proofs.
+  const roomRecordingRemoval = await rimozioniSenzaIscrizione(emailHash, [
+    ...new Set(roomConsentProofs.filter((p) => p.role === 'guest').map((p) => p.eventId)),
+  ]);
+  // The entry box ticked by the person when they entered without a
+  // registration (lib/live/entry-acknowledgement): the versions accepted.
+  const accettazioni = await prisma.entryAcknowledgement.findMany({
+    where: {
+      OR: [
+        { emailHash },
+        { eventModeratorId: { in: concessioni.map((g) => g.id) } },
+        ...(account ? [{ staffAccountId: account.id }] : []),
+      ],
+    },
+    select: {
+      eventId: true,
+      acknowledgedAt: true,
+      privacyPolicyVersion: true,
+      termsVersion: true,
+      event: { select: { title: true, startsAt: true } },
+    },
+    orderBy: { acknowledgedAt: 'asc' },
+  });
+  const entryAcknowledgements = accettazioni.map((a) => ({
+    acknowledgedAt: a.acknowledgedAt.toISOString(),
+    privacyPolicyVersion: a.privacyPolicyVersion,
+    termsVersion: a.termsVersion,
+    event: { title: a.event.title, startsAt: a.event.startsAt.toISOString() },
+  }));
 
   // Audit one row per distinct event, recording only an emailHash prefix
   // (not the address) so the log itself cannot be reversed.
@@ -230,6 +276,7 @@ export const GET = withErrorHandling(async (request) => {
       ...registrations.map((r) => r.eventId),
       ...retainedConsentProofs.map((p) => p.eventId),
       ...roomConsentProofs.map((p) => p.eventId),
+      ...accettazioni.map((a) => a.eventId),
     ]),
   ];
   for (const eventId of eventIds) {
@@ -251,7 +298,9 @@ export const GET = withErrorHandling(async (request) => {
       addressBook,
       retainedConsentProofs,
       roomConsentProofs,
-      ...(retainedConsentProofs.length > 0 && {
+      roomRecordingRemoval,
+      entryAcknowledgements,
+      ...((retainedConsentProofs.length > 0 || roomConsentProofs.length > 0) && {
         consentsToken: issueGdprToken('consents', emailHash),
       }),
     });
@@ -304,6 +353,15 @@ export const GET = withErrorHandling(async (request) => {
         consentRecordingDestination: r.consentRecordingDestination ?? null,
         consentRecordingVersion: r.consentRecordingVersion ?? null,
         consentMultitrack: r.consentMultitrack,
+        // The publication box, where the video is public (null where it was
+        // not asked: before it existed, the public video's recording text
+        // included it), and its withdrawal.
+        consentPublication: r.consentPublication,
+        consentPublicationWithdrawnAt: r.consentPublicationWithdrawnAt?.toISOString() ?? null,
+        // Given again from this page after registering: it holds from then.
+        consentPublicationAt: r.consentPublicationAt?.toISOString() ?? null,
+        // The withdrawn periods a new publication replaced.
+        publicationEarlierPeriods: periodiPubblicazione(r.publicationEarlierPeriods),
         // Il ritiro dalla sala dei consensi dati all'iscrizione.
         consentRecordingWithdrawnAt: r.consentRecordingWithdrawnAt?.toISOString() ?? null,
         consentMultitrackWithdrawnAt: r.consentMultitrackWithdrawnAt?.toISOString() ?? null,
@@ -330,6 +388,12 @@ export const GET = withErrorHandling(async (request) => {
           consentedAt: c.consentedAt.toISOString(),
           locale: c.locale,
           withdrawnAt: c.withdrawnAt?.toISOString() ?? null,
+          publicationConsentedAt: c.publicationConsentedAt?.toISOString() ?? null,
+          publicationWithdrawnAt: c.publicationWithdrawnAt?.toISOString() ?? null,
+          // Where the publication was given when not where the proof was, and
+          // the withdrawn periods a new one replaced.
+          publicationSource: c.publicationSource ?? null,
+          publicationEarlierPeriods: periodiPubblicazione(c.publicationEarlierPeriods),
         })),
         recordingConsentsInRoom: (r.recordingConsents ?? []).map((c) => ({
           consentedAt: c.consentedAt.toISOString(),
@@ -337,6 +401,12 @@ export const GET = withErrorHandling(async (request) => {
           withdrawnAt: c.withdrawnAt?.toISOString() ?? null,
           destination: c.destination ?? null,
           textVersion: c.textVersion ?? null,
+          publicationConsentedAt: c.publicationConsentedAt?.toISOString() ?? null,
+          publicationWithdrawnAt: c.publicationWithdrawnAt?.toISOString() ?? null,
+          // Where the publication was given when not where the proof was, and
+          // the withdrawn periods a new one replaced.
+          publicationSource: c.publicationSource ?? null,
+          publicationEarlierPeriods: periodiPubblicazione(c.publicationEarlierPeriods),
         })),
         // L'evento ha una registrazione da cui si puo' chiedere di essere tolti,
         // e le richieste gia' fatte per questa iscrizione, con il loro stato.
@@ -379,6 +449,8 @@ export const GET = withErrorHandling(async (request) => {
     addressBook,
     retainedConsentProofs,
     roomConsentProofs,
+    roomRecordingRemoval,
+    entryAcknowledgements,
     // Serve a ritirare un consenso dalla pagina: il link dell'email resta di
     // sola lettura, e questo non finisce negli indirizzi.
     consentsToken: issueGdprToken('consents', emailHash),

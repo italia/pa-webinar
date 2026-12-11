@@ -178,7 +178,10 @@ export const PUT = withErrorHandling(async (request, context) => {
   await requireEventContent(await cookies(), id, 'pubblicazione');
   const parsed = pubblicazioneSchema.safeParse(await parseJsonBody(request));
   if (!parsed.success) throw new ValidationError('Validation failed');
-  const evento = await prisma.event.findUnique({ where: { id }, select: { postEventReport: true } });
+  const evento = await prisma.event.findUnique({
+    where: { id },
+    select: { postEventReport: true, postEventReportPublished: true },
+  });
   if (!evento) throw new NotFoundError('Event');
   if (parsed.data.published && !letturaResoconto(evento.postEventReport)) {
     throw new ConflictError('There is no report to publish');
@@ -188,6 +191,7 @@ export const PUT = withErrorHandling(async (request, context) => {
     request,
     action: parsed.data.published ? 'EVENT_REPORT_PUBLISHED' : 'EVENT_REPORT_WITHDRAWN',
     target: id,
+    details: { from: evento.postEventReportPublished },
   });
   return Response.json({ published: parsed.data.published });
 });

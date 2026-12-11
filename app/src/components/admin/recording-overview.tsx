@@ -24,6 +24,7 @@ import useSWR from 'swr';
 import { useFormatter, useTranslations, useLocale } from 'next-intl';
 
 import { SkeletonLines } from '@/components/ui/skeleton';
+import { useToast } from '@/components/ui/toast';
 import PipelineProvenance, {
   type PipelineSnapshot,
 } from '@/components/events/pipeline-provenance';
@@ -72,12 +73,17 @@ interface Details {
     createdAt: string;
   }>;
   artifacts: Array<{
+    id: string;
     type: string;
     language: string | null;
     sizeBytes: number | null;
     blobKey: string;
     modelId: string | null;
     watermark: string | null;
+    /** When a person approved it for the public; null = not approved. */
+    approvedAt: string | null;
+    /** The content the page shows: an approval holds for it only. */
+    contentHash: string;
   }>;
   storageFiles: Array<{ key: string; sizeBytes: number | null }>;
   llm: { perLanguage: Record<string, Metrics>; model: string | null };
@@ -125,6 +131,115 @@ function Kpi({ label, value, sub }: { label: string; value: string; sub?: string
   );
 }
 
+/**
+ * Human review: the outputs reach the public only once approved (when the
+ * installation requires it, lib/ai/access). One by one, or all together.
+ */
+function ApprovalSection({
+  recordingId,
+  artifacts,
+  onChange,
+}: {
+  recordingId: string;
+  artifacts: Details['artifacts'];
+  onChange: () => Promise<unknown>;
+}) {
+  const t = useTranslations('admin.postprod.ov');
+  const toast = useToast();
+  const [busy, setBusy] = useState(false);
+  const pending = artifacts.filter((a) => !a.approvedAt).length;
+
+  async function send(
+    approved: boolean,
+    items: Details['artifacts'],
+    all = false,
+  ) {
+    const body = {
+      approved,
+      artifacts: items.map((a) => ({ id: a.id, contentHash: a.contentHash })),
+      ...(all && { all: true }),
+    };
+    setBusy(true);
+    try {
+      const r = await fetch(`/api/admin/postprod/recordings/${recordingId}/approval`, {
+        method: 'PUT',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+      if (r.status === 409) {
+        // The content changed since the page loaded: show the new one.
+        toast.error(t('approvalStale'));
+        await onChange();
+        return;
+      }
+      if (!r.ok) {
+        toast.error(t('approvalFailed'));
+        return;
+      }
+      toast.success(approved ? t('approvalDone') : t('approvalWithdrawn'));
+      await onChange();
+    } catch {
+      toast.error(t('approvalFailed'));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <section className="mb-4" aria-labelledby="ov-approval-title">
+      <h6 id="ov-approval-title" className="fw-semibold mb-2">{t('approvalTitle')}</h6>
+      <p className="small text-secondary mb-2">{t('approvalIntro')}</p>
+      <div className="d-flex flex-wrap align-items-center gap-2 mb-2">
+        <span className="small">{t('approvalPending', { n: pending })}</span>
+        <button
+          type="button"
+          className="btn btn-primary btn-sm"
+          disabled={busy || pending === 0}
+          onClick={() => void send(true, artifacts.filter((a) => !a.approvedAt), true)}
+        >
+          {t('approveAll')}
+        </button>
+      </div>
+      <div className="table-responsive">
+        <table className="table table-sm align-middle mb-0">
+          <thead>
+            <tr className="small text-secondary">
+              <th>{t('colOutput')}</th>
+              <th>{t('colLang')}</th>
+              <th>{t('colStatus')}</th>
+              <th><span className="visually-hidden">{t('colAction')}</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            {artifacts.map((a) => (
+              <tr key={a.id}>
+                <td><code className="small">{a.type}</code></td>
+                <td className="text-uppercase small">{a.language ?? '–'}</td>
+                <td>
+                  <span className={`badge ${a.approvedAt ? 'bg-success' : 'bg-secondary'}`}>
+                    {a.approvedAt ? t('approved') : t('notApproved')}
+                  </span>
+                </td>
+                <td className="text-end">
+                  <button
+                    type="button"
+                    className="btn btn-outline-primary btn-sm"
+                    disabled={busy}
+                    onClick={() => void send(!a.approvedAt, [a])}
+                  >
+                    {a.approvedAt ? t('withdrawApproval') : t('approve')}
+                  </button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  );
+}
+
 export default function RecordingOverview({ recordingId }: { recordingId: string }) {
   const t = useTranslations('admin.postprod.ov');
   const locale = useLocale();
@@ -132,6 +247,10 @@ export default function RecordingOverview({ recordingId }: { recordingId: string
   const { data, error, isLoading, mutate } = useSWR<Details>(
     `/api/admin/postprod/recordings/${recordingId}/details`,
     fetcher,
+    // The approval sends the content hash on the page: it must stay the one
+    // loaded with the page, not move to a newer version behind the person's
+    // back when the tab regains focus. A 409 reloads it on purpose.
+    { revalidateOnFocus: false, revalidateOnReconnect: false },
   );
   const [sumLang, setSumLang] = useState<string | null>(null);
   const [showFiles, setShowFiles] = useState(false);
@@ -211,10 +330,10 @@ export default function RecordingOverview({ recordingId }: { recordingId: string
                   <td><strong className="text-uppercase">{l}</strong>{isSrc && <span className="text-secondary small"> ({t('source')})</span>}</td>
                   <td>{cell(isSrc)}</td>
                   <td>{cell(!!sumArt, sumArt && slug ? (
-                    <a className="small text-decoration-none" href={`/api/events/${slug}/postprod/download/summary.md?lang=${l}`}>✓ .md <span className="text-secondary">({fmtBytes(sumArt.sizeBytes)})</span></a>
+                    <a className="small text-decoration-none" href={`/api/events/${slug}/postprod/download/summary.md?lang=${l}&v=${sumArt.contentHash.slice(0, 12)}`}>✓ .md <span className="text-secondary">({fmtBytes(sumArt.sizeBytes)})</span></a>
                   ) : undefined)}</td>
                   <td>{cell(!!subArt, subArt && slug ? (
-                    <a className="small text-decoration-none" href={`/api/events/${slug}/postprod/subtitle/${l}`}>✓ .vtt <span className="text-secondary">({fmtBytes(subArt.sizeBytes)})</span></a>
+                    <a className="small text-decoration-none" href={`/api/events/${slug}/postprod/subtitle/${l}?v=${subArt.contentHash.slice(0, 12)}`}>✓ .vtt <span className="text-secondary">({fmtBytes(subArt.sizeBytes)})</span></a>
                   ) : undefined)}</td>
                   <td>{cell(!!dubArt, dubArt ? (
                     <span className="small">✓ <span className="text-secondary">({fmtBytes(dubArt.sizeBytes)}{dubArt.watermark ? ' · 🔏' : ''})</span></span>
@@ -225,6 +344,10 @@ export default function RecordingOverview({ recordingId }: { recordingId: string
           </tbody>
         </table>
       </div>
+
+      {data.contenuto !== false && artifacts.length > 0 && (
+        <ApprovalSection recordingId={recordingId} artifacts={artifacts} onChange={() => mutate()} />
+      )}
 
       {/* ── Player dub ────────────────────────────────────── */}
       <h6 className="fw-semibold mb-2">{t('dubTitle')}</h6>

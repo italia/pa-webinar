@@ -49,6 +49,7 @@ import {
   postprodJobsCompletedTotal,
   postprodJobDurationSeconds,
 } from '@/lib/metrics';
+import { logPostprodJob } from '@/lib/audit/admin-audit';
 
 export const dynamic = 'force-dynamic';
 
@@ -111,6 +112,7 @@ export const POST = withErrorHandling(async (request) => {
     jobPayloadParsed.payload as Record<string, string | undefined>,
   );
 
+  let jobDone = false;
   await prisma.$transaction(async (tx) => {
     // In fila con la costruzione della trascrizione dai sottotitoli dello
     // stesso evento (lib/captions/transcript): nessuna delle due scrive
@@ -163,6 +165,7 @@ export const POST = withErrorHandling(async (request) => {
       modelId: parsed.modelId ?? null,
       modelVersion: parsed.modelVersion ?? null,
       watermarkType: parsed.watermarkType ?? null,
+      producedAt: new Date(),
     };
     if (existing) {
       await tx.postprodArtifact.update({
@@ -172,6 +175,9 @@ export const POST = withErrorHandling(async (request) => {
           // La macchina ha riparlato: questa versione non è più la revisione
           // manuale di nulla.
           revisedAt: null,
+          // An approval holds for the content a person approved: output that
+          // differs loses it to the trigger on content_hash, the same output
+          // keeps it.
         },
       });
       // E il testo originale conservato apparteneva alla corsa PRECEDENTE:
@@ -223,6 +229,7 @@ export const POST = withErrorHandling(async (request) => {
     });
 
     if (registered >= expected.length) {
+      jobDone = true;
       const completedAt = new Date();
       await tx.postprodJob.update({
         where: { id: job.id },
@@ -281,6 +288,20 @@ export const POST = withErrorHandling(async (request) => {
       }
     }
   }, { isolationLevel: Prisma.TransactionIsolationLevel.ReadCommitted });
+
+  // The register gets the job's outcome with the model that produced it
+  // (also on the artifact), outside the transaction like the metrics.
+  if (jobDone && trovato.status !== 'DONE') {
+    await logPostprodJob('POSTPROD_JOB_DONE', { id: job.id, kind: job.kind, recordingId: job.recording.id }, {
+      attempt: job.attempts,
+      artifact: {
+        type: parsed.type,
+        language: parsed.language ?? null,
+        modelId: parsed.modelId ?? null,
+        modelVersion: parsed.modelVersion ?? null,
+      },
+    });
+  }
 
   // Metriche per-artifact (sempre, anche se il job non è terminato).
   // Le metriche tracciano gli upload reali, non lo stato del job.

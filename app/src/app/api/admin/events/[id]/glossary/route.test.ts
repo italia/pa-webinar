@@ -15,8 +15,9 @@ vi.mock('@/lib/auth/staff-session', () => ({ requireEventManager: vi.fn() }));
 vi.mock('@/lib/auth/moderator', () => ({
   extractModeratorToken: vi.fn((r: Request) => r.headers.get('authorization')?.replace(/^Bearer /, '') || null),
   isEventModerator: vi.fn(async (e: { moderatorToken: string }, t: string) => e.moderatorToken === t),
+  resolveGrantForEvent: vi.fn(async () => ({ isPrimaryShared: true, grantId: null })),
 }));
-vi.mock('@/lib/db', () => ({ prisma: { event: { findUnique: vi.fn() } } }));
+vi.mock('@/lib/db', () => ({ prisma: { event: { findUnique: vi.fn() }, adminAuditLog: { create: vi.fn(async () => ({})) } } }));
 vi.mock('@/lib/ai/glossary', async (importOriginal) => ({
   ...(await importOriginal<typeof GlossaryModule>()),
   listGlossary: vi.fn(async (eventId: string | null) => [{ id: eventId ?? 'istanza' }]),
@@ -82,5 +83,19 @@ describe('/api/admin/events/[id]/glossary', () => {
   it('evento inesistente: 404', async () => {
     findEvent.mockResolvedValue(null);
     expect((await GET(req('GET'), ctx({ id: EVENT_ID }))).status).toBe(404);
+  });
+
+  it('each change is in the audit register with its seat, never with the term text', async () => {
+    await POST(req('POST', { token: 'TOKEN', body: { term: 'Segreto' } }), ctx({ id: EVENT_ID }));
+    await PATCH(req('PATCH', { body: { note: 'x' } }), ctx({ id: EVENT_ID, termId: TERM_ID }));
+    await DELETE(req('DELETE', { token: 'TOKEN' }), ctx({ id: EVENT_ID, termId: TERM_ID }));
+    const rows = vi.mocked(prisma.adminAuditLog.create).mock.calls.map((c) => c[0].data);
+    expect(rows.map((r) => [r.action, r.target, r.actorHash])).toEqual([
+      ['EVENT_GLOSSARY_TERM_CREATE', 'nuova', 'moderator:primary'],
+      ['EVENT_GLOSSARY_TERM_UPDATE', TERM_ID, 'unknown'],
+      ['EVENT_GLOSSARY_TERM_DELETE', TERM_ID, 'moderator:primary'],
+    ]);
+    expect(JSON.parse(rows[1]!.details as string)).toEqual({ eventId: EVENT_ID, fields: ['note'] });
+    expect(JSON.stringify(rows)).not.toContain('Segreto');
   });
 });

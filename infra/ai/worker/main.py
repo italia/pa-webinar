@@ -40,6 +40,7 @@ from typing import Any, Dict, List, Optional
 from . import align as almod
 from . import archive as arcmod
 from . import client as cli
+from . import endpoint_policy as epmod
 from . import glossary as glmod
 from . import llm as llmmod
 from . import multitrack as mtmod
@@ -83,6 +84,25 @@ def _sha256_file(path: str, *, chunk_size: int = 1 << 20) -> str:
     return h.hexdigest()
 
 
+def watermark_enabled() -> bool:
+    """Whether to watermark dubbed audio.
+
+    ``AI_WATERMARK=0`` turns the watermark off only together with
+    ``AI_WATERMARK_OFF_REASON``, the operator's written reason: the marking
+    duty (AI Act, Art. 50) does not go away because a variable was set.
+    Without a reason the setting is ignored and logged.
+    """
+    if os.environ.get("AI_WATERMARK", "1") != "0":
+        return True
+    if os.environ.get("AI_WATERMARK_OFF_REASON", "").strip():
+        return False
+    log.warning(
+        "AI_WATERMARK=0 ignored: set AI_WATERMARK_OFF_REASON to declare why the "
+        "dubbed audio goes out without a watermark"
+    )
+    return True
+
+
 def _write_and_upload(
     app: cli.AppClient,
     job_id: str,
@@ -96,9 +116,17 @@ def _write_and_upload(
     inline_max_bytes: int = INLINE_MAX_BYTES,
     speaker_map: Optional[List[Dict[str, Any]]] = None,
     watermark_type: Optional[str] = None,
+    ai_generated: bool = True,
 ) -> None:
-    """Upload bytes via presigned PUT and register the artifact."""
-    cli.upload_bytes(target.url, body_bytes, content_type=target.contentType)
+    """Upload bytes via presigned PUT and register the artifact.
+
+    Every artifact is a machine-generated output except the waveform, which
+    only measures the audio: ``ai_generated`` marks the blob (see
+    ``cli._put_headers``).
+    """
+    cli.upload_bytes(
+        target.url, body_bytes, content_type=target.contentType, ai_generated=ai_generated
+    )
     inline = None
     # Solo testo e JSON. La soglia copre la trascrizione di un evento di
     # durata reale: il pannello pubblico, l'editor e i download leggono
@@ -294,6 +322,7 @@ def run_transcribe(app: cli.AppClient, job: cli.ClaimResponse) -> None:
                     artifact_type="WAVEFORM_JSON",
                     language=None,
                     body_bytes=wf_bytes,
+                    ai_generated=False,
                 )
             except Exception:  # noqa: BLE001 — waveform is non-critical
                 log.exception("waveform extraction failed; skipping")
@@ -546,7 +575,10 @@ def run_translate(app: cli.AppClient, job: cli.ClaimResponse) -> None:
         )
 
         # TRANSLATION_VTT (subtitle track in the target language).
-        vtt_bytes = vttmod.segments_to_vtt(translated_segments, speaker_names=names).encode("utf-8")
+        # No stored marker on translations: see segments_to_vtt(ai_marker).
+        vtt_bytes = vttmod.segments_to_vtt(
+            translated_segments, speaker_names=names, ai_marker=False
+        ).encode("utf-8")
         _write_and_upload(
             app,
             job.jobId,
@@ -671,9 +703,11 @@ def run_dub(app: cli.AppClient, job: cli.ClaimResponse) -> None:
 
         # Watermark AudioSeal (AI Act Art.50) sull'audio doppiato —
         # best-effort: se fallisce, pubblichiamo l'audio non watermarkato.
-        # Disattivabile con AI_WATERMARK=0.
+        # Off only when the operator declares why (watermark_enabled); the
+        # artifact then has no watermark type and the pipeline snapshot lists
+        # its language as dubbed without a watermark.
         watermark_type: Optional[str] = None
-        if os.environ.get("AI_WATERMARK", "1") != "0":
+        if watermark_enabled():
             try:
                 if ttsmod.watermark_m4a_inplace(result.audio_path):
                     watermark_type = "audioseal"
@@ -717,7 +751,9 @@ def run_dub(app: cli.AppClient, job: cli.ClaimResponse) -> None:
                         "-shortest", "-movflags", "+faststart", dubbed_mp4,
                     ]
                 )
-                cli.upload_from_file(dv_target.url, dubbed_mp4, content_type=dv_target.contentType)
+                cli.upload_from_file(
+                    dv_target.url, dubbed_mp4, content_type=dv_target.contentType, ai_generated=True
+                )
                 app.register_artifact(
                     job_id=job.jobId,
                     artifact_type="DUBBED_VIDEO",
@@ -987,6 +1023,9 @@ def run_one() -> int:
 
         try:
             app.progress(job.jobId, "RUNNING", percent=5.0, message="claimed", attempt=job.attempts)
+            # Before any transcript leaves: the engines this job calls must be
+            # in the cluster.
+            epmod.check_job(job.kind, job.providerHints)
             if job.kind == "TRANSCRIBE":
                 run_transcribe(app, job)
             elif job.kind == "TRANSCRIBE_MULTITRACK":
@@ -1019,6 +1058,16 @@ def run_one() -> int:
         except LavoroChiuso as e:
             log.info("job %s stopped: %s", job.jobId, e)
             return 0
+        except epmod.ExternalEndpointError as e:
+            # A configuration error: retrying would only wake the GPU again.
+            log.error("job %s refused: %s", job.jobId, e)
+            try:
+                app.progress(
+                    job.jobId, "FAILED", error=str(e)[:1900], attempt=job.attempts, retryable=False
+                )
+            except Exception as e2:  # pylint: disable=broad-except
+                log.error("could not report FAILED: %s", e2)
+            return 1
         except Exception as e:  # pylint: disable=broad-except
             log.exception("job failed: %s", e)
             try:

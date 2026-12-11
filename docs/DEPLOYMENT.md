@@ -151,7 +151,7 @@ example profiles in `infra/helm/pa-webinar/examples/`.
 | coturn (subchart) and its PodDisruptionBudget | `jitsi-meet.coturn.enabled`; the PDB also needs `coturnPodDisruptionBudget.enabled` | off | off | off | off |
 | JVB scaler CronJob with its ServiceAccount and Role | `jitsi.mode: full` and `jvbScaler.enabled` | off | off | off | on |
 | Recorder controller Deployment, suspended recorder CronJob, RBAC | `recorder.enabled` and `recorder.controller.enabled` | off | off | off | off |
-| Post-production: orchestrator, suspended worker template, reclaim, retention and multitrack-purge jobs | `postprod.enabled`; each job except the multitrack purge also has its own `enabled` | off | off | off | off |
+| Post-production: orchestrator, suspended worker template, reclaim, retention and multitrack-purge jobs and, with the NetworkPolicy on, a policy for the worker pods | `postprod.enabled`; each job except the multitrack purge also has its own `enabled` | off | off | off | off |
 | CPU translation engine for event titles and descriptions: Deployment and Service `<fullname>-mt` and, with the NetworkPolicy on, a policy of its own | `postprod.enabled` and `postprod.mt.enabled`, with `postprod.worker.cpu.enabled` | off | off | off | off |
 | ServiceMonitor for the app | `metrics.serviceMonitor.enabled` | off | off | off | on |
 | PrometheusRule | `metrics.prometheusRule.enabled` | off | off | off | off |
@@ -363,7 +363,11 @@ jitsi-meet:
 | `cert-manager.io/cluster-issuer` | `letsencrypt-prod` | Certificate from cert-manager |
 | `nginx.ingress.kubernetes.io/proxy-body-size` | `30m` | Largest request body ingress-nginx accepts (its own default is `1m`). It must stay above the largest upload that passes through the portal ([Settings the defaults leave out](#settings-the-defaults-leave-out)) |
 | `nginx.ingress.kubernetes.io/proxy-buffer-size` and `proxy-buffers-number` | `16k` and `4` | The app sends large response headers (Content Security Policy, preload links, cookies). With the default 4k buffer, ingress-nginx answers 502 on the heavier pages, such as the administration area |
-| `nginx.ingress.kubernetes.io/hsts`, `hsts-max-age`, `hsts-include-subdomains`, `hsts-preload` | on, one year | HSTS at the edge. The app's middleware also sends its own `Strict-Transport-Security` header on pages |
+
+HSTS is not among them: ingress-nginx has no per-Ingress HSTS annotation. It is a setting of the
+controller's ConfigMap (`hsts`, on by default for hosts with TLS), which covers the portal and the
+conference hosts alike; the application also sends `Strict-Transport-Security` on every response.
+`scripts/verify-install.sh` warns when a public host does not send it.
 
 To drop one of these defaults, set it to `null` in your values file. When `ingress.className` is one of
 the classes listed in `ingress.nonNginxClassNames` (Traefik, HAProxy, Kong and the cloud controllers,
@@ -465,7 +469,7 @@ ones whose behavior you need into your controller's configuration:
 | `limit-rps`, `limit-burst-multiplier`, `limit-connections` (full profile, production example) | The only rate limit applied before the app replicas |
 | `permanent-redirect` (redirect Ingress) | The conference root shows Jitsi's welcome page instead of redirecting to the portal. The post-install notes warn about it when `jitsi.webIngress.ingressClassName` is in `ingress.nonNginxClassNames` |
 | `server-snippet` (production example) | Any custom location rules. Snippet annotations are nginx-only, and ingress-nginx accepts them only when the controller allows snippets |
-| `hsts*`, `ssl-redirect`, `force-ssl-redirect` | HSTS and the HTTP-to-HTTPS redirect at the edge, unless your controller does them itself |
+| `ssl-redirect`, `force-ssl-redirect` | The HTTP-to-HTTPS redirect at the edge, unless your controller does it itself. HSTS on the conference host is your controller's setting too: the portal sends it only on its own host |
 
 **Gateway API-only controllers are not supported.** The chart renders no `HTTPRoute` resources. With a
 controller that serves only the Gateway API (Envoy Gateway, for example), you would have to write and
@@ -997,7 +1001,7 @@ ServiceMonitors.
      metrics:
        bearerTokenSecret:
          name: videocall-secrets
-         key: CRON_API_KEY
+         key: METRICS_API_KEY          # CRON_API_KEY while the Secret has no METRICS_API_KEY
        serviceMonitor:
          enabled: true
          additionalLabels:
@@ -1186,6 +1190,11 @@ A values file that sets `_custom_config_js` replaces that text: copy it in full 
 `values.yaml` and add your lines after it. The chart reads the result: it sets `RECORDING_VOICE_EXCLUSION`
 and `RECORDING_PARTICIPANT_VOICE` for the portal only when the text still carries the logic, and the
 portal reads from them what the video can hold (`partecipantiNelVideo`).
+With Jibri on (`jitsi-meet.jibri.enabled`, also with `useExternalJibri`), a replaced text without
+`config.hiddenFromRecorderFeatureEnabled = true` stops the render: participants who do not lead the
+event would appear in the recorded video with their face and name. Carry the chart's text over, or, if
+participants may appear on purpose, declare it with `jitsi.participantsMayAppearInVideo: true`; the
+portal then tells them so in every consent text.
 The web tier is stateless, but the restart happens on every upgrade: plan upgrades between events
 ([Upgrades and rollback](operations/upgrades.md)).
 
@@ -1269,11 +1278,13 @@ Set what the defaults cannot know before you rely on the policy:
   `app.kubernetes.io/component: recorder` on port 3000
   ([Before enabling the NetworkPolicy](architecture/background-jobs.md#before-enabling-the-networkpolicy)).
 
-Two other components get a policy of their own when they are rendered: the live captions service
-([Live captions](architecture/live-captions.md)) and the CPU translation engine of the post-production
+Three other components get a policy of their own when they are rendered: the live captions service
+([Live captions](architecture/live-captions.md)); the CPU translation engine of the post-production
 (`<fullname>-mt`), which admits only the post-production CPU worker on port 8080 and lets out only DNS
-and HTTPS, for the model download ([Event text translation](POSTPROD.md#event-text-translation)). An
-in-cluster mirror of the model goes in `networkPolicy.mt.extraEgressRules`.
+and HTTPS, for the model download ([Event text translation](POSTPROD.md#event-text-translation)), with
+an in-cluster mirror of the model in `networkPolicy.mt.extraEgressRules`; and the post-production
+worker pods (`<fullname>-postprod-worker`), which admit nothing and let out DNS, the portal, vLLM, the
+CPU translation engine and HTTPS ([Data sovereignty](POSTPROD.md#data-sovereignty)).
 
 Without a CNI that enforces NetworkPolicy, the object is accepted and ignored. Which platforms enforce
 it is in [Network policies](INFRASTRUCTURE.md#network-policies).
@@ -1321,7 +1332,7 @@ off or because nothing arrives during a silent pause
 | Key | Default | What it does |
 |---|---|---|
 | `metrics.serviceMonitor.enabled` | `false` | Renders a ServiceMonitor that scrapes `metrics.path` (`/api/metrics`) on the app Service, every `interval`, with `additionalLabels` to match your Prometheus's `serviceMonitorSelector` |
-| `metrics.bearerTokenSecret.name`, `.key` | unset | The Secret key the scrape sends as a bearer token. **Required:** `/api/metrics` answers 401 without `Authorization: Bearer <CRON_API_KEY>`. Point it at the application Secret and `CRON_API_KEY`. The key sits under `metrics`, not under `metrics.serviceMonitor` |
+| `metrics.bearerTokenSecret.name`, `.key` | unset | The Secret key the scrape sends as a bearer token. **Required:** `/api/metrics` answers 401 without `Authorization: Bearer` and `METRICS_API_KEY`, or `CRON_API_KEY` while `METRICS_API_KEY` is not set. Point it at the application Secret and `METRICS_API_KEY`, a key that opens nothing else ([Monitoring and health](operations/monitoring.md)). The key sits under `metrics`, not under `metrics.serviceMonitor` |
 | `metrics.prometheusRule.enabled` | `false` | Renders the alert rules in `templates/prometheusrule.yaml`, with `additionalLabels` for your rule selector and `rules` for extra rules of your own. Some rules need kube-state-metrics |
 | `metrics.grafanaDashboard.enabled` | `false` | Renders the dashboard as a ConfigMap labeled `grafana_dashboard: "1"` for the Grafana sidecar; `folder` becomes the `grafana-folder` annotation |
 | `jitsi-meet.jvb.metrics.enabled` | `false` (on in the full profile) | Adds the subchart's bridge exporter sidecar, with its own ServiceMonitor selector under `jitsi-meet.jvb.metrics.serviceMonitor` |

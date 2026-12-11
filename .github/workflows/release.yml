@@ -17,6 +17,77 @@ env:
   CACHE_IMAGE_NAME: italia/pa-webinar-buildcache
 
 jobs:
+  # The early gate: the app image built into the runner's daemon and
+  # scanned, with the scanner, severities and .trivyignore of the Docker
+  # Build & Scan job of ci.yml. Every build job waits for it, so a finding
+  # published since the tagged commit passed CI stops the release before any
+  # image is pushed. The app job scans again right before its own push, on
+  # its own builder: that is the scan of the layers it publishes, also when
+  # only that job is re-run. This build fills the release layer cache.
+  scan-app:
+    env:
+      DOCKER_BUILD_SUMMARY: "false"
+      DOCKER_BUILD_RECORD_UPLOAD: "false"
+    name: Scan App Image
+    runs-on: arc-runner-pa-webinar
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
+
+      # To read and write the layer cache.
+      - name: Login to GHCR
+        uses: docker/login-action@dbcb813823bdd20940b903addbd779551569679f # v4.6.0
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # The version is the tag without its "v", as docker/metadata-action
+      # writes it in the app job.
+      - name: Compute build identity
+        id: identity
+        run: |
+          {
+            echo "iso=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+            echo "version=${GITHUB_REF_NAME#v}"
+            echo "short=${GITHUB_SHA::7}"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Build app image for the scan
+        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
+        with:
+          context: .
+          load: true
+          push: false
+          provenance: false
+          sbom: false
+          tags: pa-webinar:release-scan
+          cache-from: |
+            type=registry,ref=${{ env.REGISTRY }}/${{ env.CACHE_IMAGE_NAME }}:app-release
+            type=registry,ref=${{ env.REGISTRY }}/${{ env.CACHE_IMAGE_NAME }}:app-dev
+          cache-to: type=registry,ref=${{ env.REGISTRY }}/${{ env.CACHE_IMAGE_NAME }}:app-release,mode=max,image-manifest=true,oci-mediatypes=true,ignore-error=true
+          platforms: linux/amd64
+          # The arguments of the app job's build, but for the date.
+          build-args: |
+            NEXT_PUBLIC_BUILD_VERSION=${{ steps.identity.outputs.version }}
+            NEXT_PUBLIC_BUILD_SHA=${{ steps.identity.outputs.short }}
+            NEXT_PUBLIC_BUILD_CHANNEL=release
+            NEXT_PUBLIC_BUILD_DATE=${{ steps.identity.outputs.iso }}
+            NEXT_PUBLIC_JITSI_RNNOISE_ENFORCE=false
+
+      - name: Scan the app image
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: pa-webinar:release-scan
+          severity: "CRITICAL,HIGH"
+          exit-code: "1"
+
   build-and-push:
     # La quota artefatti di Actions e' dell'ORGANIZZAZIONE, non di questo repo
     # (qui siamo sotto i 50 MB): quando si esaurisce OGNI upload fallisce, e con
@@ -27,8 +98,13 @@ jobs:
       DOCKER_BUILD_RECORD_UPLOAD: "false"
     name: Build & Push Docker Image
     runs-on: arc-runner-pa-webinar
+    needs: scan-app
     outputs:
       sbom-sha256: ${{ steps.sbom-sums.outputs.sha256 }}
+      # What the sign job signs: the digests this job pushed, not what the
+      # tags point to by the time it runs.
+      app-digest: ${{ steps.app.outputs.digest }}
+      migrate-digest: ${{ steps.migrate.outputs.digest }}
     permissions:
       contents: write
       packages: write
@@ -39,6 +115,9 @@ jobs:
           # Full history + tags so the release-notes step can diff
           # against the previous tag.
           fetch-depth: 0
+          # Nothing here pushes with git: the token stays out of .git/config,
+          # out of reach of the install scripts that npm ci runs below.
+          persist-credentials: false
 
       - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
 
@@ -67,11 +146,49 @@ jobs:
         id: build_date
         run: echo "iso=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_OUTPUT"
 
+      # The scan of what this job publishes: the image is built into the
+      # local daemon (the docker exporter carries no attestations, hence
+      # provenance and SBOM off here), scanned, and only then built again
+      # with push from the same builder and cache, so every layer published
+      # is one that was scanned. The build arguments are those of the push.
+      - name: Build app image for the scan
+        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
+        with:
+          context: .
+          load: true
+          push: false
+          provenance: false
+          sbom: false
+          tags: pa-webinar:release-scan
+          cache-from: |
+            type=registry,ref=${{ env.REGISTRY }}/${{ env.CACHE_IMAGE_NAME }}:app-release
+            type=registry,ref=${{ env.REGISTRY }}/${{ env.CACHE_IMAGE_NAME }}:app-dev
+          platforms: linux/amd64
+          build-args: |
+            NEXT_PUBLIC_BUILD_VERSION=${{ steps.meta.outputs.version }}
+            NEXT_PUBLIC_BUILD_SHA=${{ steps.sha.outputs.short }}
+            NEXT_PUBLIC_BUILD_CHANNEL=release
+            NEXT_PUBLIC_BUILD_DATE=${{ steps.build_date.outputs.iso }}
+            NEXT_PUBLIC_JITSI_RNNOISE_ENFORCE=false
+
+      - name: Scan the app image
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: pa-webinar:release-scan
+          severity: "CRITICAL,HIGH"
+          exit-code: "1"
+
       - name: Build and push app image
+        id: app
         uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
         with:
           context: .
           push: true
+          # Provenance (SLSA, with the build's materials and arguments, none of
+          # them secret) and an SPDX SBOM travel with the image as attestations
+          # in its index: the signature on the index digest covers them.
+          provenance: mode=max
+          sbom: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
           # La cache dei layer sta nel registro (pacchetto pa-webinar-buildcache,
@@ -99,11 +216,14 @@ jobs:
             NEXT_PUBLIC_JITSI_RNNOISE_ENFORCE=false
 
       - name: Build and push migration image
+        id: migrate
         uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
         with:
           context: .
           push: true
           target: builder
+          provenance: mode=max
+          sbom: true
           # Due tag per la stessa immagine. Quello senza `v` è la forma che il
           # chart calcola da solo (`pa-webinar.migrationImage` in
           # templates/_helpers.tpl): finché non veniva pubblicato, il valore
@@ -275,6 +395,62 @@ jobs:
           cp "$BUNDLE" "$out"
           gh release upload "$GITHUB_REF_NAME" "$out" --repo "$GITHUB_REPOSITORY" --clobber
 
+  # Keyless cosign signature of every published image, by the digest its
+  # build job pushed: the app, the migration image and the six auxiliary
+  # images. Like the attestation job, it runs on a GitHub-hosted runner
+  # without a checkout, so the OIDC token that signs never sits next to the
+  # build jobs' install scripts and tools. It signs whatever was built even
+  # when an auxiliary build failed, and fails when any image has no digest.
+  # The signature goes to the registry next to the image; how to verify it
+  # is in SECURITY.md.
+  sign-images:
+    name: Sign Images
+    runs-on: ubuntu-latest
+    needs: [scan-app, build-and-push, build-aux-images]
+    # Whatever was pushed once the scan passed, even when a later step of a
+    # build job failed: a published image is never left unsigned.
+    if: ${{ !cancelled() && needs.scan-app.result == 'success' }}
+    permissions:
+      id-token: write
+      packages: write
+    steps:
+      - name: Login to GHCR
+        uses: docker/login-action@dbcb813823bdd20940b903addbd779551569679f # v4.6.0
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+        with:
+          # The version SECURITY.md tells verifiers to use.
+          cosign-release: v3.1.5
+
+      - name: Sign the images by digest
+        env:
+          APP_DIGEST: ${{ needs.build-and-push.outputs.app-digest }}
+          MIGRATE_DIGEST: ${{ needs.build-and-push.outputs.migrate-digest }}
+          AUX_DIGESTS: ${{ toJSON(needs.build-aux-images.outputs) }}
+        run: |
+          set -euo pipefail
+          repo="${REGISTRY}/${IMAGE_NAME}"
+          missing=0
+          sign() {
+            if [[ ! "$2" =~ ^sha256:[0-9a-f]{64}$ ]]; then
+              echo "::error::$1: no digest from its build, not signed"
+              missing=1
+              return
+            fi
+            cosign sign --yes "$1@$2"
+          }
+          sign "$repo" "${APP_DIGEST}"
+          sign "$repo" "${MIGRATE_DIGEST}"
+          # One output per component (digest-<name>), as the matrix sets them.
+          for name in recorder recorder-controller postprod-worker postprod-worker-cpu captions-gateway captions-engine; do
+            sign "$repo-$name" "$(jq -r --arg k "digest-$name" '.[$k] // ""' <<<"$AUX_DIGESTS")"
+          done
+          exit "$missing"
+
   # I componenti ausiliari con la stessa versione dell'app. Il chart li
   # preleva con il tag dell'app (pa-webinar.auxImage in _helpers.tpl): senza
   # questo job una release installava i `:dev` del momento, e tornare a una
@@ -285,6 +461,20 @@ jobs:
       DOCKER_BUILD_RECORD_UPLOAD: "false"
     name: Build & Push ${{ matrix.name }}
     runs-on: arc-runner-pa-webinar
+    # After the app scan: when it stops the release, no auxiliary image is
+    # published with its version either. Not after the app job, so the
+    # auxiliary images are built alongside it, as long as before.
+    needs: scan-app
+    # One output per component, each set only by its own leg: a matrix merges
+    # outputs of different names, and an empty one does not override another.
+    # The names must match the list in the sign job.
+    outputs:
+      digest-recorder: ${{ steps.digest.outputs.digest-recorder }}
+      digest-recorder-controller: ${{ steps.digest.outputs.digest-recorder-controller }}
+      digest-postprod-worker: ${{ steps.digest.outputs.digest-postprod-worker }}
+      digest-postprod-worker-cpu: ${{ steps.digest.outputs.digest-postprod-worker-cpu }}
+      digest-captions-gateway: ${{ steps.digest.outputs.digest-captions-gateway }}
+      digest-captions-engine: ${{ steps.digest.outputs.digest-captions-engine }}
     permissions:
       contents: read
       packages: write
@@ -331,11 +521,14 @@ jobs:
         run: echo "version=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
 
       - name: Build and push ${{ matrix.name }}
+        id: push
         uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
         with:
           context: ${{ matrix.context }}
           file: ${{ matrix.file }}
           push: true
+          provenance: mode=max
+          sbom: true
           tags: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}-${{ matrix.name }}:${{ steps.v.outputs.version }}
           platforms: linux/amd64
           # Si legge la cache del rilascio e quella di sviluppo (i worker della
@@ -349,6 +542,13 @@ jobs:
             org.opencontainers.image.source=https://github.com/${{ github.repository }}
             org.opencontainers.image.revision=${{ github.sha }}
             org.opencontainers.image.version=${{ steps.v.outputs.version }}
+
+      - name: Record the digest
+        id: digest
+        env:
+          NAME: ${{ matrix.name }}
+          DIGEST: ${{ steps.push.outputs.digest }}
+        run: echo "digest-${NAME}=${DIGEST}" >> "$GITHUB_OUTPUT"
 
   helm-package:
     name: Package Helm Chart

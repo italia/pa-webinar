@@ -110,7 +110,8 @@
     "roleAdmin": "Správca",
     "roleOrganizer": "Organizátor",
     "instanceKey": "Kľúč inštancie",
-    "signOutFailed": "Odhlásenie zlyhalo: skúste to znova."
+    "signOutFailed": "Odhlásenie zlyhalo: skúste to znova.",
+    "accountSecurity": "Zabezpečenie účtu"
   },
   "header": {
     "followUs": "Sledujte nás na"
@@ -244,6 +245,7 @@
     "email": "E-mail",
     "emailPlaceholder": "Dostanete odkaz na prístup k udalosti",
     "gdprConsent": "Prečítal(a) som si zásady ochrany osobných údajov (meno, e-mail) spracúvaných na účely účasti na tomto podujatí.",
+    "gdprConsentWithTerms": "Prečítal(a) som si zásady ochrany osobných údajov (meno, e-mail) spracúvaných na účely účasti na tomto podujatí a súhlasím s <terms>podmienkami používania</terms>.",
     "consentsLegend": "Zásady ochrany osobných údajov a súhlasy",
     "requiredMark": "povinné",
     "optionalMark": "nepovinné",
@@ -299,6 +301,7 @@
       "questionnaireRequired": "Na registráciu odpovedzte na otázky dotazníka.",
       "questionnaireIncomplete": "Odpovedzte na všetky povinné otázky dotazníka.",
       "recordingDestinationChanged": "Text o zázname sa zmenil počas vypĺňania formulára: načítajte stránku znova a prečítajte si ho ešte raz.",
+      "documentsChanged": "Zásady ochrany osobných údajov alebo podmienky sa zmenili, kým bol formulár otvorený: znova načítajte stránku, prečítajte si ich znova a znova začiarknite políčko.",
       "questionnaireChanged": "Dotazník sa zmenil, kým ste vypĺňali formulár: znova načítajte stránku a odpovedzte znova."
     }
   },
@@ -668,6 +671,7 @@
     "listenOnly": {
       "title": "Iba počúvate.",
       "body": "Nedali ste súhlas so záznamom: sledujete a píšete do četu, ale mikrofón, kamera a obrazovka zostávajú vypnuté, aj keď vám moderátor dá slovo. Ak chcete hovoriť, udeľte súhlas.",
+      "bodyPublication": "Udelili ste súhlas so záznamom, nie so zverejnením: video je verejné a tu z neho nemožno hlas odstrániť. Sledujete a píšete do chatu, ale mikrofón, kamera a obrazovka zostávajú vypnuté. Ak chcete hovoriť, udeľte súhlas so zverejnením.",
       "consent": "Súhlasím so záznamom a zapojím sa",
       "joining": "Opätovný vstup do miestnosti…",
       "error": "Opätovný vstup sa nepodaril: skúste to znova."
@@ -714,6 +718,14 @@
         "giveEffect": "Vaše príspevky sa dostanú do prepisu podujatia s vaším menom. Bez súhlasu sa zúčastňujete aj tak.",
         "withdrawEffect": "Ak ho odvoláte, vaše vety už prepísané z titulkov prídu o text aj meno a odteraz sa váš hlas nenahráva na samostatnú stopu ani neprepisuje. V prípade už vytvoreného prepisu videa sa obráťte na organizátorov.",
         "needsRecording": "Môžete ho udeliť po súhlase so záznamom."
+      },
+      "publication": {
+        "title": "Zverejnenie",
+        "give": "Súhlasím so zverejnením",
+        "giveEffect": "Váš hlas a vaše príspevky sa môžu dostať do zverejneného videa a zverejnených textov. Bez súhlasu zostanú mimo nich a zúčastňujete sa aj tak.",
+        "giveEffectListenOnly": "Váš hlas a vaše príspevky sa môžu objaviť vo zverejnenom videu a vo zverejnených textoch. Bez neho sledujete iba ako poslucháč: tu nemožno hlas z videa odstrániť.",
+        "withdrawEffect": "Ak ho odvoláte, odteraz váš hlas zostane mimo zverejneného videa a zverejnených textov. Čo už bolo zverejnené, zostáva: o odstránenie požiadajte organizátorov.",
+        "needsRecording": "Môžete ho udeliť po súhlase so záznamom a prepisom."
       }
     },
     "recordingQuestion": {
@@ -727,7 +739,8 @@
     "voiceExcluded": {
       "title": "Zúčastňujete sa bez nahrávania.",
       "consent": "Súhlasím s nahrávaním",
-      "body": "Nedali ste súhlas s nahrávaním: zúčastňujete sa ako všetci, ale váš hlas zostáva mimo záznamu. Vaša tvár a vaše meno sa vo videu aj tak nikdy nezobrazia."
+      "body": "Nedali ste súhlas s nahrávaním: zúčastňujete sa ako všetci, ale váš hlas zostáva mimo záznamu. Vaša tvár a vaše meno sa vo videu aj tak nikdy nezobrazia.",
+      "bodyPublication": "Udelili ste súhlas so záznamom, nie so zverejnením: video je verejné, takže váš hlas v ňom nebude. Zúčastňujete sa ako všetci ostatní. Vaša tvár ani meno sa vo videu aj tak nikdy neobjavia."
     },
     "nickname": {
       "reserved": "Moderátor,Moderátorka,Rečník,Rečníčka,Prednášajúci,Účastník,Účastníčka,Hosť,Organizátor,Organizátorka,Administrátor,Správca",
@@ -757,6 +770,11 @@
       "reconnecting": "Opätovné pripájanie…",
       "done": "Hotovo: teraz sa zobrazujete ako „{nickname}“.",
       "doneRemoved": "Hotovo: prezývka bola odstránená."
+    },
+    "consentEmail": {
+      "label": "Váš e-mail na udelenie súhlasu",
+      "help": "Pošleme vám potvrdenie. S touto adresou súhlas kedykoľvek odvoláte na stránke „Moje údaje“. K súhlasu uchovávame len odtlačok adresy; samotná adresa slúži len na odoslanie potvrdenia.",
+      "missing": "Zadajte platnú e-mailovú adresu, ak chcete udeliť súhlas, alebo ho neudeľujte."
     }
   },
   "qa": {
@@ -888,7 +906,19 @@
       "demoteMessage": "{name} okamžite stratí prístup k nastaveniam a k podujatiam ostatných a uvidí iba svoje.",
       "demote": "Vrátiť na organizátora",
       "you": "vy",
-      "selfLocked": "Váš účet spravuje iný administrátor"
+      "selfLocked": "Váš účet spravuje iný administrátor",
+      "colMfa": "Druhý krok",
+      "mfaOn": "Zapnutý",
+      "mfaOff": "Vypnutý",
+      "mfaReset": "Obnoviť druhý krok",
+      "mfaResetFor": "Obnoviť druhý krok používateľa {name}",
+      "mfaResetTitle": "Obnoviť druhý krok?",
+      "mfaResetMessage": "{name} bude všade odhlásený a pri ďalšom prihlásení znova nastaví overovaciu aplikáciu (povinné pre správcov). Použite, keď osoba stratila aplikáciu aj záchranné kódy.",
+      "mfaResetDone": "Druhý krok obnovený",
+      "ipaCode": "Kód IPA inštitúcie",
+      "ipaCodeHelp": "Nepovinné. Kód inštitúcie v talianskom registri verejnej správy (IPA): písmená, číslice a podčiarkovníky. Neoveruje sa.",
+      "ipaCodeFor": "Kód IPA: {name}",
+      "ipaCodeInvalid": "Len písmená, číslice a podčiarkovníky, najviac 20."
     },
     "fileOrUrl": {
       "choose": "Vybrať zo zariadenia",
@@ -1080,7 +1110,7 @@
         "recordingDestinationReserved": "Len pre registrovaných",
         "recordingDestinationReservedDesc": "Vidia ho organizátori a registrovaní; registrovaní dovtedy, kým sa uchovávajú údaje ich registrácie. Nezverejňuje sa. Po otvorení miestnosti ho už nemožno zmeniť na verejný.",
         "recordingDestinationPublic": "Verejný",
-        "recordingDestinationPublicDesc": "Možno ho zverejniť na stránke podujatia a vo videoknižnici. Účastníci súhlasia aj s tým.",
+        "recordingDestinationPublicDesc": "Dá sa zverejniť na stránke podujatia a vo videotéke. Zverejnenie je samostatný súhlas: kto ho nedá, zostane mimo zverejneného videa aj zverejnených textov.",
         "recordingDestinationNotSet": "Neuvedené: podujatie vzniklo pred zavedením tohto výberu.",
         "recordingDestinationStaffOnly": "O tom, kam ide záznam, rozhoduje tím podujatia: zatiaľ to nie je uvedené.",
         "recordingDestinationStartsReserved": "Záznam začína ako „Len pre registrovaných“: tím podujatia ho môže zmeniť na verejný, kým sa miestnosť neotvorí.",
@@ -1411,6 +1441,7 @@
         "consentRecordingNotice": "k záznamu iba upozornenie (účastníci nehovoria ani sa neukazujú)",
         "consentRecordingHostsOnly": "k záznamu iba upozornenie (vo videu sú len moderátori)",
         "consentTranscription": "prepis vlastných príspevkov, dobrovoľný",
+        "consentPublication": "zverejnenie, nepovinné (bez neho zostanú hlas a príspevky mimo zverejneného videa a textov)",
         "consentsNone": "Žiadny súhlas na vyžiadanie: pri registrácii stačí oboznámenie sa so zásadami ochrany osobných údajov.",
         "consentsWithdraw": "Účastníci ich môžu v miestnosti odvolať tlačidlom „Súhlasy“.",
         "participantListShown": "Zoznam účastníkov: viditeľný pre všetkých.",
@@ -1497,6 +1528,8 @@
         "trace": "Ak vystúpi počas nahrávania, poznámka vedľa videa uvedie, že chýba príspevok, a prepis označí *** s časom.",
         "anytime": "Súhlas sa dáva a odvoláva v miestnosti kedykoľvek.",
         "transcription": "Prepis vlastných príspevkov je samostatný, dobrovoľný súhlas.",
+        "transcriptionJoined": "Prepis vlastných príspevkov sa žiada spolu so záznamom, v tom istom políčku; v miestnosti sa odvolávajú jednotlivo.",
+        "publication": "Video je verejné: zverejnenie je samostatný, nepovinný súhlas. Kto ho nedá, zostane mimo zverejneného videa aj zverejnených textov.",
         "fixedVoice": "Táto inštalácia nevie odstrániť hlas z videa: kto nesúhlasí, zostane len poslucháčom a zámky miestnosti sledujú súhlas.",
         "fixedNotice": "Táto inštalácia nevie odstrániť hlas z videa: kto dostane slovo, vstúpi do záznamu a upozornenie to uvádza.",
         "questionTranscription": "Je daný súhlas s transkripciou?",
@@ -1550,7 +1583,8 @@
       "closeMenu": "Zavrieť ponuku",
       "recordingRemovals": "Žiadosti o odstránenie",
       "recordingRemovalDetail": "Žiadosť o odstránenie",
-      "newInstantCall": "Nový rýchly hovor"
+      "newInstantCall": "Nový rýchly hovor",
+      "aiQuality": "Kvalita AI"
     },
     "publications": {
       "subtitle": "Jednotný redakčný hub pre všetky zverejnené videá: naplánované podujatia, rýchle hovory, nahrané historické archívy a relácie čakajúce na zverejnenie.",
@@ -2201,6 +2235,8 @@
         "prerequisitesNote": "Postprodukcia pracuje s celou nahrávkou až po skončení podujatia. Vyhradený GPU pool sa zapne, keď do fronty príde prvá úloha, a vypne sa, keď sa fronta vyprázdni, aby sa udržali náklady nízko. Pred zapnutím pipeline overte, či má klaster nakonfigurovaný GPU pool, nainštalovaný operátor NVIDIA, prihlasovacie údaje HuggingFace dostupné v namespace a váhy modelov vopred načítané na vyhradenom zväzku. Prevádzkový kontrolný zoznam nájdete v docs/POSTPROD.md.",
         "pipelineEnabled": "Pipeline po podujatí je aktívna",
         "pipelineEnabledHelp": "Hlavný vypínač. Keď je vypnutý, pre nové podujatia sa nevytvára žiadny prepis, zhrnutie, preklad ani dabing, aj keď majú jednotlivé podujatia postprodukciu zapnutú. Už vytvorené artefakty sa prestanú zobrazovať verejnosti, kým pipeline znova nezapnete. Slúži na pozastavenie všetkého bez opätovného nasadenia aplikácie.",
+        "outputsRequireApproval": "Výstupy AI vyžadujú schválenie",
+        "outputsRequireApprovalHelp": "Ak je zapnuté, prepisy, zhrnutia, titulky a dabing vytvorené AI sa k verejnosti nedostanú, kým ich neschváli ten, kto podujatie spravuje; personál a účastníci podujatia ich vidia aj tak. Vypnite len vtedy, ak ich človek pred zverejnením kontroluje iným spôsobom.",
         "timingNote": "Pipeline nikdy nezasahuje do živého vysielania. Všetko prebieha až po skončení podujatia, keď sa nahrávka archivuje: titulky a zhrnutia nie sú nikdy dostupné v reálnom čase. Táto voľba uprednostňuje kvalitu prepisu a v porovnaní so živým titulkovaním obmedzuje spotrebu GPU.",
         "providersSection": "Motory umelej inteligencie",
         "providersIntro": "Motory používané na prepis, zhrnutie a dabing sa deklarujú pri nasadení. Pridanie nového je zásahom do infraštruktúry (nasadenie motora v klastri, zaregistrovanie v zozname podporovaných poskytovateľov, úprava schémy). Rozbaľovacie ponuky nižšie zobrazujú motory, ktoré sú v tejto inštancii momentálne k dispozícii.",
@@ -2214,7 +2250,7 @@
         "ttsEngineHelp": "Syntetizuje zvuk vo zvolených jazykoch pomocou vopred natrénovaných verejných hlasov. Keď je hovoriacich viac, každý dostane iný hlas z dostupného poolu, aby sa poslucháči v rozhovore lepšie orientovali: priradenie je ľubovoľné a nijako nereprodukuje skutočný hlas účastníkov. Dabing sa vytvára len vtedy, keď oň organizátor pri konkrétnom podujatí požiada.",
         "ttsOptionPiper": "Piper TTS · vopred natrénované syntetické hlasy",
         "voiceCloningSection": "Redakčná zásada k hlasom",
-        "voiceCloningNote": "Systém používa výhradne všeobecné syntetické hlasy (Piper TTS, verejné modely s licenciou MIT). Neanalyzuje, neukladá ani nereprodukuje hlas skutočných účastníkov: každý hovoriaci je zastúpený hlasom z poolu, vybraným deterministicky podľa dĺžky rečového prejavu, bez akejkoľvek väzby na jeho hlasovú identitu. Priradený hlas sa mení podľa zloženia hovoriacich na každom jednotlivom podujatí, takže ten istý rečník môže byť na rôznych podujatiach nadabovaný rôznymi hlasmi. Táto voľba vylučuje spracúvanie biometrických údajov podľa čl. 9 GDPR.",
+        "voiceCloningNote": "Systém používa výhradne všeobecné syntetické hlasy (Piper TTS, verejné modely, každý s vlastnou licenciou). Neanalyzuje, neukladá ani nereprodukuje hlas skutočných účastníkov: každý hovoriaci je zastúpený hlasom z poolu, vybraným deterministicky podľa dĺžky rečového prejavu, bez akejkoľvek väzby na jeho hlasovú identitu. Priradený hlas sa mení podľa zloženia hovoriacich na každom jednotlivom podujatí, takže ten istý rečník môže byť na rôznych podujatiach nadabovaný rôznymi hlasmi. Táto voľba vylučuje spracúvanie biometrických údajov podľa čl. 9 GDPR.",
         "limitsSection": "Prevádzkové limity",
         "maxConcurrentJobs": "Súbežné úlohy",
         "maxConcurrentJobsHelp": "Maximálny počet úloh, ktoré pipeline vykonáva súčasne na GPU poole. Vyššie hodnoty spracujú nahromadenú frontu rýchlejšie, keď sa viacero podujatí skončí za sebou, vyžadujú však dostupné GPU. Typická hodnota je 2.",
@@ -2375,6 +2411,10 @@
         "privacyIt": "Obsah (taliansky)",
         "privacyEn": "Obsah (anglicky)",
         "privacyLabel": "Obsah informácie o ochrane súkromia",
+        "termsTitle": "Podmienky používania",
+        "termsHelp": "Nechajte prázdne, ak inštancia nezverejňuje podmienky: stránka a odkaz v päte sa zobrazia len vtedy, keď existuje text.",
+        "termsIt": "Obsah (taliansky)",
+        "termsEn": "Obsah (anglicky)",
         "accessibilityTitle": "Vyhlásenie o prístupnosti",
         "accessibilityIt": "Obsah (taliansky)",
         "accessibilityEn": "Obsah (anglicky)",
@@ -2436,12 +2476,17 @@
         "emailFromNameHelp": "Prázdne = použije sa meno nastavené pri nasadení (SMTP_FROM_NAME). E-maily sa naďalej odosielajú zo systémovej adresy.",
         "emailReplyTo": "Adresa pre odpovede",
         "emailReplyToHelp": "E-maily odchádzajú z adresy no-reply: bez tohto údaja sa odpoveď nedostane k nikomu.",
-        "avatarTitle": "Obrázky účastníkov",
-        "gravatarEnabled": "Použiť Gravatar, keď je k dispozícii",
-        "gravatarEnabledHelp": "Účastníci, ktorí sa zaregistrovali e-mailom s Gravatarom, ho v miestnosti uvidia ako obrázok; ostatným zostanú iniciály generované platformou. Obrázok sa načítava cez náš server, takže prehliadače účastníkov gravatar.com nikdy nekontaktujú — platforma áno: uveďte to vo svojich zásadách ochrany osobných údajov.",
         "liveCaptionsTitle": "Živé titulky",
         "liveCaptionsEnabled": "Automatické titulky vo videohovoroch",
-        "liveCaptionsEnabledHelp": "Hlas toho, kto hovorí, sa prepisuje v reálnom čase službou, ktorá beží vo vlastnej infraštruktúre platformy, bez externých služieb, a text sa neuchováva. Titulky sú predvolene zapnuté v každom podujatí: pre jednotlivé podujatie ich možno vypnúť v jeho nastaveniach a moderátori ich môžu vypnúť aj počas priameho prenosu. Bez nainštalovanej služby nemá táto možnosť žiadny účinok."
+        "liveCaptionsEnabledHelp": "Hlas toho, kto hovorí, sa prepisuje v reálnom čase službou, ktorá beží vo vlastnej infraštruktúre platformy, bez externých služieb, a text sa neuchováva. Titulky sú predvolene zapnuté v každom podujatí: pre jednotlivé podujatie ich možno vypnúť v jeho nastaveniach a moderátori ich môžu vypnúť aj počas priameho prenosu. Bez nainštalovanej služby nemá táto možnosť žiadny účinok.",
+        "recordingKeepForeverAllowed": "Záznamy bez dátumu vymazania",
+        "recordingKeepForeverAllowedHelp": "Zapnuté: organizátori môžu pri zázname zvoliť „Bez automatického vymazania“. Vypnuté: táto voľba sa neponúka; nové podujatia začínajú na 365 dňoch a tie, ktoré dátum už nemajú, si to ponechajú, kým sa nepoužije tlačidlo nižšie.",
+        "applyRetention": "Použiť {days} dní na záznamy bez dátumu",
+        "applyRetentionHelp": "Dá každému podujatiu, ktorého záznam nemá dátum vymazania, {days} dní počítaných od dnes. Tí, ktorí podujatie vedú, dostanú upozornenie 30 dní pred vymazaním.",
+        "applyRetentionConfirmTitle": "Nastaviť dátum vymazania",
+        "applyRetentionConfirm": "Každé podujatie, ktorého záznam nemá dátum vymazania, dostane {days} dní počítaných od dnes. Nedá sa to vrátiť jedným krokom: dobu potom možno meniť pri každom podujatí zvlášť.",
+        "applyRetentionDone": "Aktualizované podujatia: {count}",
+        "applyRetentionFailed": "Dobu sa nepodarilo použiť. Skúste to znova."
       },
       "errors": {
         "invalid": "Nastavenia sa neuložili: jedna hodnota nie je platná. Skontrolujte zmenené polia a skúste to znova.",
@@ -3390,7 +3435,22 @@
         "chars": "znakov",
         "model": "Model",
         "notAvailable": "neuv.",
-        "contentHidden": "Dostupné len organizátorom podujatia."
+        "contentHidden": "Dostupné len organizátorom podujatia.",
+        "approvalTitle": "Schválenie pred zverejnením",
+        "approvalIntro": "Ak to inštancia vyžaduje, výstupy AI sa k verejnosti dostanú až po tom, čo ich schváli človek. Nové spracovanie ruší schválenie toho, čo znova vytvorí.",
+        "approvalPending": "Na schválenie: {n}",
+        "approveAll": "Schváliť všetko",
+        "colOutput": "Výstup",
+        "colStatus": "Stav",
+        "colAction": "Akcia",
+        "approved": "Schválené",
+        "notApproved": "Na schválenie",
+        "approve": "Schváliť",
+        "withdrawApproval": "Zrušiť schválenie",
+        "approvalDone": "Schválenie zaznamenané.",
+        "approvalWithdrawn": "Schválenie zrušené.",
+        "approvalFailed": "Schválenie sa nepodarilo aktualizovať.",
+        "approvalStale": "Výstup sa od otvorenia stránky zmenil: skontrolujte ho znova a znova ho schváľte."
       },
       "rel": {
         "title": "Spoľahlivosť AI",
@@ -3917,6 +3977,7 @@
       "trascrizione": {
         "title": "Prepis",
         "pubblicata": "Zverejnený.",
+        "daApprovare": "Zverejnené, ale výstupy AI čakajúce na schválenie: {n}. Verejnosť ich uvidí až po vašom schválení.",
         "prontaAi": "Pripravený z postprodukcie: skontrolujte ho; zverejní sa spolu s videom.",
         "prontaSottotitoli": "Pripravený z titulkov: skontrolujte mená a zverejnite ho.",
         "daConfermare": "Treba spustiť: video sa prepíše len s potvrdením, že súhlasili všetci, ktorí v ňom hovoria.",
@@ -4124,7 +4185,8 @@
       "none": "Pre toto podujatie žiadny súhlas so záznamom ani prepisom.",
       "kinds": {
         "recording": "Záznam",
-        "transcription": "Prepis príspevkov"
+        "transcription": "Prepis príspevkov",
+        "publication": "Zverejnenie"
       },
       "counts": "súhlasia {given} · odvolali {withdrawn}",
       "download": "Stiahnuť zoznam (CSV)",
@@ -4149,7 +4211,8 @@
         },
         "kinds": {
           "recording": "Záznam",
-          "transcription": "Prepis príspevkov"
+          "transcription": "Prepis príspevkov",
+          "publication": "Zverejnenie"
         },
         "sources": {
           "registration": "registrácia",
@@ -4282,6 +4345,66 @@
         "LEGACY": "Importovaná publikácia",
         "UNCATALOGED": "Nezaradené"
       }
+    },
+    "mfa": {
+      "codeTitle": "Overovací kód",
+      "codeIntro": "Zadajte 6-miestny kód, ktorý zobrazuje vaša overovacia aplikácia.",
+      "codeLabel": "Kód",
+      "recoveryLabel": "Záchranný kód",
+      "recoveryIntro": "Zadajte jeden zo záchranných kódov, ktoré ste si uložili pri zapnutí druhého kroku. Každý kód platí raz.",
+      "useRecovery": "Použiť záchranný kód",
+      "useApp": "Použiť overovaciu aplikáciu",
+      "verify": "Overiť",
+      "verifying": "Overuje sa…",
+      "invalidCode": "Kód nie je platný. Skontrolujte čas v telefóne a skúste to znova.",
+      "tooMany": "Príliš veľa pokusov. Počkajte minútu a skúste to znova.",
+      "expired": "Prihlásenie vypršalo. Požiadajte o nový odkaz.",
+      "actionError": "Akcia zlyhala. Skúste to znova.",
+      "loadError": "Stav účtu sa nepodarilo načítať.",
+      "setupTitle": "Zapnúť druhý krok",
+      "setupIntro": "Správcovia potvrdzujú každé prihlásenie kódom z overovacej aplikácie v telefóne (stačí ľubovoľná aplikácia, ktorá vytvára kódy TOTP).",
+      "setupStep1": "Pridajte účet do aplikácie: otvorte odkaz v telefóne alebo zadajte kľúč ručne.",
+      "openInApp": "Otvoriť v overovacej aplikácii",
+      "secretLabel": "Kľúč na ručné zadanie",
+      "setupStep2": "Na potvrdenie zadajte kód, ktorý zobrazuje aplikácia.",
+      "confirm": "Potvrdiť",
+      "setupFailed": "Nastavenie sa nepodarilo spustiť. Znova načítajte stránku a skúste to znova.",
+      "codesTitle": "Záchranné kódy",
+      "codesIntro": "Uložte tieto kódy na bezpečné miesto mimo telefónu. Ak aplikáciu stratíte, každý z nich raz otvorí oblasť. Zobrazujú sa len teraz.",
+      "copy": "Kopírovať kódy",
+      "copied": "Kódy skopírované",
+      "codesSaved": "Uložil som ich, pokračovať",
+      "accountTitle": "Zabezpečenie účtu",
+      "accountIntro": "Druhý krok chráni účet, ak niekto získa prihlasovací odkaz.",
+      "statusOn": "Druhý krok zapnutý",
+      "statusOff": "Druhý krok vypnutý",
+      "requiredForAdmins": "Povinné pre správcov. Ak stratíte aplikáciu aj záchranné kódy, iný správca ho môže obnoviť.",
+      "optionalForOrganizers": "Voliteľné pre organizátorov.",
+      "recoveryLeft": "Zostávajúce záchranné kódy: {n}",
+      "turnOn": "Zapnúť",
+      "turnOff": "Vypnúť",
+      "turnOffIntro": "Na vypnutie druhého kroku zadajte aktuálny kód z aplikácie. Ostatné otvorené relácie vášho účtu sa zatvoria.",
+      "turnedOff": "Druhý krok vypnutý",
+      "newCodes": "Nové záchranné kódy",
+      "newCodesIntro": "Zadajte aktuálny kód z aplikácie. Predchádzajúce záchranné kódy prestanú fungovať.",
+      "instanceKey": "Prihlásili ste sa kľúčom inštancie: nie je tu žiadny účet na ochranu. Relácia otvorená kľúčom trvá 8 hodín a nepredlžuje sa.",
+      "cancel": "Zrušiť"
+    },
+    "aiQuality": {
+      "subtitle": "Koľko ľudia opravujú a schvaľujú výsledky automatického spracovania po podujatí. Iba čísla, za celú inštaláciu.",
+      "periodLabel": "Obdobie",
+      "periodDays": "Posledných {days} dní",
+      "colIndicator": "Ukazovateľ",
+      "colValue": "Hodnota",
+      "colBasis": "Skontrolované z vytvorených",
+      "basisOf": "{part} z {total}",
+      "noData": "Žiadne údaje",
+      "transcriptsWer": "Chybné slová v opravených prepisoch (WER)",
+      "speakerReassigned": "Úseky priradené inému hlasu v opravených prepisoch",
+      "summariesChanged": "Zmenené slová v opravených zhrnutiach",
+      "approved": "Verejné výsledky schválené človekom",
+      "medianApproval": "Medián času do schválenia",
+      "note": "Žiadne prahy: je to základ, ktorý sa sleduje v čase. Prepis alebo zhrnutie, ktoré nikto neopravil, sa počíta ako vytvorené, nie ako správne. Texty sa čítajú len na spočítanie rozdielov."
     }
   },
   "email": {
@@ -4313,6 +4436,38 @@
       "codeLabel": "Kód je:",
       "instructions": "Zadajte ho na stránke Moje údaje, z ktorej ste žiadosť odoslali. Platí {minutes, plural, one {# minúta} few {# minúty} other {# minút}}.",
       "ignore": "Ak ste žiadosť neodoslali vy, tento e-mail ignorujte: bez kódu sa nič nezmení. Kód nikomu neprezrádzajte."
+    },
+    "consentReceipt": {
+      "subject": "Vaše súhlasy k podujatiu „{event}“",
+      "heading": "Vaše súhlasy sa zmenili",
+      "intro": "Podujatie „{event}“, {date} o {time}:",
+      "given": "udelený: {consent}",
+      "withdrawn": "odvolaný: {consent}",
+      "kinds": {
+        "recording": "záznam podujatia",
+        "transcription": "prepis vašich vystúpení",
+        "publication": "zverejnenie videa a textov",
+        "futureCommunications": "novinky o ďalších podujatiach"
+      },
+      "myData": "Svoje súhlasy môžete kedykoľvek zobraziť a odvolať na stránke „Moje údaje“ pomocou tejto e-mailovej adresy.",
+      "notYou": "Ak ste tento súhlas neudelili vy, môžete ho odvolať na tej istej stránke."
+    },
+    "staffDeactivationNotice": {
+      "subject": "Váš účet na {site} bude deaktivovaný",
+      "heading": "Váš účet bude deaktivovaný",
+      "intro": "Dobrý deň {name}, do administrácie {site} sa s vaším účtom už dlho nikto neprihlásil. Ak sa neprihlásite, bude deaktivovaný {date}.",
+      "keep": "Aby zostal aktívny, stačí sa pred týmto dátumom prihlásiť: požiadajte o prihlasovací odkaz na stránke nižšie.",
+      "contents": "Deaktivácia nič nemaže: vaše podujatia a ich obsah zostanú tak, ako sú, a administrátor môže účet znova aktivovať.",
+      "contact": "Ak chcete získať svoj obsah, napríklad pri prechode k inému poskytovateľovi, napíšte na {email}.",
+      "cta": "Prihlásiť sa"
+    },
+    "recordingDeletionNotice": {
+      "subject": "Záznam „{event}“ bude vymazaný",
+      "heading": "Záznam bude vymazaný",
+      "intro": "Dobrý deň {name}, záznam podujatia „{event}“ bude vymazaný {date}, na konci doby, ktorá bola preň zvolená.",
+      "contents": "Spolu sa vymaže video a jeho časti, prepisy aj texty z nich vytvorené.",
+      "copies": "Ak ste kópie zverejnili inde, napríklad na video platforme alebo na webe vašej inštitúcie, odstráňte ich do tohto dátumu: platforma maže len to, čo sama uchováva.",
+      "change": "Ak ho chcete uchovať dlhšie, organizátor podujatia môže zmeniť dobu v nastaveniach záznamu pred týmto dátumom."
     }
   },
   "home": {
@@ -4687,6 +4842,16 @@
       "recordingVisible": "Súhlasím s audio/video záznamom tejto udalosti.",
       "recordingVisibleReserved": "Súhlasím s videozáznamom podujatia (zvuk a video). Video zostáva len pre organizátorov a registrovaných: nezverejňuje sa. Registrovaní ho môžu vidieť, kým sa uchovávajú údaje ich registrácie.",
       "recordingVisiblePublic": "Súhlasím s videozáznamom podujatia (zvuk a video) a s jeho zverejnením: video môže vidieť ktokoľvek na stránke podujatia a vo videoknižnici.",
+      "recordingAndTranscription": "Súhlasím so záznamom a prepisom svojich príspevkov: keď prehovorím, môj hlas sa dostane do záznamu podujatia a to, čo poviem, sa s mojím menom dostane do prepisu pre správu z podujatia. Moja tvár a moje meno sa vo videu nikdy nezobrazia.",
+      "recordingAndTranscriptionVisible": "Súhlasím s videozáznamom podujatia (zvuk a video) a s prepisom svojich príspevkov so svojím menom na účely správy z podujatia.",
+      "recordingAndTranscriptionNoVideo": "Súhlasím so záznamom a prepisom svojich príspevkov so svojím menom na účely správy z podujatia. Video miestnosti sa nenahráva.",
+      "tracksNote": "Ak podujatie nahráva samostatnú zvukovú stopu každej osoby, môj hlas sa nahráva aj tam, iba na účely prepisu, a stopa sa po prepise vymaže; nepoužíva sa na identifikáciu ani napodobnenie môjho hlasu.",
+      "tracksNoteRetained": "Ak podujatie nahráva samostatnú zvukovú stopu každej osoby, môj hlas sa nahráva aj tam, iba na účely prepisu, a stopa sa uchováva spolu s údajmi podujatia; nepoužíva sa na identifikáciu ani napodobnenie môjho hlasu.",
+      "reservedNote": "Video zostáva len pre organizátorov a registrovaných: nezverejňuje sa. Registrovaní ho môžu vidieť, kým sa uchovávajú údaje ich registrácie.",
+      "publication": "Súhlasím so zverejnením: môj hlas a to, čo poviem, sa môžu objaviť vo videu a v textoch z neho odvodených, ako je prepis a zhrnutie, ktoré môže ktokoľvek vidieť na stránke podujatia a vo videoknižnici.",
+      "publicationOptional": "Je to dobrovoľné: bez tohto súhlasu váš hlas a vaše príspevky zostanú mimo zverejneného videa a zverejnených textov.",
+      "publicationOptionalListenOnly": "Je nepovinné, ale tu nemožno hlas toho, kto hovorí, z videa odstrániť: bez neho sa zúčastňujete iba ako poslucháč. Sledujete a píšete do chatu, ale mikrofón, kamera a obrazovka zostávajú vypnuté.",
+      "publicationNeedsConsent": "Udeľuje sa spolu so súhlasom so záznamom a prepisom.",
       "recordingNoVideo": "Súhlasím so záznamom podujatia. Video miestnosti sa nenahráva: zostávajú iba zvukové stopy tých, ktorí súhlasia s prepisom, ak ich podujatie používa.",
       "multitrack": "Súhlasím s prepisom svojich príspevkov so svojím menom na účely správy z podujatia. Ak podujatie nahráva samostatnú zvukovú stopu každej osoby, môj hlas sa nahráva iba na tento účel a stopa sa po prepise vymaže; nepoužíva sa na identifikáciu ani napodobnenie môjho hlasu.",
       "multitrackRetained": "Súhlasím s prepisom svojich príspevkov so svojím menom na účely správy z podujatia. Ak podujatie nahráva samostatnú zvukovú stopu každej osoby, môj hlas sa nahráva iba na tento účel a stopa sa uchováva spolu s údajmi podujatia; nepoužíva sa na identifikáciu ani napodobnenie môjho hlasu.",
@@ -4828,11 +4993,13 @@
       "proofSuperseded": "Nahradený neskorším súhlasom",
       "proofWithdrawEffect": {
         "recording": "Odvoláte aj súhlas s prepisom: vaše vety a vaše meno zmiznú z prepisu z titulkov. To, čo už je vo videu, zostáva, rovnako ako prepis vytvorený z videa alebo zo zvukových stôp: ak ich chcete odstrániť, napíšte prevádzkovateľovi osobných údajov. Na tejto stránke odvolanie nemožno vziať späť.",
-        "transcription": "Vaše vety a vaše meno zmiznú z prepisu z titulkov. Prepis vytvorený z videa alebo zo zvukových stôp zostáva: ak ho chcete odstrániť, napíšte prevádzkovateľovi osobných údajov. Na tejto stránke odvolanie nemožno vziať späť."
+        "transcription": "Vaše vety a vaše meno zmiznú z prepisu z titulkov. Prepis vytvorený z videa alebo zo zvukových stôp zostáva: ak ho chcete odstrániť, napíšte prevádzkovateľovi osobných údajov. Na tejto stránke odvolanie nemožno vziať späť.",
+        "publication": "Odvolanie zostáva pri doklade. Čo už bolo zverejnené, video alebo texty, zostáva: na jeho odstránenie napíš prevádzkovateľovi. Odvolanie nie je možné na tejto stránke vrátiť späť."
       },
+      "proofWithdrawEndsPublication": "Končí aj zverejnenie tohto podujatia, ak sa opiera o tento súhlas.",
       "proofWithdrawHost": "Staršie prepisy z titulkov nerozpoznávajú moderátorov: vaše vety a vaše meno v nich zostávajú a ak ich chcete odstrániť, musíte napísať prevádzkovateľovi osobných údajov.",
-      "roomProofsTitle": "Súhlasy udelené pri moderovaní podujatia",
-      "roomProofsIntro": "Súhlasy so záznamom a s prepisom, ktoré ste udelili pri vstupe do miestnosti s rolou na podujatí. V okne „Súhlasy“ v miestnosti odvoláte súhlasy z aktuálneho vstupu a so svojím účtom tímu aj súhlasy z predchádzajúcich vstupov; pri ostatných a po skončení podujatia zostáva vymazanie vašich údajov.",
+      "roomProofsTitle": "Súhlasy udelené v miestnosti bez registrácie",
+      "roomProofsIntro": "Súhlasy, ktoré ste udelili pri vstupe do miestnosti bez registrácie: pri vedení podujatia alebo ako hosť s touto e-mailovou adresou. Tie, ktoré ešte platia, tu odvoláte, rovnako ako v okne „Súhlasy“ v miestnosti.",
       "addressBookTitle": "Adresár podujatí",
       "addressBookIntro": "Rozhodli ste sa zostať v adresári, aby ste boli pozývaní na podobné podujatia. Tieto údaje uchovávame do {date}, pokiaľ súhlas neodvoláte alebo ho neudelíte znova.",
       "addressBookOptOut": "Odstrániť moje údaje z adresára",
@@ -4997,6 +5164,10 @@
           "body": "Napriek prijatiu primeraných technických a organizačných opatrení vlastník platformy nemôže zaručiť úplnú absenciu prerušení alebo porúch spôsobených nepredvídateľnými udalosťami, údržbou alebo vonkajšími faktormi. Zákonné zodpovednosti zostávajú nedotknuté."
         }
       }
+    },
+    "terms": {
+      "metaTitle": "Podmienky používania",
+      "title": "Podmienky používania"
     },
     "security": {
       "metaTitle": "Bezpečnosť a transparentnosť",
@@ -5504,6 +5675,7 @@
     "privacy": "Zásady ochrany osobných údajov",
     "accessibility": "Vyhlásenie o prístupnosti",
     "legalNotes": "Právne upozornenia",
+    "terms": "Podmienky používania",
     "systemStatus": "Stav systému",
     "transparency": "Bezpečnosť a transparentnosť",
     "serviceInventory": "Inventár služieb",
@@ -5661,7 +5833,7 @@
         "title": "Dabing",
         "hint": "Syntéza reči na vytvorenie zvuku v cieľových jazykoch.",
         "engine": "Motor",
-        "license": "Licencia",
+        "license": "Licencia motora",
         "policy": "Pravidlo priraďovania hlasov"
       },
       "languages": {
@@ -5732,6 +5904,12 @@
     "nameHelp": "Bude sa zobrazovať ostatným účastníkom",
     "nameRequiredToEnter": "Na vstup zadajte svoje meno (aspoň 2 znaky).",
     "roomOpenNameMissing": "Miestnosť je otvorená: na vstup zadajte svoje meno.",
+    "entryAcknowledgement": "Prečítal(a) som si <privacy>zásady ochrany osobných údajov</privacy>.",
+    "entryAcknowledgementWithTerms": "Prečítal(a) som si <privacy>zásady ochrany osobných údajov</privacy> a súhlasím s <terms>podmienkami používania</terms>.",
+    "entryAcknowledgementRequired": "Na vstup začiarknite políčko pri zásadách ochrany osobných údajov.",
+    "entryAcknowledgementChanged": "Zásady ochrany osobných údajov alebo podmienky sa od otvorenia tejto stránky zmenili: prečítajte si ich znova a na vstup znova začiarknite políčko.",
+    "entryAcknowledgementHostImage": "Toto podujatie vediete alebo na ňom vystupujete: podmienky zahŕňajú aj súhlas s použitím vašej podoby a hlasu.",
+    "roomOpenAcknowledgementMissing": "Miestnosť je otvorená: na vstup začiarknite políčko pri zásadách ochrany osobných údajov.",
     "joinNowBtn": "Vstúpiť teraz",
     "roomOpen": "Miestnosť je otvorená",
     "whileYouWait": "Kým čakáte",
@@ -5990,7 +6168,9 @@
     "startEarlyYes": "Spustiť teraz",
     "startEarlyNo": "Počkať na plánovaný čas",
     "anonymousNameHelp": "Na tomto podujatí je publikum anonymné: ostatní neuvidia vaše meno, ale pseudonym s kódom.",
-    "registeredNameHelp": "Je to meno, pod ktorým ste sa zaregistrovali: tak sa zobrazíte v miestnosti."
+    "registeredNameHelp": "Je to meno, pod ktorým ste sa zaregistrovali: tak sa zobrazíte v miestnosti.",
+    "consentEmailRequired": "Ak chcete udeliť súhlas, zadajte svoj e-mail, alebo zrušte začiarknutie.",
+    "roomOpenConsentEmailMissing": "Miestnosť je otvorená: ak chcete udeliť súhlas, zadajte svoj e-mail, alebo zrušte začiarknutie."
   },
   "recording": {
     "management": "Videozáznam",
@@ -6295,7 +6475,8 @@
     "recordingDestinationNotCovered": "Súhlasy pre toto podujatie platia pre záznam len pre registrovaných: nemôžete ho sprístupniť všetkým ani pripojiť externé video.",
     "mtUnavailable": "Strojový preklad nie je na tejto inštancii nainštalovaný.",
     "recordingContentOrganizerOnly": "Obsah záznamov tohto podujatia môžu otvárať, meniť alebo zverejňovať len jeho organizátori.",
-    "recordingRetentionLegacy": "Registrovaným na toto podujatie bolo povedané, že nezverejnený záznam sa vymaže spolu s ich údajmi: kým video nie je zverejnené, jeho dobu možno skrátiť, ale nie zrušiť ani predĺžiť."
+    "recordingRetentionLegacy": "Registrovaným na toto podujatie bolo povedané, že nezverejnený záznam sa vymaže spolu s ich údajmi: kým video nie je zverejnené, jeho dobu možno skrátiť, ale nie zrušiť ani predĺžiť.",
+    "recordingKeepForeverNotAllowed": "Táto platforma neuchováva záznamy bez dátumu vymazania: zvoľte dobu."
   },
   "recordingRemoval": {
     "cardTitle": "Obsah odstránený na žiadosť",

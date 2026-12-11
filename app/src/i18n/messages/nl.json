@@ -110,7 +110,8 @@
     "roleAdmin": "Beheerder",
     "roleOrganizer": "Organisator",
     "instanceKey": "Instantiesleutel",
-    "signOutFailed": "Afmelden mislukt: probeer het opnieuw."
+    "signOutFailed": "Afmelden mislukt: probeer het opnieuw.",
+    "accountSecurity": "Accountbeveiliging"
   },
   "header": {
     "followUs": "Volg ons op"
@@ -244,6 +245,7 @@
     "email": "E-mail",
     "emailPlaceholder": "U ontvangt de toegangslink voor het evenement",
     "gdprConsent": "Ik heb het privacybeleid over de verwerking van persoonsgegevens (naam, e-mail) voor deelname aan dit evenement gelezen.",
+    "gdprConsentWithTerms": "Ik heb het privacybeleid over de verwerking van persoonsgegevens (naam, e-mail) voor deelname aan dit evenement gelezen en ga akkoord met de <terms>algemene voorwaarden</terms>.",
     "consentsLegend": "Privacybeleid en toestemmingen",
     "requiredMark": "verplicht",
     "optionalMark": "optioneel",
@@ -299,6 +301,7 @@
       "questionnaireRequired": "Beantwoord de vragen van de vragenlijst om u in te schrijven.",
       "questionnaireIncomplete": "Beantwoord alle verplichte vragen van de vragenlijst.",
       "recordingDestinationChanged": "De tekst over de opname is gewijzigd terwijl u het formulier invulde: laad de pagina opnieuw en lees de tekst nog eens.",
+      "documentsChanged": "Het privacybeleid of de voorwaarden zijn gewijzigd terwijl het formulier open was: laad de pagina opnieuw, lees ze opnieuw en vink het vakje opnieuw aan.",
       "questionnaireChanged": "De vragenlijst is gewijzigd terwijl u het formulier invulde: laad de pagina opnieuw en antwoord opnieuw."
     }
   },
@@ -668,6 +671,7 @@
     "listenOnly": {
       "title": "Je luistert alleen mee.",
       "body": "Je hebt geen toestemming gegeven voor de opname: je volgt het evenement en schrijft in de chat, maar microfoon, camera en scherm blijven uit, ook als de moderator je het woord geeft. Geef toestemming om te spreken.",
+      "bodyPublication": "Je hebt toestemming gegeven voor de opname, niet voor de publicatie: de video is openbaar en hier kan een stem er niet uit worden gehaald. Je volgt en schrijft in de chat, maar microfoon, camera en scherm blijven uit. Geef toestemming voor de publicatie om te spreken.",
       "consent": "Ik geef toestemming voor de opname en doe mee",
       "joining": "Opnieuw de ruimte in…",
       "error": "Opnieuw binnenkomen mislukt: probeer het opnieuw."
@@ -714,6 +718,14 @@
         "giveEffect": "Je bijdragen komen met je naam in de transcriptie van het evenement. Zonder toestemming doe je gewoon mee.",
         "withdrawEffect": "Als je hem intrekt, verliezen je zinnen die al uit de ondertitels zijn getranscribeerd hun tekst en je naam, en vanaf nu wordt je stem niet meer op een apart spoor opgenomen of getranscribeerd. Voor een transcriptie van de video die al is gemaakt, neem je contact op met de organisatoren.",
         "needsRecording": "Je kunt hem geven na toestemming voor de opname."
+      },
+      "publication": {
+        "title": "Publicatie",
+        "give": "Ik geef toestemming voor de publicatie",
+        "giveEffect": "Je stem en wat je zegt kunnen in de gepubliceerde video en in de gepubliceerde teksten komen. Zonder toestemming blijven ze erbuiten en doe je gewoon mee.",
+        "giveEffectListenOnly": "Je stem en je bijdragen kunnen in de gepubliceerde video en in de gepubliceerde teksten komen. Zonder volg je alleen luisterend: hier kan een stem niet uit de video worden gehaald.",
+        "withdrawEffect": "Als je hem intrekt, blijft je stem vanaf nu buiten de gepubliceerde video en de gepubliceerde teksten. Wat al is gepubliceerd, blijft staan: schrijf de organisatoren om het te laten verwijderen.",
+        "needsRecording": "Je kunt hem geven na toestemming voor de opname en de transcriptie."
       }
     },
     "recordingQuestion": {
@@ -727,7 +739,8 @@
     "voiceExcluded": {
       "title": "U neemt deel zonder opname.",
       "consent": "Ik geef toestemming voor de opname",
-      "body": "Je hebt geen toestemming gegeven voor de opname: je neemt deel zoals iedereen, maar je stem blijft buiten de opname. Je gezicht en je naam komen sowieso nooit in de video."
+      "body": "Je hebt geen toestemming gegeven voor de opname: je neemt deel zoals iedereen, maar je stem blijft buiten de opname. Je gezicht en je naam komen sowieso nooit in de video.",
+      "bodyPublication": "Je hebt toestemming gegeven voor de opname, niet voor de publicatie: de video is openbaar, dus je stem blijft erbuiten. Je doet mee zoals iedereen. Je gezicht en je naam verschijnen sowieso nooit in de video."
     },
     "nickname": {
       "reserved": "Moderator,Spreker,Deelnemer,Gast,Organisator,Beheerder,Gastheer,Gastvrouw,Presentator",
@@ -757,6 +770,11 @@
       "reconnecting": "Opnieuw verbinden…",
       "done": "Klaar: je verschijnt nu als ‘{nickname}’.",
       "doneRemoved": "Klaar: de bijnaam is verwijderd."
+    },
+    "consentEmail": {
+      "label": "Uw e-mailadres, om toestemming te geven",
+      "help": "We sturen u een bevestiging. Met dit adres trekt u de toestemming in wanneer u wilt op de pagina ‘Mijn gegevens’. Bij de toestemming bewaren we alleen een vingerafdruk van het adres; het adres zelf dient alleen om de bevestiging te versturen.",
+      "missing": "Vul een geldig e-mailadres in om toestemming te geven, of geef ze niet."
     }
   },
   "qa": {
@@ -888,7 +906,19 @@
       "demoteMessage": "{name} verliest meteen de toegang tot de instellingen en tot de evenementen van anderen en ziet alleen nog de eigen evenementen.",
       "demote": "Terugzetten naar organisator",
       "you": "u",
-      "selfLocked": "Uw account wordt beheerd door een andere beheerder"
+      "selfLocked": "Uw account wordt beheerd door een andere beheerder",
+      "colMfa": "Tweede stap",
+      "mfaOn": "Aan",
+      "mfaOff": "Uit",
+      "mfaReset": "Tweede stap opnieuw instellen",
+      "mfaResetFor": "Tweede stap van {name} opnieuw instellen",
+      "mfaResetTitle": "Tweede stap opnieuw instellen?",
+      "mfaResetMessage": "{name} wordt overal afgemeld en stelt bij de volgende aanmelding de authenticatie-app opnieuw in (verplicht voor beheerders). Gebruik dit als de persoon de app en de herstelcodes kwijt is.",
+      "mfaResetDone": "Tweede stap opnieuw ingesteld",
+      "ipaCode": "IPA-code van de overheidsinstantie",
+      "ipaCodeHelp": "Optioneel. De code van de instantie in de Italiaanse index van overheidsinstanties (IPA): letters, cijfers en underscores. Hij wordt niet gecontroleerd.",
+      "ipaCodeFor": "IPA-code van {name}",
+      "ipaCodeInvalid": "Alleen letters, cijfers en underscores, hoogstens 20."
     },
     "fileOrUrl": {
       "choose": "Kiezen op apparaat",
@@ -1080,7 +1110,7 @@
         "recordingDestinationReserved": "Alleen voor ingeschrevenen",
         "recordingDestinationReservedDesc": "De organisatoren en de ingeschrevenen kunnen haar zien; de ingeschrevenen zolang de gegevens van hun inschrijving worden bewaard. Ze wordt niet gepubliceerd. Na de opening van de zaal kan ze niet meer openbaar worden gemaakt.",
         "recordingDestinationPublic": "Openbaar",
-        "recordingDestinationPublicDesc": "Kan worden gepubliceerd op de pagina van het evenement en in de videobibliotheek. Deelnemers stemmen ook daarmee in.",
+        "recordingDestinationPublicDesc": "Ze kan worden gepubliceerd op de evenementpagina en in de videobibliotheek. Publicatie is een aparte toestemming: wie die niet geeft, blijft buiten de gepubliceerde video en de gepubliceerde teksten.",
         "recordingDestinationNotSet": "Niet aangegeven: het evenement is aangemaakt vóór deze keuze.",
         "recordingDestinationStaffOnly": "Waar de opname terechtkomt, kiest het team van het evenement: voorlopig is dat niet aangegeven.",
         "recordingDestinationStartsReserved": "De opname begint als ‘Alleen voor ingeschrevenen’: het team van het evenement kan haar openbaar maken zolang de zaal niet is geopend.",
@@ -1411,6 +1441,7 @@
         "consentRecordingNotice": "voor de opname alleen een melding (deelnemers spreken niet en tonen zich niet)",
         "consentRecordingHostsOnly": "voor de opname alleen een melding (alleen de moderatoren komen in de video)",
         "consentTranscription": "transcriptie van de eigen bijdragen, optioneel",
+        "consentPublication": "publicatie, vrijwillig (zonder blijven stem en bijdragen buiten de gepubliceerde video en teksten)",
         "consentsNone": "Geen toestemming te vragen: bij de inschrijving volstaat kennisneming van het privacybeleid.",
         "consentsWithdraw": "Deelnemers kunnen ze in de zaal intrekken met de knop ‘Toestemmingen’.",
         "participantListShown": "Deelnemerslijst: zichtbaar voor iedereen.",
@@ -1497,6 +1528,8 @@
         "trace": "Wie tijdens de opname spreekt, krijgt naast de video een opmerking dat er een bijdrage ontbreekt, en in het transcript staat *** met het tijdstip.",
         "anytime": "Toestemming geef en trek je in de zaal op elk moment in.",
         "transcription": "Het transcript van je eigen bijdragen is een aparte, vrijwillige toestemming.",
+        "transcriptionJoined": "De transcriptie van de eigen bijdragen wordt samen met de opname gevraagd, in hetzelfde vakje; in de ruimte worden ze een voor een ingetrokken.",
+        "publication": "De video is openbaar: publicatie is een aparte, vrijwillige toestemming. Wie die niet geeft, blijft buiten de gepubliceerde video en de gepubliceerde teksten.",
         "fixedVoice": "Deze installatie kan geen stem uit de video halen: wie geen toestemming geeft, blijft alleen luisteren, en de blokkades in de zaal volgen de toestemming.",
         "fixedNotice": "Deze installatie kan geen stem uit de video halen: wie het woord krijgt, komt in de opname, en de melding zegt dat.",
         "questionTranscription": "Is er toestemming voor de transcriptie?",
@@ -1550,7 +1583,8 @@
       "closeMenu": "Menu sluiten",
       "recordingRemovals": "Verwijderingsverzoeken",
       "recordingRemovalDetail": "Verwijderingsverzoek",
-      "newInstantCall": "Nieuwe snelle oproep"
+      "newInstantCall": "Nieuwe snelle oproep",
+      "aiQuality": "AI-kwaliteit"
     },
     "publications": {
       "subtitle": "Centrale redactiehub voor alle gepubliceerde video's: geplande evenementen, snelgesprekken, geladen archieven en sessies die wachten op promotie.",
@@ -2201,6 +2235,8 @@
         "prerequisitesNote": "De postproductie werkt op de volledige opname, na afloop van het evenement. De speciale GPU-pool wordt actief zodra de eerste taak in de wachtrij komt en schakelt uit wanneer de wachtrij leeg is, om de kosten te beperken. Controleer voordat u de pijplijn inschakelt of het cluster de GPU-pool geconfigureerd heeft, of de NVIDIA-operator is geïnstalleerd, of de HuggingFace-inloggegevens in de namespace aanwezig zijn en of het volume met de modelgewichten vooraf is geladen. De operationele checklist staat in docs/POSTPROD.md.",
         "pipelineEnabled": "Pijplijn na het evenement actief",
         "pipelineEnabledHelp": "Hoofdschakelaar. Wanneer deze uit staat, wordt er voor nieuwe evenementen geen transcriptie, samenvatting, vertaling of nasynchronisatie geproduceerd, ook niet als de postproductie voor de afzonderlijke evenementen is ingeschakeld. Reeds gegenereerde artefacten worden niet meer openbaar getoond totdat u de schakelaar weer aanzet. Handig om de pijplijn te pauzeren zonder de applicatie opnieuw uit te rollen.",
+        "outputsRequireApproval": "AI-resultaten vereisen goedkeuring",
+        "outputsRequireApprovalHelp": "Indien ingeschakeld, bereiken door AI gemaakte transcripties, samenvattingen, ondertitels en nasynchronisaties het publiek pas als wie het evenement beheert ze goedkeurt; medewerkers en wie bij het evenement aanwezig was, zien ze wel. Schakel dit alleen uit als een persoon ze op een andere manier controleert vóór publicatie.",
         "timingNote": "De pijplijn grijpt niet in op de live-uitzending. Alles gebeurt na afloop van het evenement, wanneer de opname wordt gearchiveerd: de ondertiteling en de samenvatting zijn nooit in realtime beschikbaar. Deze keuze geeft voorrang aan de kwaliteit van de transcriptie en beperkt het GPU-verbruik ten opzichte van live captioning.",
         "providersSection": "AI-engines",
         "providersIntro": "De engines die worden gebruikt voor transcriptie, samenvatting en nasynchronisatie worden bij de uitrol vastgelegd. Een nieuwe engine toevoegen vereist ingrijpen in de infrastructuur (de engine in het cluster uitrollen, hem opnemen in de lijst met ondersteunde providers, het schema bijwerken). De keuzelijsten hieronder tonen de engines die momenteel op deze instantie beschikbaar zijn.",
@@ -2214,7 +2250,7 @@
         "ttsEngineHelp": "Synthetiseert de audio in de gekozen talen met openbare, vooraf getrainde stemmen. Wanneer er meerdere sprekers zijn, krijgt elke spreker een andere stem uit de beschikbare pool om het luisteren te vergemakkelijken: de toewijzing is willekeurig en geeft op geen enkele manier de echte stem van de deelnemers weer. De nasynchronisatie wordt alleen geproduceerd als de organisator daarom vraagt voor het betreffende evenement.",
         "ttsOptionPiper": "Piper TTS · vooraf getrainde synthetische stemmen",
         "voiceCloningSection": "Redactionele lijn over de stem",
-        "voiceCloningNote": "Het systeem gebruikt uitsluitend generieke synthetische stemmen (Piper TTS, openbare modellen onder MIT-licentie). Het analyseert, bewaart en reproduceert de stem van de echte deelnemers niet: elke spreker wordt weergegeven met een stem uit de pool, deterministisch gekozen op basis van de spreektijd, zonder enige band met zijn of haar stemidentiteit. De toegewezen stem verandert met de samenstelling van de sprekers van elk afzonderlijk evenement, zodat dezelfde spreker in verschillende evenementen met verschillende stemmen kan worden nagesynchroniseerd. Deze keuze voorkomt de verwerking van biometrische gegevens zoals geregeld in artikel 9 AVG.",
+        "voiceCloningNote": "Het systeem gebruikt uitsluitend generieke synthetische stemmen (Piper TTS, openbare modellen, elk met een eigen licentie). Het analyseert, bewaart en reproduceert de stem van de echte deelnemers niet: elke spreker wordt weergegeven met een stem uit de pool, deterministisch gekozen op basis van de spreektijd, zonder enige band met zijn of haar stemidentiteit. De toegewezen stem verandert met de samenstelling van de sprekers van elk afzonderlijk evenement, zodat dezelfde spreker in verschillende evenementen met verschillende stemmen kan worden nagesynchroniseerd. Deze keuze voorkomt de verwerking van biometrische gegevens zoals geregeld in artikel 9 AVG.",
         "limitsSection": "Operationele limieten",
         "maxConcurrentJobs": "Parallelle jobs",
         "maxConcurrentJobsHelp": "Maximaal aantal taken dat de pijplijn tegelijk op de GPU-pool uitvoert. Meer parallelle jobs werken de wachtrij sneller weg wanneer u meerdere evenementen achter elkaar afsluit, maar vereisen beschikbare GPU’s. De gebruikelijke waarde is 2.",
@@ -2375,6 +2411,10 @@
         "privacyIt": "Inhoud (Italiaans)",
         "privacyEn": "Inhoud (Engels)",
         "privacyLabel": "Inhoud privacyverklaring",
+        "termsTitle": "Algemene voorwaarden",
+        "termsHelp": "Laat leeg als de instantie geen voorwaarden publiceert: de pagina en de link in de voettekst verschijnen alleen als er een tekst is.",
+        "termsIt": "Inhoud (Italiaans)",
+        "termsEn": "Inhoud (Engels)",
         "accessibilityTitle": "Toegankelijkheidsverklaring",
         "accessibilityIt": "Inhoud (Italiaans)",
         "accessibilityEn": "Inhoud (Engels)",
@@ -2436,12 +2476,17 @@
         "emailFromNameHelp": "Leeg = de naam die in de deployment is geconfigureerd (SMTP_FROM_NAME) wordt gebruikt. De e-mails worden nog steeds vanaf het systeemadres verzonden.",
         "emailReplyTo": "Adres voor antwoorden",
         "emailReplyToHelp": "De e-mails komen van een no-reply-adres: zonder dit adres komt een antwoord bij niemand terecht.",
-        "avatarTitle": "Afbeeldingen van de deelnemers",
-        "gravatarEnabled": "Gravatar gebruiken wanneer beschikbaar",
-        "gravatarEnabledHelp": "Wie zich heeft geregistreerd met een e-mailadres dat een Gravatar heeft, ziet die als afbeelding in de zaal; voor alle anderen blijven de initialen die het platform genereert. De afbeelding loopt via onze server, dus de browser van de deelnemers neemt geen contact op met gravatar.com — het platform wel: dat moet in de privacyverklaring worden vermeld.",
         "liveCaptionsTitle": "Live-ondertiteling",
         "liveCaptionsEnabled": "Automatische ondertiteling in videogesprekken",
-        "liveCaptionsEnabledHelp": "De stem van wie spreekt wordt in realtime getranscribeerd door een dienst die in de eigen infrastructuur van het platform draait, zonder externe diensten, en de tekst wordt niet bewaard. De ondertiteling staat standaard aan in elk evenement: voor één evenement kan ze in de instellingen ervan worden uitgezet, en moderatoren kunnen haar ook tijdens de livesessie uitzetten. Zonder geïnstalleerde dienst heeft deze optie geen effect."
+        "liveCaptionsEnabledHelp": "De stem van wie spreekt wordt in realtime getranscribeerd door een dienst die in de eigen infrastructuur van het platform draait, zonder externe diensten, en de tekst wordt niet bewaard. De ondertiteling staat standaard aan in elk evenement: voor één evenement kan ze in de instellingen ervan worden uitgezet, en moderatoren kunnen haar ook tijdens de livesessie uitzetten. Zonder geïnstalleerde dienst heeft deze optie geen effect.",
+        "recordingKeepForeverAllowed": "Opnamen zonder verwijderdatum",
+        "recordingKeepForeverAllowedHelp": "Aan kunnen organisatoren voor een opname „Geen automatische verwijdering” kiezen. Uit wordt die keuze niet aangeboden: nieuwe evenementen beginnen met 365 dagen, en evenementen die al geen datum hebben, houden dat tot de knop hieronder wordt gebruikt.",
+        "applyRetention": "{days} dagen toepassen op opnamen zonder datum",
+        "applyRetentionHelp": "Geeft elk evenement waarvan de opname geen verwijderdatum heeft {days} dagen vanaf vandaag. Wie het evenement leidt, krijgt 30 dagen vóór de verwijdering bericht.",
+        "applyRetentionConfirmTitle": "Een verwijderdatum instellen",
+        "applyRetentionConfirm": "Elk evenement waarvan de opname geen verwijderdatum heeft, krijgt {days} dagen vanaf vandaag. Dit is niet in één stap ongedaan te maken: daarna wijzigt u de termijn per evenement.",
+        "applyRetentionDone": "Bijgewerkte evenementen: {count}",
+        "applyRetentionFailed": "De termijn kon niet worden toegepast. Probeer het opnieuw."
       },
       "errors": {
         "invalid": "De instellingen zijn niet opgeslagen: een waarde is ongeldig. Controleer de gewijzigde velden en probeer het opnieuw.",
@@ -3390,7 +3435,22 @@
         "chars": "tekens",
         "model": "Model",
         "notAvailable": "n.v.t.",
-        "contentHidden": "Alleen beschikbaar voor de organisatoren van het evenement."
+        "contentHidden": "Alleen beschikbaar voor de organisatoren van het evenement.",
+        "approvalTitle": "Goedkeuring vóór het publiek",
+        "approvalIntro": "Als de instantie het vereist, bereiken AI-resultaten het publiek pas nadat een persoon ze heeft goedgekeurd. Een nieuwe verwerking trekt de goedkeuring in van wat ze opnieuw maakt.",
+        "approvalPending": "Goed te keuren: {n}",
+        "approveAll": "Alles goedkeuren",
+        "colOutput": "Resultaat",
+        "colStatus": "Status",
+        "colAction": "Actie",
+        "approved": "Goedgekeurd",
+        "notApproved": "Goed te keuren",
+        "approve": "Goedkeuren",
+        "withdrawApproval": "Goedkeuring intrekken",
+        "approvalDone": "Goedkeuring vastgelegd.",
+        "approvalWithdrawn": "Goedkeuring ingetrokken.",
+        "approvalFailed": "De goedkeuring kon niet worden bijgewerkt.",
+        "approvalStale": "Het resultaat is gewijzigd sinds u de pagina opende: controleer het opnieuw en keur het opnieuw goed."
       },
       "rel": {
         "title": "Betrouwbaarheid van de AI",
@@ -3917,6 +3977,7 @@
       "trascrizione": {
         "title": "Transcriptie",
         "pubblicata": "Gepubliceerd.",
+        "daApprovare": "Gepubliceerd, maar {n} AI-resultaten wachten op goedkeuring: het publiek ziet ze pas als u ze goedkeurt.",
         "prontaAi": "Klaar vanuit de nabewerking: kijk hem na; hij wordt samen met de video gepubliceerd.",
         "prontaSottotitoli": "Klaar vanuit de ondertiteling: controleer de namen en publiceer hem.",
         "daConfermare": "Nog te starten: de video wordt alleen getranscribeerd na de bevestiging dat iedereen die erin spreekt toestemming heeft gegeven.",
@@ -4124,7 +4185,8 @@
       "none": "Geen toestemming voor opname of transcriptie voor dit evenement.",
       "kinds": {
         "recording": "Opname",
-        "transcription": "Transcriptie van bijdragen"
+        "transcription": "Transcriptie van bijdragen",
+        "publication": "Publicatie"
       },
       "counts": "stemmen in {given} · ingetrokken {withdrawn}",
       "download": "Lijst downloaden (CSV)",
@@ -4149,7 +4211,8 @@
         },
         "kinds": {
           "recording": "Opname",
-          "transcription": "Transcriptie van bijdragen"
+          "transcription": "Transcriptie van bijdragen",
+          "publication": "Publicatie"
         },
         "sources": {
           "registration": "inschrijving",
@@ -4282,6 +4345,66 @@
         "LEGACY": "Geïmporteerde publicatie",
         "UNCATALOGED": "Niet gecatalogiseerd"
       }
+    },
+    "mfa": {
+      "codeTitle": "Verificatiecode",
+      "codeIntro": "Voer de 6-cijferige code in die je authenticatie-app toont.",
+      "codeLabel": "Code",
+      "recoveryLabel": "Herstelcode",
+      "recoveryIntro": "Voer een van de herstelcodes in die je hebt bewaard toen je de tweede stap inschakelde. Elke code werkt één keer.",
+      "useRecovery": "Een herstelcode gebruiken",
+      "useApp": "De authenticatie-app gebruiken",
+      "verify": "Controleren",
+      "verifying": "Bezig met controleren…",
+      "invalidCode": "De code is niet geldig. Controleer de tijd op je telefoon en probeer het opnieuw.",
+      "tooMany": "Te veel pogingen. Wacht een minuut en probeer het opnieuw.",
+      "expired": "De aanmelding is verlopen. Vraag een nieuwe link aan.",
+      "actionError": "De actie is mislukt. Probeer het opnieuw.",
+      "loadError": "De status van het account kon niet worden geladen.",
+      "setupTitle": "De tweede stap inschakelen",
+      "setupIntro": "Beheerders bevestigen elke aanmelding met een code uit een authenticatie-app op hun telefoon (elke app die TOTP-codes maakt, volstaat).",
+      "setupStep1": "Voeg het account toe aan de app: open de link op je telefoon of typ de sleutel met de hand.",
+      "openInApp": "Openen in de authenticatie-app",
+      "secretLabel": "Sleutel om met de hand te typen",
+      "setupStep2": "Voer ter bevestiging de code in die de app toont.",
+      "confirm": "Bevestigen",
+      "setupFailed": "Het instellen kon niet starten. Laad de pagina opnieuw en probeer het nogmaals.",
+      "codesTitle": "Herstelcodes",
+      "codesIntro": "Bewaar deze codes op een veilige plek, niet bij je telefoon. Als je de app kwijtraakt, opent elke code de omgeving één keer. Ze worden alleen nu getoond.",
+      "copy": "Codes kopiëren",
+      "copied": "Codes gekopieerd",
+      "codesSaved": "Bewaard, doorgaan",
+      "accountTitle": "Accountbeveiliging",
+      "accountIntro": "De tweede stap beschermt het account als iemand een aanmeldlink in handen krijgt.",
+      "statusOn": "Tweede stap ingeschakeld",
+      "statusOff": "Tweede stap uitgeschakeld",
+      "requiredForAdmins": "Verplicht voor beheerders. Als je de app en de herstelcodes kwijtraakt, kan een andere beheerder hem opnieuw instellen.",
+      "optionalForOrganizers": "Optioneel voor organisatoren.",
+      "recoveryLeft": "Resterende herstelcodes: {n}",
+      "turnOn": "Inschakelen",
+      "turnOff": "Uitschakelen",
+      "turnOffIntro": "Voer een actuele code uit de app in om de tweede stap uit te schakelen. De andere open sessies van je account worden gesloten.",
+      "turnedOff": "Tweede stap uitgeschakeld",
+      "newCodes": "Nieuwe herstelcodes",
+      "newCodesIntro": "Voer een actuele code uit de app in. De vorige herstelcodes werken dan niet meer.",
+      "instanceKey": "Je bent aangemeld met de instantiesleutel: er is geen account om te beschermen. Een sessie die met de sleutel is geopend, duurt 8 uur en wordt niet verlengd.",
+      "cancel": "Annuleren"
+    },
+    "aiQuality": {
+      "subtitle": "Hoeveel mensen de resultaten van de automatische nabewerking corrigeren en goedkeuren. Alleen cijfers, voor de hele installatie.",
+      "periodLabel": "Periode",
+      "periodDays": "Laatste {days} dagen",
+      "colIndicator": "Indicator",
+      "colValue": "Waarde",
+      "colBasis": "Beoordeeld van gemaakt",
+      "basisOf": "{part} van {total}",
+      "noData": "Geen gegevens",
+      "transcriptsWer": "Verkeerde woorden in gecorrigeerde transcripties (WER)",
+      "speakerReassigned": "Segmenten die in gecorrigeerde transcripties aan een andere stem zijn toegewezen",
+      "summariesChanged": "Gewijzigde woorden in gecorrigeerde samenvattingen",
+      "approved": "Openbare resultaten goedgekeurd door een persoon",
+      "medianApproval": "Mediane tijd tot goedkeuring",
+      "note": "Geen drempels: dit is een basis om in de tijd te volgen. Een transcriptie of samenvatting die niemand heeft gecorrigeerd telt als gemaakt, niet als juist. De teksten worden alleen gelezen om de verschillen te tellen."
     }
   },
   "email": {
@@ -4313,6 +4436,38 @@
       "codeLabel": "De code is:",
       "instructions": "Vul hem in op de pagina Mijn gegevens waarvandaan u het verzoek hebt gedaan. Hij is {minutes, plural, one {# minuut} other {# minuten}} geldig.",
       "ignore": "Als u het verzoek niet hebt gedaan, negeer deze e-mail dan: zonder de code verandert er niets. Deel de code met niemand."
+    },
+    "consentReceipt": {
+      "subject": "Uw toestemmingen voor ‘{event}’",
+      "heading": "Uw toestemmingen zijn gewijzigd",
+      "intro": "Voor het evenement ‘{event}’, {date} om {time}:",
+      "given": "gegeven: {consent}",
+      "withdrawn": "ingetrokken: {consent}",
+      "kinds": {
+        "recording": "opname van het evenement",
+        "transcription": "transcriptie van uw bijdragen",
+        "publication": "publicatie van de video en de teksten",
+        "futureCommunications": "nieuws over komende evenementen"
+      },
+      "myData": "U kunt uw toestemmingen altijd bekijken en intrekken op de pagina ‘Mijn gegevens’, met dit e-mailadres.",
+      "notYou": "Als u deze toestemming niet hebt gegeven, kunt u ze op dezelfde pagina intrekken."
+    },
+    "staffDeactivationNotice": {
+      "subject": "Uw account op {site} wordt gedeactiveerd",
+      "heading": "Uw account wordt gedeactiveerd",
+      "intro": "Hallo {name}, al lange tijd heeft niemand zich met uw account aangemeld in het beheergedeelte van {site}. Als u zich niet aanmeldt, wordt het op {date} gedeactiveerd.",
+      "keep": "Om het actief te houden, hoeft u zich alleen vóór die datum aan te melden: vraag een aanmeldlink aan op de pagina hieronder.",
+      "contents": "Deactivering verwijdert niets: uw evenementen en hun inhoud blijven zoals ze zijn, en een beheerder kan het account weer activeren.",
+      "contact": "Om uw inhoud te ontvangen, bijvoorbeeld bij een overstap naar een andere aanbieder, schrijft u naar {email}.",
+      "cta": "Aanmelden"
+    },
+    "recordingDeletionNotice": {
+      "subject": "De opname van „{event}” wordt verwijderd",
+      "heading": "De opname wordt verwijderd",
+      "intro": "Hallo {name}, de opname van het evenement „{event}” wordt op {date} verwijderd, aan het einde van de daarvoor gekozen termijn.",
+      "contents": "De video en de sessies ervan, de transcripties en de teksten die daaruit zijn gemaakt, worden samen verwijderd.",
+      "copies": "Als u elders kopieën hebt gepubliceerd, bijvoorbeeld op een videoplatform of op de website van uw organisatie, verwijder ze dan vóór die datum: het platform verwijdert alleen wat het zelf bewaart.",
+      "change": "Om de opname langer te bewaren, kan de organisator van het evenement de termijn vóór die datum wijzigen in de opname-instellingen."
     }
   },
   "home": {
@@ -4687,6 +4842,16 @@
       "recordingVisible": "Ik stem in met de audio-/video-opname van het evenement.",
       "recordingVisibleReserved": "Ik stem in met de video-opname van het evenement (audio en video). De video blijft voorbehouden aan de organisatoren en de ingeschrevenen: hij wordt niet gepubliceerd. De ingeschrevenen kunnen hem bekijken zolang de gegevens van hun inschrijving worden bewaard.",
       "recordingVisiblePublic": "Ik stem in met de video-opname van het evenement (audio en video) en met de publicatie ervan: de video kan door iedereen worden bekeken op de pagina van het evenement en in de videobibliotheek.",
+      "recordingAndTranscription": "Ik stem in met de opname en transcriptie van mijn bijdragen: mijn stem komt, wanneer ik spreek, in de opname van het evenement, en wat ik zeg komt met mijn naam in de transcriptie voor het verslag. Mijn gezicht en mijn naam komen nooit in de video.",
+      "recordingAndTranscriptionVisible": "Ik stem in met de video-opname van het evenement (audio en video) en met de transcriptie van mijn bijdragen, met mijn naam, voor het verslag van het evenement.",
+      "recordingAndTranscriptionNoVideo": "Ik stem in met de opname en transcriptie van mijn bijdragen, met mijn naam, voor het verslag van het evenement. De video van de zaal wordt niet opgenomen.",
+      "tracksNote": "Als het evenement voor elke persoon een apart audiospoor opneemt, wordt mijn stem ook daar opgenomen, alleen voor de transcriptie, en wordt het spoor na de transcriptie verwijderd; het wordt niet gebruikt om mijn stem te herkennen of na te bootsen.",
+      "tracksNoteRetained": "Als het evenement voor elke persoon een apart audiospoor opneemt, wordt mijn stem ook daar opgenomen, alleen voor de transcriptie, en wordt het spoor bewaard met de gegevens van het evenement; het wordt niet gebruikt om mijn stem te herkennen of na te bootsen.",
+      "reservedNote": "De video blijft voorbehouden aan de organisatoren en de ingeschrevenen: hij wordt niet gepubliceerd. De ingeschrevenen kunnen hem bekijken zolang de gegevens van hun inschrijving worden bewaard.",
+      "publication": "Ik stem in met publicatie: mijn stem en wat ik zeg kunnen voorkomen in de video en in de teksten die daarvan worden gemaakt, zoals de transcriptie en de samenvatting, die iedereen kan bekijken op de pagina van het evenement en in de videobibliotheek.",
+      "publicationOptional": "Dit is vrijwillig: zonder deze toestemming blijven je stem en wat je zegt buiten de gepubliceerde video en de gepubliceerde teksten.",
+      "publicationOptionalListenOnly": "Het is vrijwillig, maar hier kan de stem van wie spreekt niet uit de video worden gehaald: zonder doe je alleen luisterend mee. Je volgt en schrijft in de chat, maar microfoon, camera en scherm blijven uit.",
+      "publicationNeedsConsent": "Deze wordt samen met de toestemming voor opname en transcriptie gegeven.",
       "recordingNoVideo": "Ik stem in met de opname van het evenement. De video van de zaal wordt niet opgenomen: alleen de audiosporen van wie toestemming geeft voor de transcriptie blijven over, als het evenement daarin voorziet.",
       "multitrack": "Ik geef toestemming om mijn bijdragen met mijn naam te transcriberen voor het verslag van het evenement. Als het evenement voor elke persoon een apart audiospoor opneemt, wordt mijn stem alleen daarvoor opgenomen en wordt het spoor na de transcriptie verwijderd; het wordt niet gebruikt om mijn stem te herkennen of na te bootsen.",
       "multitrackRetained": "Ik geef toestemming om mijn bijdragen met mijn naam te transcriberen voor het verslag van het evenement. Als het evenement voor elke persoon een apart audiospoor opneemt, wordt mijn stem alleen daarvoor opgenomen en wordt het spoor bewaard met de gegevens van het evenement; het wordt niet gebruikt om mijn stem te herkennen of na te bootsen.",
@@ -4828,11 +4993,13 @@
       "proofSuperseded": "Vervangen door een latere toestemming",
       "proofWithdrawEffect": {
         "recording": "U trekt ook uw toestemming voor de transcriptie in: uw zinnen en uw naam verdwijnen uit de transcriptie op basis van de ondertitels. Wat al in de video staat, blijft staan, net als een transcriptie die van de video of de audiosporen is gemaakt: om die te laten verwijderen, schrijft u naar de verwerkingsverantwoordelijke. Deze intrekking kan op deze pagina niet ongedaan worden gemaakt.",
-        "transcription": "Uw zinnen en uw naam verdwijnen uit de transcriptie op basis van de ondertitels. Een transcriptie die van de video of de audiosporen is gemaakt, blijft bestaan: om die te laten verwijderen, schrijft u naar de verwerkingsverantwoordelijke. Deze intrekking kan op deze pagina niet ongedaan worden gemaakt."
+        "transcription": "Uw zinnen en uw naam verdwijnen uit de transcriptie op basis van de ondertitels. Een transcriptie die van de video of de audiosporen is gemaakt, blijft bestaan: om die te laten verwijderen, schrijft u naar de verwerkingsverantwoordelijke. Deze intrekking kan op deze pagina niet ongedaan worden gemaakt.",
+        "publication": "De intrekking blijft bij het bewijs. Wat al is gepubliceerd, de video of de teksten, blijft: schrijf de verwerkingsverantwoordelijke om het te laten verwijderen. De intrekking kan op deze pagina niet ongedaan worden gemaakt."
       },
+      "proofWithdrawEndsPublication": "Ook de publicatie van dit evenement eindigt, als die op deze toestemming steunt.",
       "proofWithdrawHost": "Oudere transcripties op basis van de ondertitels herkennen de moderatoren niet: daarin blijven uw zinnen en uw naam staan, en om die te laten verwijderen, moet u schrijven naar de verwerkingsverantwoordelijke.",
-      "roomProofsTitle": "Toestemmingen gegeven als moderator van een evenement",
-      "roomProofsIntro": "De toestemmingen voor opname en transcriptie die u hebt gegeven toen u met een rol in het evenement de zaal binnenkwam. In het venster Toestemmingen van de zaal trekt u die van de huidige binnenkomst in en, met uw medewerkersaccount, ook die van eerdere binnenkomsten; voor de overige, en na afloop van het evenement, blijft de verwijdering van uw gegevens over.",
+      "roomProofsTitle": "Toestemmingen gegeven in de zaal zonder inschrijving",
+      "roomProofsIntro": "De toestemmingen die u gaf toen u de zaal binnenkwam zonder inschrijving: als leiding van het evenement, of als gast met dit e-mailadres. De nog geldende trekt u hier in, zoals in het venster ‘Toestemmingen’ van de zaal.",
       "addressBookTitle": "Evenementenadresboek",
       "addressBookIntro": "U hebt ervoor gekozen in het adresboek te blijven om voor vergelijkbare evenementen te worden uitgenodigd. We bewaren deze gegevens tot {date}, tenzij u uw toestemming intrekt of opnieuw geeft.",
       "addressBookOptOut": "Verwijder mijn gegevens uit het adresboek",
@@ -4997,6 +5164,10 @@
           "body": "Ondanks het nemen van passende technische en organisatorische maatregelen kan de eigenaar van het platform niet garanderen dat er geen onderbrekingen of storingen optreden als gevolg van onvoorziene omstandigheden, onderhoud of externe factoren. De wettelijke aansprakelijkheden blijven van kracht."
         }
       }
+    },
+    "terms": {
+      "metaTitle": "Algemene voorwaarden",
+      "title": "Algemene voorwaarden"
     },
     "security": {
       "metaTitle": "Beveiliging en transparantie",
@@ -5504,6 +5675,7 @@
     "privacy": "Privacybeleid",
     "accessibility": "Toegankelijkheidsverklaring",
     "legalNotes": "Juridische kennisgeving",
+    "terms": "Algemene voorwaarden",
     "systemStatus": "Systeemstatus",
     "transparency": "Beveiliging en transparantie",
     "serviceInventory": "Service-inventaris",
@@ -5661,7 +5833,7 @@
         "title": "Nasynchronisatie",
         "hint": "Spraaksynthese om de audio in de doeltalen te genereren.",
         "engine": "Engine",
-        "license": "Licentie",
+        "license": "Licentie van de engine",
         "policy": "Regel voor de toewijzing van de stemmen"
       },
       "languages": {
@@ -5732,6 +5904,12 @@
     "nameHelp": "De andere deelnemers zien deze",
     "nameRequiredToEnter": "Voer uw naam in om binnen te komen (minimaal 2 tekens).",
     "roomOpenNameMissing": "De zaal is open: voer uw naam in om binnen te komen.",
+    "entryAcknowledgement": "Ik heb het <privacy>privacybeleid</privacy> gelezen.",
+    "entryAcknowledgementWithTerms": "Ik heb het <privacy>privacybeleid</privacy> gelezen en ga akkoord met de <terms>algemene voorwaarden</terms>.",
+    "entryAcknowledgementRequired": "Vink het vakje bij het privacybeleid aan om binnen te komen.",
+    "entryAcknowledgementChanged": "Het privacybeleid of de voorwaarden zijn gewijzigd sinds u deze pagina opende: lees ze opnieuw en vink het vakje opnieuw aan om binnen te komen.",
+    "entryAcknowledgementHostImage": "U leidt dit evenement of spreekt erop: de voorwaarden omvatten ook de toestemming voor het gebruik van uw beeld en stem.",
+    "roomOpenAcknowledgementMissing": "De ruimte is open: vink het vakje bij het privacybeleid aan om binnen te komen.",
     "joinNowBtn": "Nu binnenkomen",
     "roomOpen": "De zaal is open",
     "whileYouWait": "Terwijl u wacht",
@@ -5990,7 +6168,9 @@
     "startEarlyYes": "Nu starten",
     "startEarlyNo": "Wachten op het geplande tijdstip",
     "anonymousNameHelp": "Bij dit evenement is het publiek anoniem: anderen zien niet je naam, maar een pseudoniem met een code.",
-    "registeredNameHelp": "Dit is de naam waarmee je je hebt ingeschreven: zo verschijn je in de ruimte."
+    "registeredNameHelp": "Dit is de naam waarmee je je hebt ingeschreven: zo verschijn je in de ruimte.",
+    "consentEmailRequired": "Vul uw e-mailadres in om toestemming te geven, of haal het vinkje weg.",
+    "roomOpenConsentEmailMissing": "De zaal is open: vul uw e-mailadres in om toestemming te geven, of haal het vinkje weg."
   },
   "recording": {
     "management": "Video-opname",
@@ -6295,7 +6475,8 @@
     "recordingDestinationNotCovered": "De toestemmingen voor dit evenement gelden voor een opname alleen voor ingeschrevenen: je kunt haar niet voor iedereen zichtbaar maken en geen externe video koppelen.",
     "mtUnavailable": "Automatische vertaling is niet geïnstalleerd op deze instantie.",
     "recordingContentOrganizerOnly": "Alleen de organisatoren van dit evenement kunnen de inhoud van de opnamen openen, wijzigen of publiceren.",
-    "recordingRetentionLegacy": "Aan de ingeschrevenen voor dit evenement is gezegd dat een niet-gepubliceerde opname samen met hun gegevens wordt verwijderd: zolang de video niet is gepubliceerd, kan de termijn worden ingekort, maar niet weggehaald of verlengd."
+    "recordingRetentionLegacy": "Aan de ingeschrevenen voor dit evenement is gezegd dat een niet-gepubliceerde opname samen met hun gegevens wordt verwijderd: zolang de video niet is gepubliceerd, kan de termijn worden ingekort, maar niet weggehaald of verlengd.",
+    "recordingKeepForeverNotAllowed": "Dit platform bewaart geen opnamen zonder verwijderdatum: kies een termijn."
   },
   "recordingRemoval": {
     "cardTitle": "Inhoud op verzoek verwijderd",

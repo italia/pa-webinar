@@ -19,7 +19,7 @@ Monitoring is layered. Each layer works without the ones below it.
 |---|---|---|
 | Probes and status | `/api/health`, `/api/ready`, the public **System status** page, the administrators' **Infrastructure** page | Nothing (the public page needs **Status page enabled**, on by default) |
 | Installation check | `scripts/verify-install.sh`: the pods, certificates and their expiry, the portal and its components, the conference, every scheduled job's last success, the email outbox and the database disk; with `--quiet`, output only when something is wrong | A kubeconfig, and cron or a timer ([Scheduled checks without Prometheus](#scheduled-checks-without-prometheus)) |
-| Metrics endpoint | `GET /api/metrics` in the Prometheus text format | `CRON_API_KEY` in the app Secret |
+| Metrics endpoint | `GET /api/metrics` in the Prometheus text format | `METRICS_API_KEY` in the app Secret (`CRON_API_KEY` when unset) |
 | Scraping | A `ServiceMonitor` for the app | Prometheus Operator, `metrics.serviceMonitor.enabled` and `metrics.bearerTokenSecret` |
 | Alerting | A `PrometheusRule` with the bundled rules | Prometheus Operator and kube-state-metrics |
 | Dashboards | A ConfigMap with the Grafana dashboard | A Grafana sidecar that loads dashboards from ConfigMaps |
@@ -55,7 +55,7 @@ flowchart LR
   style SRC fill:#F7F9FB,stroke:#0066CC,color:#17324D
 
   subgraph EP["App endpoints"]
-    MET["GET /api/metrics<br/>Bearer CRON_API_KEY"]:::ep
+    MET["GET /api/metrics<br/>Bearer METRICS_API_KEY"]:::ep
     ST["GET /api/status, /api/status/*<br/>public while the status page is on"]:::ep
     PX["POST /api/admin/metrics/query<br/>administrator session"]:::ep
   end
@@ -193,7 +193,7 @@ container before the app container starts
 | Jibri | `GET /jibri/api/v1.0/health` on port 2222 | The status endpoints, through `JIBRI_HEALTH_URL`, only when Jibri is expected |
 | Bridges | `/colibri/stats` on port 8080 | The JVB scaler, the lifecycle cron, and the status endpoints through `JVB_HEALTH_URL` |
 | Conference web container, Prosody, Jicofo | `/external_api.js` on the web Service, BOSH `/http-bind` on Prosody's port 5280, `/about/version` on Jicofo's REST port 8888 | The status endpoints, through `JITSI_WEB_INTERNAL_URL`, `PROSODY_INTERNAL_URL` and `JICOFO_HEALTH_URL` |
-| Recorder bot, AI worker, scheduled jobs | Kubernetes Job status | kube-state-metrics, if you alert on it ([Scheduled and background jobs](../architecture/background-jobs.md)) |
+| Recorder bot, AI worker, scheduled jobs | Kubernetes Job status | kube-state-metrics. `PaWebinarJobFailed` alerts on the Jobs named after the chart's full name ([Scheduled and background jobs](../architecture/background-jobs.md)) |
 
 With `jitsi.enabled` on, the chart sets `JVB_HEALTH_URL` to the subchart's
 bridge Service when that Service is rendered and exposes port 8080
@@ -443,9 +443,14 @@ person shows no conference.
 
 `GET /api/metrics` serves the app's registry in the Prometheus text format.
 
-- It requires `Authorization: Bearer <CRON_API_KEY>`, compared in constant
-  time. It **fails closed**: a missing or wrong header gets 401, and so does
-  every request when `CRON_API_KEY` is not set.
+- It requires `Authorization: Bearer <METRICS_API_KEY>`, compared in constant
+  time; without a `METRICS_API_KEY`, the `CRON_API_KEY`, which also runs every
+  internal route. It **fails closed**: a missing or wrong header gets 401, and
+  so does every request when neither key is set.
+- It answers only on an internal address: Prometheus scrapes the pod, and a
+  request through the ingress gets 404 ([Machine routes](../architecture/api.md)).
+  `ALLOW_INTERNAL_ROUTES_ON_PUBLIC_HOST=true` turns that off for a Prometheus
+  outside the cluster.
 - On each scrape it recounts events and registrations in the database and
   refreshes the bridge gauges. The response carries `Cache-Control: no-store`.
 - If the database fails, the scrape gets a 500 and Prometheus marks the
@@ -471,7 +476,10 @@ them, because the chart runs several app replicas by default
 | Events and registrations | `eventi_active_events`, `eventi_events_total{status}`, `eventi_registrations_total` | Recounted from the database on each scrape | The same value on every pod. Use `max` |
 | Bridges | `eventi_jvb_participants`, `eventi_jvb_conferences`, `eventi_jvb_stress_level`, `eventi_jvb_octo_*` | On each scrape, from the Redis snapshot, or else from one `JVB_HEALTH_URL` probe | The same value on every pod. Use `max` |
 | Chat | `eventi_chat_messages_total{event_id}`, `eventi_chat_sse_connections{event_id}` | When a message is stored, and when a chat stream opens or closes | Per pod. Use `sum` |
-| AI post-production | `eventi_postprod_pipeline_enabled`, `eventi_postprod_jobs_by_status{status}`, `eventi_postprod_jobs_completed_total{kind,status}` and the other `eventi_postprod_*` series | Gauges: by the `postprod-reclaim` job and by `/api/status/postprod`. Counters and histograms: when workers claim, report progress or register artifacts | Gauges: per pod, as of that pod's last refresh. Counters: use `sum` |
+| AI post-production | `eventi_postprod_pipeline_enabled`, `eventi_postprod_jobs_by_status{status}`, `eventi_postprod_oldest_pending_seconds`, `eventi_postprod_jobs_completed_total{kind,status}` and the other `eventi_postprod_*` series | Gauges: recounted from the database on each scrape. Counters and histograms: when workers claim, report progress or register artifacts | Gauges: the same value on every pod, use `max`. Counters: use `sum` |
+| Email outbox | `eventi_email_outbox_pending`, `eventi_email_outbox_oldest_due_seconds`, `eventi_email_outbox_failed` | Recounted from the database on each scrape. Counts only | The same value on every pod. Use `max` |
+| Email sending | `eventi_email_outbox_attempts_total{outcome}`: `sent`, `retry` (failed, tried again later), `gave_up` (failed for the last time) | By the email-outbox job, at each attempt | Per pod. Use `sum` |
+| Object storage | `eventi_storage_errors_total{domain,operation}` | When a call to the files or recordings storage fails (`app/src/lib/storage/error-count.ts`). An upload completed before all its parts arrived, or with an invalid size, is the caller's error and is not counted | Per pod. Use `sum` |
 
 Notes for reading them:
 
@@ -493,11 +501,10 @@ Notes for reading them:
   The `event_id` label of the chat metrics grows the same way. The public
   route `GET /api/events/{slug}/registrations/{accessToken}` is recorded
   with `:token` in place of the registrant's access token.
-- The post-production gauges are refreshed only in the pod that serves the
-  job or the request. With several replicas, each pod reports the snapshot of
-  its own last refresh. When the pipeline is off,
+- When the post-production pipeline is off,
   `eventi_postprod_pipeline_enabled` drops to 0, and the job counts keep
-  reflecting the table.
+  reflecting the table. `eventi_postprod_oldest_pending_seconds` counts only
+  jobs that can run: due, and with their dependency done.
 - Some series are registered but nothing updates them, so they always read
   zero: `eventi_questions_total`, `eventi_jitsi_tokens_issued_total`,
   `eventi_jvb_scaling_events_total`, `eventi_event_participants_total` and
@@ -587,7 +594,7 @@ metrics:
       release: <prometheus-release>   # match your Prometheus serviceMonitorSelector
   bearerTokenSecret:
     name: <app-secret>                # the Secret named by secrets.existingSecretName
-    key: CRON_API_KEY
+    key: METRICS_API_KEY              # add it to that Secret; CRON_API_KEY works but opens more
 ```
 
 The chart's default for `secrets.existingSecretName` is `videocall-secrets`.
@@ -640,9 +647,10 @@ authority for their names, expressions and thresholds.
   chart fullname as `job` and as `deployment`.
 - **kube-state-metrics is required.** `PaWebinarDown`,
   `PaWebinarDatabaseDown`, `JvbAbsentDuringLiveEvent`,
-  `CoturnDownDuringEvent` and `CoturnAbsent` join on `kube_deployment_*`
+  `CoturnDownDuringEvent`, `CoturnAbsent` and `JibriUnavailable` join on
+  `kube_deployment_*` series, and `PaWebinarJobFailed` on `kube_job_*`
   series. Without kube-state-metrics they never fire.
-- `PaWebinarDown`, `PaWebinarDatabaseDown` and `CoturnAbsent` also require
+- `PaWebinarDown`, `PaWebinarDatabaseDown`, `CoturnAbsent` and `JibriUnavailable` also require
   that the Deployment asked for at least one replica throughout the last 15
   minutes. They stay quiet while an environment is scaled to zero on purpose,
   for example outside working hours, and for 15 minutes after it is scaled
@@ -666,20 +674,31 @@ The thresholds in this table are the ones in `prometheusrule.yaml`.
 | `CoturnDownDuringEvent` | critical | An event is `LIVE` and coturn has no available replica for 1 minute | Participants who need a relay (restrictive networks, the TCP 443 fallback) have no media. Check the coturn pod and its node, and reschedule it |
 | `CoturnAbsent` | warning | Coturn has had no available replica for 5 minutes | Fix it before the next event, with the same checks |
 | `HighEventLoopLag` | warning | `nodejs_eventloop_lag_seconds` is above 0.5 s for 2 minutes in a pod | That pod's CPU is saturated. Check its CPU limit and throttling, its open chat streams and the autoscaler |
+| `JibriUnavailable` | warning | Rendered with the chart's Jibri. During a live event, Jibri has had no available replica for 15 minutes while one is asked for. Jibri restarts after each recording and is not ready while it uploads, hence the wait | A recording started now fails. Check the Jibri pod and its node, and its state on **System status** |
+| `PaWebinarJobFailed` | warning | A Job whose name starts with the chart's full name failed in the last hour: a scheduled job, or a post-production worker, including one stopped by its deadline | The `job_name` label names it. Read its log with `kubectl logs job/<job_name>` while the Job exists. The alert clears an hour after the failure, or sooner when Kubernetes deletes the Job: a post-production worker after `postprod.worker.ttlSecondsAfterFinished` (600 seconds by default), and its log goes with it; the job's error stays on the event's post-production page |
+| `PaWebinarEmailQueueStuck` | warning | The oldest due email has waited more than 15 minutes and no send was attempted in 10 minutes, for 5 minutes. A large send that drains at the job's pace does not fire it | Check that the email-outbox CronJob runs |
+| `PaWebinarEmailDeliveryFailing` | warning | At least 3 send attempts failed in 15 minutes and none succeeded, for 10 minutes. One bad address alone does not hold it that long | Check the SMTP relay, its credentials and the app log of the outbox |
+| `PaWebinarEmailsFailed` | warning | The outbox gave up on at least one email in the last hour | The last error of each is in the `email_outbox` table. Fix the relay, then resend from the screen that sent it |
+| `PaWebinarStorageErrors` | warning | More than 3 calls to one storage domain (`files` or `recordings`) failed in 15 minutes | Check the storage credentials and endpoint ([Object storage](../configuration/storage.md)) and the app log |
+| `PaWebinarPostprodStuck` | warning | The pipeline is on, a runnable job has waited more than 30 minutes and nothing is claimed or running, for 15 minutes | Check the orchestrator CronJob, the GPU node pool and vLLM ([AI post-production](../POSTPROD.md)) |
+| `PaWebinarPostprodJobsFailed` | warning | At least one post-production job ended `FAILED` in the last hour: after its retries, refused, or with no engine to run it. A job cancelled by an administrator or closed when its recording expires is not counted; a removal from a recording closed because the video changed meanwhile is, and goes back to the staff, who send it again | The error is on the event's post-production page and in the job's `last_error` |
 
 ### What the rules do not cover
 
-- **There is no `JibriUnavailable` alert.** Jibri exports no metrics, so no
-  rule can see it. Its state appears only on the status pages.
-- Nothing covers the scheduled jobs, the email outbox, retention, disk or
-  object storage, the post-production queue or the recorder bot. The
-  installation check covers the scheduled jobs, the outbox and the database
-  disk from cron ([Scheduled checks without Prometheus](#scheduled-checks-without-prometheus)).
-  The cleanup job can report success even when it failed on individual events
+- Retention, the database disk and the recorder bot. The installation check
+  covers the database disk from cron
+  ([Scheduled checks without Prometheus](#scheduled-checks-without-prometheus)).
+- A Job that answers success after partial work. The cleanup job can report
+  success even when it failed on individual events
   ([Scheduled and background jobs](../architecture/background-jobs.md)).
+- A CronJob that stops being scheduled: `PaWebinarJobFailed` sees Jobs that
+  fail, not Jobs that never start. `PaWebinarEmailQueueStuck` covers the
+  email outbox's job from the other side.
+- A relay outage while fewer than three emails wait: `PaWebinarEmailsFailed`
+  sees it when the outbox gives up, about 15 hours later.
 
 Add your own rules with `metrics.prometheusRule.rules`. They are appended as
-a second group, `pa-webinar.custom`. Two starting points, to adapt:
+a second group, `pa-webinar.custom`. A starting point, to adapt:
 
 ```yaml
 metrics:
@@ -688,26 +707,15 @@ metrics:
     additionalLabels:
       release: <prometheus-release>
     rules:
-      # The email outbox job has not succeeded for 15 minutes.
-      # Needs a kube-state-metrics that exports kube_cronjob_status_last_successful_time.
-      - alert: PaWebinarEmailOutboxStale
-        expr: time() - kube_cronjob_status_last_successful_time{namespace="pa-webinar", cronjob="pa-webinar-email-outbox"} > 900
-        for: 5m
-        labels:
-          severity: warning
-      # Post-production jobs wait and nothing picks them up.
-      - alert: PaWebinarPostprodQueueStalled
+      # The database volume is more than 85% full.
+      - alert: PaWebinarDatabaseDiskFilling
         expr: |
-          max(eventi_postprod_pipeline_enabled{namespace="pa-webinar"}) == 1
-          and max(eventi_postprod_jobs_by_status{namespace="pa-webinar", status="PENDING"}) > 0
-          and max(eventi_postprod_jobs_by_status{namespace="pa-webinar", status=~"CLAIMED|RUNNING"}) == 0
-        for: 30m
+          kubelet_volume_stats_used_bytes{namespace="pa-webinar", persistentvolumeclaim=~"data-.*postgresql.*"}
+          / kubelet_volume_stats_capacity_bytes{namespace="pa-webinar", persistentvolumeclaim=~"data-.*postgresql.*"} > 0.85
+        for: 15m
         labels:
           severity: warning
 ```
-
-A job-level rule catches a job that fails. It does not catch a job that
-answers success after partial work.
 
 ## Grafana dashboard
 
@@ -823,8 +831,10 @@ kubectl -n pa-webinar get configmap pa-webinar-grafana-dashboard
 kubectl -n pa-webinar port-forward svc/pa-webinar 3000:3000
 curl -s http://localhost:3000/api/health
 curl -s http://localhost:3000/api/ready
-CRON_API_KEY=$(kubectl -n pa-webinar get secret <app-secret> -o jsonpath='{.data.CRON_API_KEY}' | base64 -d)
-curl -s -H "Authorization: Bearer $CRON_API_KEY" http://localhost:3000/api/metrics | grep '^eventi_active_events'
+KEY=$(kubectl -n pa-webinar get secret <app-secret> -o jsonpath='{.data.METRICS_API_KEY}' | base64 -d)
+# Without a METRICS_API_KEY in the Secret, the cron key
+[ -n "$KEY" ] || KEY=$(kubectl -n pa-webinar get secret <app-secret> -o jsonpath='{.data.CRON_API_KEY}' | base64 -d)
+curl -s -H "Authorization: Bearer $KEY" http://localhost:3000/api/metrics | grep '^eventi_active_events'
 ```
 
 Then query `up{namespace="pa-webinar", job="pa-webinar"}` in Prometheus. It

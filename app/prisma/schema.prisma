@@ -209,6 +209,12 @@ model Event {
   // Cosi' nessuna di queste scelte cancella la registrazione al giro dopo.
   // Null: conta dalla fine dell'evento.
   recordingRetentionFrom   DateTime? @map("recording_retention_from")
+  // When the people running the event were told that the recording is about
+  // to be deleted (GDPR cleanup, lib/recording/deletion-notice), and the
+  // deletion date they were told: an earlier date, or a later one past the
+  // notice window, gets a new notice.
+  recordingDeletionNoticeAt  DateTime? @map("recording_deletion_notice_at")
+  recordingDeletionNoticeFor DateTime? @map("recording_deletion_notice_for")
   // Evento nato prima che la registrazione si separasse dai dati dei
   // partecipanti: a chi si e' iscritto si e' detto che un video non pubblicato
   // si cancella con i loro dati. Finche' il video non e' pubblicato la
@@ -458,6 +464,7 @@ model Event {
   multitrackConsents    MultitrackConsent[]
   recordingConsents     RecordingConsent[]
   retainedConsentProofs RetainedConsentProof[]
+  entryAcknowledgements EntryAcknowledgement[]
   roomOccupants         RoomOccupant[]
   captionSegments       CaptionSegment[]
   redactionRequests     RecordingRedactionRequest[]
@@ -538,6 +545,7 @@ model EventModerator {
   // Le prove del consenso alla registrazione date entrando in sala.
   recordingConsents RecordingConsent[]
   multitrackConsents MultitrackConsent[]
+  entryAcknowledgements EntryAcknowledgement[]
 
   presentations EventPresentation[]
 
@@ -929,6 +937,11 @@ model Registration {
   // GDPR consent
   consentGiven                Boolean  @map("consent_given")
   consentTimestamp            DateTime @map("consent_timestamp")
+  // The versions of the instance's privacy notice and terms in force when the
+  // box above was ticked (SiteSetting.privacyPolicyVersion, termsVersion).
+  // Null for registrations made before the versions existed.
+  privacyPolicyVersion        Int?     @map("privacy_policy_version")
+  termsVersion                Int?     @map("terms_version")
   // Null anche dove l'evento registra e si limita ad avvisare: non lo chiede.
   consentRecording            Boolean? @map("consent_recording") // null if event has no recording
   // Il testo del consenso alla registrazione letto da chi ha spuntato: la
@@ -951,6 +964,20 @@ model Registration {
   // dopo il ritiro vale con la sua prova (RecordingConsent, MultitrackConsent).
   consentRecordingWithdrawnAt  DateTime? @map("consent_recording_withdrawn_at")
   consentMultitrackWithdrawnAt DateTime? @map("consent_multitrack_withdrawn_at")
+  // The publication consent (lib/live/consent-rule): asked only where the video
+  // is public, true or false as the box was left; null where it was not asked,
+  // and on registrations made before it existed, whose recording consent on a
+  // public video's text included the publication (`consentRecordingDestination`).
+  // The destination of the recording consent stays the widest audience the
+  // person consented to: PUBLIC only with the publication.
+  consentPublication            Boolean?  @map("consent_publication")
+  consentPublicationWithdrawnAt DateTime? @map("consent_publication_withdrawn_at")
+  // When the publication was given again after the registration (from the
+  // page of one's own data); null: with the registration (`consentTimestamp`).
+  consentPublicationAt          DateTime? @map("consent_publication_at")
+  // The publication periods withdrawn and then replaced by a new one:
+  // [{ consentedAt, withdrawnAt, source }] (lib/gdpr/consent-proofs).
+  publicationEarlierPeriods     Json?     @map("publication_earlier_periods")
   consentFutureCommunications Boolean  @default(false) @map("consent_future_communications")
   // Il ritiro dalla pagina dei propri dati: il consenso torna a false, l'ora resta.
   consentFutureCommunicationsWithdrawnAt DateTime? @map("consent_future_communications_withdrawn_at")
@@ -1549,6 +1576,14 @@ model SiteSetting {
   // Pages content (Markdown or HTML) — multilingual JSON
   privacyPolicy Json @default("{}") @map("privacy_policy") @db.JsonB
   accessibility Json @default("{}") @map("accessibility") @db.JsonB
+  // The instance's terms and conditions, per locale. Empty means the instance
+  // publishes no terms: no /terms page and no footer link.
+  termsAndConditions Json @default("{}") @map("terms_and_conditions") @db.JsonB
+  // Versions of the privacy notice and of the terms. The settings route raises
+  // one only when that document's text changes; the client never writes them.
+  // 0 = never edited (for the privacy notice: the built-in text).
+  termsVersion         Int @default(0) @map("terms_version")
+  privacyPolicyVersion Int @default(0) @map("privacy_policy_version")
 
   // Feature toggles
   statusPageEnabled         Boolean @default(true) @map("status_page_enabled")
@@ -1588,11 +1623,9 @@ model SiteSetting {
   // instance that never touches this keeps the historical behaviour. The
   // ADDRESS stays in SMTP_FROM: it has to match what the SMTP relay is
   // authorised to send as, so it is deployment config, not a site setting.
-  // Avatar via Gravatar (A4). DISATTIVO di default: l'immagine passa comunque
-  // dal nostro proxy `/api/avatar` — il browser dei partecipanti non contatta
-  // mai gravatar.com — ma resta una richiesta della piattaforma a un terzo, e
-  // va dichiarata nell'informativa. Con il flag spento restano gli avatar con
-  // le iniziali generati da noi.
+  // Retired: the platform no longer looks avatars up on Gravatar, and no
+  // release reads this column. It stays because migrations only add; the
+  // settings route drops it from a save (RETIRED_SETTING_FIELDS).
   gravatarEnabled Boolean @default(false) @map("gravatar_enabled")
 
   // La rubrica dell'istanza: spenta, nessun evento la propone, qualunque sia
@@ -1602,6 +1635,12 @@ model SiteSetting {
   // Sottotitoli live (ADR-018): interruttore dell'istanza, attivo di default.
   // Spento, nessun evento li avvia, qualunque sia la sua impostazione.
   liveCaptionsEnabled Boolean @default(true) @map("live_captions_enabled")
+
+  // Whether an event's recording may be kept with no deletion date. Off: the
+  // choice is not offered, and the routes refuse it when the value changes;
+  // events that already have it keep it until an administrator applies a
+  // period to them.
+  recordingKeepForeverAllowed Boolean @default(false) @map("recording_keep_forever_allowed")
 
   emailFromName String? @map("email_from_name")
   // Optional Reply-To. The From address is a no-reply relay, so without this a
@@ -1735,6 +1774,10 @@ model SiteSetting {
   // (default — artifacts vanish with the event). >0 = override (e.g.
   // 730 for "verbale come atto pubblico").
   aiArtifactRetentionDays Int     @default(0) @map("ai_artifact_retention_days")
+  // AI outputs reach the public only once a person approved them. On by
+  // default; an installation that turns it off states why in its own
+  // documentation.
+  aiOutputsRequireApproval Boolean @default(true) @map("ai_outputs_require_approval")
   // Multilingual disclosure text shown on the waiting room when an
   // event opts into AI postprod. JSONB so editable per-locale.
   // Default empty → frontend falls back to a generic i18n string.
@@ -2631,12 +2674,31 @@ model PostprodArtifact {
   modelVersion String? @map("model_version") @db.VarChar(80)
 
   createdAt DateTime @default(now()) @map("created_at")
+  // When the pipeline wrote the current content: a new run rewrites the row
+  // and created_at stays at the first. A previous release leaves it empty or
+  // older: readers take the later of it and the start of the row's job.
+  producedAt DateTime? @map("produced_at")
 
   // Quando una persona ha corretto a mano questo artefatto. Null = così come
   // l'ha prodotto la macchina. Il testo originale, in quel caso, sta in
   // `original`: per un verbale pubblico le due versioni devono restare
   // distinguibili, non sovrapposte.
   revisedAt DateTime? @map("revised_at")
+
+  // Human review before the output reaches the public (AgID guidelines on
+  // AI in public administration). Null = not approved: the public routes do
+  // not serve it while SiteSetting.aiOutputsRequireApproval is on; the staff
+  // of the event always sees it. A new run of the pipeline clears them.
+  // approvedByStaffId is null for an approval with the instance key.
+  approvedAt          DateTime? @map("approved_at")
+  // The instant of the approval that the upgrade to human review gave, with
+  // no person, to an output already public (migration 20261211800000).
+  upgradeApprovedAt   DateTime? @map("upgrade_approved_at")
+  approvedByStaffId   String?   @map("approved_by_staff_id") @db.Uuid
+  // The content hash a person approved. A write that changes the content
+  // without carrying it as approved clears the approval: a database trigger
+  // (migration 20261211600000) enforces it whichever release writes.
+  approvedContentHash String?   @map("approved_content_hash") @db.VarChar(64)
 
   recording Recording   @relation(fields: [recordingId], references: [id], onDelete: Cascade)
   job       PostprodJob @relation(fields: [jobId], references: [id], onDelete: Cascade)
@@ -2764,6 +2826,27 @@ model StaffAccount {
   // inattivita' (pulizia GDPR) conta anche da qui, altrimenti lo spegnerebbe
   // di nuovo al giro dopo.
   reactivatedAt DateTime? @map("reactivated_at")
+  // When the GDPR cleanup sent the notice that the account will be
+  // deactivated for inactivity: it is deactivated only once the notice is
+  // STAFF_INACTIVE_NOTICE_DAYS old. A sign-in or a reactivation empties it.
+  deactivationNoticeAt DateTime? @map("deactivation_notice_at")
+  // The code of the public administration the account belongs to (IPA),
+  // written by an administrator; optional, never checked against the index.
+  ipaCode              String?   @map("ipa_code") @db.VarChar(20)
+
+  // Two-step sign-in (TOTP, RFC 6238; ADR-024). The secret is encrypted like
+  // the personal data, and stays null until the person starts the setup.
+  totpSecret         String?   @map("totp_secret")
+  // When the setup was confirmed with a first code: from then on every
+  // sign-in asks for a code. Null = no second step.
+  totpEnabledAt      DateTime? @map("totp_enabled_at")
+  // The last time step accepted: a code is never accepted twice.
+  totpLastStep       BigInt?   @map("totp_last_step")
+  // SHA-256 of the recovery codes not used yet, each good once.
+  recoveryCodeHashes String[]  @default([]) @map("recovery_code_hashes")
+  // Raised to close every open session of the account: deactivation, a
+  // change of role, a reset of the second step.
+  sessionVersion     Int       @default(0) @map("session_version")
 
   events        Event[]           @relation("EventCreatedBy")
   loginTokens   StaffLoginToken[]
@@ -2772,6 +2855,7 @@ model StaffAccount {
   // primario con la propria sessione.
   recordingConsents RecordingConsent[]
   multitrackConsents MultitrackConsent[]
+  entryAcknowledgements EntryAcknowledgement[]
 
   @@map("staff_accounts")
 }
@@ -2825,6 +2909,18 @@ model MultitrackConsent {
   // comprendesse la trascrizione con il nome hanno 1 (vedi
   // Registration.consentMultitrackVersion).
   textVersion    Int      @default(2) @map("text_version")
+  // The publication consent given with this proof, where no recording consent
+  // carries it: an installation that keeps participants out of the video asks
+  // only the transcription, whose texts a public video publishes
+  // (lib/live/consent-rule).
+  publicationConsentedAt DateTime? @map("publication_consented_at")
+  publicationWithdrawnAt DateTime? @map("publication_withdrawn_at")
+  // The publication periods withdrawn and then replaced by a new one:
+  // [{ consentedAt, withdrawnAt, source }] (lib/gdpr/consent-proofs).
+  publicationEarlierPeriods Json? @map("publication_earlier_periods")
+  // Where the current publication was given, when not where the proof was:
+  // 'room' or 'self-service'. Null: with the proof.
+  publicationSource String? @map("publication_source") @db.VarChar(20)
 
   event          Event           @relation(fields: [eventId], references: [id], onDelete: Cascade)
   registration   Registration?   @relation(fields: [registrationId], references: [id], onDelete: Cascade)
@@ -2936,6 +3032,18 @@ model RecordingConsent {
   // il testo le dichiarasse.
   destination    RecordingAudience? @map("destination")
   textVersion    Int?     @map("text_version")
+  // The publication consent given with this proof, and its withdrawal
+  // (lib/live/consent-rule). `destination` is PUBLIC only while the
+  // publication holds; proofs written before these columns carry the
+  // publication in a PUBLIC destination alone.
+  publicationConsentedAt DateTime? @map("publication_consented_at")
+  publicationWithdrawnAt DateTime? @map("publication_withdrawn_at")
+  // The publication periods withdrawn and then replaced by a new one:
+  // [{ consentedAt, withdrawnAt, source }] (lib/gdpr/consent-proofs).
+  publicationEarlierPeriods Json? @map("publication_earlier_periods")
+  // Where the current publication was given, when not where the proof was:
+  // 'room' or 'self-service'. Null: with the proof.
+  publicationSource String? @map("publication_source") @db.VarChar(20)
 
   event          Event           @relation(fields: [eventId], references: [id], onDelete: Cascade)
   registration   Registration?   @relation(fields: [registrationId], references: [id], onDelete: Cascade)
@@ -2951,6 +3059,40 @@ model RecordingConsent {
   @@index([staffAccountId])
   @@index([emailHash])
   @@map("recording_consents")
+}
+
+// Proof that whoever entered the conference without a registration of their
+// own (guests, whoever opens someone else's registration link, instant calls,
+// moderators, speakers, the primary link) ticked the box "I have read the
+// privacy notice and accept the terms": one row per conference seat, with the
+// versions of the two documents in force. It is not a consent and cannot be
+// withdrawn. Registrants accept on the registration form
+// (Registration.termsVersion). No name: the seat, and for people who lead the
+// event their grant or staff account and the fingerprint of their address, so
+// a request made by email finds it. Deleted with the event's participant data
+// (/api/cron/cleanup).
+model EntryAcknowledgement {
+  id                   String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  eventId              String   @map("event_id") @db.Uuid
+  // The `context.user.id` of the conference JWT.
+  jitsiUserId          String   @map("jitsi_user_id") @db.VarChar(80)
+  eventModeratorId     String?  @map("event_moderator_id") @db.Uuid
+  staffAccountId       String?  @map("staff_account_id") @db.Uuid
+  emailHash            String?  @map("email_hash") @db.VarChar(64)
+  privacyPolicyVersion Int      @map("privacy_policy_version")
+  termsVersion         Int      @map("terms_version")
+  locale               String?  @db.VarChar(8)
+  acknowledgedAt       DateTime @default(now()) @map("acknowledged_at")
+
+  event          Event           @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  eventModerator EventModerator? @relation(fields: [eventModeratorId], references: [id], onDelete: SetNull)
+  staffAccount   StaffAccount?   @relation(fields: [staffAccountId], references: [id], onDelete: SetNull)
+
+  @@unique([eventId, jitsiUserId])
+  @@index([eventModeratorId])
+  @@index([staffAccountId])
+  @@index([emailHash])
+  @@map("entry_acknowledgements")
 }
 
 // La prova di un consenso che sopravvive alla cancellazione della sua
@@ -2972,6 +3114,11 @@ model RetainedConsentProof {
   // sha256 di evento e titolare: serve solo a contare persone e non righe,
   // non si esporta.
   holderHash    String             @map("holder_hash") @db.VarChar(64)
+  // For a publication, the record that held it and what it ended with:
+  // 'recording', 'transcription', 'registration:recording' or
+  // 'registration:transcription' (lib/gdpr/consent-proofs,
+  // PortatorePubblicazione). Null for the other kinds.
+  carrier       String?            @map("carrier") @db.VarChar(32)
   // Null per chi non ha dato un'email (ospiti, chi conduce senza indirizzo).
   emailHash     String?            @map("email_hash") @db.VarChar(64)
   // Nome cifrato (encryptPII), copiato senza decifrarlo. Null dopo che la

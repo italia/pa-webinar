@@ -322,28 +322,32 @@ describe('un consenso dato di nuovo da «I miei dati»', () => {
     expect(await righeRegistro(evento.id, 'CONSENT_RECORDED')).toHaveLength(1);
   });
 
-  it('un consenso che non copre piu’ il testo in vigore si da di nuovo, come chiede la sala', async () => {
+  it('a reserved consent on a video made public is given: what covers it is the publication', async () => {
     const evento = await creaEvento({ ...CON_TRACCE, recordingDestination: 'PUBLIC' });
     const { iscrizione, token } = await iscritto(evento.id, {
       consentRecording: true,
       consentRecordingDestination: 'REGISTRANTS',
       consentRecordingVersion: 1,
     });
-    const prima = await prisma.registration.findUniqueOrThrow({
-      where: { id: iscrizione.id },
-    });
-    expect(await registrazioneDellIscrizione(evento, prima, 'PUBLIC', 'solo-voce')).toBe(
-      false
-    );
-    const res = await dai(token, iscrizione.id, {
+    const leggi = () =>
+      prisma.registration.findUniqueOrThrow({ where: { id: iscrizione.id } });
+    expect(
+      await registrazioneDellIscrizione(evento, await leggi(), 'PUBLIC', 'solo-voce')
+    ).toBe(false);
+    // The recording is already given: nothing new to record.
+    const registrazione = await dai(token, iscrizione.id, {
       consent: 'recording',
       recordingDestination: 'PUBLIC',
     });
-    expect(res.status).toBe(200);
+    expect(registrazione.status).toBe(200);
+    expect(await righeRegistro(evento.id, 'CONSENT_RECORDED')).toHaveLength(0);
+    // The publication, given on its own, makes it cover the public video.
+    const pubblicazione = await dai(token, iscrizione.id, { consent: 'publication' });
+    expect(pubblicazione.status).toBe(200);
     expect(await righeRegistro(evento.id, 'CONSENT_RECORDED')).toHaveLength(1);
-    expect(await registrazioneDellIscrizione(evento, prima, 'PUBLIC', 'solo-voce')).toBe(
-      true
-    );
+    expect(
+      await registrazioneDellIscrizione(evento, await leggi(), 'PUBLIC', 'solo-voce')
+    ).toBe(true);
   });
 
   it("a evento concluso, o dove l'evento non lo chiede, non si da'", async () => {

@@ -499,6 +499,18 @@ describe('Riepilogo — cio che il formato ha scelto', () => {
     ).not.toContain(f.aiConfirmVideo);
   });
 
+  it('on a public video the summary lists the publication; on a reserved one it does not', () => {
+    const base = {
+      recordingEnabled: true,
+      aiTranscriptEnabled: true,
+      multitrackRecordingEnabled: true,
+    };
+    expect(mostra({ ...base, recordingDestination: 'PUBLIC' })).toContain(f.consentPublication);
+    expect(mostra({ ...base, recordingDestination: 'REGISTRANTS' })).not.toContain(
+      f.consentPublication,
+    );
+  });
+
   it('con la pipeline spenta il video non si trascrive', () => {
     const testo = mostra(
       { recordingEnabled: true, aiTranscriptEnabled: true, multitrackRecordingEnabled: false },

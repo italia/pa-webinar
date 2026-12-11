@@ -6,6 +6,7 @@ import { NextResponse } from 'next/server';
 
 import { withErrorHandling } from '@/lib/api-handler';
 import { logAdminAction } from '@/lib/audit/admin-audit';
+import { clearPendingMfaCookie } from '@/lib/auth/staff-mfa';
 import { getStaffSession } from '@/lib/auth/staff-session';
 
 export const POST = withErrorHandling(async (request) => {
@@ -27,6 +28,8 @@ export const POST = withErrorHandling(async (request) => {
     maxAge: 0,
     secure: process.env.NODE_ENV === 'production',
   });
+  // A sign-in left halfway in this browser ends too.
+  clearPendingMfaCookie(response);
 
   return response;
 });

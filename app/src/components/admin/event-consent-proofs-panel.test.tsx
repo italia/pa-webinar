@@ -86,4 +86,23 @@ describe('EventConsentProofsPanel', () => {
     await monta({}, 500);
     expect(container.textContent).toContain(messages.admin.consentProofs.loadFailed);
   });
+
+  it('without proofs of the publication it does not count it', async () => {
+    await monta({
+      ...riepilogo,
+      summary: { ...riepilogo.summary, publication: { given: 0, withdrawn: 0 } },
+    });
+    expect(container.textContent).not.toContain(
+      messages.admin.consentProofs.kinds.publication
+    );
+  });
+
+  it('counts the publication where some proof of it exists', async () => {
+    const k = messages.admin.consentProofs.kinds;
+    await monta({
+      ...riepilogo,
+      summary: { ...riepilogo.summary, publication: { given: 2, withdrawn: 1 } },
+    });
+    expect(container.textContent).toContain(k.publication);
+  });
 });

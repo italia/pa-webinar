@@ -12,7 +12,8 @@
  *     refreshes the lease so a long-running job isn't reclaimed.
  *   - status=FAILED: stores `last_error`, computes the next backoff,
  *     and either re-enqueues (attempts < max) or transitions to FAILED
- *     terminally. Mirrors EmailOutbox `nextAttemptDelayMs`.
+ *     terminally. Mirrors EmailOutbox `nextAttemptDelayMs`. With
+ *     `retryable: false` it is terminal at once.
  *   - status=DONE: marked here for convenience but the artifact
  *     register endpoint is the authoritative signal of completion;
  *     workers typically post DONE only after all artifacts are
@@ -34,6 +35,7 @@ import {
   postprodJobDurationSeconds,
   postprodJobsCompletedTotal,
 } from '@/lib/metrics';
+import { logPostprodJob } from '@/lib/audit/admin-audit';
 
 export const dynamic = 'force-dynamic';
 
@@ -82,14 +84,17 @@ export const POST = withErrorHandling(async (request) => {
   if (!job) throw new NotFoundError('PostprodJob');
 
   // Fetch the cap from SiteSetting (default 5) so an operator can
-  // tune retries without a code change.
+  // tune retries without a code change. A failure that no retry can fix
+  // (`retryable: false`) has no attempts left, for every kind of job.
   const tentativiMassimi = async () =>
-    (
-      await prisma.siteSetting.findUnique({
-        where: { id: 'singleton' },
-        select: { aiJobMaxAttempts: true },
-      })
-    )?.aiJobMaxAttempts ?? 5;
+    parsed.retryable === false
+      ? 0
+      : ((
+          await prisma.siteSetting.findUnique({
+            where: { id: 'singleton' },
+            select: { aiJobMaxAttempts: true },
+          })
+        )?.aiJobMaxAttempts ?? 5);
 
   // I lavori dell'evento (resoconto, traduzione dei testi) hanno regole loro
   // (lib/report/job): li conclude solo la consegna, un lavoro chiuso non si
@@ -100,6 +105,11 @@ export const POST = withErrorHandling(async (request) => {
       ritardoMs: nextAttemptDelayMs(job.attempts),
     });
     if (chiusoOra) {
+      // Event jobs close here only when they fail for good; their success is
+      // the delivery, recorded by the delivery routes.
+      if (risposta.status === 'FAILED') {
+        await logPostprodJob('POSTPROD_JOB_FAILED', job, { attempt: job.attempts, terminal: true });
+      }
       postprodJobsCompletedTotal.labels(job.kind, risposta.status).inc();
       const secs = job.startedAt ? (Date.now() - job.startedAt.getTime()) / 1000 : 0;
       if (secs > 0) postprodJobDurationSeconds.labels(job.kind).observe(secs);
@@ -147,6 +157,8 @@ export const POST = withErrorHandling(async (request) => {
         completedAt: terminal ? new Date() : null,
       },
     });
+    // The error text stays on the job: it can quote the content it failed on.
+    await logPostprodJob('POSTPROD_JOB_FAILED', job, { attempt: job.attempts, terminal });
 
     // I lavori dell'evento non hanno registrazione: il loro fallimento non
     // cambia lo stato di nessuna.
@@ -184,5 +196,8 @@ export const POST = withErrorHandling(async (request) => {
       lastError: null,
     },
   });
+  // The last artifact usually closed the job already, with its model: one
+  // outcome per job in the register.
+  if (job.status !== 'DONE') await logPostprodJob('POSTPROD_JOB_DONE', job, { attempt: job.attempts });
   return Response.json({ ok: true, status: 'DONE' });
 });

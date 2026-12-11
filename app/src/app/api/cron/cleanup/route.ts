@@ -23,11 +23,14 @@ import {
 } from '@/lib/gdpr/cleanup-selection';
 import { durataEffettiva, limiteDurataPrecedente } from '@/lib/recording/legacy-retention';
 import { getSettings } from '@/lib/settings';
+import { logRetentionPurge } from '@/lib/audit/admin-audit';
 import {
   AUDIT_ACTIONS_WITH_NAMES,
   auditLogPersonalDataRetentionDays,
+  auditLogRetentionDays,
   emailOutboxRetentionDays,
   staffInactiveDeactivateDays,
+  staffInactiveNoticeDays,
 } from '@/lib/gdpr/log-retention';
 import { completaImprontaConcessioni } from '@/lib/events/grant-email-hash';
 import { deleteUnreferencedPersonPhotos } from '@/lib/events/person-photo-store';
@@ -37,6 +40,10 @@ import {
   registrazioneSoloSottotitoli,
 } from '@/lib/captions/transcript';
 import { conservaProve, tipiDelleProveEsistenti } from '@/lib/gdpr/retained-consent-proofs';
+import { PREFISSO_RICEVUTA_CONSENSO } from '@/lib/email/outbox';
+import { deactivateInactiveAccounts, sendDeactivationNotices } from '@/lib/auth/staff-inactivity';
+import { NOTICE_EVENT_SELECT, sendRecordingDeletionNotices } from '@/lib/recording/deletion-notice';
+import { TRANSCRIPT_REVISION_ACTIONS } from '@/lib/ai/original-body';
 
 /** Giorni senza iscrizioni dopo cui una foto profilo si cancella. */
 const PROFILE_PHOTO_GRACE_DAYS = 30;
@@ -194,6 +201,7 @@ export const GET = withErrorHandling(async (request) => {
         where: { OR: [{ recordingUrl: { not: null } }, { recordingFilename: { not: null } }] },
         select: { recordingUrl: true, recordingFilename: true },
       },
+      ...NOTICE_EVENT_SELECT,
     },
   });
   const expiredRecordings = recordingRetentionEvents.filter((evt) =>
@@ -329,6 +337,23 @@ export const GET = withErrorHandling(async (request) => {
       console.error(`[cron/cleanup] Failed to delete the expired recording of event ${evt.id}:`, err);
       failures.push(`recording:${evt.id}`);
     }
+  }
+
+  // The recordings that are not expired yet: the people running the event are
+  // told RECORDING_DELETION_NOTICE_DAYS before (lib/recording/deletion-notice).
+  let recordingNoticesSent = 0;
+  let recordingNoticesUnaddressed = 0;
+  try {
+    const notices = await sendRecordingDeletionNotices(
+      recordingRetentionEvents.filter((evt) => !expiredRecordings.includes(evt)),
+      now
+    );
+    recordingNoticesSent = notices.sent;
+    recordingNoticesUnaddressed = notices.unaddressed;
+    if (notices.failed > 0) failures.push('recording-deletion-notices');
+  } catch (err) {
+    console.error('[cron/cleanup] Failed to send recording deletion notices:', err);
+    failures.push('recording-deletion-notices');
   }
 
   // ── Phase 3: Full event data retention cleanup ──
@@ -518,6 +543,13 @@ export const GET = withErrorHandling(async (request) => {
           where: { eventId: evt.id },
         });
 
+        // The proofs of the entry box (privacy notice and terms) of whoever
+        // entered without a registration: a conference seat and, for people
+        // who lead the event, their grant and address fingerprint.
+        const entryAcknowledgementsDeleted = await tx.entryAcknowledgement.deleteMany({
+          where: { eventId: evt.id },
+        });
+
         // Chi era in sala (endpoint e posto della conferenza) e le frasi dei
         // sottotitoli salvate per la trascrizione.
         const roomOccupantsDeleted = await tx.roomOccupant.deleteMany({
@@ -668,6 +700,7 @@ export const GET = withErrorHandling(async (request) => {
           registrations: registrationsDeleted.count,
           multitrackConsents: multitrackConsentsDeleted.count,
           recordingConsents: recordingConsentsDeleted.count,
+          entryAcknowledgements: entryAcknowledgementsDeleted.count,
           consentProofsRetained,
           retainedConsentProofs: retainedConsentProofsDeleted.count,
           roomOccupants: roomOccupantsDeleted.count,
@@ -791,27 +824,27 @@ export const GET = withErrorHandling(async (request) => {
   // riattivazione. A differenza della disattivazione a mano, i link da
   // moderatore dei suoi eventi non cambiano: chi conduce quegli eventi con il
   // link condiviso non deve perderlo per l'inattivita' di un altro.
+  // The owner is told first (lib/auth/staff-inactivity): an account is
+  // deactivated only once its notice is STAFF_INACTIVE_NOTICE_DAYS old.
   let staffDeactivated = 0;
+  let staffNoticesSent = 0;
   const staffDays = staffInactiveDeactivateDays();
   if (staffDays > 0) {
-    const staffCutoff = new Date(now.getTime() - staffDays * 86_400_000);
+    const noticeDays = staffInactiveNoticeDays(staffDays);
     try {
-      staffDeactivated = (
-        await prisma.staffAccount.updateMany({
-          where: {
-            active: true,
-            createdAt: { lt: staffCutoff },
-            AND: [
-              { OR: [{ lastLoginAt: null }, { lastLoginAt: { lt: staffCutoff } }] },
-              { OR: [{ reactivatedAt: null }, { reactivatedAt: { lt: staffCutoff } }] },
-            ],
-          },
-          data: { active: false },
-        })
-      ).count;
+      staffDeactivated = await deactivateInactiveAccounts(now, staffDays, noticeDays);
     } catch (err) {
       console.error('[cron/cleanup] Failed to deactivate inactive staff accounts:', err);
       failures.push('staff-accounts');
+    }
+    try {
+      const notices = await sendDeactivationNotices(now, staffDays, noticeDays);
+      staffNoticesSent = notices.sent;
+      // An account that is never told is never deactivated: say so.
+      if (notices.failed > 0) failures.push('staff-deactivation-notices');
+    } catch (err) {
+      console.error('[cron/cleanup] Failed to send staff deactivation notices:', err);
+      failures.push('staff-deactivation-notices');
     }
   }
 
@@ -861,8 +894,14 @@ export const GET = withErrorHandling(async (request) => {
       status: { in: ['SENT' as const, 'FAILED' as const] },
       updatedAt: { lt: outboxCutoff },
     };
+    // Consent receipts too: their keys never come back.
     outboxDeleted = (
-      await prisma.emailOutbox.deleteMany({ where: { ...concluse, dedupKey: null } })
+      await prisma.emailOutbox.deleteMany({
+        where: {
+          ...concluse,
+          OR: [{ dedupKey: null }, { dedupKey: { startsWith: PREFISSO_RICEVUTA_CONSENSO } }],
+        },
+      })
     ).count;
     outboxScrubbed = (
       await prisma.emailOutbox.updateMany({
@@ -914,6 +953,38 @@ export const GET = withErrorHandling(async (request) => {
     failures.push('audit-log');
   }
 
+  // Audit rows themselves go after their own retention (365 days by default,
+  // AUDIT_LOG_RETENTION_DAYS; 0 keeps them), a separate phase from the scrub
+  // above. The transcript edits and redactions of a recording that still
+  // exists stay: the transcript editor counts them to tell a machine text
+  // from one a person corrected before the original was kept.
+  let auditDeleted = 0;
+  const auditKeepDays = auditLogRetentionDays();
+  try {
+    if (auditKeepDays !== null) {
+      const auditRetentionCutoff = new Date(now.getTime() - auditKeepDays * 86_400_000);
+      const revised = await prisma.$queryRaw<{ target: string }[]>`
+        SELECT DISTINCT a."target" FROM "admin_audit_logs" a
+        JOIN "recordings" r ON r."id"::text = a."target"
+        WHERE a."created_at" < ${auditRetentionCutoff}
+          AND a."action" IN (${Prisma.join([...TRANSCRIPT_REVISION_ACTIONS])})`;
+      auditDeleted = (
+        await prisma.adminAuditLog.deleteMany({
+          where: {
+            createdAt: { lt: auditRetentionCutoff },
+            NOT: {
+              action: { in: [...TRANSCRIPT_REVISION_ACTIONS] },
+              target: { in: revised.map((r) => r.target) },
+            },
+          },
+        })
+      ).count;
+    }
+  } catch (err) {
+    console.error('[cron/cleanup] Failed to delete expired audit rows:', err);
+    failures.push('audit-log-retention');
+  }
+
   // L'impronta dell'indirizzo sulle concessioni nate prima che esistesse:
   // l'export e la cancellazione GDPR in autonomia cercano per impronta.
   let grantFingerprintsFilled = 0;
@@ -924,6 +995,26 @@ export const GET = withErrorHandling(async (request) => {
     failures.push('grant-fingerprints');
   }
 
+  await logRetentionPurge('RETENTION_PURGE', {
+    staffLoginLinksDeleted: staffLinks.count,
+    staffAccountsDeactivated: staffDeactivated,
+    emailOutboxDeleted: outboxDeleted,
+    emailOutboxScrubbed: outboxScrubbed,
+    profilePhotosDeleted,
+    personPhotosDeleted: personPhotosSwept,
+    auditLogRowsScrubbed: auditScrubbed,
+    auditLogRowsDeleted: auditDeleted,
+    tempRecordingsCleaned: tempRecordingEvents.length,
+    recordingsExpired,
+    unfinishedEventsArchived: unfinishedArchived,
+    registrationsDeleted: totalRegistrationsDeleted,
+    questionsAnonymized: totalQuestionsAnonymized,
+    pollVotesAnonymized: totalPollVotesAnonymized,
+    retainedConsentProofsDeleted: totalRetainedConsentProofsDeleted,
+    recordingBlobsDeleted: totalRecordingBlobsDeleted,
+    chatAttachmentBlobsDeleted: totalAttachmentBlobsDeleted,
+  });
+
   const ok = failures.length === 0;
   return Response.json(
     {
@@ -932,11 +1023,15 @@ export const GET = withErrorHandling(async (request) => {
       grantFingerprintsFilled,
       staffLoginLinksDeleted: staffLinks.count,
       staffAccountsDeactivated: staffDeactivated,
+      staffDeactivationNoticesSent: staffNoticesSent,
+      recordingDeletionNoticesSent: recordingNoticesSent,
+      recordingDeletionNoticesUnaddressed: recordingNoticesUnaddressed,
       emailOutboxDeleted: outboxDeleted,
       profilePhotosDeleted,
       personPhotosDeleted: personPhotosSwept,
       emailOutboxScrubbed: outboxScrubbed,
       auditLogRowsScrubbed: auditScrubbed,
+      auditLogRowsDeleted: auditDeleted,
       tempRecordingsCleaned: tempRecordingEvents.length,
       recordingsExpired,
       recordingsDeferred,

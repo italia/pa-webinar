@@ -55,7 +55,9 @@ function rifai(corpo?: unknown, id = REGISTRAZIONE) {
     `http://localhost/api/admin/postprod/recordings/${id}/rerun`,
     {
       method: 'POST',
-      ...(corpo !== undefined ? { body: JSON.stringify(corpo) } : {}),
+      ...(corpo !== undefined
+        ? { headers: { 'content-type': 'application/json' }, body: JSON.stringify(corpo) }
+        : {}),
     }
   );
   return POST(request as never, { params: Promise.resolve({ id }) });
@@ -68,7 +70,7 @@ async function entra(role: 'ADMIN' | 'ORGANIZER') {
     role,
     emailHash: 'impronta-account',
   });
-  sessione.cookie = await signStaffSession({ id: ACCOUNT, role });
+  sessione.cookie = await signStaffSession({ id: ACCOUNT, role }, { mfa: true });
 }
 
 const registrazione = (extra: Record<string, unknown> = {}) => ({

@@ -7,13 +7,15 @@ import { useTranslations } from 'next-intl';
 
 import {
   NESSUNA_CANCELLAZIONE,
-  RETENTION_OPTIONS,
+  retentionChoices,
 } from '@/lib/recording/retention-options';
+import { useOptionalSettings } from '@/lib/settings-context';
 
 /**
  * La scelta della durata della registrazione (`recordingDeleteAfterDays`), nel
  * wizard e nei modelli: le stesse voci del pannello della registrazione. Null =
- * nessuna cancellazione automatica.
+ * nessuna cancellazione automatica, offered only where the instance allows it
+ * or when it is the value already there (`retentionChoices`).
  */
 export default function RecordingRetentionSelect({
   id,
@@ -27,6 +29,7 @@ export default function RecordingRetentionSelect({
   describedBy?: string;
 }) {
   const t = useTranslations('recording');
+  const keepForeverAllowed = useOptionalSettings()?.recordingKeepForeverAllowed ?? false;
   return (
     <select
       id={id}
@@ -38,7 +41,7 @@ export default function RecordingRetentionSelect({
       }}
       aria-describedby={describedBy}
     >
-      {RETENTION_OPTIONS.map((opzione) => (
+      {retentionChoices(keepForeverAllowed, value).map((opzione) => (
         <option key={opzione.value} value={opzione.value}>
           {t(opzione.labelKey)}
         </option>

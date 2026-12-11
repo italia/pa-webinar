@@ -23,12 +23,17 @@ vi.mock('@/lib/db', () => ({
     },
     staffLoginToken: { deleteMany: vi.fn(async () => ({ count: 0 })) },
     $executeRaw: vi.fn(async () => 0),
+    $queryRaw: vi.fn(async (): Promise<unknown[]> => []),
     registration: { deleteMany: vi.fn(), findMany: vi.fn(async (): Promise<unknown[]> => []) },
     emailOutbox: {
       deleteMany: vi.fn(async () => ({ count: 0 })),
       updateMany: vi.fn(async () => ({ count: 0 })),
     },
-    adminAuditLog: { updateMany: vi.fn(async () => ({ count: 0 })) },
+    adminAuditLog: {
+      updateMany: vi.fn(async () => ({ count: 0 })),
+      deleteMany: vi.fn(async () => ({ count: 0 })),
+      create: vi.fn(async () => ({})),
+    },
     staffAccount: { updateMany: vi.fn(async () => ({ count: 0 })) },
     gdprAuditLog: { create: vi.fn() },
     eventMaterial: {
@@ -51,6 +56,7 @@ vi.mock('@/lib/db', () => ({
     eventReminder: { deleteMany: vi.fn() },
     multitrackConsent: { deleteMany: vi.fn(), findMany: vi.fn() },
     recordingConsent: { deleteMany: vi.fn(), findMany: vi.fn() },
+    entryAcknowledgement: { deleteMany: vi.fn() },
     retainedConsentProof: { deleteMany: vi.fn(), createMany: vi.fn(), findMany: vi.fn() },
     roomOccupant: { deleteMany: vi.fn() },
     captionSegment: { deleteMany: vi.fn() },
@@ -80,6 +86,21 @@ vi.mock('@/lib/storage/recordings', () => ({
 }));
 // L'impronta delle concessioni ha il suo test (lib/events/grant-email-hash).
 vi.mock('@/lib/events/grant-email-hash', () => ({ completaImprontaConcessioni: vi.fn(async () => 0) }));
+const avvisi = vi.hoisted(() =>
+  vi.fn(async (_now: Date, _days: number, _notice: number) => ({ sent: 0, failed: 0 }))
+);
+const disattiva = vi.hoisted(() => vi.fn(async (_now: Date, _days: number, _notice: number) => 0));
+const avvisiRegistrazione = vi.hoisted(() =>
+  vi.fn(async (_events: readonly unknown[], _now: Date) => ({ sent: 0, failed: 0, unaddressed: 0 }))
+);
+vi.mock('@/lib/recording/deletion-notice', async (orig) => ({
+  ...(await orig<Record<string, unknown>>()),
+  sendRecordingDeletionNotices: avvisiRegistrazione,
+}));
+vi.mock('@/lib/auth/staff-inactivity', () => ({
+  sendDeactivationNotices: avvisi,
+  deactivateInactiveAccounts: disattiva,
+}));
 vi.mock('@/lib/azure/blob-storage', () => ({
   deleteBlob: vi.fn(),
   isAzureConfigured: vi.fn(),
@@ -114,7 +135,7 @@ const db = prisma as unknown as {
   event: { findMany: Mock; findFirst: Mock; findUnique: Mock; update: Mock; updateMany: Mock };
   staffLoginToken: { deleteMany: Mock };
   emailOutbox: { deleteMany: Mock; updateMany: Mock };
-  adminAuditLog: { updateMany: Mock };
+  adminAuditLog: { updateMany: Mock; deleteMany: Mock; create: Mock };
   staffAccount: { updateMany: Mock };
   gdprAuditLog: { create: Mock };
   eventMaterial: { findMany: Mock; findFirst: Mock; deleteMany: Mock; updateMany: Mock };
@@ -132,8 +153,10 @@ const db = prisma as unknown as {
   eventReminder: { deleteMany: Mock };
   registration: { deleteMany: Mock; findMany: Mock };
   $executeRaw: Mock;
+  $queryRaw: Mock;
   multitrackConsent: { deleteMany: Mock; findMany: Mock };
   recordingConsent: { deleteMany: Mock; findMany: Mock };
+  entryAcknowledgement: { deleteMany: Mock };
   retainedConsentProof: { deleteMany: Mock; createMany: Mock; findMany: Mock };
   roomOccupant: { deleteMany: Mock };
   captionSegment: { deleteMany: Mock };
@@ -801,6 +824,8 @@ describe('GET /api/cron/cleanup', () => {
     expect(db.eventReminder.deleteMany).toHaveBeenCalledWith(byEvent);
     expect(db.multitrackConsent.deleteMany).toHaveBeenCalledWith(byEvent);
     expect(db.recordingConsent.deleteMany).toHaveBeenCalledWith(byEvent);
+    // The proofs of the entry box: seats and address fingerprints.
+    expect(db.entryAcknowledgement.deleteMany).toHaveBeenCalledWith(byEvent);
     expect(db.roomOccupant.deleteMany).toHaveBeenCalledWith(byEvent);
     expect(db.captionSegment.deleteMany).toHaveBeenCalledWith(byEvent);
     // Le reazioni live e quelle agli argomenti dell'agenda sono di una
@@ -1279,10 +1304,14 @@ describe('GET /api/cron/cleanup', () => {
     stubEventQueries({});
     await runCleanup();
     const del = db.emailOutbox.deleteMany.mock.calls[0]?.[0] as {
-      where: { status: { in: string[] }; updatedAt: { lt: Date }; dedupKey: null };
+      where: { status: { in: string[] }; updatedAt: { lt: Date }; OR: unknown[] };
     };
     expect(del.where.status.in).toEqual(['SENT', 'FAILED']);
-    expect(del.where.dedupKey).toBeNull();
+    // Consent receipts are deleted, not emptied: their keys never come back.
+    expect(del.where.OR).toEqual([
+      { dedupKey: null },
+      { dedupKey: { startsWith: 'consent-receipt:' } },
+    ]);
     expect(Date.now() - del.where.updatedAt.lt.getTime()).toBeGreaterThanOrEqual(
       30 * 86_400_000 - 1000,
     );
@@ -1307,19 +1336,114 @@ describe('GET /api/cron/cleanup', () => {
     expect(Date.now() - cutoff).toBeGreaterThanOrEqual(90 * 86_400_000 - 1000);
   });
 
-  it('disattiva gli account dello staff senza accesso da oltre un anno', async () => {
+  it('deletes audit rows past their own retention, 365 days by default and configurable', async () => {
+    stubEventQueries({});
+    db.adminAuditLog.deleteMany.mockResolvedValueOnce({ count: 4 });
+    const body = (await (await runCleanup()).json()) as Record<string, unknown>;
+    expect(body.auditLogRowsDeleted).toBe(4);
+    const cutoff = (db.adminAuditLog.deleteMany.mock.calls[0]![0] as { where: { createdAt: { lt: Date } } })
+      .where.createdAt.lt.getTime();
+    expect(Date.now() - cutoff).toBeGreaterThanOrEqual(365 * 86_400_000 - 1000);
+    expect(Date.now() - cutoff).toBeLessThan(366 * 86_400_000);
+
+    vi.stubEnv('AUDIT_LOG_RETENTION_DAYS', '730');
+    await runCleanup();
+    const longer = (db.adminAuditLog.deleteMany.mock.calls[1]![0] as { where: { createdAt: { lt: Date } } })
+      .where.createdAt.lt.getTime();
+    expect(Date.now() - longer).toBeGreaterThanOrEqual(730 * 86_400_000 - 1000);
+    vi.unstubAllEnvs();
+  });
+
+  it('keeps the transcript edits and redactions of a recording that still exists', async () => {
+    stubEventQueries({});
+    db.$queryRaw.mockResolvedValueOnce([{ target: 'rec-1' }]);
+    await runCleanup();
+    const where = (db.adminAuditLog.deleteMany.mock.calls[0]![0] as { where: Record<string, unknown> })
+      .where;
+    expect(where.NOT).toEqual({
+      action: { in: ['POSTPROD_TRANSCRIPT_EDIT', 'POSTPROD_TRANSCRIPT_REDACT'] },
+      target: { in: ['rec-1'] },
+    });
+  });
+
+  it('AUDIT_LOG_RETENTION_DAYS=0 keeps the audit rows and still empties their personal fields', async () => {
+    stubEventQueries({});
+    vi.stubEnv('AUDIT_LOG_RETENTION_DAYS', '0');
+    const body = (await (await runCleanup()).json()) as Record<string, unknown>;
+    vi.unstubAllEnvs();
+    expect(db.adminAuditLog.deleteMany).not.toHaveBeenCalled();
+    expect(body.auditLogRowsDeleted).toBe(0);
+    expect(db.adminAuditLog.updateMany).toHaveBeenCalled();
+  });
+
+  it('a run that removed something leaves one audit row with the counts; an empty run none', async () => {
     stubEventQueries({});
     await runCleanup();
-    const call = db.staffAccount.updateMany.mock.calls[0]?.[0] as {
-      where: { active: boolean; createdAt: { lt: Date }; AND: Array<{ OR: Array<Record<string, unknown>> }> };
-      data: { active: boolean };
-    };
-    expect(call.where.active).toBe(true);
-    expect(call.data).toEqual({ active: false });
-    expect(Date.now() - call.where.createdAt.lt.getTime()).toBeGreaterThanOrEqual(365 * 86_400_000 - 1000);
-    // Conta anche la riattivazione: un account appena riattivato non si spegne.
-    expect(JSON.stringify(call.where.AND)).toContain('reactivatedAt');
-    expect(JSON.stringify(call.where.AND)).toContain('lastLoginAt');
+    expect(db.adminAuditLog.create).not.toHaveBeenCalled();
+
+    db.adminAuditLog.deleteMany.mockResolvedValueOnce({ count: 2 });
+    await runCleanup();
+    expect(db.adminAuditLog.create).toHaveBeenCalledTimes(1);
+    const row = db.adminAuditLog.create.mock.calls[0]![0].data;
+    expect(row).toMatchObject({ action: 'RETENTION_PURGE', actorHash: 'system:cleanup', ip: null, userAgent: null });
+    expect(JSON.parse(row.details)).toEqual({ auditLogRowsDeleted: 2 });
+  });
+
+  it('disattiva gli account dello staff senza accesso da oltre un anno, dopo l\'avviso', async () => {
+    stubEventQueries({});
+    disattiva.mockResolvedValueOnce(1);
+    expect(await (await runCleanup()).json()).toMatchObject({ staffAccountsDeactivated: 1 });
+    // The rules (inactivity, a current notice 45 days old) are in
+    // lib/auth/staff-inactivity, with their tests.
+    expect(disattiva).toHaveBeenCalledWith(expect.any(Date), 365, 45);
+    expect(avvisi).toHaveBeenCalledWith(expect.any(Date), 365, 45);
+  });
+
+  it('with STAFF_INACTIVE_NOTICE_DAYS=0 deactivates at the threshold, with no notice', async () => {
+    process.env.STAFF_INACTIVE_NOTICE_DAYS = '0';
+    try {
+      stubEventQueries({});
+      await runCleanup();
+      expect(disattiva).toHaveBeenCalledWith(expect.any(Date), 365, 0);
+      expect(avvisi).toHaveBeenCalledWith(expect.any(Date), 365, 0);
+    } finally {
+      delete process.env.STAFF_INACTIVE_NOTICE_DAYS;
+    }
+  });
+
+  it('counts the notices sent, and a failure of theirs fails the run without stopping it', async () => {
+    stubEventQueries({});
+    avvisi.mockResolvedValueOnce({ sent: 2, failed: 0 });
+    expect(await (await runCleanup()).json()).toMatchObject({ staffDeactivationNoticesSent: 2 });
+    avvisi.mockRejectedValueOnce(new Error('db down'));
+    const res = await runCleanup();
+    expect(await res.json()).toMatchObject({
+      ok: false,
+      failures: ['staff-deactivation-notices'],
+      staffDeactivationNoticesSent: 0,
+    });
+    // One account failed, the others went: reported, with the count.
+    avvisi.mockResolvedValueOnce({ sent: 1, failed: 1 });
+    expect(await (await runCleanup()).json()).toMatchObject({
+      ok: false,
+      failures: ['staff-deactivation-notices'],
+      staffDeactivationNoticesSent: 1,
+    });
+  });
+
+  it('tells the people running the event about recordings not expired yet, and reports a failure', async () => {
+    stubEventQueries({});
+    avvisiRegistrazione.mockResolvedValueOnce({ sent: 2, failed: 0, unaddressed: 1 });
+    expect(await (await runCleanup()).json()).toMatchObject({
+      recordingDeletionNoticesSent: 2,
+      recordingDeletionNoticesUnaddressed: 1,
+    });
+    avvisiRegistrazione.mockResolvedValueOnce({ sent: 1, failed: 1, unaddressed: 0 });
+    expect(await (await runCleanup()).json()).toMatchObject({
+      ok: false,
+      failures: ['recording-deletion-notices'],
+      recordingDeletionNoticesSent: 1,
+    });
   });
 
   it('non disattiva nessun account con STAFF_INACTIVE_DEACTIVATE_DAYS=0', async () => {
@@ -1327,7 +1451,8 @@ describe('GET /api/cron/cleanup', () => {
     try {
       stubEventQueries({});
       await runCleanup();
-      expect(db.staffAccount.updateMany).not.toHaveBeenCalled();
+      expect(disattiva).not.toHaveBeenCalled();
+      expect(avvisi).not.toHaveBeenCalled();
     } finally {
       delete process.env.STAFF_INACTIVE_DEACTIVATE_DAYS;
     }
@@ -1357,9 +1482,13 @@ describe('GET /api/cron/cleanup', () => {
       grantFingerprintsFilled: 0,
       staffLoginLinksDeleted: 0,
       staffAccountsDeactivated: 0,
+      staffDeactivationNoticesSent: 0,
+      recordingDeletionNoticesSent: 0,
+      recordingDeletionNoticesUnaddressed: 0,
       emailOutboxDeleted: 0,
       emailOutboxScrubbed: 0,
       auditLogRowsScrubbed: 0,
+      auditLogRowsDeleted: 0,
       tempRecordingsCleaned: 0,
       recordingsExpired: 0,
       recordingsDeferred: 0,
@@ -1504,7 +1633,8 @@ describe('GET /api/cron/cleanup — prove dei consensi', () => {
     const { data } = db.retainedConsentProof.createMany.mock.calls[0]![0] as {
       data: Array<Record<string, unknown>>;
     };
-    expect(data.map((r) => r.kind)).toEqual(['recording', 'transcription']);
+    // The public text, written before the publication had a box, carried it.
+    expect(data.map((r) => r.kind)).toEqual(['recording', 'transcription', 'publication']);
     expect(data[0]).toMatchObject({
       eventId: 'evt-vecchio',
       displayName: 'nome-cifrato',
@@ -1514,7 +1644,8 @@ describe('GET /api/cron/cleanup — prove dei consensi', () => {
       textVersion: 1,
       withdrawnAt: null,
     });
-    expect(body.consentProofsRetained).toBe(2);
+    expect(data[2]).toMatchObject({ destination: 'PUBLIC', textVersion: null, withdrawnAt: null });
+    expect(body.consentProofsRetained).toBe(3);
   });
 
   it('il video non pubblicato conserva tutto: la registrazione resta', async () => {
@@ -1528,7 +1659,7 @@ describe('GET /api/cron/cleanup — prove dei consensi', () => {
     const { data } = db.retainedConsentProof.createMany.mock.calls[0]![0] as {
       data: Array<Record<string, unknown>>;
     };
-    expect(data.map((r) => r.kind)).toEqual(['recording', 'transcription']);
+    expect(data.map((r) => r.kind)).toEqual(['recording', 'transcription', 'publication']);
     expect(data[0]).toMatchObject({ displayName: 'nome-cifrato', nameRemovedAt: null });
   });
 
@@ -1542,9 +1673,10 @@ describe('GET /api/cron/cleanup — prove dei consensi', () => {
     const { data } = db.retainedConsentProof.createMany.mock.calls[0]![0] as {
       data: Array<Record<string, unknown>>;
     };
-    expect(data.map((r) => r.kind)).toEqual(['transcription']);
+    // The publication covers the texts too: its proof stays with them.
+    expect(data.map((r) => r.kind)).toEqual(['transcription', 'publication']);
     expect(db.retainedConsentProof.deleteMany).toHaveBeenCalledWith({
-      where: { eventId: 'evt-vecchio', kind: { notIn: ['transcription'] } },
+      where: { eventId: 'evt-vecchio', kind: { notIn: ['transcription', 'publication'] } },
     });
   });
 

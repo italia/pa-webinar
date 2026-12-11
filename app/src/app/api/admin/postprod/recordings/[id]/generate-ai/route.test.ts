@@ -37,6 +37,7 @@ const genera = (corpo: Record<string, unknown> = { summary: true }) =>
   POST(
     new Request(`http://x/api/admin/postprod/recordings/${ID}/generate-ai`, {
       method: 'POST',
+      headers: { 'content-type': 'application/json' },
       body: JSON.stringify(corpo),
     }) as never,
     { params: Promise.resolve({ id: ID }) } as never,

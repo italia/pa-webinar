@@ -327,7 +327,7 @@ people therefore see the desktop Jitsi toolbar with the mobile drawer.
 | Moderation menu | `remoteVideoMenu.disableKick` (`false` for moderators only); `disableGrantModerator: true` | Only moderators see "remove"; nobody can promote another participant from the UI |
 | Peer-to-peer | `p2p.enabled: false` | Every call goes through the bridge, even with two people |
 | Other features | breakout-room buttons hidden, `enableLobbyChat: false`, `disableProfile`, `enableFileSharing: false` except in instant calls | Features the portal does not support stay out of sight |
-| Avatars | `gravatar.disabled: true` | The browser never contacts Gravatar; the avatar in the JWT is used instead: the person's uploaded photo or the Gravatar proxy, both served by the portal, or initials ([identity and access](identity-and-access.md#avatars)) |
+| Avatars | `gravatar.disabled: true` | The browser never contacts Gravatar; the avatar in the JWT is used instead: the person's uploaded photo, served by the portal, or initials ([identity and access](identity-and-access.md#avatars)) |
 | Audio processing | `disableAEC`, `disableNS`, `disableAGC: false`; `enableTalkWhileMuted: true`; `enableNoisyMicDetection: false` | Echo cancellation, noise suppression and gain control stay on; people are told when they speak while muted |
 | Start state | `startWithAudioMuted`, `startWithVideoMuted` | Desktop follows the device check in the waiting room; mobile always starts muted, because the browser needs a fresh tap to open the camera inside an iframe |
 

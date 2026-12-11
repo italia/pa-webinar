@@ -5,10 +5,19 @@ import {
   versioneConsensoTrascrizione,
   type EventoConsensoVoce,
 } from '@/lib/ai/voice-consent';
-import { consensoTrascrizione, iscrizioneDelPosto } from '@/lib/captions/room';
+import {
+  consensoTrascrizione,
+  iscrizioneDelPosto,
+  postiConPubblicazione,
+} from '@/lib/captions/room';
 import { prisma } from '@/lib/db';
 import type { PartecipantiNelVideo } from '@/lib/live/consent-rule';
-import { provaCopre, type Destinazione } from '@/lib/recording/destination';
+import {
+  iscrizioneCopre,
+  provaCopre,
+  registrazioneData,
+  type Destinazione,
+} from '@/lib/recording/destination';
 import { getSettings } from '@/lib/settings';
 
 /**
@@ -20,8 +29,16 @@ import { getSettings } from '@/lib/settings';
  * richiesta (`versioneConsensoTrascrizione`).
  */
 export interface ConsensiInVigore {
+  /** The recording consent covers the video in force (`provaCopre`): on a
+   *  public video, with the publication. It decides the voice. */
   recording: boolean;
   transcription: boolean;
+  /** The recording consent stands, the publication aside
+   *  (`registrazioneData`): the room shows it given, and asks the publication
+   *  alone. Absent from an answer that did not read it. */
+  recordingGiven?: boolean;
+  /** The seat holds the publication (lib/captions/room `postiConPubblicazione`). */
+  publication?: boolean;
 }
 
 export type EventoConsensiInVigore = EventoConsensoVoce & {
@@ -52,28 +69,22 @@ export async function registrazioneDellIscrizione(
     consentRecordingWithdrawnAt: Date | null;
     consentRecordingDestination: Destinazione;
     consentRecordingVersion: number | null;
+    consentPublication: boolean | null;
+    consentPublicationWithdrawnAt: Date | null;
   },
   destinazione: Destinazione,
   partecipanti: PartecipantiNelVideo
 ): Promise<boolean> {
-  if (
-    iscrizione.consentRecording === true &&
-    !iscrizione.consentRecordingWithdrawnAt &&
-    provaCopre(
-      {
-        destination: iscrizione.consentRecordingDestination,
-        textVersion: iscrizione.consentRecordingVersion,
-      },
-      destinazione,
-      partecipanti
-    )
-  ) {
-    return true;
-  }
+  if (iscrizioneCopre(iscrizione, destinazione, partecipanti)) return true;
   if (!event.recordingEnabled) return false;
   const prova = await prisma.recordingConsent.findFirst({
     where: { eventId: event.id, registrationId: iscrizione.id, withdrawnAt: null },
-    select: { destination: true, textVersion: true },
+    select: {
+      destination: true,
+      textVersion: true,
+      publicationConsentedAt: true,
+      publicationWithdrawnAt: true,
+    },
   });
   return prova !== null && provaCopre(prova, destinazione, partecipanti);
 }
@@ -93,11 +104,68 @@ export async function consensiInVigoreDeiPosti(
 ): Promise<ConsensiInVigore> {
   const posto = posti.at(-1);
   if (!posto) return { recording: false, transcription: false };
-  const [recording, transcription] = await Promise.all([
+  const [recording, transcription, pubblicazione] = await Promise.all([
     registrazioneInVigore(event, posto, posti, destinazione, partecipanti),
     trascrizioneInVigore(event, posto),
+    pubblicazioneDeiPosti(event, posti, destinazione, partecipanti),
   ]);
-  return { recording, transcription };
+  return { recording, transcription, ...pubblicazione };
+}
+
+/**
+ * Where the video is public: whether the recording consent of the seats stands
+ * without the publication, and whether they hold it. Elsewhere the publication
+ * is not asked, and the recording consent in force is the one given.
+ */
+export async function pubblicazioneDeiPosti(
+  event: { id: string; recordingEnabled: boolean },
+  posti: readonly string[],
+  destinazione: Destinazione,
+  partecipanti: PartecipantiNelVideo
+): Promise<{ recordingGiven: boolean; publication: boolean } | Record<string, never>> {
+  if (destinazione !== 'PUBLIC' || posti.length === 0) return {};
+  const iscrizioneId = posti.map(iscrizioneDelPosto).find((r) => r !== null) ?? null;
+  const [conPubblicazione, iscrizione, prove] = await Promise.all([
+    postiConPubblicazione(event.id, posti),
+    iscrizioneId
+      ? prisma.registration.findFirst({
+          where: { id: iscrizioneId, eventId: event.id },
+          select: {
+            consentRecording: true,
+            consentRecordingWithdrawnAt: true,
+            consentRecordingDestination: true,
+            consentRecordingVersion: true,
+          },
+        })
+      : null,
+    event.recordingEnabled
+      ? prisma.recordingConsent.findMany({
+          where: {
+            eventId: event.id,
+            withdrawnAt: null,
+            OR: [
+              { jitsiUserId: { in: [...posti] } },
+              ...(iscrizioneId ? [{ registrationId: iscrizioneId }] : []),
+            ],
+          },
+          select: { destination: true, textVersion: true },
+        })
+      : [],
+  ]);
+  const recordingGiven =
+    (!!iscrizione &&
+      iscrizione.consentRecording === true &&
+      !iscrizione.consentRecordingWithdrawnAt &&
+      registrazioneData(
+        {
+          destination: iscrizione.consentRecordingDestination,
+          textVersion: iscrizione.consentRecordingVersion,
+        },
+        destinazione,
+        partecipanti
+      )) ||
+    prove.some((p) => registrazioneData(p, destinazione, partecipanti));
+  return { recordingGiven, publication: posti.some((p) => conPubblicazione.has(p)) };
 }
 
 async function registrazioneInVigore(
@@ -117,6 +185,8 @@ async function registrazioneInVigore(
         consentRecordingWithdrawnAt: true,
         consentRecordingDestination: true,
         consentRecordingVersion: true,
+        consentPublication: true,
+        consentPublicationWithdrawnAt: true,
       },
     });
     return (
@@ -127,7 +197,12 @@ async function registrazioneInVigore(
   if (!event.recordingEnabled) return false;
   const prove = await prisma.recordingConsent.findMany({
     where: { eventId: event.id, jitsiUserId: { in: [...posti] }, withdrawnAt: null },
-    select: { destination: true, textVersion: true },
+    select: {
+      destination: true,
+      textVersion: true,
+      publicationConsentedAt: true,
+      publicationWithdrawnAt: true,
+    },
   });
   return prove.some((p) => provaCopre(p, destinazione, partecipanti));
 }

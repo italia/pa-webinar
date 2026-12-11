@@ -47,6 +47,7 @@ vi.mock('@/lib/db', () => ({
     gdprAuditLog: { create: vi.fn() },
     retainedConsentProof: { count: vi.fn() },
     staffAccount: { findUnique: vi.fn() },
+    entryAcknowledgement: { deleteMany: vi.fn(async () => ({ count: 0 })) },
     recordingConsent: { findMany: vi.fn() },
     multitrackConsent: { findMany: vi.fn() },
     $transaction: vi.fn(),
@@ -78,6 +79,7 @@ const db = prisma as unknown as {
   gdprAuditLog: { create: Fn };
   retainedConsentProof: { count: Fn };
   staffAccount: { findUnique: Fn };
+  entryAcknowledgement: { deleteMany: Fn };
   recordingConsent: { findMany: Fn };
   multitrackConsent: { findMany: Fn };
   $transaction: Fn;
@@ -149,6 +151,7 @@ describe('POST /api/gdpr/erasure', () => {
       questionnaireResponsesDeleted: 1,
       chatMessagesDeleted: 3,
       outboxRowsDeleted: 2,
+      entryAcknowledgementsDeleted: 0,
       consentProofsKept: 0,
     });
   });
@@ -233,6 +236,19 @@ describe('POST /api/gdpr/erasure', () => {
     );
   });
 
+  it('deletes the consent receipts sent to the address, whoever held the consent', async () => {
+    db.registration.findMany.mockResolvedValue([]);
+    await POST(req('valido') as never, ctx as never);
+    expect(db.emailOutbox.deleteMany).toHaveBeenCalledWith({
+      where: {
+        AND: [
+          { metadata: { path: ['kind'], equals: 'consent-receipt' } },
+          { metadata: { path: ['emailHash'], equals: 'h'.repeat(64) } },
+        ],
+      },
+    });
+  });
+
   it('deletes address-book entry and invitations even when no registration is left', async () => {
     db.registration.findMany.mockResolvedValue([]);
     const res = await POST(req('valido') as never, ctx as never);
@@ -249,6 +265,7 @@ describe('POST /api/gdpr/erasure', () => {
       grantsDeleted: 1,
       grantPhotosDeleted: 0,
       profilePhotoDeleted: true,
+      entryAcknowledgementsDeleted: 0,
       consentProofsKept: 0,
     });
     // Le concessioni nominali con lo stesso indirizzo vanno via anche loro, e
@@ -395,6 +412,21 @@ describe('POST /api/gdpr/erasure', () => {
       senzaNome: true,
     });
     expect(tx.multitrackConsent.deleteMany).toHaveBeenCalled();
+  });
+
+  it('deletes the entry boxes of the person: by address, grant and staff account', async () => {
+    db.staffAccount.findUnique.mockResolvedValue({ id: 'account-1' });
+    db.entryAcknowledgement.deleteMany.mockResolvedValue({ count: 2 });
+    const res = await POST(req('valido') as never, ctx as never);
+    const where = db.entryAcknowledgement.deleteMany.mock.calls[0]![0].where as { OR: unknown[] };
+    expect(where.OR).toEqual(
+      expect.arrayContaining([
+        { emailHash: 'h'.repeat(64) },
+        { eventModeratorId: { in: ['grant-1'] } },
+        { staffAccountId: 'account-1' },
+      ]),
+    );
+    expect(((await res.json()) as { entryAcknowledgementsDeleted: number }).entryAcknowledgementsDeleted).toBe(2);
   });
 
   it('opens no transaction without grants or staff consents', async () => {

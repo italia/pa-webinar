@@ -26,6 +26,8 @@ vi.mock('react', async (orig) => ({
 const decifra = vi.hoisted(() => ({ fn: (v: string | null) => (v ? `chiaro:${v}` : null) as string | null }));
 vi.mock('@/lib/crypto/pii', () => ({ tryDecryptPII: (v: string | null) => decifra.fn(v) }));
 
+import { withSessionFactors } from '@/test/staff-session';
+
 import {
   eventScope,
   getStaffSession,
@@ -94,7 +96,7 @@ describe('la sessione rilegge l’account (ADR-014)', () => {
   });
 
   it('la chiave dell’istanza è un admin senza account', async () => {
-    const token = await new SignJWT({ role: 'admin' })
+    const token = await new SignJWT(withSessionFactors({ role: 'admin' }))
       .setProtectedHeader({ alg: 'HS256' })
       .setExpirationTime('1h')
       .sign(new TextEncoder().encode(SECRET));
@@ -104,23 +106,30 @@ describe('la sessione rilegge l’account (ADR-014)', () => {
 
   it('un account amministratore è admin con il suo nome', async () => {
     findUnique.mockResolvedValue({ id: ID, active: true, role: 'ADMIN' });
-    const token = await signStaffSession({ id: ID, role: 'ADMIN' });
-    expect(await getStaffSession(cookiesCon(token))).toEqual({ role: 'admin', accountId: ID });
+    const token = await signStaffSession({ id: ID, role: 'ADMIN' }, { mfa: true });
+    expect(await getStaffSession(cookiesCon(token))).toEqual({
+      role: 'admin',
+      accountId: ID,
+      sessionVersion: 0,
+      mfa: true,
+    });
   });
 
   it('il ruolo viene dall’account, non dal token: un admin declassato è organizzatore', async () => {
     findUnique.mockResolvedValue({ id: ID, active: true, role: 'ORGANIZER', emailHash: 'hash-x' });
-    const token = await signStaffSession({ id: ID, role: 'ADMIN' });
+    const token = await signStaffSession({ id: ID, role: 'ADMIN' }, { mfa: true });
     expect(await getStaffSession(cookiesCon(token))).toEqual({
       role: 'organizer',
       accountId: ID,
       emailHash: 'hash-x',
+      sessionVersion: 0,
+      mfa: true,
     });
   });
 
   it('un account disattivato non ha sessione, qualunque sia il token', async () => {
     findUnique.mockResolvedValue({ id: ID, active: false, role: 'ADMIN' });
-    const token = await signStaffSession({ id: ID, role: 'ADMIN' });
+    const token = await signStaffSession({ id: ID, role: 'ADMIN' }, { mfa: true });
     expect(await getStaffSession(cookiesCon(token))).toBeNull();
   });
 });
@@ -144,14 +153,14 @@ describe('lo staff dell’evento, su una rotta aperta anche al link', () => {
     expect(await isEventManager(cookiesCon(null), EVENTO)).toBe(false);
     findUnique.mockResolvedValue({ id: ID, active: true, role: 'ORGANIZER', emailHash: 'h' });
     eventCount.mockResolvedValueOnce(0);
-    const token = await signStaffSession({ id: ID, role: 'ORGANIZER' });
+    const token = await signStaffSession({ id: ID, role: 'ORGANIZER' }, { mfa: true });
     expect(await isEventManager(cookiesCon(token), EVENTO)).toBe(false);
   });
 
   it('chi lo gestisce: sì', async () => {
     findUnique.mockResolvedValue({ id: ID, active: true, role: 'ORGANIZER', emailHash: 'h' });
     eventCount.mockResolvedValueOnce(1);
-    const token = await signStaffSession({ id: ID, role: 'ORGANIZER' });
+    const token = await signStaffSession({ id: ID, role: 'ORGANIZER' }, { mfa: true });
     expect(await isEventManager(cookiesCon(token), EVENTO)).toBe(true);
   });
 });
@@ -169,14 +178,14 @@ describe('chi e\' entrato, per l\'intestazione', () => {
   });
 
   it('la chiave dell\'istanza non ha nome; un account ha il suo, letto una volta', async () => {
-    const chiave = await new SignJWT({ role: 'admin' })
+    const chiave = await new SignJWT(withSessionFactors({ role: 'admin' }))
       .setProtectedHeader({ alg: 'HS256' })
       .setExpirationTime('1h')
       .sign(new TextEncoder().encode(SECRET));
     expect(await staffPerIntestazione(cookiesCon(chiave))).toEqual({ ruolo: 'admin', nome: null });
 
     findUnique.mockResolvedValue({ id: ID, active: true, role: 'ORGANIZER', emailHash: 'h', name: 'cifrato' });
-    const token = await signStaffSession({ id: ID, role: 'ORGANIZER' });
+    const token = await signStaffSession({ id: ID, role: 'ORGANIZER' }, { mfa: true });
     expect(await staffPerIntestazione(cookiesCon(token))).toEqual({ ruolo: 'organizer', nome: 'chiaro:cifrato' });
   });
 
@@ -185,7 +194,7 @@ describe('chi e\' entrato, per l\'intestazione', () => {
       throw new Error('PII key');
     };
     findUnique.mockResolvedValue({ id: ID, active: true, role: 'ADMIN', emailHash: 'h', name: 'cifrato' });
-    const token = await signStaffSession({ id: ID, role: 'ADMIN' });
+    const token = await signStaffSession({ id: ID, role: 'ADMIN' }, { mfa: true });
     expect(await staffPerIntestazione(cookiesCon(token))).toEqual({ ruolo: 'admin', nome: null });
   });
 });
@@ -201,7 +210,9 @@ describe('le guardie delle rotte dello staff', () => {
       typeof requireStaff
     >[0];
   const token = (corpo: Record<string, unknown>, sub?: string, firma = chiave) => {
-    const jwt = new SignJWT(corpo).setProtectedHeader({ alg: 'HS256' }).setExpirationTime('1h');
+    const jwt = new SignJWT(withSessionFactors(corpo, sub))
+      .setProtectedHeader({ alg: 'HS256' })
+      .setExpirationTime('1h');
     return (sub ? jwt.setSubject(sub) : jwt).sign(firma);
   };
   const conAccount = (id: string, role: 'ADMIN' | 'ORGANIZER') =>

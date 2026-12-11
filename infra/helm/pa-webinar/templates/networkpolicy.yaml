@@ -21,11 +21,13 @@
 # Default-deny + explicit allow-list for the application pods.
 #
 # Selects ONLY the application Deployment. The other pods of the release
-# (CronJobs, JVB scaler, config-reload hook, recorder bot and controller,
-# post-production orchestrator and worker) carry the same selector labels
-# plus their own `app.kubernetes.io/component`, and are left out on
-# purpose: they talk to the Kubernetes API server, the bridges and the GPU
-# pool, which this allow-list does not describe. They still reach the
+# carry the same selector labels plus their own `app.kubernetes.io/component`.
+# The scheduled jobs that only call the application, the database copy, the
+# post-production workers, the live captions and the CPU translation engine
+# have policies of their own below. The JVB scaler, the config-reload hook,
+# the recorder bot and controller and the post-production orchestrator have
+# none: they talk to the Kubernetes API server and the bridges, which an
+# allow-list cannot describe portably. All of them still reach the
 # application, because its ingress admits every pod of the release, and so
 # do the Jibri pods when Jibri is enabled (end-of-recording upload).
 #
@@ -475,6 +477,181 @@ spec:
         - protocol: TCP
           port: 443
     {{- with (dig "mt" "extraEgressRules" list $np | default list) }}
+    {{- toYaml . | nindent 4 }}
+    {{- end }}
+{{- end }}
+{{- $cj := $np.cronjobs | default dict }}
+{{- if (hasKey $cj "enabled" | ternary $cj.enabled true) }}
+---
+# ─────────────────────────────────────────────────────────────
+# The scheduled jobs that only call the application (templates/cronjob-*.yaml:
+# cleanup, email outbox, lifecycle, reminders, retention and reconciliation).
+# Each one is a curl to an internal route with the cron key. Nothing comes
+# in; going out, DNS and the application's port, nothing else. The jobs that
+# talk to the Kubernetes API (bridge scaler, post-production orchestrator)
+# and the database copy are not selected here.
+# ─────────────────────────────────────────────────────────────
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "pa-webinar.fullname" . }}-cronjobs
+  labels:
+    {{- include "pa-webinar.labels" . | nindent 4 }}
+    app.kubernetes.io/component: cronjobs
+spec:
+  podSelector:
+    matchLabels:
+      {{- include "pa-webinar.selectorLabels" . | nindent 6 }}
+    matchExpressions:
+      - key: app.kubernetes.io/component
+        operator: In
+        values:
+          - cronjob-cleanup
+          - cronjob-email-outbox
+          - cronjob-lifecycle
+          - cronjob-multitrack-purge
+          - cronjob-postprod-reclaim
+          - cronjob-postprod-retention
+          - cronjob-recordings-reconcile
+          - cronjob-reminders
+          - cronjob-rubrica-retention
+  policyTypes:
+    - Ingress
+    - Egress
+  egress:
+    - to:
+        {{- toYaml (dig "dns" "to" list $np.egress) | nindent 8 }}
+      ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53
+    - to:
+        - podSelector:
+            matchLabels:
+              {{- include "pa-webinar.selectorLabels" . | nindent 14 }}
+              {{- if $componente }}
+              app.kubernetes.io/component: {{ $componente | quote }}
+              {{- else }}
+            matchExpressions:
+              - key: app.kubernetes.io/component
+                operator: DoesNotExist
+              {{- end }}
+      ports:
+        - protocol: TCP
+          port: {{ $appPort }}
+{{- end }}
+{{- $pw := $np.postprodWorker | default dict }}
+{{- if and .Values.postprod.enabled .Values.postprod.worker.enabled (hasKey $pw "enabled" | ternary $pw.enabled true) }}
+{{- $llm := $pw.llm | default dict }}
+---
+# ─────────────────────────────────────────────────────────────
+# Post-production worker pods, with and without a GPU
+# (templates/cronjob-postprod-worker.yaml).
+#
+# Nothing comes in. Going out: DNS; the application, which hands out the
+# jobs (APP_INTERNAL_URL); the language model (vLLM) and the CPU
+# translation engine, inside the cluster; and, unless
+# networkPolicy.postprodWorker.allowHttps is false, the ingress controller
+# and HTTPS, for object storage (presigned URLs) and the model downloads;
+# then the application's egress.extraRules (object storage inside the
+# cluster) and postprodWorker.extraEgressRules. The application checks at
+# start-up, and the worker before each job, that the engine addresses stay
+# inside the cluster (AI_ALLOW_EXTERNAL_ENDPOINT); this policy closes every
+# other port. With object storage inside the cluster and the models already
+# cached, allowHttps=false leaves the worker nothing outside the cluster.
+# ─────────────────────────────────────────────────────────────
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "pa-webinar.fullname" . }}-postprod-worker
+  labels:
+    {{- include "pa-webinar.labels" . | nindent 4 }}
+    app.kubernetes.io/component: postprod-worker
+spec:
+  podSelector:
+    matchLabels:
+      {{- include "pa-webinar.selectorLabels" . | nindent 6 }}
+    matchExpressions:
+      - key: app.kubernetes.io/component
+        operator: In
+        values: [postprod-worker, postprod-worker-cpu]
+  policyTypes:
+    - Ingress
+    - Egress
+  egress:
+    - to:
+        {{- toYaml (dig "dns" "to" list $np.egress) | nindent 8 }}
+      ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53
+    # The application: claims, progress, presigned URLs (APP_INTERNAL_URL).
+    - to:
+        - podSelector:
+            matchLabels:
+              {{- include "pa-webinar.selectorLabels" . | nindent 14 }}
+              {{- if $componente }}
+              app.kubernetes.io/component: {{ $componente | quote }}
+              {{- else }}
+            matchExpressions:
+              - key: app.kubernetes.io/component
+                operator: DoesNotExist
+              {{- end }}
+      ports:
+        - protocol: TCP
+          port: {{ $appPort }}
+    # The language model (AI_VLLM_BASE_URL of the application). Any pod of
+    # the cluster by default: vLLM is deployed outside this chart.
+    - to:
+        {{- toYaml ($llm.to | default (list (dict "namespaceSelector" dict))) | nindent 8 }}
+      ports:
+        - protocol: TCP
+          port: {{ $llm.port | default 8000 }}
+    {{- if include "pa-webinar.mtEnabled" . }}
+    # The CPU translation engine (AI_MT_BASE_URL).
+    - to:
+        - podSelector:
+            matchLabels:
+              {{- include "pa-webinar.mtSelectorLabels" . | nindent 14 }}
+      ports:
+        - protocol: TCP
+          port: 8080
+    {{- end }}
+    {{- if (hasKey $pw "allowHttps" | ternary $pw.allowHttps true) }}
+    {{- $ic := $np.egress.ingressController | default dict }}
+    {{- if and (dig "enabled" false $ic) $np.ingress.fromNamespaceSelectors (dig "ports" list $ic) }}
+    # The ingress controller: object storage published on a hostname of the
+    # cluster, as MinIO behind the ingress.
+    - to:
+        {{- range $np.ingress.fromNamespaceSelectors }}
+        - namespaceSelector:
+            matchLabels:
+              {{- toYaml . | nindent 14 }}
+        {{- end }}
+      ports:
+        {{- range (dig "ports" list $ic) }}
+        - protocol: TCP
+          port: {{ . }}
+        {{- end }}
+    {{- end }}
+    # HTTPS: object storage and the model downloads.
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+            {{- with $np.egress.httpsExcept }}
+            except:
+              {{- toYaml . | nindent 14 }}
+            {{- end }}
+      ports:
+        - protocol: TCP
+          port: 443
+    {{- end }}
+    {{- with (dig "extraRules" list $np.egress | default list) }}
+    {{- toYaml . | nindent 4 }}
+    {{- end }}
+    {{- with ($pw.extraEgressRules | default list) }}
     {{- toYaml . | nindent 4 }}
     {{- end }}
 {{- end }}

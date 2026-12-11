@@ -227,22 +227,28 @@ The form groups the boxes under **Privacy notice and consents** and marks each o
 #### The recording box follows the destination
 
 An event has one recording box, and it says where the video goes
-(`chiaveConsenso` in `app/src/lib/recording/destination.ts`). The form, the
-waiting room and the room use the same key:
+(`chiaviCasellaConsensi` in `app/src/lib/recording/destination.ts`). The form,
+the waiting room and the room use the same keys:
 
 | The event | Key |
 |---|---|
 | Reserved recording | `gdpr.consent.recordingReserved` |
-| Public recording | `gdpr.consent.recordingPublic` |
+| Public recording | `gdpr.consent.recording`, and the publication box `gdpr.consent.publication` |
 | No declared destination | `gdpr.consent.recording` |
 | The installation records no room video, whatever the destination | `gdpr.consent.recordingNoVideo` |
+| Recording and transcription both asked | `gdpr.consent.recordingAndTranscription` (or `…Visible`, `…NoVideo`), then `gdpr.consent.tracksNote` or `tracksNoteRetained`, and `gdpr.consent.reservedNote` on a reserved recording |
+
+The publication, where the video is public, is a separate and optional
+consent: the notice lists it as a purpose of its own, beside the recording and
+the transcription.
 
 A custom translation of `gdpr.consent.recording` therefore reaches only events
 with no declared destination. It does not apply to the texts with a
 destination, which are the ones every new event that records uses: repeat the
-change on `gdpr.consent.recordingReserved` and `gdpr.consent.recordingPublic`,
-in each enabled language, and on `gdpr.consent.recordingNoVideo` if the
-installation has no room video.
+change on `gdpr.consent.recordingReserved`, on the `gdpr.consent.recordingAndTranscription`
+texts and their notes, and on `gdpr.consent.publication`, in each enabled
+language, and on `gdpr.consent.recordingNoVideo` if the installation has no
+room video.
 
 A consent is stored with the destination of the text the person read and its
 version (`VERSIONE_TESTO_REGISTRAZIONE`), not with its wording. A custom
@@ -274,7 +280,6 @@ flowchart LR
     AI["AI post-production<br/><code>aiTranscriptEnabled</code> … <code>aiDubbingEnabled</code><br/>+ <code>aiPipelineEnabled</code>"]:::flag
     VOICE["Per-participant audio<br/><code>multitrackRecordingEnabled</code><br/>+ <code>retainParticipantTracks</code>"]:::flag
     CAP["Live captions<br/><code>liveCaptionsEnabled</code><br/>+ <code>captionsTranscriptEnabled</code>"]:::flag
-    THIRD["Gravatar<br/><code>gravatarEnabled</code>"]:::flag
   end
   style PORTAL fill:#F7F9FB,stroke:#0066CC,color:#17324D
 
@@ -290,7 +295,6 @@ flowchart LR
     N_AI["AI outputs: purpose, accuracy,<br/>AI Act transparency"]:::high
     N_VOICE["Isolated voice: separate consent,<br/>minimization, deletion"]:::high
     N_CAP["Real-time transcription,<br/>a kept transcript: consent,<br/>names, publication"]:::mid
-    N_THIRD["Extra recipient,<br/>transfer outside the EU"]:::high
   end
   style NOTICE fill:#F7F9FB,stroke:#5C6F82,color:#17324D
 
@@ -304,7 +308,6 @@ flowchart LR
   AI --> N_AI
   VOICE --> N_VOICE
   CAP --> N_CAP
-  THIRD --> N_THIRD
 ```
 
 AI post-production needs recording, and per-participant audio needs automatic
@@ -341,7 +344,7 @@ feature on and what the notice should say about it.
 | Staff accounts | **Staff and access** > **Staff accounts** | Name, email, role, last sign-in |
 | Administration audit log | Always | For privileged writes (administration area, event edits made with a moderator link) and staff sign-ins: the actor, the action, the target, the IP address and the user agent |
 | Email outbox | Always | Recipient and body of every email, including personal join and sign-in links |
-| Avatars | **Use Gravatar when available** (`gravatarEnabled`, off by default); the profile photo is always offered | Drawn from initials on the server by default; with Gravatar, see [Recipients and processors](#recipients-and-processors). Registrants who have opened the personal link from their email may upload a photo in the waiting room; moderators and speakers cannot, and the photo staff upload for them is shown only on the public event page. Everyone in the room sees it, at every event of that address, until the person removes it or its retention ends ([data inventory](../GDPR.md#data-inventory-and-retention)) |
+| Avatars | Always; the profile photo is always offered | Drawn from initials on the server, never looked up on an external service. Registrants who have opened the personal link from their email may upload a photo in the waiting room; moderators and speakers cannot, and the photo staff upload for them is shown only on the public event page. Everyone in the room sees it, at every event of that address, until the person removes it or its retention ends ([data inventory](../GDPR.md#data-inventory-and-retention)) |
 | Browser storage | Always | See [Cookies](#cookies) |
 | Conference and TURN servers | Always | IP addresses, display names, the audio and video streams. Jitsi components keep their own logs |
 
@@ -378,7 +381,6 @@ Check each row against the basis you rely on.
 | Hosting provider | Always | Everything, at rest in the database and in memory: the cluster or virtual machine, and PostgreSQL |
 | Object storage provider | When a storage domain is configured | Uploads, chat attachments, recordings, voice tracks and AI outputs ([Object storage](../configuration/storage.md)) |
 | SMTP relay | Always | Every email in clear: addresses, names, personal join and sign-in links, calendar files ([Email delivery (SMTP)](../configuration/email.md)) |
-| Gravatar (Automattic Inc., United States) | Only with **Use Gravatar when available** on (`gravatarEnabled`, off by default) | The MD5 hash of the email of registrants and moderators, sent by the server. Browsers never contact Gravatar |
 | Your monitoring and logging stack | Always | Ingress, load balancer, Jitsi and TURN logs, which usually contain IP addresses ([Monitoring and health](../operations/monitoring.md)) |
 | Staff | Always | Administrators see everything and can export sign-ups as CSV; organizers see their own events; moderators see what happens in their room, including, in the participants panel, the name and email address given at registration or on a named grant for each person in the call. Speakers do not see these |
 | Registrants | A reserved recording that staff make available | The video and what derives from it, for as long as their registration exists |
@@ -609,9 +611,7 @@ Whether this storage needs consent under the ePrivacy rules is your assessment.
 The software adds no transfer of its own. Transfers depend on the providers you
 choose:
 
-- the hosting, database, object storage and SMTP providers, and their regions;
-- Gravatar, a United States service, when **Use Gravatar when available** is
-  on.
+- the hosting, database, object storage and SMTP providers, and their regions.
 
 The [service inventory](../SERVICE-INVENTORY.md) of your installation lists the
 providers and can document their regions. Choosing providers is covered in
@@ -665,9 +665,7 @@ The same difference is described in
    so the purges run ([Scheduled and background jobs](../architecture/background-jobs.md)).
    Check that events end on time: the lifecycle job, or the JVB scaler in the
    full profile, ends them after their end time and grace period.
-7. **Third parties.** Leave **Use Gravatar when available** off unless your
-   notice names Gravatar.
-8. **Guests.** **Guest access enabled** (**Settings** > **General** >
+7. **Guests.** **Guest access enabled** (**Settings** > **General** >
    **Features**, `guestAccessEnabled`, on by default in
    `app/prisma/schema.prisma`) decides whether scheduled events admit guests
    while `LIVE`. Instant calls admit anyone with the link, whatever the setting,
@@ -676,24 +674,24 @@ The same difference is described in
    them a way to reach the notice, for example in the event description. Turn
    the setting off, set the event to **Invited people only**, or use a join
    password where guests are not acceptable.
-9. **AI.** If AI post-production is on, write the **AI notice in the waiting
+8. **AI.** If AI post-production is on, write the **AI notice in the waiting
    room** in Italian, English and French, set **Artifact retention (days)**, and
    name the models you run.
-10. **Contacts.** Set **Support email** and **Reply-to address**, put the DPO
+9. **Contacts.** Set **Support email** and **Reply-to address**, put the DPO
     contact in the notice, and use a role mailbox as the primary moderator's
     email: registrants receive it in calendar files, and it stays on the
     event after its retention.
-11. **Processors.** Sign processing agreements with the hosting, storage and
+10. **Processors.** Sign processing agreements with the hosting, storage and
     SMTP providers, and publish the [service inventory](../SERVICE-INVENTORY.md).
-12. **Logs.** Set the retention of ingress, load balancer, Jitsi and TURN logs.
-13. **Rights.** Test the access and erasure flows end to end, and write down
+11. **Logs.** Set the retention of ingress, load balancer, Jitsi and TURN logs.
+12. **Rights.** Test the access and erasure flows end to end, and write down
     how staff handle what they do not cover: objection to the address book by
     other means, chat, questionnaire answers, recordings and transcripts.
-14. **Recording destination.** Decide what your event templates start from:
+13. **Recording destination.** Decide what your event templates start from:
     **Recording destination** on a template, otherwise the wizard's choice. An
     event that records and chooses nothing starts reserved. Check that your
     notice covers both destinations, if you use both.
-15. **Address book.** Turn **Events address book** off unless your notice covers
+14. **Address book.** Turn **Events address book** off unless your notice covers
     it.
 
 ## Related pages

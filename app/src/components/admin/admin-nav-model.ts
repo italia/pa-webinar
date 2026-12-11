@@ -114,6 +114,7 @@ export const SEZIONI: readonly NavSection[] = [
     voci: [
       { href: '/admin/recordings', labelKey: 'recordingsList', exact: true },
       { href: '/admin/postprod', labelKey: 'recordingsPostprod' },
+      { href: '/admin/postprod/quality', labelKey: 'aiQuality' },
       { href: '/admin/glossary', labelKey: 'glossary' },
       { href: '/admin/publications', labelKey: 'publicationsList', exact: true },
       { href: '/admin/publications/new', labelKey: 'publicationsNew', azione: true },
@@ -198,8 +199,21 @@ export function voceDi(pathname: string, sezione: NavSection): NavItem | null {
   return migliore;
 }
 
-export function voceAttiva(pathname: string, item: NavItem): boolean {
+/** Whether an entry contains the path, by itself, regardless of the others. */
+function contiene(pathname: string, item: NavItem): boolean {
   return item.exact ? pathname === item.href : sotto(pathname, item.href);
+}
+
+/**
+ * The menu entry of the current page: the one that contains the path, unless a
+ * more specific entry contains it too (Post-production does not light up on
+ * AI quality, which sits under its path).
+ */
+export function voceAttiva(pathname: string, item: NavItem): boolean {
+  if (!contiene(pathname, item)) return false;
+  return !SEZIONI.some((s) =>
+    s.voci.some((v) => v.href.length > item.href.length && contiene(pathname, v)),
+  );
 }
 
 export interface Anello {

@@ -44,7 +44,7 @@ function vota(corpo: unknown, punto = PUNTO) {
     `http://localhost:3000/api/events/evento/agenda/${punto}/reactions`,
     {
       method: 'POST',
-      headers: { 'x-forwarded-for': indirizzo },
+      headers: { 'content-type': 'application/json', 'x-forwarded-for': indirizzo },
       body: typeof corpo === 'string' ? corpo : JSON.stringify(corpo),
     }
   );

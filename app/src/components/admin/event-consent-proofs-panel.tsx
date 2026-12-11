@@ -18,7 +18,10 @@ import { salvaRisposta } from '@/lib/utils/download';
  */
 
 interface Riepilogo {
-  summary: Record<'recording' | 'transcription', { given: number; withdrawn: number }>;
+  summary: Record<'recording' | 'transcription', { given: number; withdrawn: number }> & {
+    /** Where the video is public; absent from older answers. */
+    publication?: { given: number; withdrawn: number };
+  };
   total: number;
   /** Quante sono conservate dopo la cancellazione delle loro sorgenti. */
   retained: number;
@@ -71,16 +74,20 @@ export default function EventConsentProofsPanel({
   return (
     <div>
       <ul className="list-unstyled mb-3">
-        {(['recording', 'transcription'] as const).map((k) => (
-          <li key={k} className="mb-1">
-            <strong>{t(`kinds.${k}`)}</strong>
-            {': '}
-            {t('counts', {
-              given: data.summary[k].given,
-              withdrawn: data.summary[k].withdrawn,
-            })}
-          </li>
-        ))}
+        {(['recording', 'transcription', 'publication'] as const).map((k) => {
+          // The publication shows only where some proof of it exists.
+          const conteggi = data.summary[k];
+          if (!conteggi || (k === 'publication' && conteggi.given + conteggi.withdrawn === 0)) {
+            return null;
+          }
+          return (
+            <li key={k} className="mb-1">
+              <strong>{t(`kinds.${k}`)}</strong>
+              {': '}
+              {t('counts', { given: conteggi.given, withdrawn: conteggi.withdrawn })}
+            </li>
+          );
+        })}
       </ul>
       <p className="small text-secondary mb-3">{t('countsNote')}</p>
       {data.retained > 0 && (

@@ -7,6 +7,7 @@ import {
   useState,
   useCallback,
   useEffect,
+  useMemo,
   type FormEvent,
 } from 'react';
 import { useFormatter, useTranslations, useLocale } from 'next-intl';
@@ -102,7 +103,12 @@ interface ExportGrant {
 
 /** Un consenso dato entrando in sala con un ruolo nell'evento. */
 interface ExportRoomProof {
-  kind: 'recording' | 'transcription';
+  eventId: string;
+  kind: 'recording' | 'transcription' | 'publication';
+  role: 'registrant' | 'guest' | 'host';
+  name: string | null;
+  /** Present on the rows in force: withdrawn with it from here. */
+  roomProofId?: string;
   givenAt: string;
   withdrawnAt: string | null;
   superseded: boolean;
@@ -144,6 +150,10 @@ export default function MyDataPage() {
   // I ruoli negli eventi: anche chi non si è mai iscritto può averne.
   const [grants, setGrants] = useState<ExportGrant[]>([]);
   const [proveInSala, setProveInSala] = useState<ExportRoomProof[]>([]);
+  // Asking to be taken out of a recording, for the events of those proofs.
+  const [rimozioniSala, setRimozioniSala] = useState<Array<RimozioneVista & { eventId: string }>>(
+    []
+  );
   const [rubrica, setRubrica] = useState<ExportAddressBook | null>(null);
   // Le prove restate dopo la cancellazione delle iscrizioni.
   const [prove, setProve] = useState<ProvaConservataVista[]>([]);
@@ -160,21 +170,30 @@ export default function MyDataPage() {
   // When the user lands here via the signed link emailed to them, the
   // URL carries ?t=<token>. We then fetch the data directly.
   const token = searchParams.get('t');
+  // Read again after a room proof is withdrawn: what it ended is the server's.
+  const [lettura, setLettura] = useState(0);
+  const rileggi = useCallback(() => setLettura((n) => n + 1), []);
 
   useEffect(() => {
     if (!token) return;
     let cancelled = false;
+    // A re-read after a withdrawal that fails (the export's rate limit, the
+    // network) keeps what the page shows: the withdrawal itself succeeded.
+    const prima = lettura === 0;
     (async () => {
-      setLoading(true);
-      setError('');
-      setComunicazioniRitirateIl(null);
-      setRubricaConfermata(false);
+      if (prima) {
+        setLoading(true);
+        setError('');
+        setComunicazioniRitirateIl(null);
+        setRubricaConfermata(false);
+      }
       try {
         const res = await fetch(
           `/api/gdpr/export?t=${encodeURIComponent(token)}`,
           { cache: 'no-store' },
         );
         if (cancelled) return;
+        if (!res.ok && !prima) return;
         if (res.status === 429) {
           setError(t('rateLimited'));
           return;
@@ -192,12 +211,13 @@ export default function MyDataPage() {
         setPhoto(json.profilePhoto ?? null);
         setGrants(Array.isArray(json.grants) ? json.grants : []);
         setProveInSala(Array.isArray(json.roomConsentProofs) ? json.roomConsentProofs : []);
+        setRimozioniSala(Array.isArray(json.roomRecordingRemoval) ? json.roomRecordingRemoval : []);
         setRubrica(json.addressBook ?? null);
         setProve(Array.isArray(json.retainedConsentProofs) ? json.retainedConsentProofs : []);
         setTokenConsensi(typeof json.consentsToken === 'string' ? json.consentsToken : null);
         if (json.participantsInVideo) setPartecipanti(json.participantsInVideo);
       } catch {
-        if (!cancelled) setError(t('error'));
+        if (!cancelled && prima) setError(t('error'));
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -205,7 +225,24 @@ export default function MyDataPage() {
     return () => {
       cancelled = true;
     };
-  }, [token, t]);
+  }, [token, t, lettura]);
+  // One array per reading: the component keeps a withdrawal it marked until
+  // the next reading.
+  const proveInSalaViste = useMemo(
+    () =>
+      proveInSala.map((p) => ({
+        id: p.roomProofId ?? null,
+        eventId: p.eventId,
+        kind: p.kind,
+        role: p.role,
+        name: p.name,
+        superseded: p.superseded,
+        givenAt: p.givenAt,
+        withdrawnAt: p.withdrawnAt,
+        event: p.event,
+      })),
+    [proveInSala],
+  );
 
   // Una correzione si vede subito: sull'iscrizione, o su tutte quelle
   // dell'indirizzo e sulla voce di rubrica.
@@ -439,7 +476,38 @@ export default function MyDataPage() {
             </Card>
           )}
 
-          {proveInSala.length > 0 && (
+          {proveInSala.length > 0 && tokenConsensi && (
+            <RetainedConsentProofs
+              variante="sala"
+              token={tokenConsensi}
+              onRitirata={rileggi}
+              prove={proveInSalaViste}
+            />
+          )}
+          {tokenConsensi &&
+            rimozioniSala
+              .filter((r) => r.available || r.requests.length > 0)
+              .map((r) => {
+                const evento = proveInSala.find((p) => p.eventId === r.eventId)?.event;
+                // A new reading with other requests starts the section again.
+                return (
+                  <Card
+                    key={`${r.eventId}:${r.requests.map((q) => q.status).join(',')}`}
+                    className="shadow-sm border-0 mb-4"
+                    style={{ borderRadius: 8, border: '1px solid #e8e8e8' }}
+                  >
+                    <CardBody className="p-4">
+                      {evento && (
+                        <h2 className="h5 mb-2">
+                          {getLocalized(evento.title as LocalizedField, locale)}
+                        </h2>
+                      )}
+                      <RecordingRemoval token={tokenConsensi} eventId={r.eventId} rimozione={r} />
+                    </CardBody>
+                  </Card>
+                );
+              })}
+          {proveInSala.length > 0 && !tokenConsensi && (
             <Card className="shadow-sm border-0 mb-4" style={{ borderRadius: 8, border: '1px solid #e8e8e8' }}>
               <CardBody className="p-4">
                 <h2 className="h5 mb-1">{t('roomProofsTitle')}</h2>

@@ -110,7 +110,8 @@
     "roleAdmin": "Skrbnik",
     "roleOrganizer": "Organizator",
     "instanceKey": "Ključ namestitve",
-    "signOutFailed": "Odjava ni uspela: poskusite znova."
+    "signOutFailed": "Odjava ni uspela: poskusite znova.",
+    "accountSecurity": "Varnost računa"
   },
   "header": {
     "followUs": "Sledite nam na"
@@ -244,6 +245,7 @@
     "email": "E-pošta",
     "emailPlaceholder": "Prejeli boste povezavo za dostop do dogodka",
     "gdprConsent": "Prebral(a) sem politiko zasebnosti o obdelavi osebnih podatkov (ime, e-pošta) za udeležbo na tem dogodku.",
+    "gdprConsentWithTerms": "Prebral(a) sem politiko zasebnosti o obdelavi osebnih podatkov (ime, e-pošta) za udeležbo na tem dogodku in sprejemam <terms>pogoje uporabe</terms>.",
     "consentsLegend": "Politika zasebnosti in privolitve",
     "requiredMark": "obvezno",
     "optionalMark": "neobvezno",
@@ -299,6 +301,7 @@
       "questionnaireRequired": "Za prijavo odgovorite na vprašanja vprašalnika.",
       "questionnaireIncomplete": "Odgovorite na vsa obvezna vprašanja vprašalnika.",
       "recordingDestinationChanged": "Besedilo o snemanju se je spremenilo med izpolnjevanjem obrazca: znova naložite stran in ga ponovno preberite.",
+      "documentsChanged": "Politika zasebnosti ali pogoji so se spremenili, medtem ko je bil obrazec odprt: znova naložite stran, ponovno jih preberite in znova označite polje.",
       "questionnaireChanged": "Vprašalnik se je spremenil, medtem ko ste izpolnjevali obrazec: znova naložite stran in odgovorite znova."
     }
   },
@@ -668,6 +671,7 @@
     "listenOnly": {
       "title": "Samo poslušate.",
       "body": "Niste privolili v snemanje: spremljate in pišete v klepet, mikrofon, kamera in zaslon pa ostanejo izklopljeni, tudi če vam voditelj da besedo. Če želite spregovoriti, privolite.",
+      "bodyPublication": "Dali ste privolitev za snemanje, ne pa za objavo: videoposnetek je javen in tukaj glasu iz njega ni mogoče odstraniti. Spremljate in pišete v klepet, mikrofon, kamera in zaslon pa ostanejo izklopljeni. Če želite govoriti, dajte privolitev za objavo.",
       "consent": "Privolim v snemanje in sodelujem",
       "joining": "Ponoven vstop v sobo…",
       "error": "Ponoven vstop ni uspel: poskusite znova."
@@ -714,6 +718,14 @@
         "giveEffect": "Vaši govori pridejo v prepis dogodka z vašim imenom. Brez privolitve vseeno sodelujete.",
         "withdrawEffect": "Če jo prekličete, vaši stavki, že prepisani iz podnapisov, izgubijo besedilo in ime, od zdaj pa se vaš glas ne snema na ločeno sled in se ne prepisuje. Za že izdelan prepis videa se obrnite na organizatorje.",
         "needsRecording": "Date jo lahko po privolitvi v snemanje."
+      },
+      "publication": {
+        "title": "Objava",
+        "give": "Privolim v objavo",
+        "giveEffect": "Vaš glas in vaši prispevki lahko pridejo v objavljeni video in objavljena besedila. Brez privolitve ostanejo zunaj, vi pa vseeno sodelujete.",
+        "giveEffectListenOnly": "Vaš glas in vaši posegi lahko pridejo v objavljeni videoposnetek in v objavljena besedila. Brez nje spremljate samo s poslušanjem: tukaj glasu ni mogoče odstraniti iz videoposnetka.",
+        "withdrawEffect": "Če jo prekličete, od zdaj vaš glas ostane zunaj objavljenega videa in objavljenih besedil. Kar je že objavljeno, ostane: za odstranitev pišite organizatorjem.",
+        "needsRecording": "Date jo lahko po privolitvi v snemanje in prepis."
       }
     },
     "recordingQuestion": {
@@ -727,7 +739,8 @@
     "voiceExcluded": {
       "title": "Sodelujete brez snemanja.",
       "consent": "Privolim v snemanje",
-      "body": "Niste privolili v snemanje: sodelujete kot vsi, vaš glas pa ostane zunaj posnetka. Vaš obraz in vaše ime se v videu tako ali tako nikoli ne pojavita."
+      "body": "Niste privolili v snemanje: sodelujete kot vsi, vaš glas pa ostane zunaj posnetka. Vaš obraz in vaše ime se v videu tako ali tako nikoli ne pojavita.",
+      "bodyPublication": "Dali ste privolitev za snemanje, ne pa za objavo: videoposnetek je javen, zato vaš glas ostane zunaj njega. Sodelujete kot vsi drugi. Vaš obraz in ime se v videoposnetku tako ali tako nikoli ne pojavita."
     },
     "nickname": {
       "reserved": "Moderator,Moderatorka,Govornik,Govornica,Predavatelj,Predavateljica,Udeleženec,Udeleženka,Gost,Gostja,Organizator,Organizatorka,Administrator,Skrbnik,Gostitelj",
@@ -757,6 +770,11 @@
       "reconnecting": "Ponovno povezovanje…",
       "done": "Končano: zdaj ste prikazani kot »{nickname}«.",
       "doneRemoved": "Končano: vzdevek je odstranjen."
+    },
+    "consentEmail": {
+      "label": "Vaš e-poštni naslov za privolitev",
+      "help": "Poslali vam bomo potrdilo. S tem naslovom privolitev kadar koli prekličete na strani »Moji podatki«. Ob privolitvi hranimo le prstni odtis naslova; sam naslov služi samo za pošiljanje potrdila.",
+      "missing": "Vnesite veljaven e-poštni naslov, da daste privolitev, ali je ne dajte."
     }
   },
   "qa": {
@@ -888,7 +906,19 @@
       "demoteMessage": "{name} bo takoj izgubil dostop do nastavitev in dogodkov drugih ter bo videl samo svoje.",
       "demote": "Vrni med organizatorje",
       "you": "vi",
-      "selfLocked": "Vaš račun upravlja drug administrator"
+      "selfLocked": "Vaš račun upravlja drug administrator",
+      "colMfa": "Drugi korak",
+      "mfaOn": "Vklopljen",
+      "mfaOff": "Izklopljen",
+      "mfaReset": "Ponastavi drugi korak",
+      "mfaResetFor": "Ponastavi drugi korak za {name}",
+      "mfaResetTitle": "Ponastavim drugi korak?",
+      "mfaResetMessage": "{name} bo povsod odjavljen in bo ob naslednji prijavi znova nastavil aplikacijo za preverjanje pristnosti (obvezno za skrbnike). Uporabite, ko je oseba izgubila aplikacijo in obnovitvene kode.",
+      "mfaResetDone": "Drugi korak ponastavljen",
+      "ipaCode": "Koda IPA ustanove",
+      "ipaCodeHelp": "Neobvezno. Koda ustanove v italijanskem registru javne uprave (IPA): črke, številke in podčrtaji. Ne preverja se.",
+      "ipaCodeFor": "Koda IPA: {name}",
+      "ipaCodeInvalid": "Samo črke, številke in podčrtaji, največ 20."
     },
     "fileOrUrl": {
       "choose": "Izberi v napravi",
@@ -1080,7 +1110,7 @@
         "recordingDestinationReserved": "Samo za prijavljene",
         "recordingDestinationReservedDesc": "Vidijo ga organizatorji in prijavljene osebe, slednje, dokler se hranijo podatki o njihovi prijavi. Ne objavi se. Po odprtju dvorane ga ni več mogoče narediti javnega.",
         "recordingDestinationPublic": "Javni",
-        "recordingDestinationPublicDesc": "Objaviti ga je mogoče na strani dogodka in v videoknjižnici. Udeleženci privolijo tudi v to.",
+        "recordingDestinationPublicDesc": "Lahko se objavi na strani dogodka in v videoteki. Objava je ločena privolitev: kdor je ne da, ostane zunaj objavljenega videoposnetka in objavljenih besedil.",
         "recordingDestinationNotSet": "Ni navedeno: dogodek je bil ustvarjen pred uvedbo te izbire.",
         "recordingDestinationStaffOnly": "Komu je posnetek namenjen, izbere osebje dogodka: zaenkrat to ni navedeno.",
         "recordingDestinationStartsReserved": "Posnetek je na začetku samo za prijavljene: javnega ga lahko naredi osebje dogodka, dokler se dvorana ne odpre.",
@@ -1411,6 +1441,7 @@
         "consentRecordingNotice": "za snemanje samo obvestilo (udeleženci ne govorijo in se ne kažejo)",
         "consentRecordingHostsOnly": "za snemanje samo obvestilo (v videu so samo voditelji)",
         "consentTranscription": "prepis lastnih govorov, neobvezen",
+        "consentPublication": "objava, neobvezna (brez nje glas in posegi ostanejo zunaj objavljenega videoposnetka in besedil)",
         "consentsNone": "Privolitve ni treba zahtevati: ob prijavi zadošča seznanitev s politiko zasebnosti.",
         "consentsWithdraw": "Udeleženci jih lahko v dvorani prekličejo z gumbom »Privolitve«.",
         "participantListShown": "Seznam udeležencev: viden vsem.",
@@ -1497,6 +1528,8 @@
         "trace": "Če nastopi med snemanjem, opomba ob videu pove, da manjka prispevek, prepis pa označi *** s časom.",
         "anytime": "Privolitev se da in prekliče v sobi, kadar koli.",
         "transcription": "Prepis lastnih prispevkov je ločena, neobvezna privolitev.",
+        "transcriptionJoined": "Prepis lastnih posegov se zahteva skupaj s snemanjem, v istem polju; v sobi se prekličeta posamično.",
+        "publication": "Videoposnetek je javen: objava je ločena, neobvezna privolitev. Kdor je ne da, ostane zunaj objavljenega videoposnetka in objavljenih besedil.",
         "fixedVoice": "Ta namestitev ne more odstraniti glasu iz videa: kdor ne privoli, ostane le poslušalec, zaklepi sobe pa sledijo privolitvi.",
         "fixedNotice": "Ta namestitev ne more odstraniti glasu iz videa: kdor dobi besedo, vstopi v posnetek, obvestilo pa to pove.",
         "questionTranscription": "Je dano soglasje za prepis?",
@@ -1550,7 +1583,8 @@
       "closeMenu": "Zapri meni",
       "recordingRemovals": "Zahteve za odstranitev",
       "recordingRemovalDetail": "Zahteva za odstranitev",
-      "newInstantCall": "Nov hitri klic"
+      "newInstantCall": "Nov hitri klic",
+      "aiQuality": "Kakovost UI"
     },
     "publications": {
       "subtitle": "Enotno uredniško središče za vse objavljene videe: načrtovani dogodki, hitri klici, naloženi zgodovinski arhivi in seje, ki čakajo na promocijo.",
@@ -2201,6 +2235,8 @@
         "prerequisitesNote": "Postprodukcija obdela celoten posnetek po koncu dogodka. Namenski nabor GPU se prebudi, ko v čakalno vrsto pride prvo opravilo, in se ugasne, ko se vrsta izprazni, da so stroški nižji. Pred vklopom cevovoda preverite, da ima gruča nastavljen nabor GPU, nameščen operator NVIDIA, poverilnice HuggingFace na voljo v imenskem prostoru in uteži modelov vnaprej naložene na namenskem nosilcu. Operativni kontrolni seznam je v docs/POSTPROD.md.",
         "pipelineEnabled": "Cevovod po dogodku je aktiven",
         "pipelineEnabledHelp": "Glavno stikalo. Ko je izklopljeno, se za nove dogodke ne ustvarijo prepisi, povzetki, prevodi ali sinhronizacije, tudi če imajo posamezni dogodki postprodukcijo vklopljeno. Že ustvarjeni artefakti niso več javno prikazani, dokler stikala znova ne vklopite. Uporabno za začasno zaustavitev cevovoda brez ponovne namestitve aplikacije.",
+        "outputsRequireApproval": "Izhodi UI zahtevajo odobritev",
+        "outputsRequireApprovalHelp": "Ko je vklopljeno, prepisi, povzetki, podnapisi in sinhronizacije, ki jih ustvari UI, ne pridejo do javnosti, dokler jih ne odobri oseba, ki upravlja dogodek; osebje in udeleženci dogodka jih vidijo vseeno. Izklopite le, če jih oseba pred objavo pregleda na drug način.",
         "timingNote": "Cevovod ne posega v dogajanje v živo. Vse poteka po koncu dogodka, ko je posnetek arhiviran: podnapisi in povzetki nikoli niso na voljo v realnem času. Ta odločitev daje prednost kakovosti prepisa in omejuje porabo GPU v primerjavi s podnaslavljanjem v živo.",
         "providersSection": "Pogoni umetne inteligence",
         "providersIntro": "Pogoni za prepis, povzemanje in sinhronizacijo so določeni ob namestitvi. Dodajanje novega je poseg v infrastrukturo (namestitev pogona v gruči, vpis na seznam podprtih ponudnikov, posodobitev sheme). Spustni seznami spodaj prikazujejo pogone, ki so trenutno na voljo na tem primerku.",
@@ -2214,7 +2250,7 @@
         "ttsEngineHelp": "Sintetizira zvok v izbranih jezikih z javnimi prednaučenimi glasovi. Kadar je govorcev več, vsak dobi drug glas iz razpoložljivega nabora, da poslušalci laže sledijo pogovoru: dodelitev je poljubna in nikakor ne reproducira resničnega glasu udeležencev. Sinhronizacija se ustvari samo, kadar jo organizator zahteva za posamezni dogodek.",
         "ttsOptionPiper": "Piper TTS · prednaučeni sintetični glasovi",
         "voiceCloningSection": "Uredniška usmeritev glede glasu",
-        "voiceCloningNote": "Sistem uporablja izključno splošne sintetične glasove (Piper TTS, javni modeli z licenco MIT). Glasov resničnih udeležencev ne analizira, ne shranjuje in ne reproducira: vsak govorec je predstavljen z glasom iz nabora, izbranim deterministično glede na čas govora, brez kakršne koli povezave z njegovo glasovno identiteto. Dodeljeni glas se spreminja s sestavo govorcev vsakega posameznega dogodka, zato je isti govorec v različnih dogodkih lahko sinhroniziran z različnimi glasovi. Taka izbira izključuje obdelavo biometričnih podatkov iz člena 9 GDPR.",
+        "voiceCloningNote": "Sistem uporablja izključno splošne sintetične glasove (Piper TTS, javni modeli, vsak s svojo licenco). Glasov resničnih udeležencev ne analizira, ne shranjuje in ne reproducira: vsak govorec je predstavljen z glasom iz nabora, izbranim deterministično glede na čas govora, brez kakršne koli povezave z njegovo glasovno identiteto. Dodeljeni glas se spreminja s sestavo govorcev vsakega posameznega dogodka, zato je isti govorec v različnih dogodkih lahko sinhroniziran z različnimi glasovi. Taka izbira izključuje obdelavo biometričnih podatkov iz člena 9 GDPR.",
         "limitsSection": "Obratovalne omejitve",
         "maxConcurrentJobs": "Vzporedna opravila",
         "maxConcurrentJobsHelp": "Največje število opravil, ki jih cevovod hkrati izvaja na naboru GPU. Višje vrednosti hitreje razbremenijo čakalno vrsto, ko se zaporedoma konča več dogodkov, a zahtevajo proste GPU. Običajna vrednost je 2.",
@@ -2375,6 +2411,10 @@
         "privacyIt": "Vsebina (italijansko)",
         "privacyEn": "Vsebina (angleško)",
         "privacyLabel": "Vsebina obvestila o zasebnosti",
+        "termsTitle": "Pogoji uporabe",
+        "termsHelp": "Pustite prazno, če primerek ne objavlja pogojev: stran in povezava v nogi se prikažeta samo, ko obstaja besedilo.",
+        "termsIt": "Vsebina (italijansko)",
+        "termsEn": "Vsebina (angleško)",
         "accessibilityTitle": "Izjava o dostopnosti",
         "accessibilityIt": "Vsebina (italijansko)",
         "accessibilityEn": "Vsebina (angleško)",
@@ -2436,12 +2476,17 @@
         "emailFromNameHelp": "Prazno = uporabi se ime, nastavljeno v namestitvi (SMTP_FROM_NAME). E-sporočila se še naprej pošiljajo s sistemskega naslova.",
         "emailReplyTo": "Naslov za odgovore",
         "emailReplyToHelp": "E-sporočila prihajajo z naslova, ki ne sprejema odgovorov: brez tega odgovor ne doseže nikogar.",
-        "avatarTitle": "Slike udeležencev",
-        "gravatarEnabled": "Uporabi Gravatar, kadar je na voljo",
-        "gravatarEnabledHelp": "Kdor se je prijavil z e-naslovom, ki ima Gravatar, ga bo v sobi videl kot sliko; pri vseh drugih ostanejo začetnice, ki jih ustvari platforma. Slika gre prek našega strežnika, zato brskalniki udeležencev ne stopijo v stik z gravatar.com — platforma pa: to navedite v obvestilu o zasebnosti.",
         "liveCaptionsTitle": "Podnapisi v živo",
         "liveCaptionsEnabled": "Samodejni podnapisi v videoklicih",
-        "liveCaptionsEnabledHelp": "Glas govorca sproti prepisuje storitev, ki teče v lastni infrastrukturi platforme, brez zunanjih storitev, besedilo pa se ne hrani. Podnapisi so privzeto vklopljeni na vsakem dogodku: za posamezen dogodek jih je mogoče izklopiti v njegovih nastavitvah, moderatorji pa jih lahko izklopijo tudi med prenosom v živo. Brez nameščene storitve ta možnost nima učinka. Slovenščine model še ne prepisuje zanesljivo."
+        "liveCaptionsEnabledHelp": "Glas govorca sproti prepisuje storitev, ki teče v lastni infrastrukturi platforme, brez zunanjih storitev, besedilo pa se ne hrani. Podnapisi so privzeto vklopljeni na vsakem dogodku: za posamezen dogodek jih je mogoče izklopiti v njegovih nastavitvah, moderatorji pa jih lahko izklopijo tudi med prenosom v živo. Brez nameščene storitve ta možnost nima učinka. Slovenščine model še ne prepisuje zanesljivo.",
+        "recordingKeepForeverAllowed": "Posnetki brez datuma izbrisa",
+        "recordingKeepForeverAllowedHelp": "Vklopljeno: organizatorji lahko za posnetek izberejo »Brez samodejnega izbrisa«. Izklopljeno: te izbire ni; novi dogodki začnejo s 365 dnevi, tisti, ki datuma že nimajo, pa ga obdržijo, dokler se ne uporabi spodnji gumb.",
+        "applyRetention": "Uporabi {days} dni za posnetke brez datuma",
+        "applyRetentionHelp": "Vsakemu dogodku, katerega posnetek nima datuma izbrisa, dodeli {days} dni od danes. Tisti, ki vodijo dogodek, prejmejo obvestilo 30 dni pred izbrisom.",
+        "applyRetentionConfirmTitle": "Določi datum izbrisa",
+        "applyRetentionConfirm": "Vsak dogodek, katerega posnetek nima datuma izbrisa, dobi {days} dni od danes. Tega ni mogoče razveljaviti v enem koraku: nato se obdobje spreminja za vsak dogodek posebej.",
+        "applyRetentionDone": "Posodobljeni dogodki: {count}",
+        "applyRetentionFailed": "Obdobja ni bilo mogoče uporabiti. Poskusite znova."
       },
       "errors": {
         "invalid": "Nastavitve niso bile shranjene: ena od vrednosti ni veljavna. Preverite spremenjena polja in poskusite znova.",
@@ -3390,7 +3435,22 @@
         "chars": "znakov",
         "model": "Model",
         "notAvailable": "ni podatka",
-        "contentHidden": "Na voljo samo organizatorjem dogodka."
+        "contentHidden": "Na voljo samo organizatorjem dogodka.",
+        "approvalTitle": "Odobritev pred objavo",
+        "approvalIntro": "Če instanca to zahteva, izhodi UI pridejo do javnosti šele, ko jih odobri oseba. Nova obdelava prekliče odobritev tega, kar znova ustvari.",
+        "approvalPending": "Za odobritev: {n}",
+        "approveAll": "Odobri vse",
+        "colOutput": "Izhod",
+        "colStatus": "Stanje",
+        "colAction": "Dejanje",
+        "approved": "Odobreno",
+        "notApproved": "Za odobritev",
+        "approve": "Odobri",
+        "withdrawApproval": "Prekliči odobritev",
+        "approvalDone": "Odobritev zabeležena.",
+        "approvalWithdrawn": "Odobritev preklicana.",
+        "approvalFailed": "Odobritve ni bilo mogoče posodobiti.",
+        "approvalStale": "Izhod se je spremenil, odkar ste odprli stran: znova ga preverite in odobrite."
       },
       "rel": {
         "title": "Zanesljivost AI",
@@ -3917,6 +3977,7 @@
       "trascrizione": {
         "title": "Prepis",
         "pubblicata": "Objavljen.",
+        "daApprovare": "Objavljeno, vendar izhodi UI čakajo na odobritev: {n}. Javnost jih vidi šele, ko jih odobrite.",
         "prontaAi": "Pripravljen iz poprodukcije: preglejte ga; objavi se skupaj z videoposnetkom.",
         "prontaSottotitoli": "Pripravljen iz podnapisov: preverite imena in ga objavite.",
         "daConfermare": "Treba zagnati: video se prepiše samo ob potrditvi, da so privolili vsi, ki v njem govorijo.",
@@ -4124,7 +4185,8 @@
       "none": "Za ta dogodek ni privolitev v snemanje ali prepis.",
       "kinds": {
         "recording": "Snemanje",
-        "transcription": "Prepis govorov"
+        "transcription": "Prepis govorov",
+        "publication": "Objava"
       },
       "counts": "privolijo {given} · preklicali {withdrawn}",
       "download": "Prenesi seznam (CSV)",
@@ -4149,7 +4211,8 @@
         },
         "kinds": {
           "recording": "Snemanje",
-          "transcription": "Prepis govorov"
+          "transcription": "Prepis govorov",
+          "publication": "Objava"
         },
         "sources": {
           "registration": "prijava",
@@ -4282,6 +4345,66 @@
         "LEGACY": "Uvožena objava",
         "UNCATALOGED": "Nekatalogizirano"
       }
+    },
+    "mfa": {
+      "codeTitle": "Potrditvena koda",
+      "codeIntro": "Vnesite 6-mestno kodo, ki jo prikazuje vaša aplikacija za preverjanje pristnosti.",
+      "codeLabel": "Koda",
+      "recoveryLabel": "Obnovitvena koda",
+      "recoveryIntro": "Vnesite eno od obnovitvenih kod, ki ste jih shranili ob vklopu drugega koraka. Vsaka koda velja enkrat.",
+      "useRecovery": "Uporabi obnovitveno kodo",
+      "useApp": "Uporabi aplikacijo za preverjanje pristnosti",
+      "verify": "Preveri",
+      "verifying": "Preverjanje…",
+      "invalidCode": "Koda ni veljavna. Preverite čas na telefonu in poskusite znova.",
+      "tooMany": "Preveč poskusov. Počakajte minuto in poskusite znova.",
+      "expired": "Prijava je potekla. Zahtevajte novo povezavo.",
+      "actionError": "Dejanje ni uspelo. Poskusite znova.",
+      "loadError": "Stanja računa ni bilo mogoče naložiti.",
+      "setupTitle": "Vklopi drugi korak",
+      "setupIntro": "Skrbniki vsako prijavo potrdijo s kodo iz aplikacije za preverjanje pristnosti na telefonu (ustreza katera koli aplikacija, ki ustvarja kode TOTP).",
+      "setupStep1": "Dodajte račun v aplikacijo: odprite povezavo na telefonu ali ključ vnesite ročno.",
+      "openInApp": "Odpri v aplikaciji za preverjanje pristnosti",
+      "secretLabel": "Ključ za ročni vnos",
+      "setupStep2": "Za potrditev vnesite kodo, ki jo prikazuje aplikacija.",
+      "confirm": "Potrdi",
+      "setupFailed": "Nastavitve ni bilo mogoče začeti. Znova naložite stran in poskusite znova.",
+      "codesTitle": "Obnovitvene kode",
+      "codesIntro": "Te kode shranite na varno mesto, ločeno od telefona. Če izgubite aplikacijo, vsaka enkrat odpre območje. Prikazane so samo zdaj.",
+      "copy": "Kopiraj kode",
+      "copied": "Kode kopirane",
+      "codesSaved": "Shranil sem jih, nadaljuj",
+      "accountTitle": "Varnost računa",
+      "accountIntro": "Drugi korak ščiti račun, če nekdo pride do povezave za prijavo.",
+      "statusOn": "Drugi korak vklopljen",
+      "statusOff": "Drugi korak izklopljen",
+      "requiredForAdmins": "Obvezno za skrbnike. Če izgubite aplikacijo in obnovitvene kode, ga lahko ponastavi drug skrbnik.",
+      "optionalForOrganizers": "Neobvezno za organizatorje.",
+      "recoveryLeft": "Preostale obnovitvene kode: {n}",
+      "turnOn": "Vklopi",
+      "turnOff": "Izklopi",
+      "turnOffIntro": "Za izklop drugega koraka vnesite trenutno kodo iz aplikacije. Druge odprte seje vašega računa se zaprejo.",
+      "turnedOff": "Drugi korak izklopljen",
+      "newCodes": "Nove obnovitvene kode",
+      "newCodesIntro": "Vnesite trenutno kodo iz aplikacije. Prejšnje obnovitvene kode prenehajo delovati.",
+      "instanceKey": "Prijavili ste se s ključem instance: ni računa, ki bi ga bilo treba zaščititi. Seja, odprta s ključem, traja 8 ur in se ne podaljša.",
+      "cancel": "Prekliči"
+    },
+    "aiQuality": {
+      "subtitle": "Koliko ljudje popravljajo in odobrijo rezultate samodejne obdelave po dogodku. Samo številke, za celotno namestitev.",
+      "periodLabel": "Obdobje",
+      "periodDays": "Zadnjih {days} dni",
+      "colIndicator": "Kazalnik",
+      "colValue": "Vrednost",
+      "colBasis": "Pregledano od ustvarjenih",
+      "basisOf": "{part} od {total}",
+      "noData": "Ni podatkov",
+      "transcriptsWer": "Napačne besede v popravljenih prepisih (WER)",
+      "speakerReassigned": "Odseki, dodeljeni drugemu glasu v popravljenih prepisih",
+      "summariesChanged": "Spremenjene besede v popravljenih povzetkih",
+      "approved": "Javni rezultati, ki jih je odobrila oseba",
+      "medianApproval": "Mediana časa do odobritve",
+      "note": "Brez pragov: to je osnova za spremljanje skozi čas. Prepis ali povzetek, ki ga nihče ni popravil, šteje kot ustvarjen, ne kot pravilen. Besedila se berejo samo za štetje razlik."
     }
   },
   "email": {
@@ -4313,6 +4436,38 @@
       "codeLabel": "Koda je:",
       "instructions": "Vpišite jo na strani Moji podatki, s katere ste poslali zahtevo. Velja {minutes, plural, one {# minuta} two {# minuti} few {# minute} other {# minut}}.",
       "ignore": "Če zahteve niste poslali vi, to e-sporočilo prezrite: brez kode se nič ne spremeni. Kode ne dajte nikomur."
+    },
+    "consentReceipt": {
+      "subject": "Vaše privolitve za »{event}«",
+      "heading": "Vaše privolitve so se spremenile",
+      "intro": "Za dogodek »{event}«, {date} ob {time}:",
+      "given": "dana: {consent}",
+      "withdrawn": "preklicana: {consent}",
+      "kinds": {
+        "recording": "snemanje dogodka",
+        "transcription": "prepis vaših nastopov",
+        "publication": "objava videa in besedil",
+        "futureCommunications": "novice o prihodnjih dogodkih"
+      },
+      "myData": "Svoje privolitve lahko kadar koli pregledate in prekličete na strani »Moji podatki« s tem e-poštnim naslovom.",
+      "notYou": "Če te privolitve niste dali vi, jo lahko prekličete na isti strani."
+    },
+    "staffDeactivationNotice": {
+      "subject": "Vaš račun na {site} bo deaktiviran",
+      "heading": "Vaš račun bo deaktiviran",
+      "intro": "Pozdravljeni {name}, v skrbniško območje {site} se z vašim računom že dolgo ni nihče prijavil. Če se ne prijavite, bo deaktiviran {date}.",
+      "keep": "Da ostane aktiven, se je dovolj prijaviti pred tem datumom: zahtevajte povezavo za prijavo na spodnji strani.",
+      "contents": "Deaktivacija ničesar ne izbriše: vaši dogodki in njihova vsebina ostanejo, kot so, skrbnik pa lahko račun znova aktivira.",
+      "contact": "Če želite prejeti svojo vsebino, na primer ob prehodu k drugemu ponudniku, pišite na {email}.",
+      "cta": "Prijava"
+    },
+    "recordingDeletionNotice": {
+      "subject": "Posnetek »{event}« bo izbrisan",
+      "heading": "Posnetek bo izbrisan",
+      "intro": "Pozdravljeni {name}, posnetek dogodka »{event}« bo izbrisan {date}, ob koncu obdobja, izbranega zanj.",
+      "contents": "Skupaj se izbrišejo video in njegovi deli, prepisi ter besedila, ustvarjena iz njih.",
+      "copies": "Če ste kopije objavili drugje, na primer na video platformi ali na spletni strani vaše ustanove, jih odstranite do tega datuma: platforma izbriše le tisto, kar hrani sama.",
+      "change": "Da ga obdržite dlje, lahko organizator dogodka pred tem datumom spremeni obdobje v nastavitvah posnetka."
     }
   },
   "home": {
@@ -4687,6 +4842,16 @@
       "recordingVisible": "Soglašam z avdio/video snemanjem dogodka.",
       "recordingVisibleReserved": "Privolim v snemanje dogodka (zvok in video). Video ostane na voljo samo organizatorjem in prijavljenim osebam in se ne objavi. Prijavljena oseba si ga lahko ogleda, dokler se hranijo podatki o njeni prijavi.",
       "recordingVisiblePublic": "Privolim v snemanje dogodka (zvok in video) in v objavo posnetka: video si lahko kdor koli ogleda na strani dogodka in v videoknjižnici.",
+      "recordingAndTranscription": "Privolim v snemanje in prepis svojih prispevkov: ko govorim, moj glas pride v posnetek dogodka, kar povem, pa z mojim imenom pride v prepis za poročilo. Moj obraz in moje ime se v videu nikoli ne pojavita.",
+      "recordingAndTranscriptionVisible": "Privolim v snemanje dogodka (zvok in video) in v prepis svojih prispevkov z mojim imenom za poročilo o dogodku.",
+      "recordingAndTranscriptionNoVideo": "Privolim v snemanje in prepis svojih prispevkov z mojim imenom za poročilo o dogodku. Video dvorane se ne snema.",
+      "tracksNote": "Če dogodek snema ločen zvočni posnetek za vsako osebo, se moj glas snema tudi tam, samo za prepis, posnetek pa se po prepisu izbriše; ne uporablja se za prepoznavanje ali posnemanje mojega glasu.",
+      "tracksNoteRetained": "Če dogodek snema ločen zvočni posnetek za vsako osebo, se moj glas snema tudi tam, samo za prepis, posnetek pa se hrani s podatki dogodka; ne uporablja se za prepoznavanje ali posnemanje mojega glasu.",
+      "reservedNote": "Video ostane na voljo samo organizatorjem in prijavljenim osebam in se ne objavi. Prijavljena oseba si ga lahko ogleda, dokler se hranijo podatki o njeni prijavi.",
+      "publication": "Privolim v objavo: moj glas in to, kar povem, se lahko pojavijo v videu in v besedilih, ki nastanejo iz njega, kot sta prepis in povzetek, ki si jih lahko kdor koli ogleda na strani dogodka in v videoknjižnici.",
+      "publicationOptional": "Ni obvezno: brez te privolitve vaš glas in vaši prispevki ostanejo zunaj objavljenega videa in objavljenih besedil.",
+      "publicationOptionalListenOnly": "Ni obvezna, vendar tukaj glasu tistega, ki govori, ni mogoče odstraniti iz videoposnetka: brez nje sodelujete samo s poslušanjem. Spremljate in pišete v klepet, mikrofon, kamera in zaslon pa ostanejo izklopljeni.",
+      "publicationNeedsConsent": "Da se skupaj s privolitvijo v snemanje in prepis.",
       "recordingNoVideo": "Privolim v snemanje dogodka. Video dvorane se ne snema: ostanejo samo zvočne sledi oseb, ki privolijo v prepis, če jih dogodek predvideva.",
       "multitrack": "Privolim, da se moji prispevki prepišejo z mojim imenom za poročilo o dogodku. Če dogodek snema ločen zvočni posnetek za vsako osebo, se moj glas snema samo za ta namen, posnetek pa se po prepisu izbriše; ne uporablja se za prepoznavanje ali posnemanje mojega glasu.",
       "multitrackRetained": "Privolim, da se moji prispevki prepišejo z mojim imenom za poročilo o dogodku. Če dogodek snema ločen zvočni posnetek za vsako osebo, se moj glas snema samo za ta namen, posnetek pa se hrani s podatki dogodka; ne uporablja se za prepoznavanje ali posnemanje mojega glasu.",
@@ -4828,11 +4993,13 @@
       "proofSuperseded": "Zamenjana s poznejšo privolitvijo",
       "proofWithdrawEffect": {
         "recording": "Prekličete tudi privolitev v prepis: vaši stavki in vaše ime izginejo iz prepisa iz podnapisov. Kar je že v videu, ostane, prav tako prepis, izdelan iz videa ali zvočnih sledi: za njihovo odstranitev pišite upravljavcu podatkov. S te strani preklica ni mogoče razveljaviti.",
-        "transcription": "Vaši stavki in vaše ime izginejo iz prepisa iz podnapisov. Prepis, izdelan iz videa ali zvočnih sledi, ostane: za njegovo odstranitev pišite upravljavcu podatkov. S te strani preklica ni mogoče razveljaviti."
+        "transcription": "Vaši stavki in vaše ime izginejo iz prepisa iz podnapisov. Prepis, izdelan iz videa ali zvočnih sledi, ostane: za njegovo odstranitev pišite upravljavcu podatkov. S te strani preklica ni mogoče razveljaviti.",
+        "publication": "Preklic ostane z dokazilom. Kar je že objavljeno, videoposnetek ali besedila, ostane: da se odstrani, piši upravljavcu. Preklica na tej strani ni mogoče razveljaviti."
       },
+      "proofWithdrawEndsPublication": "Konča se tudi objava tega dogodka, če temelji na tej privolitvi.",
       "proofWithdrawHost": "Starejši prepisi iz podnapisov ne prepoznajo voditeljev: vaši stavki in vaše ime tam ostanejo, za njihovo odstranitev pa morate pisati upravljavcu podatkov.",
-      "roomProofsTitle": "Privolitve, dane pri vodenju dogodka",
-      "roomProofsIntro": "Privolitve v snemanje in prepis, ki ste jih dali ob vstopu v dvorano z vlogo na dogodku. V oknu »Privolitve« v dvorani prekličete privolitve iz trenutnega vstopa, s svojim računom osebja pa tudi tiste iz prejšnjih vstopov; za druge in po koncu dogodka ostane izbris vaših podatkov.",
+      "roomProofsTitle": "Privolitve, dane v sobi brez prijave",
+      "roomProofsIntro": "Privolitve, ki ste jih dali ob vstopu v sobo brez prijave: pri vodenju dogodka ali kot gost s tem e-poštnim naslovom. Tiste, ki še veljajo, prekličete tukaj, kot v oknu »Privolitve« v sobi.",
       "addressBookTitle": "Imenik dogodkov",
       "addressBookIntro": "Izbrali ste, da ostanete v imeniku, da bi vas lahko povabili na podobne dogodke. Te podatke hranimo do {date}, razen v primeru preklica ali nove privolitve.",
       "addressBookOptOut": "Odstrani moje podatke iz imenika",
@@ -4997,6 +5164,10 @@
           "body": "Kljub sprejetju ustreznih tehničnih in organizacijskih ukrepov lastnik platforme ne zagotavlja popolne odsotnosti prekinitev ali okvar, ki jih povzročijo nepredvideni dogodki, vzdrževalna dela ali zunanji dejavniki. Zakonske odgovornosti ureja veljavna zakonodaja."
         }
       }
+    },
+    "terms": {
+      "metaTitle": "Pogoji uporabe",
+      "title": "Pogoji uporabe"
     },
     "security": {
       "metaTitle": "Varnost in preglednost",
@@ -5504,6 +5675,7 @@
     "privacy": "Politika zasebnosti",
     "accessibility": "Izjava o dostopnosti",
     "legalNotes": "Pravna obvestila",
+    "terms": "Pogoji uporabe",
     "systemStatus": "Stanje sistema",
     "transparency": "Varnost in preglednost",
     "serviceInventory": "Inventar storitev",
@@ -5661,7 +5833,7 @@
         "title": "Sinhronizacija",
         "hint": "Sinteza govora za zvok v ciljnih jezikih.",
         "engine": "Pogon",
-        "license": "Licenca",
+        "license": "Licenca pogona",
         "policy": "Pravilo dodeljevanja glasov"
       },
       "languages": {
@@ -5732,6 +5904,12 @@
     "nameHelp": "Vidno bo drugim udeležencem",
     "nameRequiredToEnter": "Za vstop vnesite svoje ime (vsaj 2 znaka).",
     "roomOpenNameMissing": "Dvorana je odprta: za vstop vnesite svoje ime.",
+    "entryAcknowledgement": "Prebral(a) sem <privacy>politiko zasebnosti</privacy>.",
+    "entryAcknowledgementWithTerms": "Prebral(a) sem <privacy>politiko zasebnosti</privacy> in sprejemam <terms>pogoje uporabe</terms>.",
+    "entryAcknowledgementRequired": "Za vstop označite polje ob politiki zasebnosti.",
+    "entryAcknowledgementChanged": "Politika zasebnosti ali pogoji so se spremenili, odkar ste odprli to stran: ponovno jih preberite in za vstop znova označite polje.",
+    "entryAcknowledgementHostImage": "Ta dogodek vodite ali na njem govorite: pogoji vključujejo tudi dovoljenje za uporabo vaše podobe in glasu.",
+    "roomOpenAcknowledgementMissing": "Soba je odprta: za vstop označite polje ob politiki zasebnosti.",
     "joinNowBtn": "Vstopi zdaj",
     "roomOpen": "Dvorana je odprta",
     "whileYouWait": "Medtem ko čakate",
@@ -5990,7 +6168,9 @@
     "startEarlyYes": "Začni zdaj",
     "startEarlyNo": "Počakaj na načrtovani čas",
     "anonymousNameHelp": "Na tem dogodku je občinstvo anonimno: drugi ne vidijo vašega imena, ampak psevdonim s kodo.",
-    "registeredNameHelp": "To je ime, s katerim ste se prijavili: tako boste prikazani v sobi."
+    "registeredNameHelp": "To je ime, s katerim ste se prijavili: tako boste prikazani v sobi.",
+    "consentEmailRequired": "Za privolitev vnesite svoj e-poštni naslov ali odstranite kljukico.",
+    "roomOpenConsentEmailMissing": "Soba je odprta: za privolitev vnesite svoj e-poštni naslov ali odstranite kljukico."
   },
   "recording": {
     "management": "Video posnetek",
@@ -6295,7 +6475,8 @@
     "recordingDestinationNotCovered": "Privolitve za ta dogodek veljajo za posnetek samo za prijavljene: ne morete ga narediti vidnega vsem niti povezati zunanjega videa.",
     "mtUnavailable": "Strojno prevajanje na tej instanci ni nameščeno.",
     "recordingContentOrganizerOnly": "Vsebino posnetkov tega dogodka lahko odprejo, spremenijo ali objavijo samo njegovi organizatorji.",
-    "recordingRetentionLegacy": "Prijavljenim na ta dogodek je bilo rečeno, da se neobjavljen posnetek izbriše skupaj z njihovimi podatki: dokler video ni objavljen, se njegovo obdobje lahko skrajša, ne pa odstrani ali podaljša."
+    "recordingRetentionLegacy": "Prijavljenim na ta dogodek je bilo rečeno, da se neobjavljen posnetek izbriše skupaj z njihovimi podatki: dokler video ni objavljen, se njegovo obdobje lahko skrajša, ne pa odstrani ali podaljša.",
+    "recordingKeepForeverNotAllowed": "Ta platforma ne hrani posnetkov brez datuma izbrisa: izberite obdobje."
   },
   "recordingRemoval": {
     "cardTitle": "Vsebina odstranjena na zahtevo",

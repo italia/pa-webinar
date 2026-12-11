@@ -28,7 +28,7 @@ import { prisma } from '@/lib/db';
 import { NotFoundError, ValidationError, UnauthorizedError } from '@/lib/errors';
 import { ritiraComunicazioni } from '@/lib/live/consent-withdrawal';
 import { verifyRubricaOptOutToken } from '@/lib/persons/opt-out-token';
-import { rateLimit, getClientIp } from '@/lib/rate-limit';
+import { getClientIp, sharedRateLimit } from '@/lib/rate-limit';
 
 export const dynamic = 'force-dynamic';
 
@@ -66,7 +66,7 @@ export const GET = withErrorHandling(async (request) => {
 
 export const POST = withErrorHandling(async (request) => {
   const ip = getClientIp(request);
-  const rl = rateLimit(`rubrica-opt-out:${ip}`, { limit: 10, windowMs: 60_000 });
+  const rl = await sharedRateLimit(`rubrica-opt-out:${ip}`, { limit: 10, windowMs: 60_000 });
   if (!rl.allowed) throw new ValidationError('Too many requests');
 
   const url = new URL(request.url);

@@ -175,7 +175,7 @@ export class S3StorageProvider implements StorageProvider {
     key: string,
     body: Buffer | Uint8Array,
     contentType: string,
-    opts: { signal?: AbortSignal } = {},
+    opts: { signal?: AbortSignal; metadata?: Record<string, string> } = {},
   ): Promise<{ publicUrl: string }> {
     await this.client.send(
       new PutObjectCommand({
@@ -183,6 +183,7 @@ export class S3StorageProvider implements StorageProvider {
         Key: key,
         Body: body,
         ContentType: contentType,
+        ...(opts.metadata && { Metadata: opts.metadata }),
       }),
       opts.signal ? { abortSignal: opts.signal } : {},
     );

@@ -110,7 +110,8 @@
     "roleAdmin": "Administratör",
     "roleOrganizer": "Arrangör",
     "instanceKey": "Instansnyckel",
-    "signOutFailed": "Utloggningen misslyckades: försök igen."
+    "signOutFailed": "Utloggningen misslyckades: försök igen.",
+    "accountSecurity": "Kontosäkerhet"
   },
   "header": {
     "followUs": "Följ oss på"
@@ -244,6 +245,7 @@
     "email": "E-post",
     "emailPlaceholder": "Du får en länk för att delta i evenemanget",
     "gdprConsent": "Jag har läst integritetspolicyn om behandlingen av personuppgifter (namn, e-post) för deltagande i detta evenemang.",
+    "gdprConsentWithTerms": "Jag har läst integritetspolicyn om behandlingen av personuppgifter (namn, e-post) för deltagande i detta evenemang och godkänner <terms>användarvillkoren</terms>.",
     "consentsLegend": "Integritetspolicy och samtycken",
     "requiredMark": "obligatoriskt",
     "optionalMark": "valfritt",
@@ -299,6 +301,7 @@
       "questionnaireRequired": "Svara på frågorna i enkäten för att anmäla dig.",
       "questionnaireIncomplete": "Svara på alla obligatoriska frågor i enkäten.",
       "recordingDestinationChanged": "Texten om inspelningen ändrades medan du fyllde i formuläret: ladda om sidan och läs den igen.",
+      "documentsChanged": "Integritetspolicyn eller villkoren ändrades medan formuläret var öppet: ladda om sidan, läs dem igen och kryssa i rutan igen.",
       "questionnaireChanged": "Enkäten ändrades medan du fyllde i formuläret: ladda om sidan och svara igen."
     }
   },
@@ -668,6 +671,7 @@
     "listenOnly": {
       "title": "Du lyssnar bara.",
       "body": "Du har inte samtyckt till inspelningen: du följer och skriver i chatten, men mikrofon, kamera och skärm förblir avstängda, även om värden ger dig ordet. Samtyck för att tala.",
+      "bodyPublication": "Du har samtyckt till inspelningen, inte till publiceringen: videon är offentlig och här kan en röst inte tas bort ur den. Du följer och skriver i chatten, men mikrofon, kamera och skärm förblir avstängda. För att tala, samtyck till publiceringen.",
       "consent": "Jag samtycker till inspelningen och deltar",
       "joining": "Går in i rummet igen…",
       "error": "Det gick inte att gå in igen: försök igen."
@@ -714,6 +718,14 @@
         "giveEffect": "Dina inlägg kommer med i evenemangets transkription med ditt namn. Utan samtycke deltar du ändå.",
         "withdrawEffect": "Om du återkallar det förlorar dina meningar som redan transkriberats från undertexterna text och namn, och från och med nu spelas din röst varken in på ett eget spår eller transkriberas. För en transkription av videon som redan har tagits fram, vänd dig till arrangörerna.",
         "needsRecording": "Du kan ge det efter samtycke till inspelningen."
+      },
+      "publication": {
+        "title": "Publicering",
+        "give": "Jag samtycker till publiceringen",
+        "giveEffect": "Din röst och dina inlägg kan komma med i den publicerade videon och i de publicerade texterna. Utan samtycke hålls de utanför, och du deltar ändå.",
+        "giveEffectListenOnly": "Din röst och dina inlägg kan komma med i den publicerade videon och i de publicerade texterna. Utan den följer du bara som lyssnare: här kan en röst inte tas bort ur videon.",
+        "withdrawEffect": "Om du återkallar det hålls din röst från och med nu utanför den publicerade videon och de publicerade texterna. Det som redan har publicerats finns kvar: skriv till arrangörerna för att få det borttaget.",
+        "needsRecording": "Du kan ge det efter samtycke till inspelningen och transkriptionen."
       }
     },
     "recordingQuestion": {
@@ -727,7 +739,8 @@
     "voiceExcluded": {
       "title": "Du deltar utan inspelning.",
       "consent": "Jag samtycker till inspelningen",
-      "body": "Du har inte samtyckt till inspelningen: du deltar som alla andra, men din röst står utanför inspelningen. Ditt ansikte och ditt namn syns ändå aldrig i videon."
+      "body": "Du har inte samtyckt till inspelningen: du deltar som alla andra, men din röst står utanför inspelningen. Ditt ansikte och ditt namn syns ändå aldrig i videon.",
+      "bodyPublication": "Du har samtyckt till inspelningen, inte till publiceringen: videon är offentlig, så din röst hålls utanför den. Du deltar som alla andra. Ditt ansikte och ditt namn syns ändå aldrig i videon."
     },
     "nickname": {
       "reserved": "Moderator,Talare,Föreläsare,Deltagare,Gäst,Arrangör,Organisatör,Administratör,Värd",
@@ -757,6 +770,11 @@
       "reconnecting": "Ansluter igen…",
       "done": "Klart: du visas nu som ”{nickname}”.",
       "doneRemoved": "Klart: smeknamnet har tagits bort."
+    },
+    "consentEmail": {
+      "label": "Din e-post, för att ge samtycke",
+      "help": "Vi skickar ett kvitto. Med den här adressen återkallar du samtycket när du vill på sidan ”Mina uppgifter”. Med samtycket sparar vi bara ett fingeravtryck av adressen; själva adressen används bara för att skicka kvittot.",
+      "missing": "Ange en giltig e-postadress för att ge samtycke, eller ge det inte."
     }
   },
   "qa": {
@@ -888,7 +906,19 @@
       "demoteMessage": "{name} förlorar genast åtkomsten till inställningarna och till andras evenemang och ser bara sina egna.",
       "demote": "Ändra till arrangör",
       "you": "du",
-      "selfLocked": "Ditt konto hanteras av en annan administratör"
+      "selfLocked": "Ditt konto hanteras av en annan administratör",
+      "colMfa": "Andra steget",
+      "mfaOn": "På",
+      "mfaOff": "Av",
+      "mfaReset": "Återställ andra steget",
+      "mfaResetFor": "Återställ andra steget för {name}",
+      "mfaResetTitle": "Återställa andra steget?",
+      "mfaResetMessage": "{name} loggas ut överallt och konfigurerar autentiseringsappen på nytt vid nästa inloggning (obligatoriskt för administratörer). Använd det när personen har tappat bort appen och återställningskoderna.",
+      "mfaResetDone": "Andra steget har återställts",
+      "ipaCode": "Myndighetens IPA-kod",
+      "ipaCodeHelp": "Valfritt. Myndighetens kod i det italienska registret över offentliga förvaltningar (IPA): bokstäver, siffror och understreck. Den kontrolleras inte.",
+      "ipaCodeFor": "IPA-kod för {name}",
+      "ipaCodeInvalid": "Endast bokstäver, siffror och understreck, högst 20."
     },
     "fileOrUrl": {
       "choose": "Välj från enheten",
@@ -1080,7 +1110,7 @@
         "recordingDestinationReserved": "Endast för anmälda",
         "recordingDestinationReservedDesc": "Arrangörerna och de anmälda kan se den, de anmälda så länge uppgifterna om deras anmälan sparas. Den publiceras inte. När rummet har öppnats kan den inte längre göras offentlig.",
         "recordingDestinationPublic": "Offentlig",
-        "recordingDestinationPublicDesc": "Den kan publiceras på evenemangets sida och i videobiblioteket. Deltagarna samtycker även till detta.",
+        "recordingDestinationPublicDesc": "Den kan publiceras på evenemangssidan och i videobiblioteket. Publicering är ett separat samtycke: den som inte ger det hålls utanför den publicerade videon och de publicerade texterna.",
         "recordingDestinationNotSet": "Inte angiven: evenemanget skapades innan det här valet fanns.",
         "recordingDestinationStaffOnly": "Evenemangets personal väljer vart inspelningen ska: för tillfället är det inte angivet.",
         "recordingDestinationStartsReserved": "Inspelningen är från början endast för anmälda: evenemangets personal kan göra den offentlig tills rummet öppnas.",
@@ -1411,6 +1441,7 @@
         "consentRecordingNotice": "för inspelningen bara ett meddelande (deltagarna varken talar eller syns)",
         "consentRecordingHostsOnly": "för inspelningen bara ett meddelande (i videon syns bara moderatorerna)",
         "consentTranscription": "transkription av egna inlägg, frivillig",
+        "consentPublication": "publicering, frivillig (utan den hålls röst och inlägg utanför den publicerade videon och texterna)",
         "consentsNone": "Inget samtycke behöver begäras: vid anmälan räcker kännedom om integritetspolicyn.",
         "consentsWithdraw": "Deltagarna kan återkalla dem i rummet med knappen ”Samtycken”.",
         "participantListShown": "Deltagarlista: synlig för alla.",
@@ -1497,6 +1528,8 @@
         "trace": "Om personen talar under inspelningen anger en notering bredvid videon att ett inlägg saknas, och utskriften markerar *** med klockslaget.",
         "anytime": "Samtycke ges och återkallas i rummet, när som helst.",
         "transcription": "Utskrift av de egna inläggen är ett separat, frivilligt samtycke.",
+        "transcriptionJoined": "Transkribering av egna inlägg efterfrågas tillsammans med inspelningen, i samma ruta; i rummet återkallas de var för sig.",
+        "publication": "Videon är offentlig: publicering är ett separat, frivilligt samtycke. Den som inte ger det hålls utanför den publicerade videon och de publicerade texterna.",
         "fixedVoice": "Den här installationen kan inte ta bort en röst från videon: den som inte samtycker förblir enbart lyssnare, och rummets lås följer samtycket.",
         "fixedNotice": "Den här installationen kan inte ta bort en röst från videon: den som får ordet hamnar i inspelningen, och avisering anger det.",
         "questionTranscription": "Finns samtycke till transkriberingen?",
@@ -1550,7 +1583,8 @@
       "closeMenu": "Stäng menyn",
       "recordingRemovals": "Begäranden om borttagning",
       "recordingRemovalDetail": "Begäran om borttagning",
-      "newInstantCall": "Nytt snabbsamtal"
+      "newInstantCall": "Nytt snabbsamtal",
+      "aiQuality": "AI-kvalitet"
     },
     "publications": {
       "subtitle": "Enhetlig redaktionell hubb för alla publicerade videor: schemalagda evenemang, snabbsamtal, uppladdade arkiv och sessioner som väntar på att marknadsföras.",
@@ -2201,6 +2235,8 @@
         "prerequisitesNote": "Efterproduktionen arbetar med hela inspelningen, efter att evenemanget är slut. Den dedikerade GPU-poolen startar när det första jobbet hamnar i kön och stängs av när kön är tom, för att hålla nere kostnaden. Innan du aktiverar pipelinen, kontrollera att klustret har GPU-poolen konfigurerad, NVIDIA-operatorn installerad, HuggingFace-uppgifterna tillgängliga i namespacet och volymen med modellvikterna förladdad. Den operativa checklistan finns i docs/POSTPROD.md.",
         "pipelineEnabled": "Pipelinen efter evenemang är aktiv",
         "pipelineEnabledHelp": "Huvudströmbrytare. När den är avstängd produceras ingen transkription, sammanfattning, översättning eller dubbning för nya evenemang, även om enskilda evenemang har efterproduktion påslagen. Redan genererade artefakter visas inte längre publikt förrän du slår på strömbrytaren igen. Praktiskt för att pausa allt utan att distribuera om applikationen.",
+        "outputsRequireApproval": "AI-resultat kräver godkännande",
+        "outputsRequireApprovalHelp": "När inställningen är på når AI-skapade transkriptioner, sammanfattningar, undertexter och dubbningar inte allmänheten förrän den som hanterar evenemanget godkänner dem; personalen och de som deltog i evenemanget ser dem ändå. Stäng bara av om en person granskar dem på annat sätt före publicering.",
         "timingNote": "Pipelinen rör aldrig direktsändningen. Allt sker efter att evenemanget är slut, när inspelningen arkiveras: undertexter och sammanfattning är aldrig tillgängliga i realtid. Valet prioriterar transkriptionens kvalitet och håller nere GPU-förbrukningen jämfört med livetextning.",
         "providersSection": "AI-motorer",
         "providersIntro": "Motorerna som används för transkription, sammanfattning och dubbning deklareras vid driftsättningen. Att lägga till en ny kräver ett ingrepp i infrastrukturen (driftsätta motorn i klustret, registrera den i listan över stödda leverantörer, uppdatera schemat). Rullgardinsmenyerna nedan visar motorerna som för närvarande är tillgängliga på den här instansen.",
@@ -2214,7 +2250,7 @@
         "ttsEngineHelp": "Syntetiserar ljudet på de valda språken med förtränade offentliga röster. När det finns flera talare får varje talare en egen röst ur den tillgängliga poolen, för att göra det lättare att följa samtalet: tilldelningen är godtycklig och återger aldrig deltagarnas verkliga röster. Dubbning tas bara fram om arrangören begär det för det enskilda evenemanget.",
         "ttsOptionPiper": "Piper TTS · förtränade syntetiska röster",
         "voiceCloningSection": "Redaktionell linje om rösten",
-        "voiceCloningNote": "Systemet använder uteslutande generiska syntetiska röster (Piper TTS, offentliga modeller under MIT-licens). Det analyserar, lagrar eller återger inte deltagarnas röster: varje talare representeras av en röst ur poolen, vald deterministiskt utifrån taltid, utan någon koppling till talarens röstidentitet. Den tilldelade rösten ändras med sammansättningen av talare i varje enskilt evenemang, så samma talare kan dubbas med olika röster i olika evenemang. Detta val utesluter behandling av sådana biometriska uppgifter som omfattas av artikel 9 i GDPR.",
+        "voiceCloningNote": "Systemet använder uteslutande generiska syntetiska röster (Piper TTS, offentliga modeller, var och en med egen licens). Det analyserar, lagrar eller återger inte deltagarnas röster: varje talare representeras av en röst ur poolen, vald deterministiskt utifrån taltid, utan någon koppling till talarens röstidentitet. Den tilldelade rösten ändras med sammansättningen av talare i varje enskilt evenemang, så samma talare kan dubbas med olika röster i olika evenemang. Detta val utesluter behandling av sådana biometriska uppgifter som omfattas av artikel 9 i GDPR.",
         "limitsSection": "Driftsgränser",
         "maxConcurrentJobs": "Parallella jobb",
         "maxConcurrentJobsHelp": "Högsta antal jobb som pipelinen kör samtidigt på GPU-poolen. Fler parallella jobb betar av kön snabbare när flera evenemang avslutas efter varandra, men kräver lediga GPU:er. Typiskt värde är 2.",
@@ -2375,6 +2411,10 @@
         "privacyIt": "Innehåll (italienska)",
         "privacyEn": "Innehåll (engelska)",
         "privacyLabel": "Innehåll i integritetspolicy",
+        "termsTitle": "Användarvillkor",
+        "termsHelp": "Lämna tomt om instansen inte publicerar några villkor: sidan och länken i sidfoten visas bara när det finns en text.",
+        "termsIt": "Innehåll (italienska)",
+        "termsEn": "Innehåll (engelska)",
         "accessibilityTitle": "Tillgänglighetsförklaring",
         "accessibilityIt": "Innehåll (italienska)",
         "accessibilityEn": "Innehåll (engelska)",
@@ -2436,12 +2476,17 @@
         "emailFromNameHelp": "Tomt = namnet som är konfigurerat i driftsättningen (SMTP_FROM_NAME) används. Mejlen skickas fortfarande från systemadressen.",
         "emailReplyTo": "Adress för svar",
         "emailReplyToHelp": "Mejlen skickas från en no-reply-adress: utan detta når svaren ingen.",
-        "avatarTitle": "Deltagarnas bilder",
-        "gravatarEnabled": "Använd Gravatar när det finns",
-        "gravatarEnabledHelp": "Den som har anmält sig med en e-postadress som har en Gravatar får den som bild i rummet; för alla andra visas initialerna som plattformen genererar. Bilden hämtas via vår egen server, så deltagarnas webbläsare kontaktar aldrig gravatar.com – men plattformen gör det: det måste anges i integritetspolicyn.",
         "liveCaptionsTitle": "Direktundertexter",
         "liveCaptionsEnabled": "Automatiska undertexter i videosamtal",
-        "liveCaptionsEnabledHelp": "Rösten hos den som talar transkriberas i realtid av en tjänst som körs i plattformens egen infrastruktur, utan externa tjänster, och texten sparas inte. Undertexterna är som standard på i alla evenemang: de kan stängas av för ett enskilt evenemang i dess inställningar, och moderatorer kan också stänga av dem under livesändningen. Utan installerad tjänst har alternativet ingen effekt."
+        "liveCaptionsEnabledHelp": "Rösten hos den som talar transkriberas i realtid av en tjänst som körs i plattformens egen infrastruktur, utan externa tjänster, och texten sparas inte. Undertexterna är som standard på i alla evenemang: de kan stängas av för ett enskilt evenemang i dess inställningar, och moderatorer kan också stänga av dem under livesändningen. Utan installerad tjänst har alternativet ingen effekt.",
+        "recordingKeepForeverAllowed": "Inspelningar utan raderingsdatum",
+        "recordingKeepForeverAllowedHelp": "På: arrangörer kan välja ”Ingen automatisk radering” för en inspelning. Av: valet erbjuds inte; nya evenemang börjar med 365 dagar, och de som redan saknar datum behåller det tills knappen nedan används.",
+        "applyRetention": "Tillämpa {days} dagar på inspelningar utan datum",
+        "applyRetentionHelp": "Ger varje evenemang vars inspelning saknar raderingsdatum {days} dagar räknat från i dag. De som leder evenemanget får besked 30 dagar före raderingen.",
+        "applyRetentionConfirmTitle": "Ange ett raderingsdatum",
+        "applyRetentionConfirm": "Varje evenemang vars inspelning saknar raderingsdatum får {days} dagar räknat från i dag. Det går inte att ångra i ett steg: därefter ändras perioden evenemang för evenemang.",
+        "applyRetentionDone": "Uppdaterade evenemang: {count}",
+        "applyRetentionFailed": "Perioden kunde inte tillämpas. Försök igen."
       },
       "errors": {
         "invalid": "Inställningarna sparades inte: ett värde är ogiltigt. Kontrollera de ändrade fälten och försök igen.",
@@ -3390,7 +3435,22 @@
         "chars": "tecken",
         "model": "Modell",
         "notAvailable": "ej tillg.",
-        "contentHidden": "Endast tillgängligt för evenemangets arrangörer."
+        "contentHidden": "Endast tillgängligt för evenemangets arrangörer.",
+        "approvalTitle": "Godkännande före publicering",
+        "approvalIntro": "När instansen kräver det når AI-resultat allmänheten först efter att en person har godkänt dem. En ny körning tar bort godkännandet av det den skapar på nytt.",
+        "approvalPending": "Att godkänna: {n}",
+        "approveAll": "Godkänn alla",
+        "colOutput": "Resultat",
+        "colStatus": "Status",
+        "colAction": "Åtgärd",
+        "approved": "Godkänd",
+        "notApproved": "Att godkänna",
+        "approve": "Godkänn",
+        "withdrawApproval": "Dra tillbaka godkännandet",
+        "approvalDone": "Godkännandet har registrerats.",
+        "approvalWithdrawn": "Godkännandet har dragits tillbaka.",
+        "approvalFailed": "Godkännandet kunde inte uppdateras.",
+        "approvalStale": "Resultatet har ändrats sedan du öppnade sidan: granska det igen och godkänn det igen."
       },
       "rel": {
         "title": "AI-tillförlitlighet",
@@ -3917,6 +3977,7 @@
       "trascrizione": {
         "title": "Transkription",
         "pubblicata": "Publicerad.",
+        "daApprovare": "Publicerad, men AI-resultat väntar på godkännande: {n}. Allmänheten ser dem inte förrän du godkänner dem.",
         "prontaAi": "Klar från efterbearbetningen: granska den; den publiceras tillsammans med videon.",
         "prontaSottotitoli": "Klar från textningen: kontrollera namnen och publicera den.",
         "daConfermare": "Ska startas: videon transkriberas bara efter bekräftelse av att alla röster har samtyckt.",
@@ -4124,7 +4185,8 @@
       "none": "Inga samtycken till inspelning eller transkription för detta evenemang.",
       "kinds": {
         "recording": "Inspelning",
-        "transcription": "Transkription av inlägg"
+        "transcription": "Transkription av inlägg",
+        "publication": "Publicering"
       },
       "counts": "samtycker {given} · har återkallat {withdrawn}",
       "download": "Ladda ned listan (CSV)",
@@ -4149,7 +4211,8 @@
         },
         "kinds": {
           "recording": "Inspelning",
-          "transcription": "Transkription av inlägg"
+          "transcription": "Transkription av inlägg",
+          "publication": "Publicering"
         },
         "sources": {
           "registration": "anmälan",
@@ -4282,6 +4345,66 @@
         "LEGACY": "Importerad publicering",
         "UNCATALOGED": "Inte katalogiserat"
       }
+    },
+    "mfa": {
+      "codeTitle": "Verifieringskod",
+      "codeIntro": "Ange den 6-siffriga koden som din autentiseringsapp visar.",
+      "codeLabel": "Kod",
+      "recoveryLabel": "Återställningskod",
+      "recoveryIntro": "Ange en av återställningskoderna som du sparade när du slog på det andra steget. Varje kod fungerar en gång.",
+      "useRecovery": "Använd en återställningskod",
+      "useApp": "Använd autentiseringsappen",
+      "verify": "Verifiera",
+      "verifying": "Kontrollerar…",
+      "invalidCode": "Koden är inte giltig. Kontrollera tiden i telefonen och försök igen.",
+      "tooMany": "För många försök. Vänta en minut och försök igen.",
+      "expired": "Inloggningen har gått ut. Be om en ny länk.",
+      "actionError": "Åtgärden misslyckades. Försök igen.",
+      "loadError": "Kontots status kunde inte läsas in.",
+      "setupTitle": "Slå på det andra steget",
+      "setupIntro": "Administratörer bekräftar varje inloggning med en kod från en autentiseringsapp i telefonen (alla appar som skapar TOTP-koder fungerar).",
+      "setupStep1": "Lägg till kontot i appen: öppna länken i telefonen eller skriv in nyckeln för hand.",
+      "openInApp": "Öppna i autentiseringsappen",
+      "secretLabel": "Nyckel att skriva för hand",
+      "setupStep2": "Ange koden som appen visar för att bekräfta.",
+      "confirm": "Bekräfta",
+      "setupFailed": "Konfigurationen kunde inte starta. Läs in sidan igen och försök igen.",
+      "codesTitle": "Återställningskoder",
+      "codesIntro": "Förvara koderna på ett säkert ställe, skilt från telefonen. Om du tappar bort appen öppnar varje kod området en gång. De visas bara nu.",
+      "copy": "Kopiera koderna",
+      "copied": "Koderna har kopierats",
+      "codesSaved": "Jag har sparat dem, fortsätt",
+      "accountTitle": "Kontosäkerhet",
+      "accountIntro": "Det andra steget skyddar kontot om någon får tag i en inloggningslänk.",
+      "statusOn": "Andra steget är på",
+      "statusOff": "Andra steget är av",
+      "requiredForAdmins": "Obligatoriskt för administratörer. Om du tappar bort appen och återställningskoderna kan en annan administratör återställa det.",
+      "optionalForOrganizers": "Valfritt för arrangörer.",
+      "recoveryLeft": "Återstående återställningskoder: {n}",
+      "turnOn": "Slå på",
+      "turnOff": "Stäng av",
+      "turnOffIntro": "Ange en aktuell kod från appen för att stänga av det andra steget. Kontots andra öppna sessioner stängs.",
+      "turnedOff": "Andra steget har stängts av",
+      "newCodes": "Nya återställningskoder",
+      "newCodesIntro": "Ange en aktuell kod från appen. De tidigare återställningskoderna slutar fungera.",
+      "instanceKey": "Du loggade in med instansnyckeln: det finns inget konto att skydda. En session som öppnats med nyckeln varar i 8 timmar och förnyas inte.",
+      "cancel": "Avbryt"
+    },
+    "aiQuality": {
+      "subtitle": "Hur mycket människor rättar och godkänner resultaten av den automatiska efterbearbetningen. Bara siffror, för hela installationen.",
+      "periodLabel": "Period",
+      "periodDays": "Senaste {days} dagarna",
+      "colIndicator": "Indikator",
+      "colValue": "Värde",
+      "colBasis": "Granskade av skapade",
+      "basisOf": "{part} av {total}",
+      "noData": "Inga data",
+      "transcriptsWer": "Felaktiga ord i rättade transkriptioner (WER)",
+      "speakerReassigned": "Avsnitt som tilldelats en annan röst i rättade transkriptioner",
+      "summariesChanged": "Ändrade ord i rättade sammanfattningar",
+      "approved": "Offentliga resultat godkända av en person",
+      "medianApproval": "Mediantid till godkännande",
+      "note": "Inga tröskelvärden: siffrorna är en grund att följa över tid. En transkription eller sammanfattning som ingen har rättat räknas som skapad, inte som korrekt. Texterna läses bara för att räkna skillnaderna."
     }
   },
   "email": {
@@ -4313,6 +4436,38 @@
       "codeLabel": "Koden är:",
       "instructions": "Skriv den på sidan Mina uppgifter där du gjorde begäran. Den gäller i {minutes, plural, one {# minut} other {# minuter}}.",
       "ignore": "Om det inte var du som gjorde begäran kan du strunta i det här meddelandet: utan koden ändras ingenting. Dela inte koden med någon."
+    },
+    "consentReceipt": {
+      "subject": "Dina samtycken för ”{event}”",
+      "heading": "Dina samtycken har ändrats",
+      "intro": "För evenemanget ”{event}”, {date} kl. {time}:",
+      "given": "givet: {consent}",
+      "withdrawn": "återkallat: {consent}",
+      "kinds": {
+        "recording": "inspelning av evenemanget",
+        "transcription": "transkribering av dina inlägg",
+        "publication": "publicering av videon och texterna",
+        "futureCommunications": "nyheter om kommande evenemang"
+      },
+      "myData": "Du kan när som helst se dina samtycken och återkalla dem på sidan ”Mina uppgifter” med den här e-postadressen.",
+      "notYou": "Om det inte var du som gav samtycket kan du återkalla det på samma sida."
+    },
+    "staffDeactivationNotice": {
+      "subject": "Ditt konto på {site} kommer att inaktiveras",
+      "heading": "Ditt konto kommer att inaktiveras",
+      "intro": "Hej {name}, ingen har loggat in med ditt konto i administrationsdelen av {site} på länge. Om du inte loggar in inaktiveras det {date}.",
+      "keep": "För att behålla det aktivt räcker det att logga in före det datumet: begär en inloggningslänk på sidan nedan.",
+      "contents": "Inaktiveringen raderar ingenting: dina evenemang och deras innehåll finns kvar som de är, och en administratör kan återaktivera kontot.",
+      "contact": "För att få ut ditt innehåll, till exempel vid byte till en annan leverantör, skriv till {email}.",
+      "cta": "Logga in"
+    },
+    "recordingDeletionNotice": {
+      "subject": "Inspelningen av ”{event}” kommer att raderas",
+      "heading": "Inspelningen kommer att raderas",
+      "intro": "Hej {name}, inspelningen av evenemanget ”{event}” raderas {date}, när den period som valts för den löper ut.",
+      "contents": "Videon och dess delar, transkriptionerna och de texter som gjorts utifrån dem raderas tillsammans.",
+      "copies": "Om du har publicerat kopior någon annanstans, till exempel på en videoplattform eller på din organisations webbplats, ta bort dem före det datumet: plattformen raderar bara det den själv lagrar.",
+      "change": "För att behålla den längre kan den som organiserar evenemanget ändra perioden i inspelningens inställningar före det datumet."
     }
   },
   "home": {
@@ -4687,6 +4842,16 @@
       "recordingVisible": "Jag samtycker till ljud-/videoinspelning av detta evenemang.",
       "recordingVisibleReserved": "Jag samtycker till ljud-/videoinspelning av detta evenemang. Videon förblir förbehållen arrangörerna och de anmälda: den publiceras inte. De anmälda kan se den så länge uppgifterna om deras anmälan sparas.",
       "recordingVisiblePublic": "Jag samtycker till ljud-/videoinspelning av detta evenemang och till att den publiceras: videon kan ses av vem som helst på evenemangets sida och i videobiblioteket.",
+      "recordingAndTranscription": "Jag samtycker till inspelning och transkription av mina inlägg: min röst kommer med i inspelningen av evenemanget när jag talar, och det jag säger kommer med mitt namn i transkriptionen för rapporten. Mitt ansikte och mitt namn syns aldrig i videon.",
+      "recordingAndTranscriptionVisible": "Jag samtycker till ljud-/videoinspelning av detta evenemang och till transkription av mina inlägg med mitt namn för evenemangets rapport.",
+      "recordingAndTranscriptionNoVideo": "Jag samtycker till inspelning och transkription av mina inlägg med mitt namn för evenemangets rapport. Rummets video spelas inte in.",
+      "tracksNote": "Om evenemanget spelar in ett separat ljudspår för varje person spelas min röst in även där, enbart för transkriptionen, och spåret raderas efter transkriberingen; det används inte för att identifiera eller återskapa min röst.",
+      "tracksNoteRetained": "Om evenemanget spelar in ett separat ljudspår för varje person spelas min röst in även där, enbart för transkriptionen, och spåret sparas tillsammans med evenemangets uppgifter; det används inte för att identifiera eller återskapa min röst.",
+      "reservedNote": "Videon förblir förbehållen arrangörerna och de anmälda: den publiceras inte. De anmälda kan se den så länge uppgifterna om deras anmälan sparas.",
+      "publication": "Jag samtycker till publicering: min röst och det jag säger kan förekomma i videon och i de texter som tas fram ur den, till exempel transkriptionen och sammanfattningen, vilka vem som helst kan se på evenemangets sida och i videobiblioteket.",
+      "publicationOptional": "Det är frivilligt: utan det hålls din röst och dina inlägg utanför den publicerade videon och de publicerade texterna.",
+      "publicationOptionalListenOnly": "Det är frivilligt, men här kan rösten hos den som talar inte tas bort ur videon: utan det deltar du bara som lyssnare. Du följer och skriver i chatten, men mikrofon, kamera och skärm förblir avstängda.",
+      "publicationNeedsConsent": "Det ges tillsammans med samtycket till inspelning och transkription.",
       "recordingNoVideo": "Jag samtycker till inspelningen av evenemanget. Rummets video spelas inte in: endast ljudspåren från dem som samtycker till transkription blir kvar, om evenemanget använder sådana.",
       "multitrack": "Jag samtycker till att mina inlägg transkriberas med mitt namn för evenemangets sammanfattning. Om evenemanget spelar in ett separat ljudspår för varje person spelas min röst in enbart i detta syfte och spåret raderas efter transkriberingen; det används inte för att identifiera eller återskapa min röst.",
       "multitrackRetained": "Jag samtycker till att mina inlägg transkriberas med mitt namn för evenemangets rapport. Om evenemanget spelar in ett separat ljudspår för varje person spelas min röst in enbart i detta syfte och spåret sparas tillsammans med evenemangets uppgifter; det används inte för att identifiera eller återskapa min röst.",
@@ -4828,11 +4993,13 @@
       "proofSuperseded": "Ersatt av ett senare samtycke",
       "proofWithdrawEffect": {
         "recording": "Du återkallar också ditt samtycke till transkription: dina meningar och ditt namn tas bort från transkriptionen baserad på undertexterna. Det som redan finns i videon blir kvar, liksom en transkription som gjorts från videon eller ljudspåren: för att få dem borttagna, skriv till den personuppgiftsansvarige. Återkallelsen kan inte ångras från den här sidan.",
-        "transcription": "Dina meningar och ditt namn tas bort från transkriptionen baserad på undertexterna. En transkription som gjorts från videon eller ljudspåren blir kvar: för att få den borttagen, skriv till den personuppgiftsansvarige. Återkallelsen kan inte ångras från den här sidan."
+        "transcription": "Dina meningar och ditt namn tas bort från transkriptionen baserad på undertexterna. En transkription som gjorts från videon eller ljudspåren blir kvar: för att få den borttagen, skriv till den personuppgiftsansvarige. Återkallelsen kan inte ångras från den här sidan.",
+        "publication": "Återkallelsen sparas tillsammans med beviset. Det som redan har publicerats, videon eller texterna, finns kvar: skriv till den personuppgiftsansvarige för att få det borttaget. Återkallelsen kan inte ångras från den här sidan."
       },
+      "proofWithdrawEndsPublication": "Även publiceringen av detta evenemang upphör, om den vilar på detta samtycke.",
       "proofWithdrawHost": "Äldre transkriptioner baserade på undertexterna känner inte igen moderatorerna: där står dina meningar och ditt namn kvar, och för att få dem borttagna måste du skriva till den personuppgiftsansvarige.",
-      "roomProofsTitle": "Samtycken givna som moderator för ett evenemang",
-      "roomProofsIntro": "De samtycken till inspelning och transkription som du gav när du gick in i rummet med en roll i evenemanget. I fönstret Samtycken i rummet återkallar du dem från det pågående inträdet och, med ditt personalkonto, även dem från tidigare inträden; för de övriga, och när evenemanget är slut, återstår radering av dina uppgifter.",
+      "roomProofsTitle": "Samtycken givna i rummet utan anmälan",
+      "roomProofsIntro": "De samtycken du gav när du gick in i rummet utan anmälan: som värd för evenemanget eller som gäst med den här e-postadressen. De som fortfarande gäller återkallar du här, som i rummets fönster ”Samtycken”.",
       "addressBookTitle": "Evenemangsadressbok",
       "addressBookIntro": "Du har valt att stanna kvar i adressboken för att bjudas in till liknande evenemang. Vi sparar dessa uppgifter fram till {date}, om du inte återkallar samtycket eller ger ett nytt.",
       "addressBookOptOut": "Ta bort mina uppgifter från adressboken",
@@ -4997,6 +5164,10 @@
           "body": "Trots att lämpliga tekniska och organisatoriska åtgärder vidtas kan plattformens ägare inte garantera fullständig frånvaro av avbrott eller störningar orsakade av oförutsedda händelser, underhåll eller externa faktorer. Rättsligt ansvar regleras av tillämplig lag."
         }
       }
+    },
+    "terms": {
+      "metaTitle": "Användarvillkor",
+      "title": "Användarvillkor"
     },
     "security": {
       "metaTitle": "Säkerhet och transparens",
@@ -5504,6 +5675,7 @@
     "privacy": "Integritetspolicy",
     "accessibility": "Tillgänglighetsförklaring",
     "legalNotes": "Juridiska anmärkningar",
+    "terms": "Användarvillkor",
     "systemStatus": "Systemstatus",
     "transparency": "Säkerhet och transparens",
     "serviceInventory": "Tjänsteförteckning",
@@ -5661,7 +5833,7 @@
         "title": "Dubbning",
         "hint": "Talsyntes för att generera ljudet på målspråken.",
         "engine": "Motor",
-        "license": "Licens",
+        "license": "Motorns licens",
         "policy": "Regel för rösttilldelning"
       },
       "languages": {
@@ -5732,6 +5904,12 @@
     "nameHelp": "Visas för andra deltagare",
     "nameRequiredToEnter": "Ange ditt namn för att komma in (minst 2 tecken).",
     "roomOpenNameMissing": "Rummet är öppet: ange ditt namn för att komma in.",
+    "entryAcknowledgement": "Jag har läst <privacy>integritetspolicyn</privacy>.",
+    "entryAcknowledgementWithTerms": "Jag har läst <privacy>integritetspolicyn</privacy> och godkänner <terms>användarvillkoren</terms>.",
+    "entryAcknowledgementRequired": "Kryssa i rutan om integritetspolicyn för att komma in.",
+    "entryAcknowledgementChanged": "Integritetspolicyn eller villkoren har ändrats sedan du öppnade den här sidan: läs dem igen och kryssa i rutan igen för att komma in.",
+    "entryAcknowledgementHostImage": "Du leder eller talar vid detta evenemang: villkoren omfattar även medgivandet till användning av din bild och röst.",
+    "roomOpenAcknowledgementMissing": "Rummet är öppet: kryssa i rutan om integritetspolicyn för att komma in.",
     "joinNowBtn": "Anslut nu",
     "roomOpen": "Rummet är öppet",
     "whileYouWait": "Medan du väntar",
@@ -5990,7 +6168,9 @@
     "startEarlyYes": "Starta nu",
     "startEarlyNo": "Vänta till den planerade tiden",
     "anonymousNameHelp": "På det här evenemanget är publiken anonym: andra ser inte ditt namn, utan en pseudonym med en kod.",
-    "registeredNameHelp": "Det är namnet du anmälde dig med: så visas du i rummet."
+    "registeredNameHelp": "Det är namnet du anmälde dig med: så visas du i rummet.",
+    "consentEmailRequired": "För att ge samtycke anger du din e-post, eller avmarkerar rutan.",
+    "roomOpenConsentEmailMissing": "Rummet är öppet: för att ge samtycke anger du din e-post, eller avmarkerar rutan."
   },
   "recording": {
     "management": "Videoinspelning",
@@ -6295,7 +6475,8 @@
     "recordingDestinationNotCovered": "Samtyckena för det här evenemanget gäller en inspelning endast för anmälda: du kan inte göra den synlig för alla eller länka en extern video.",
     "mtUnavailable": "Maskinöversättning är inte installerad på den här instansen.",
     "recordingContentOrganizerOnly": "Endast arrangörerna av det här evenemanget kan öppna, ändra eller publicera innehållet i dess inspelningar.",
-    "recordingRetentionLegacy": "De anmälda till det här evenemanget har fått veta att en inspelning som inte publiceras raderas tillsammans med deras uppgifter: så länge videon inte är publicerad kan perioden förkortas, men inte tas bort eller förlängas."
+    "recordingRetentionLegacy": "De anmälda till det här evenemanget har fått veta att en inspelning som inte publiceras raderas tillsammans med deras uppgifter: så länge videon inte är publicerad kan perioden förkortas, men inte tas bort eller förlängas.",
+    "recordingKeepForeverNotAllowed": "Den här plattformen sparar inte inspelningar utan raderingsdatum: välj en period."
   },
   "recordingRemoval": {
     "cardTitle": "Innehåll borttaget på begäran",

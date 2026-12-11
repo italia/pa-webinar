@@ -80,6 +80,7 @@ describe('GET admin/events/[id]/consents', () => {
       summary: {
         recording: { given: 1, withdrawn: 0 },
         transcription: { given: 0, withdrawn: 0 },
+        publication: { given: 0, withdrawn: 0 },
       },
       total: 1,
       retained: 0,

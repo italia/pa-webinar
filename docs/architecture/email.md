@@ -155,6 +155,9 @@ This is the complete list of producers: every call to `enqueueEmail()` in the ap
 | Data export link | A data subject asks for a copy of their data (`POST /api/gdpr/export/request`, right of access, Art. 15) | The address typed in the form | Signed link to `/privacy/my-data` ([lifetime](#what-each-link-is)) | No | `gdpr-export-request` |
 | Erasure link | A data subject asks for erasure (`POST /api/gdpr/erasure/request`, right to erasure, Art. 17) | The address typed in the form | Signed link to `/privacy/my-data/erasure` ([lifetime](#what-each-link-is)) | No | `gdpr-erasure-request` |
 | Confirmation code | A data subject asks, from the **My data** page, to correct or delete one registration or to set or remove its nickname (`POST /api/gdpr/registrations/edit`, `/nickname` or `/cancel` without a code) | The registration's address | A six-digit code valid 15 minutes, in the body only, and what it confirms; no link ([Data-subject rights](../GDPR.md#self-service-access-and-erasure)) | No | `gdpr-confirmation-code` |
+| Consent receipt | A consent is given or withdrawn: the registration form, the waiting room, the room or **My data** | Whoever holds the consent: the registration's address, the grant's, the staff account's, or the one a guest gave with the consent | The event, what was given or withdrawn and when, and a link to **My data** ([Receipts](../GDPR.md#receipts)) | No | `consent-receipt` |
+| Deactivation notice | The GDPR cleanup finds an active staff account inactive for `STAFF_INACTIVE_DEACTIVATE_DAYS` minus `STAFF_INACTIVE_NOTICE_DAYS` days, once per period of inactivity ([Inactive accounts](identity-and-access.md#inactive-accounts)) | The staff account | The deactivation date, that signing in before it keeps the account, that nothing is deleted, the instance's support address when set, and a link to the sign-in page | No | `staff-deactivation-notice` |
+| Recording deletion notice | The GDPR cleanup finds a recording whose deletion date is 30 days away or less, once per deletion date ([Recording retention](../GDPR.md#recording-retention)) | The staff account that created the event, if active, the primary moderator and the event's named moderators with an address; the active administrators when none of them can be written to | The deletion date, what goes with the video, that copies published elsewhere are theirs to remove, and that the organizers can change the period before then | No | `recording-deletion-notice` |
 
 ### What each link is
 
@@ -413,7 +416,7 @@ Administrators can override the text of two emails from **Email templates** (`/a
 - **Plain text only.** The heading, intro, info note and footer note are HTML-escaped when inserted. The button label is inserted as is, so it must stay plain text, and it should not contain `{{eventTitle}}` ([Known gaps](#known-gaps)).
 - **Defaults are visible.** The editor shows the built-in text of every field from `GET /api/admin/email-templates/defaults`, with placeholders in place of real values, except the reminder offset, which is shown for one hour.
 
-The date-change notice, the post-event emails, the recording notice, the staff sign-in email and the data-subject emails have fixed texts in code: `app/src/lib/email/notification.ts`, `app/src/lib/email/post-event-templates.ts`, `app/src/lib/email/staff-login-template.ts` and the two `request` routes under `app/src/app/api/gdpr/`. The confirmation code email takes its texts from the message catalogues (`email.confirmationCode`, `app/src/lib/email/confirmation-code.ts`).
+The date-change notice, the post-event emails, the recording notice, the staff sign-in email and the data-subject emails have fixed texts in code: `app/src/lib/email/notification.ts`, `app/src/lib/email/post-event-templates.ts`, `app/src/lib/email/staff-login-template.ts` and the two `request` routes under `app/src/app/api/gdpr/`. The confirmation code email, the consent receipt, the deactivation notice and the recording deletion notice take their texts from the message catalogues (`email.confirmationCode`, `email.consentReceipt`, `email.staffDeactivationNotice` and `email.recordingDeletionNotice`; `app/src/lib/email/confirmation-code.ts`, `app/src/lib/email/consent-receipt.ts`, `app/src/lib/auth/staff-inactivity.ts` and `app/src/lib/recording/deletion-notice.ts`).
 
 ### What the emails look like
 
@@ -503,10 +506,11 @@ kubectl -n pa-webinar logs job/email-outbox-manual
 
 # From the Compose host, with the key
 curl -fsS -H "x-api-key: $CRON_API_KEY" http://localhost:3000/api/cron/email-outbox
-# From any other host that reaches the portal, with the key
-curl -fsS -H "x-api-key: $CRON_API_KEY" https://webinar.example.com/api/cron/email-outbox
 # {"ok":true,"processed":3,"sent":3,"retried":0,"failed":0}
 ```
+
+Through the public host the route answers `404`: call it on the portal's
+internal address, as the job does ([Machine routes](api.md)).
 
 In the chart, each Job's log is that JSON summary. The Compose `cron` service discards the body and logs only `[cron] email-outbox ok` or a failure line.
 
@@ -554,4 +558,6 @@ On a local stack, every message is captured by Mailpit instead of being delivere
 | Calendar files, invitations and links | `app/src/lib/ical/` |
 | Resending the calendar invitations | `app/src/lib/email/calendar-invite.ts`, `app/src/app/api/admin/events/[id]/calendar-invites/route.ts` |
 | Staff sign-in email | `app/src/lib/auth/staff-login.ts` |
+| Deactivation notice of an inactive staff account | `app/src/lib/auth/staff-inactivity.ts` |
+| Notice before a recording is deleted | `app/src/lib/recording/deletion-notice.ts` |
 | Data model (`EmailOutbox`, `EmailTemplate`, `EventReminder`, `ReminderSent`) | `app/prisma/schema.prisma`; see [Data model](data-model.md) |

@@ -63,7 +63,7 @@ const ERRORI = {
 } as const;
 
 export const POST = withErrorHandling(async (request) => {
-  limitePerIp(request);
+  await limitePerIp(request);
   const parsed = schema.safeParse(await parseJsonBody(request, 4096));
   if (!parsed.success) throw new ValidationError('Invalid body');
   const corpo = parsed.data;

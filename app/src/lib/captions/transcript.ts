@@ -22,14 +22,17 @@ import type { Prisma, RecordingStatus } from '@prisma/client';
 
 import { prisma } from '@/lib/db';
 import { encryptPII, tryDecryptPII } from '@/lib/crypto/pii';
-import { iscrizioneDelPosto } from '@/lib/captions/room';
+import { iscrizioneDelPosto, postiConPubblicazione } from '@/lib/captions/room';
 import {
   impronteDiSala,
   titolariDeiPosti,
   type ProvaDiSala,
   type TitolareDelPosto,
 } from '@/lib/gdpr/consent-proofs';
+import { pubblicazioneRichiesta } from '@/lib/live/consent-rule';
 import { recordingTimeZero } from '@/lib/postprod/live-timeline';
+import { partecipantiNelVideo } from '@/lib/recording/availability';
+import { destinazioneDelTesto } from '@/lib/recording/destination';
 import { isMultitrackPlaceholder } from '@/lib/recorder/lifecycle';
 
 /** Il modello che firma l'artefatto: dice da dove viene la trascrizione. */
@@ -361,15 +364,35 @@ async function trascrizioneIntoccabile(
  * giro periodico, il pulsante dello staff, la trascrizione AI che arriva) si
  * mettono in fila su un lock per evento.
  */
+/**
+ * Where the video is public, the transcript is published with it: the
+ * sentences of who does not hold the publication consent become «not
+ * transcribed» marks, like those of who did not consent to the transcription
+ * (lib/live/consent-rule, `effettoDeiConsensi`; who leads the event holds it).
+ */
+async function soloPubblicabili<F extends { seatId: string | null; speakerName: string | null; text: string | null }>(
+  eventId: string,
+  destinazione: 'PUBLIC' | 'REGISTRANTS' | null,
+  frasi: F[],
+): Promise<F[]> {
+  if (!pubblicazioneRichiesta(destinazione)) return frasi;
+  const posti = frasi.map((f) => f.seatId).filter((s): s is string => s !== null);
+  const ammessi = await postiConPubblicazione(eventId, posti);
+  return frasi.map((f) =>
+    f.seatId !== null && !ammessi.has(f.seatId) ? { ...f, seatId: null, speakerName: null, text: null } : f,
+  );
+}
+
 export async function costruisciTrascrizioneDaiSottotitoli(eventId: string): Promise<EsitoTrascrizione> {
   // Dopo la conservazione le frasi sono dati delle persone che la pulizia
   // toglie: la trascrizione gia' costruita resta con la registrazione, ma non
   // si ricostruisce da frasi che non dovrebbero esserci piu'.
   const evento = await prisma.event.findUnique({
     where: { id: eventId },
-    select: { endsAt: true, dataRetentionDays: true },
+    select: { endsAt: true, dataRetentionDays: true, recordingDestination: true },
   });
   if (!evento || conservazioneFinita(evento, new Date())) return { stato: 'scaduta' };
+  const destinazione = destinazioneDelTesto(evento.recordingDestination, partecipantiNelVideo());
 
   return prisma.$transaction(async (tx): Promise<EsitoTrascrizione> => {
     await bloccaTrascrizioneEvento(tx, eventId);
@@ -382,11 +405,15 @@ export async function costruisciTrascrizioneDaiSottotitoli(eventId: string): Pro
     // Anche le righe di chi non ha dato il consenso (senza testo ne' posto):
     // diventano i segni «intervento non trascritto». Tempi e durata della
     // trascrizione restano quelli delle frasi trascritte.
-    const frasi = await tx.captionSegment.findMany({
-      where: { eventId },
-      orderBy: { startedAt: 'asc' },
-      select: { seatId: true, speakerName: true, text: true, language: true, startedAt: true, endedAt: true },
-    });
+    const frasi = await soloPubblicabili(
+      eventId,
+      destinazione,
+      await tx.captionSegment.findMany({
+        where: { eventId },
+        orderBy: { startedAt: 'asc' },
+        select: { seatId: true, speakerName: true, text: true, language: true, startedAt: true, endedAt: true },
+      }),
+    );
     const trascritte = frasi.filter((f) => f.text !== null && f.seatId !== null);
     if (trascritte.length === 0) return { stato: 'nessuna-frase' };
     const primo = trascritte[0]!.startedAt;
@@ -505,9 +532,16 @@ export async function costruisciTrascrizioneDaiSottotitoli(eventId: string): Pro
       contentHash,
       modelId: CAPTIONS_TRANSCRIPT_MODEL,
       modelVersion: null,
+      producedAt: new Date(),
     };
     if (artefatto) {
-      await tx.postprodArtifact.update({ where: { id: artefatto.id }, data: dati });
+      // Built again. An approval holds for the content a person approved: a
+      // changed text loses it to the trigger on content_hash and waits for a
+      // person, the same text keeps it and stays public.
+      await tx.postprodArtifact.update({
+        where: { id: artefatto.id },
+        data: dati,
+      });
     } else {
       await tx.postprodArtifact.create({
         data: { ...dati, recordingId, type: 'TRANSCRIPT_JSON', language: null },
@@ -547,7 +581,10 @@ export async function registrazionePubblica(
   eventId: string,
   soloSottotitoli: boolean,
   db: Prisma.TransactionClient | typeof prisma = prisma,
+  /** Only a transcript a person approved counts (lib/ai/access). */
+  soloApprovati = false,
 ): Promise<string | null> {
+  const approvata = soloApprovati ? { approvedAt: { not: null } } : {};
   const fatta = { status: { in: ['POSTPROD_DONE', 'POSTPROD_PARTIAL'] as RecordingStatus[] } };
   if (!soloSottotitoli) {
     const ai = await db.recording.findFirst({
@@ -558,6 +595,7 @@ export async function registrazionePubblica(
           some: {
             type: 'TRANSCRIPT_JSON',
             OR: [{ modelId: null }, { modelId: { not: CAPTIONS_TRANSCRIPT_MODEL } }],
+            ...approvata,
           },
         },
       },
@@ -567,7 +605,7 @@ export async function registrazionePubblica(
     if (ai) return ai.id;
   }
   const dai = await db.recording.findFirst({
-    where: { eventId, artifacts: { some: { type: 'TRANSCRIPT_JSON', modelId: CAPTIONS_TRANSCRIPT_MODEL } } },
+    where: { eventId, artifacts: { some: { type: 'TRANSCRIPT_JSON', modelId: CAPTIONS_TRANSCRIPT_MODEL, ...approvata } } },
     // A pari, quella con il video (blobKey non vuota) prima.
     orderBy: [{ blobKey: 'desc' }, { createdAt: 'desc' }],
     select: { id: true },
@@ -797,6 +835,7 @@ export async function togliPersoneDalleTrascrizioni(
       id: true,
       recordingId: true,
       inlineBody: true,
+      approvedAt: true,
       recording: { select: { blobKey: true } },
       original: { select: { id: true, body: true } },
     },
@@ -820,12 +859,16 @@ export async function togliPersoneDalleTrascrizioni(
       continue;
     }
     if (nuovo) {
+      const contentHash = createHash('sha256').update(nuovo.corpo).digest('hex');
       await tx.postprodArtifact.update({
         where: { id: a.id },
         data: {
           inlineBody: encryptPII(nuovo.corpo),
           sizeBytes: BigInt(Buffer.byteLength(nuovo.corpo)),
-          contentHash: createHash('sha256').update(nuovo.corpo).digest('hex'),
+          contentHash,
+          // Only text was taken out of what a person approved: the approval
+          // carries over, or the erasure would hide the rest from the public.
+          ...(a.approvedAt && { approvedContentHash: contentHash }),
         },
       });
     }

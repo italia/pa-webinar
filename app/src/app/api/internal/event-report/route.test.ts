@@ -11,7 +11,9 @@ const m = vi.hoisted(() => ({
   stato: vi.fn(async (): Promise<{ status: string; superseded?: true }> => ({ status: 'DONE' })),
   tx: { marker: 'tx' },
   annullata: false,
+  audit: vi.fn(),
 }));
+vi.mock('@/lib/audit/admin-audit', () => ({ logPostprodJob: m.audit }));
 vi.mock('@/lib/auth/cron', () => ({ assertCronApiKey: vi.fn() }));
 vi.mock('@/lib/db', () => ({
   prisma: {
@@ -71,6 +73,12 @@ describe('POST /api/internal/event-report', () => {
         modelVersion: null,
       },
       m.tx,
+    );
+    // The delivery is the job's outcome in the audit register, with its model.
+    expect(m.audit).toHaveBeenCalledWith(
+      'POSTPROD_JOB_DONE',
+      { id: JOB, kind: 'REPORT', eventId: EV },
+      { attempt: 2, model: { modelId: 'm', modelVersion: null } },
     );
   });
 

@@ -110,7 +110,8 @@
     "roleAdmin": "Administrator",
     "roleOrganizer": "Organizator",
     "instanceKey": "Cheia instanței",
-    "signOutFailed": "Deconectarea a eșuat: încearcă din nou."
+    "signOutFailed": "Deconectarea a eșuat: încearcă din nou.",
+    "accountSecurity": "Securitatea contului"
   },
   "header": {
     "followUs": "Urmăriți-ne pe"
@@ -244,6 +245,7 @@
     "email": "E-mail",
     "emailPlaceholder": "Veți primi linkul de acces la eveniment",
     "gdprConsent": "Am citit politica de confidențialitate privind prelucrarea datelor cu caracter personal (nume, email) pentru participarea la acest eveniment.",
+    "gdprConsentWithTerms": "Am citit politica de confidențialitate privind prelucrarea datelor cu caracter personal (nume, email) pentru participarea la acest eveniment și accept <terms>termenii și condițiile</terms>.",
     "consentsLegend": "Politica de confidențialitate și consimțăminte",
     "requiredMark": "obligatoriu",
     "optionalMark": "opțional",
@@ -299,6 +301,7 @@
       "questionnaireRequired": "Pentru a vă înscrie, răspundeți la întrebările din chestionar.",
       "questionnaireIncomplete": "Răspundeți la toate întrebările obligatorii din chestionar.",
       "recordingDestinationChanged": "Textul despre înregistrare s-a schimbat în timp ce completați formularul: reîncărcați pagina și citiți-l din nou.",
+      "documentsChanged": "Politica de confidențialitate sau termenii s-au schimbat cât timp formularul era deschis: reîncărcați pagina, citiți-i din nou și bifați din nou căsuța.",
       "questionnaireChanged": "Chestionarul s-a schimbat în timp ce completați formularul: reîncărcați pagina și răspundeți din nou."
     }
   },
@@ -668,6 +671,7 @@
     "listenOnly": {
       "title": "Doar asculți.",
       "body": "Nu ți-ai dat acordul pentru înregistrare: urmărești și scrii în chat, dar microfonul, camera și ecranul rămân oprite, chiar dacă moderatorul îți dă cuvântul. Ca să intervii, dă-ți acordul.",
+      "bodyPublication": "Ți-ai dat consimțământul pentru înregistrare, nu și pentru publicare: videoclipul este public și aici vocea nu poate fi scoasă din el. Urmărești și scrii în chat, dar microfonul, camera și ecranul rămân închise. Pentru a interveni, consimte la publicare.",
       "consent": "Îmi dau acordul pentru înregistrare și intervin",
       "joining": "Reintri în sală…",
       "error": "Nu s-a putut reintra: încearcă din nou."
@@ -714,6 +718,14 @@
         "giveEffect": "Intervențiile tale intră în transcrierea evenimentului cu numele tău. Fără acest consimțământ participi în continuare.",
         "withdrawEffect": "Dacă îl retragi, frazele tale deja transcrise din subtitrări își pierd textul și numele, iar de acum vocea ta nu mai este înregistrată pe o pistă separată și nici transcrisă. Pentru o transcriere a videoclipului deja realizată, adresează-te organizatorilor.",
         "needsRecording": "Îl poți da după consimțământul la înregistrare."
+      },
+      "publication": {
+        "title": "Publicare",
+        "give": "Sunt de acord cu publicarea",
+        "giveEffect": "Vocea și intervențiile tale pot intra în videoclipul publicat și în textele publicate. Fără acest consimțământ rămân în afara lor, iar tu participi în continuare.",
+        "giveEffectListenOnly": "Vocea și intervențiile tale pot intra în videoclipul publicat și în textele publicate. Fără ea, urmărești doar ascultând: aici vocea nu poate fi scoasă din videoclip.",
+        "withdrawEffect": "Dacă îl retragi, de acum vocea ta rămâne în afara videoclipului publicat și a textelor publicate. Ce a fost deja publicat rămâne: pentru a-l elimina, scrie organizatorilor.",
+        "needsRecording": "Îl poți da după consimțământul la înregistrare și transcriere."
       }
     },
     "recordingQuestion": {
@@ -727,7 +739,8 @@
     "voiceExcluded": {
       "title": "Participi fără înregistrare.",
       "consent": "Îmi dau consimțământul pentru înregistrare",
-      "body": "Nu ți-ai dat consimțământul pentru înregistrare: participi ca toți ceilalți, dar vocea ta rămâne în afara înregistrării. Fața și numele tău nu apar oricum niciodată în videoclip."
+      "body": "Nu ți-ai dat consimțământul pentru înregistrare: participi ca toți ceilalți, dar vocea ta rămâne în afara înregistrării. Fața și numele tău nu apar oricum niciodată în videoclip.",
+      "bodyPublication": "Ți-ai dat consimțământul pentru înregistrare, nu și pentru publicare: videoclipul este public, așa că vocea ta rămâne în afara lui. Participi ca toți ceilalți. Fața și numele tău nu apar oricum niciodată în videoclip."
     },
     "nickname": {
       "reserved": "Moderator,Moderatoare,Vorbitor,Vorbitoare,Participant,Participantă,Invitat,Invitată,Organizator,Organizatoare,Administrator,Administratoare,Gazdă",
@@ -757,6 +770,11 @@
       "reconnecting": "Reconectare…",
       "done": "Gata: acum apari ca „{nickname}”.",
       "doneRemoved": "Gata: porecla a fost eliminată."
+    },
+    "consentEmail": {
+      "label": "E-mailul tău, pentru a-ți da consimțământul",
+      "help": "Îți trimitem o confirmare. Cu această adresă îți retragi consimțământul oricând din pagina „Datele mele”. Împreună cu consimțământul păstrăm doar o amprentă a adresei; adresa în sine servește doar la trimiterea confirmării.",
+      "missing": "Introdu o adresă de e-mail validă pentru a-ți da consimțământul, sau nu-l da."
     }
   },
   "qa": {
@@ -888,7 +906,19 @@
       "demoteMessage": "{name} va pierde imediat accesul la setări și la evenimentele celorlalți și le va vedea doar pe ale sale.",
       "demote": "Readu la organizator",
       "you": "tu",
-      "selfLocked": "Contul tău este gestionat de un alt administrator"
+      "selfLocked": "Contul tău este gestionat de un alt administrator",
+      "colMfa": "Al doilea pas",
+      "mfaOn": "Activat",
+      "mfaOff": "Dezactivat",
+      "mfaReset": "Resetează al doilea pas",
+      "mfaResetFor": "Resetează al doilea pas pentru {name}",
+      "mfaResetTitle": "Resetați al doilea pas?",
+      "mfaResetMessage": "{name} va fi deconectat peste tot și la următoarea autentificare va configura din nou aplicația de autentificare (obligatoriu pentru administratori). Folosiți când persoana a pierdut aplicația și codurile de recuperare.",
+      "mfaResetDone": "Al doilea pas a fost resetat",
+      "ipaCode": "Codul IPA al instituției",
+      "ipaCodeHelp": "Opțional. Codul instituției în indexul italian al administrațiilor publice (IPA): litere, cifre și liniuțe de subliniere. Nu este verificat.",
+      "ipaCodeFor": "Codul IPA al {name}",
+      "ipaCodeInvalid": "Doar litere, cifre și liniuțe de subliniere, cel mult 20."
     },
     "fileOrUrl": {
       "choose": "Alegeți de pe dispozitiv",
@@ -1080,7 +1110,7 @@
         "recordingDestinationReserved": "Rezervată",
         "recordingDestinationReservedDesc": "O văd organizatorii și înscrișii, aceștia din urmă cât timp datele înscrierii lor sunt păstrate. Nu este publicată. După deschiderea sălii nu mai poate fi făcută publică.",
         "recordingDestinationPublic": "Publică",
-        "recordingDestinationPublicDesc": "Se poate publica pe pagina evenimentului și în biblioteca video. Participanții își dau consimțământul și pentru aceasta.",
+        "recordingDestinationPublicDesc": "Poate fi publicată pe pagina evenimentului și în videotecă. Publicarea este un consimțământ separat: cine nu îl dă rămâne în afara videoclipului publicat și a textelor publicate.",
         "recordingDestinationNotSet": "Neindicată: evenimentul a fost creat înainte de această opțiune.",
         "recordingDestinationStaffOnly": "Unde merge înregistrarea decide echipa evenimentului: deocamdată nu este indicată.",
         "recordingDestinationStartsReserved": "Înregistrarea pornește ca rezervată: o poate face publică echipa evenimentului, până la deschiderea sălii.",
@@ -1411,6 +1441,7 @@
         "consentRecordingNotice": "pentru înregistrare doar o informare (participanții nu vorbesc și nu apar)",
         "consentRecordingHostsOnly": "pentru înregistrare doar o informare (în videoclip apar doar moderatorii)",
         "consentTranscription": "transcrierea propriilor intervenții, opțională",
+        "consentPublication": "publicare, opțională (fără ea, vocea și intervențiile rămân în afara videoclipului și a textelor publicate)",
         "consentsNone": "Niciun consimțământ de cerut: la înscriere este suficientă luarea la cunoștință a politicii de confidențialitate.",
         "consentsWithdraw": "Participanții le pot retrage în sală, cu butonul „Consimțăminte”.",
         "participantListShown": "Lista participanților: vizibilă pentru toți.",
@@ -1497,6 +1528,8 @@
         "trace": "Dacă intervine în timpul înregistrării, o notă de lângă video spune că lipsește o intervenție, iar transcrierea marchează *** cu ora.",
         "anytime": "Acordul se dă și se retrage în sală, oricând.",
         "transcription": "Transcrierea propriilor intervenții este un acord separat, facultativ.",
+        "transcriptionJoined": "Transcrierea propriilor intervenții se cere împreună cu înregistrarea, în aceeași căsuță; în sală se retrag pe rând.",
+        "publication": "Videoclipul este public: publicarea este un consimțământ separat, opțional. Cine nu îl dă rămâne în afara videoclipului publicat și a textelor publicate.",
         "fixedVoice": "Această instalare nu poate scoate o voce din video: cine nu este de acord rămâne doar în ascultare, iar blocările sălii urmează acordul.",
         "fixedNotice": "Această instalare nu poate scoate o voce din video: cine primește cuvântul intră în înregistrare, iar notificarea o spune.",
         "questionTranscription": "S-a dat consimțământul pentru transcriere?",
@@ -1550,7 +1583,8 @@
       "closeMenu": "Închide meniul",
       "recordingRemovals": "Cereri de eliminare",
       "recordingRemovalDetail": "Cerere de eliminare",
-      "newInstantCall": "Apel rapid nou"
+      "newInstantCall": "Apel rapid nou",
+      "aiQuality": "Calitatea IA"
     },
     "publications": {
       "subtitle": "Hub editorial unic pentru toate clipurile video publicate: evenimente programate, apeluri instant, arhive istorice încărcate și sesiuni în așteptare de promovare.",
@@ -2201,6 +2235,8 @@
         "prerequisitesNote": "Post-producția lucrează pe înregistrarea completă, după încheierea evenimentului. Pool-ul GPU dedicat pornește la sosirea primului job în coadă și se oprește când coada este goală, pentru a limita costurile. Înainte de a activa pipeline-ul, verificați că în cluster sunt configurate pool-ul GPU, operatorul NVIDIA instalat, credențialele HuggingFace prezente în namespace și volumul cu greutățile modelelor preîncărcat. Lista operativă de verificare se află în docs/POSTPROD.md.",
         "pipelineEnabled": "Pipeline post-eveniment activ",
         "pipelineEnabledHelp": "Comutator general. Când este dezactivat, nu se produce nicio transcriere, niciun rezumat, nicio traducere și niciun dublaj pentru evenimentele noi, chiar dacă acestea au post-producția activată individual. Artefactele deja generate nu mai sunt expuse publicului până la reactivarea comutatorului. Util pentru a pune pipeline-ul pe pauză fără a redistribui aplicația.",
+        "outputsRequireApproval": "Rezultatele IA necesită aprobare",
+        "outputsRequireApprovalHelp": "Când este activă, transcrierile, rezumatele, subtitrările și dublajele produse de IA nu ajung la public până când persoana care gestionează evenimentul nu le aprobă; personalul și participanții la eveniment le văd oricum. Dezactivați doar dacă o persoană le verifică altfel înainte de publicare.",
         "timingNote": "Pipeline-ul nu intervine asupra transmisiunii în direct. Totul se întâmplă după încheierea evenimentului, când înregistrarea este arhivată: subtitrările și rezumatul nu sunt niciodată disponibile în timp real. Această alegere privilegiază calitatea transcrierii și limitează consumul de GPU față de subtitrarea în direct.",
         "providersSection": "Motoare de inteligență artificială",
         "providersIntro": "Motoarele folosite pentru transcriere, rezumat și dublaj sunt declarate în momentul deployment-ului. Adăugarea unuia nou necesită o intervenție asupra infrastructurii (deployment-ul motorului în cluster, înregistrarea în lista furnizorilor acceptați, actualizarea schemei). Listele derulante de mai jos arată motoarele disponibile în prezent pe această instanță.",
@@ -2214,7 +2250,7 @@
         "ttsEngineHelp": "Sintetizează audio în limbile alese, folosind voci publice preantrenate. Când sunt mai mulți vorbitori, fiecare primește o voce diferită din pool-ul disponibil, pentru ca ascultarea să fie mai ușor de urmărit: atribuirea este arbitrară și nu reproduce în niciun fel vocea reală a participanților. Dublajul se produce doar dacă organizatorul îl solicită pentru evenimentul respectiv.",
         "ttsOptionPiper": "Piper TTS · voci sintetice preantrenate",
         "voiceCloningSection": "Linia editorială privind vocea",
-        "voiceCloningNote": "Sistemul folosește exclusiv voci sintetice generice (Piper TTS, modele publice sub licență MIT). Nu analizează, nu stochează și nu reproduce vocea participanților reali: fiecare vorbitor este reprezentat de o voce din pool, aleasă determinist în funcție de timpul de vorbire, fără nicio legătură cu identitatea sa vocală. Vocea atribuită se schimbă odată cu componența vorbitorilor fiecărui eveniment, așa că același vorbitor poate fi dublat cu voci diferite la evenimente diferite. Această alegere evită prelucrarea datelor biometrice reglementată de art. 9 din GDPR.",
+        "voiceCloningNote": "Sistemul folosește exclusiv voci sintetice generice (Piper TTS, modele publice, fiecare cu propria licență). Nu analizează, nu stochează și nu reproduce vocea participanților reali: fiecare vorbitor este reprezentat de o voce din pool, aleasă determinist în funcție de timpul de vorbire, fără nicio legătură cu identitatea sa vocală. Vocea atribuită se schimbă odată cu componența vorbitorilor fiecărui eveniment, așa că același vorbitor poate fi dublat cu voci diferite la evenimente diferite. Această alegere evită prelucrarea datelor biometrice reglementată de art. 9 din GDPR.",
         "limitsSection": "Limite operaționale",
         "maxConcurrentJobs": "Joburi în paralel",
         "maxConcurrentJobsHelp": "Numărul maxim de joburi pe care pipeline-ul le execută simultan pe pool-ul GPU. Mai multe joburi în paralel golesc coada mai repede când se încheie mai multe evenimente unul după altul, dar necesită GPU-uri disponibile. Valoarea tipică este 2.",
@@ -2375,6 +2411,10 @@
         "privacyIt": "Conținut (italiană)",
         "privacyEn": "Conținut (engleză)",
         "privacyLabel": "Conținut notă de informare privind confidențialitatea",
+        "termsTitle": "Termeni și condiții",
+        "termsHelp": "Lăsați gol dacă instanța nu publică termeni: pagina și linkul din subsol apar doar când există un text.",
+        "termsIt": "Conținut (italiană)",
+        "termsEn": "Conținut (engleză)",
         "accessibilityTitle": "Declarația de accesibilitate",
         "accessibilityIt": "Conținut (italiană)",
         "accessibilityEn": "Conținut (engleză)",
@@ -2436,12 +2476,17 @@
         "emailFromNameHelp": "Gol = se folosește numele configurat în deployment (SMTP_FROM_NAME). E-mailurile sunt trimise în continuare de la adresa de sistem.",
         "emailReplyTo": "Adresă pentru răspunsuri",
         "emailReplyToHelp": "E-mailurile pleacă de la o adresă no-reply: fără aceasta, cine răspunde nu ajunge la nimeni.",
-        "avatarTitle": "Imaginile participanților",
-        "gravatarEnabled": "Folosește Gravatar când este disponibil",
-        "gravatarEnabledHelp": "Cei care s-au înscris cu o adresă de e-mail asociată unui Gravatar îl vor vedea ca imagine în sală; pentru toți ceilalți rămân inițialele generate de platformă. Imaginea trece prin serverul nostru, deci browserul participanților nu contactează gravatar.com — dar platforma o face: acest lucru trebuie declarat în nota de informare privind confidențialitatea.",
         "liveCaptionsTitle": "Subtitrări în direct",
         "liveCaptionsEnabled": "Subtitrări automate în apelurile video",
-        "liveCaptionsEnabledHelp": "Vocea celui care vorbește este transcrisă în timp real de un serviciu care rulează în infrastructura proprie a platformei, fără servicii externe, iar textul nu este păstrat. Subtitrările sunt active implicit la fiecare eveniment: pot fi dezactivate pentru un singur eveniment din setările acestuia, iar moderatorii le pot dezactiva și în timpul transmisiunii live. Fără serviciul instalat, această opțiune nu are efect."
+        "liveCaptionsEnabledHelp": "Vocea celui care vorbește este transcrisă în timp real de un serviciu care rulează în infrastructura proprie a platformei, fără servicii externe, iar textul nu este păstrat. Subtitrările sunt active implicit la fiecare eveniment: pot fi dezactivate pentru un singur eveniment din setările acestuia, iar moderatorii le pot dezactiva și în timpul transmisiunii live. Fără serviciul instalat, această opțiune nu are efect.",
+        "recordingKeepForeverAllowed": "Înregistrări fără dată de ștergere",
+        "recordingKeepForeverAllowedHelp": "Activată, organizatorii pot alege „Fără ștergere automată” pentru o înregistrare. Dezactivată, opțiunea nu apare: evenimentele noi pornesc de la 365 de zile, iar cele care nu au deja o dată o păstrează până la folosirea butonului de mai jos.",
+        "applyRetention": "Aplică {days} zile înregistrărilor fără dată",
+        "applyRetentionHelp": "Dă fiecărui eveniment a cărui înregistrare nu are dată de ștergere {days} zile de azi. Cei care conduc fiecare eveniment primesc un aviz cu 30 de zile înainte de ștergere.",
+        "applyRetentionConfirmTitle": "Stabilește o dată de ștergere",
+        "applyRetentionConfirm": "Fiecare eveniment a cărui înregistrare nu are dată de ștergere primește {days} zile, de azi. Nu se poate anula dintr-o dată: apoi, perioada se schimbă eveniment cu eveniment.",
+        "applyRetentionDone": "Evenimente actualizate: {count}",
+        "applyRetentionFailed": "Perioada nu a putut fi aplicată. Încercați din nou."
       },
       "errors": {
         "invalid": "Setările nu au fost salvate: o valoare nu este validă. Verificați câmpurile modificate și încercați din nou.",
@@ -3390,7 +3435,22 @@
         "chars": "caractere",
         "model": "Model",
         "notAvailable": "n/a",
-        "contentHidden": "Disponibil doar organizatorilor evenimentului."
+        "contentHidden": "Disponibil doar organizatorilor evenimentului.",
+        "approvalTitle": "Aprobare înainte de public",
+        "approvalIntro": "Când instanța o cere, rezultatele IA ajung la public doar după ce o persoană le-a aprobat. O nouă procesare retrage aprobarea pentru ceea ce generează din nou.",
+        "approvalPending": "De aprobat: {n}",
+        "approveAll": "Aprobă tot",
+        "colOutput": "Rezultat",
+        "colStatus": "Stare",
+        "colAction": "Acțiune",
+        "approved": "Aprobat",
+        "notApproved": "De aprobat",
+        "approve": "Aprobă",
+        "withdrawApproval": "Retrage aprobarea",
+        "approvalDone": "Aprobare înregistrată.",
+        "approvalWithdrawn": "Aprobare retrasă.",
+        "approvalFailed": "Aprobarea nu a putut fi actualizată.",
+        "approvalStale": "Rezultatul s-a schimbat de când ați deschis pagina: verificați-l din nou și aprobați-l din nou."
       },
       "rel": {
         "title": "Fiabilitatea AI",
@@ -3917,6 +3977,7 @@
       "trascrizione": {
         "title": "Transcriere",
         "pubblicata": "Publicată.",
+        "daApprovare": "Publicată, dar rezultate IA care așteaptă aprobare: {n}. Publicul nu le vede până nu le aprobați.",
         "prontaAi": "Gata din postproducție: revizuiți-o; se publică împreună cu videoclipul.",
         "prontaSottotitoli": "Gata din subtitrări: verificați numele și publicați-o.",
         "daConfermare": "De pornit: videoclipul se transcrie doar cu confirmarea că toți cei care vorbesc și-au dat consimțământul.",
@@ -4124,7 +4185,8 @@
       "none": "Niciun consimțământ la înregistrare sau transcriere pentru acest eveniment.",
       "kinds": {
         "recording": "Înregistrare",
-        "transcription": "Transcrierea intervențiilor"
+        "transcription": "Transcrierea intervențiilor",
+        "publication": "Publicare"
       },
       "counts": "consimt {given} · au retras {withdrawn}",
       "download": "Descarcă lista (CSV)",
@@ -4149,7 +4211,8 @@
         },
         "kinds": {
           "recording": "Înregistrare",
-          "transcription": "Transcrierea intervențiilor"
+          "transcription": "Transcrierea intervențiilor",
+          "publication": "Publicare"
         },
         "sources": {
           "registration": "înscriere",
@@ -4282,6 +4345,66 @@
         "LEGACY": "Publicație importată",
         "UNCATALOGED": "Necatalogat"
       }
+    },
+    "mfa": {
+      "codeTitle": "Cod de verificare",
+      "codeIntro": "Introduceți codul de 6 cifre afișat de aplicația de autentificare.",
+      "codeLabel": "Cod",
+      "recoveryLabel": "Cod de recuperare",
+      "recoveryIntro": "Introduceți unul dintre codurile de recuperare salvate la activarea celui de-al doilea pas. Fiecare cod este valabil o dată.",
+      "useRecovery": "Folosește un cod de recuperare",
+      "useApp": "Folosește aplicația de autentificare",
+      "verify": "Verifică",
+      "verifying": "Se verifică…",
+      "invalidCode": "Codul nu este valid. Verificați ora telefonului și încercați din nou.",
+      "tooMany": "Prea multe încercări. Așteptați un minut și încercați din nou.",
+      "expired": "Autentificarea a expirat. Cereți un link nou.",
+      "actionError": "Operațiunea a eșuat. Încercați din nou.",
+      "loadError": "Starea contului nu a putut fi încărcată.",
+      "setupTitle": "Activează al doilea pas",
+      "setupIntro": "Administratorii confirmă fiecare autentificare cu un cod dintr-o aplicație de autentificare de pe telefon (orice aplicație care generează coduri TOTP este potrivită).",
+      "setupStep1": "Adăugați contul în aplicație: deschideți linkul pe telefon sau introduceți cheia manual.",
+      "openInApp": "Deschide în aplicația de autentificare",
+      "secretLabel": "Cheie de introdus manual",
+      "setupStep2": "Pentru confirmare, introduceți codul afișat de aplicație.",
+      "confirm": "Confirmă",
+      "setupFailed": "Configurarea nu a putut porni. Reîncărcați pagina și încercați din nou.",
+      "codesTitle": "Coduri de recuperare",
+      "codesIntro": "Păstrați aceste coduri într-un loc sigur, departe de telefon. Dacă pierdeți aplicația, fiecare deschide zona o dată. Sunt afișate doar acum.",
+      "copy": "Copiază codurile",
+      "copied": "Coduri copiate",
+      "codesSaved": "Le-am salvat, continuă",
+      "accountTitle": "Securitatea contului",
+      "accountIntro": "Al doilea pas protejează contul dacă cineva obține un link de autentificare.",
+      "statusOn": "Al doilea pas activat",
+      "statusOff": "Al doilea pas dezactivat",
+      "requiredForAdmins": "Obligatoriu pentru administratori. Dacă pierdeți aplicația și codurile de recuperare, un alt administrator îl poate reseta.",
+      "optionalForOrganizers": "Opțional pentru organizatori.",
+      "recoveryLeft": "Coduri de recuperare rămase: {n}",
+      "turnOn": "Activează",
+      "turnOff": "Dezactivează",
+      "turnOffIntro": "Introduceți un cod actual din aplicație pentru a dezactiva al doilea pas. Celelalte sesiuni deschise ale contului vor fi închise.",
+      "turnedOff": "Al doilea pas dezactivat",
+      "newCodes": "Coduri de recuperare noi",
+      "newCodesIntro": "Introduceți un cod actual din aplicație. Codurile de recuperare anterioare nu mai funcționează.",
+      "instanceKey": "V-ați autentificat cu cheia instanței: nu există niciun cont de protejat. O sesiune deschisă cu cheia durează 8 ore și nu se reînnoiește.",
+      "cancel": "Anulează"
+    },
+    "aiQuality": {
+      "subtitle": "Cât corectează și aprobă oamenii rezultatele post-producției automate. Doar cifre, pentru întreaga instalare.",
+      "periodLabel": "Perioadă",
+      "periodDays": "Ultimele {days} zile",
+      "colIndicator": "Indicator",
+      "colValue": "Valoare",
+      "colBasis": "Revizuite din produse",
+      "basisOf": "{part} din {total}",
+      "noData": "Nu există date",
+      "transcriptsWer": "Cuvinte greșite în transcrierile corectate (WER)",
+      "speakerReassigned": "Segmente atribuite altei voci în transcrierile corectate",
+      "summariesChanged": "Cuvinte modificate în rezumatele corectate",
+      "approved": "Rezultate publice aprobate de o persoană",
+      "medianApproval": "Timpul median până la aprobare",
+      "note": "Fără praguri: sunt o bază de urmărit în timp. O transcriere sau un rezumat pe care nu l-a corectat nimeni contează ca produs, nu ca exact. Textele sunt citite doar pentru a număra diferențele."
     }
   },
   "email": {
@@ -4313,6 +4436,38 @@
       "codeLabel": "Codul este:",
       "instructions": "Scrie-l în pagina Datele mele de pe care ai făcut cererea. Este valabil {minutes, plural, one {# minut} few {# minute} other {# de minute}}.",
       "ignore": "Dacă nu tu ai făcut cererea, ignoră acest e-mail: fără cod nu se schimbă nimic. Nu da codul nimănui."
+    },
+    "consentReceipt": {
+      "subject": "Consimțămintele tale pentru „{event}”",
+      "heading": "Consimțămintele tale s-au schimbat",
+      "intro": "Pentru evenimentul „{event}”, {date} la {time}:",
+      "given": "dat: {consent}",
+      "withdrawn": "retras: {consent}",
+      "kinds": {
+        "recording": "înregistrarea evenimentului",
+        "transcription": "transcrierea intervențiilor tale",
+        "publication": "publicarea videoclipului și a textelor",
+        "futureCommunications": "noutăți despre evenimentele următoare"
+      },
+      "myData": "Îți poți vedea consimțămintele și le poți retrage oricând din pagina „Datele mele”, cu această adresă de e-mail.",
+      "notYou": "Dacă nu tu ai dat acest consimțământ, îl poți retrage din aceeași pagină."
+    },
+    "staffDeactivationNotice": {
+      "subject": "Contul dumneavoastră pe {site} va fi dezactivat",
+      "heading": "Contul dumneavoastră va fi dezactivat",
+      "intro": "Bună ziua, {name}: de mult timp nimeni nu s-a conectat cu contul dumneavoastră în zona de administrare a {site}. Dacă nu vă conectați, va fi dezactivat pe {date}.",
+      "keep": "Pentru a-l păstra activ, este suficient să vă conectați înainte de această dată: cereți un link de conectare pe pagina de mai jos.",
+      "contents": "Dezactivarea nu șterge nimic: evenimentele dumneavoastră și conținutul lor rămân așa cum sunt, iar un administrator poate reactiva contul.",
+      "contact": "Pentru a primi conținutul dumneavoastră, de exemplu la trecerea la alt furnizor, scrieți la {email}.",
+      "cta": "Conectare"
+    },
+    "recordingDeletionNotice": {
+      "subject": "Înregistrarea „{event}” va fi ștearsă",
+      "heading": "Înregistrarea va fi ștearsă",
+      "intro": "Bună ziua, {name}: înregistrarea evenimentului „{event}” va fi ștearsă pe {date}, la sfârșitul perioadei alese pentru ea.",
+      "contents": "Se șterg împreună videoclipul și sesiunile sale, transcrierile și textele produse din ele.",
+      "copies": "Dacă ați publicat copii în altă parte, de exemplu pe o platformă video sau pe site-ul instituției dumneavoastră, eliminați-le până la acea dată: platforma șterge doar ce păstrează ea.",
+      "change": "Pentru a o păstra mai mult, organizatorul evenimentului poate schimba perioada în setările înregistrării înainte de acea dată."
     }
   },
   "home": {
@@ -4687,6 +4842,16 @@
       "recordingVisible": "Consimt la înregistrarea audio/video a evenimentului.",
       "recordingVisibleReserved": "Consimt la înregistrarea video a evenimentului (audio și video). Videoclipul rămâne rezervat organizatorilor și înscrișilor: nu este publicat. Înscrișii îl pot vedea cât timp datele înscrierii lor sunt păstrate.",
       "recordingVisiblePublic": "Consimt la înregistrarea video a evenimentului (audio și video) și la publicarea acesteia: videoclipul poate fi văzut de oricine pe pagina evenimentului și în biblioteca video.",
+      "recordingAndTranscription": "Consimt la înregistrarea și transcrierea intervențiilor mele: vocea mea, când iau cuvântul, intră în înregistrarea evenimentului, iar ce spun intră cu numele meu în transcrierea pentru raport. Fața și numele meu nu apar niciodată în videoclip.",
+      "recordingAndTranscriptionVisible": "Consimt la înregistrarea video a evenimentului (audio și video) și la transcrierea intervențiilor mele, cu numele meu, pentru raportul evenimentului.",
+      "recordingAndTranscriptionNoVideo": "Consimt la înregistrarea și transcrierea intervențiilor mele, cu numele meu, pentru raportul evenimentului. Videoclipul sălii nu este înregistrat.",
+      "tracksNote": "Dacă evenimentul înregistrează o pistă audio separată pentru fiecare persoană, vocea mea este înregistrată și acolo, numai pentru transcriere, iar pista se șterge după transcriere; nu este folosită pentru a-mi identifica sau reproduce vocea.",
+      "tracksNoteRetained": "Dacă evenimentul înregistrează o pistă audio separată pentru fiecare persoană, vocea mea este înregistrată și acolo, numai pentru transcriere, iar pista se păstrează cu datele evenimentului; nu este folosită pentru a-mi identifica sau reproduce vocea.",
+      "reservedNote": "Videoclipul rămâne rezervat organizatorilor și înscrișilor: nu este publicat. Înscrișii îl pot vedea cât timp datele înscrierii lor sunt păstrate.",
+      "publication": "Consimt la publicare: vocea mea și ce spun pot apărea în videoclip și în textele derivate din acesta, precum transcrierea și rezumatul, pe care oricine le poate vedea pe pagina evenimentului și în biblioteca video.",
+      "publicationOptional": "Este opțional: fără el, vocea și intervențiile tale rămân în afara videoclipului publicat și a textelor publicate.",
+      "publicationOptionalListenOnly": "Este opțională, dar aici vocea celui care vorbește nu poate fi scoasă din videoclip: fără ea participi doar ascultând. Urmărești și scrii în chat, dar microfonul, camera și ecranul rămân închise.",
+      "publicationNeedsConsent": "Se dă împreună cu consimțământul la înregistrare și transcriere.",
       "recordingNoVideo": "Consimt la înregistrarea evenimentului. Videoclipul sălii nu este înregistrat: rămân doar pistele audio ale celor care își dau consimțământul la transcriere, dacă evenimentul le prevede.",
       "multitrack": "Sunt de acord ca intervențiile mele să fie transcrise, cu numele meu, pentru raportul evenimentului. Dacă evenimentul înregistrează o pistă audio separată pentru fiecare persoană, vocea mea este înregistrată numai în acest scop, iar pista se șterge după transcriere; nu este folosită pentru a-mi identifica sau reproduce vocea.",
       "multitrackRetained": "Sunt de acord ca intervențiile mele să fie transcrise, cu numele meu, pentru raportul evenimentului. Dacă evenimentul înregistrează o pistă audio separată pentru fiecare persoană, vocea mea este înregistrată numai în acest scop, iar pista se păstrează cu datele evenimentului; nu este folosită pentru a-mi identifica sau reproduce vocea.",
@@ -4828,11 +4993,13 @@
       "proofSuperseded": "Înlocuit de un consimțământ ulterior",
       "proofWithdrawEffect": {
         "recording": "Vă retrageți și consimțământul la transcriere: frazele și numele dumneavoastră ies din transcrierea din subtitrări. Ceea ce se află deja în videoclip rămâne, la fel ca o transcriere făcută din videoclip sau din pistele audio: pentru a le elimina, scrieți operatorului de date. Retragerea nu poate fi anulată din această pagină.",
-        "transcription": "Frazele și numele dumneavoastră ies din transcrierea din subtitrări. O transcriere făcută din videoclip sau din pistele audio rămâne: pentru a o elimina, scrieți operatorului de date. Retragerea nu poate fi anulată din această pagină."
+        "transcription": "Frazele și numele dumneavoastră ies din transcrierea din subtitrări. O transcriere făcută din videoclip sau din pistele audio rămâne: pentru a o elimina, scrieți operatorului de date. Retragerea nu poate fi anulată din această pagină.",
+        "publication": "Retragerea rămâne împreună cu dovada. Ce a fost deja publicat, videoclipul sau textele, rămâne: pentru a fi eliminat, scrie operatorului de date. Retragerea nu poate fi anulată din această pagină."
       },
+      "proofWithdrawEndsPublication": "Se încheie și publicarea acestui eveniment, dacă se sprijină pe acest consimțământ.",
       "proofWithdrawHost": "Transcrierile mai vechi din subtitrări nu îi recunosc pe moderatori: acolo rămân frazele și numele dumneavoastră, iar pentru a le elimina trebuie să scrieți operatorului de date.",
-      "roomProofsTitle": "Consimțăminte date la conducerea unui eveniment",
-      "roomProofsIntro": "Consimțămintele la înregistrare și la transcriere pe care le-ați dat intrând în sală cu un rol în eveniment. Din fereastra „Consimțăminte” a sălii se retrag cele ale intrării în curs și, cu contul dumneavoastră de personal, și cele ale intrărilor anterioare; pentru celelalte, și după încheierea evenimentului, rămâne ștergerea datelor dumneavoastră.",
+      "roomProofsTitle": "Consimțăminte date în sală fără înscriere",
+      "roomProofsIntro": "Consimțămintele pe care le-ai dat intrând în sală fără înscriere: conducând evenimentul sau ca invitat cu această adresă de e-mail. Le retragi de aici pe cele încă în vigoare, ca din fereastra „Consimțăminte” a sălii.",
       "addressBookTitle": "Agenda de evenimente",
       "addressBookIntro": "Ați ales să rămâneți în agendă, pentru a fi invitat la evenimente similare. Păstrăm aceste date până la {date}, cu excepția cazului în care vă retrageți consimțământul sau dați un nou consimțământ.",
       "addressBookOptOut": "Elimină-mi datele din agendă",
@@ -4997,6 +5164,10 @@
           "body": "Deși se adoptă măsuri tehnice și organizatorice adecvate, titularul platformei nu garantează absența absolută a întreruperilor sau defecțiunilor cauzate de evenimente neprevăzute, activități de mentenanță sau factori externi. Responsabilitățile legale rămân cele prevăzute de legislația aplicabilă."
         }
       }
+    },
+    "terms": {
+      "metaTitle": "Termeni și condiții",
+      "title": "Termeni și condiții"
     },
     "security": {
       "metaTitle": "Securitate și transparență",
@@ -5504,6 +5675,7 @@
     "privacy": "Politica de confidențialitate",
     "accessibility": "Declarația de accesibilitate",
     "legalNotes": "Note legale",
+    "terms": "Termeni și condiții",
     "systemStatus": "Starea sistemului",
     "transparency": "Securitate și transparență",
     "serviceInventory": "Inventar servicii",
@@ -5661,7 +5833,7 @@
         "title": "Dublaj",
         "hint": "Sinteză vocală pentru generarea sunetului în limbile țintă.",
         "engine": "Motor",
-        "license": "Licență",
+        "license": "Licența motorului",
         "policy": "Regula de atribuire a vocilor"
       },
       "languages": {
@@ -5732,6 +5904,12 @@
     "nameHelp": "Va apărea celorlalți participanți",
     "nameRequiredToEnter": "Pentru a intra, introduceți numele (cel puțin 2 caractere).",
     "roomOpenNameMissing": "Sala este deschisă: introduceți numele pentru a intra.",
+    "entryAcknowledgement": "Am citit <privacy>politica de confidențialitate</privacy>.",
+    "entryAcknowledgementWithTerms": "Am citit <privacy>politica de confidențialitate</privacy> și accept <terms>termenii și condițiile</terms>.",
+    "entryAcknowledgementRequired": "Pentru a intra, bifați căsuța privind politica de confidențialitate.",
+    "entryAcknowledgementChanged": "Politica de confidențialitate sau termenii s-au schimbat de când ați deschis această pagină: citiți-i din nou și bifați din nou căsuța pentru a intra.",
+    "entryAcknowledgementHostImage": "Conduceți sau luați cuvântul la acest eveniment: termenii includ și acordul pentru utilizarea imaginii și a vocii dumneavoastră.",
+    "roomOpenAcknowledgementMissing": "Sala este deschisă: bifați căsuța privind politica de confidențialitate pentru a intra.",
     "joinNowBtn": "Intrați acum",
     "roomOpen": "Sala este deschisă",
     "whileYouWait": "Cât așteptați",
@@ -5990,7 +6168,9 @@
     "startEarlyYes": "Pornește acum",
     "startEarlyNo": "Așteaptă ora planificată",
     "anonymousNameHelp": "La acest eveniment publicul este anonim: ceilalți nu îți văd numele, ci un pseudonim cu un cod.",
-    "registeredNameHelp": "Este numele cu care te-ai înscris: așa vei apărea în sală."
+    "registeredNameHelp": "Este numele cu care te-ai înscris: așa vei apărea în sală.",
+    "consentEmailRequired": "Pentru a-ți da consimțământul, introdu e-mailul, sau debifează caseta.",
+    "roomOpenConsentEmailMissing": "Sala este deschisă: pentru a-ți da consimțământul, introdu e-mailul, sau debifează caseta."
   },
   "recording": {
     "management": "Înregistrare video",
@@ -6295,7 +6475,8 @@
     "recordingDestinationNotCovered": "Consimțămintele acestui eveniment sunt valabile pentru o înregistrare rezervată înscrișilor: nu o poți face vizibilă pentru toți și nici nu poți lega un videoclip extern.",
     "mtUnavailable": "Traducerea automată nu este instalată pe această instanță.",
     "recordingContentOrganizerOnly": "Doar organizatorii acestui eveniment pot deschide, modifica sau publica conținutul înregistrărilor sale.",
-    "recordingRetentionLegacy": "Celor înscriși la acest eveniment li s-a spus că o înregistrare nepublicată se șterge împreună cu datele lor: cât timp videoclipul nu este publicat, perioada ei poate fi scurtată, dar nu eliminată sau prelungită."
+    "recordingRetentionLegacy": "Celor înscriși la acest eveniment li s-a spus că o înregistrare nepublicată se șterge împreună cu datele lor: cât timp videoclipul nu este publicat, perioada ei poate fi scurtată, dar nu eliminată sau prelungită.",
+    "recordingKeepForeverNotAllowed": "Această platformă nu păstrează înregistrări fără dată de ștergere: alegeți o perioadă."
   },
   "recordingRemoval": {
     "cardTitle": "Conținut eliminat la cerere",

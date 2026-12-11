@@ -2,12 +2,10 @@
 // SPDX-FileCopyrightText: 2026 Dipartimento per la Trasformazione Digitale
 
 // @vitest-environment node
-import { createHash } from 'crypto';
 
 import { describe, it, expect, beforeAll, afterEach } from 'vitest';
 import { jwtVerify } from 'jose';
 
-import { readGravatarRef } from '@/lib/gravatar-ref';
 
 import {
   DEFAULT_JITSI_JWT_SUBJECT,
@@ -232,36 +230,13 @@ describe('generateJitsiJwt', () => {
     expect(svg).toContain('>R<'); // single-initial "R" for "Raff"
   });
 
-  it('never leaks raw email into avatar payload (GDPR)', async () => {
-    // Even when we have the email we must not ship it in the JWT; the
-    // avatar is derived from the displayName only.
-    const jwt = await generateJitsiJwt({
-      roomName: 'room',
-      displayName: 'Mario Rossi',
-      uniqueId: 'test-gravatar',
-      isModerator: false,
-      email: 'mario@example.com',
-    });
-
-    const payload = await decodeJwt(jwt);
-    const ctx = payload.context as { user: Record<string, string> };
-    expect(ctx.user.avatar).toMatch(/^data:image\/svg\+xml;base64,/);
-    expect(ctx.user.avatar).not.toContain('mario@');
-    expect(ctx.user.avatar).not.toContain('example.com');
-  });
-
-  describe('con Gravatar attivo (opt-in dell\'amministratore)', () => {
-    const EMAIL = 'mario.rossi@example.com';
-    const MD5 = createHash('md5').update(EMAIL).digest('hex');
-
+  describe('avatar', () => {
     async function avatarOf(overrides: Record<string, unknown> = {}) {
       const jwt = await generateJitsiJwt({
         roomName: 'room',
         displayName: 'Mario Rossi',
-        uniqueId: 'test-gravatar-on',
+        uniqueId: 'test-avatar',
         isModerator: false,
-        email: EMAIL,
-        useGravatar: true,
         ...overrides,
       });
       const payload = await decodeJwt(jwt);
@@ -269,49 +244,25 @@ describe('generateJitsiJwt', () => {
       return ctx.user.avatar ?? '';
     }
 
-    it('punta al NOSTRO proxy, mai a gravatar.com', async () => {
+    it('is the initials as an inline image, with no address to call', async () => {
       process.env.NEXT_PUBLIC_APP_URL = 'https://webinar.example.gov.it';
       const avatar = await avatarOf();
-      expect(avatar.startsWith('https://webinar.example.gov.it/api/avatar?')).toBe(true);
-      expect(avatar).not.toContain('gravatar.com');
+      expect(avatar).toMatch(/^data:image\/svg\+xml;base64,/);
+      expect(avatar).not.toMatch(/https?:/);
     });
 
-    it('non porta né l\'email né il suo hash in chiaro (ADR-004)', async () => {
-      // Jitsi diffonde questo URL in presenza a tutta la sala: quello che ci
-      // finisce dentro è pubblico verso il pubblico dell'evento.
+    it('is the uploaded photo, on the portal, when there is one', async () => {
+      const photo = 'https://webinar.example.gov.it/api/avatar/photo/abc';
+      expect(await avatarOf({ photoUrl: photo })).toBe(photo);
+    });
+
+    it('never points at a third party, whatever the caller passes', async () => {
+      // A caller of an older shape may still pass an address: it is ignored.
       process.env.NEXT_PUBLIC_APP_URL = 'https://webinar.example.gov.it';
-      const avatar = await avatarOf();
+      const avatar = await avatarOf({ email: 'mario.rossi@example.com', useGravatar: true });
+      expect(avatar).toMatch(/^data:image\/svg\+xml;base64,/);
+      expect(avatar).not.toContain('gravatar');
       expect(avatar).not.toContain('mario.rossi');
-      expect(avatar).not.toContain('example.com');
-      expect(avatar).not.toContain(MD5);
-
-      const ref = new URL(avatar).searchParams.get('g');
-      expect(ref).toBeTruthy();
-      expect(readGravatarRef(ref!)).toBe(MD5);
-    });
-
-    it('legge NEXT_PUBLIC_APP_URL a RUNTIME, non a build time', async () => {
-      // `process.env.NEXT_PUBLIC_*` in notazione puntata viene sostituito da
-      // webpack a build time, e l'immagine è costruita con il default
-      // http://localhost:3000: ogni partecipante avrebbe visto un avatar
-      // puntato al proprio computer. Cambiare il valore DOPO l'import deve
-      // cambiare l'URL emesso.
-      process.env.NEXT_PUBLIC_APP_URL = 'https://primo.example.it';
-      expect(await avatarOf()).toContain('https://primo.example.it/api/avatar');
-      process.env.NEXT_PUBLIC_APP_URL = 'https://secondo.example.it';
-      expect(await avatarOf()).toContain('https://secondo.example.it/api/avatar');
-    });
-
-    it('senza un URL pubblico valido resta il data URI, non un link rotto', async () => {
-      process.env.NEXT_PUBLIC_APP_URL = 'non-un-url';
-      expect(await avatarOf()).toMatch(/^data:image\/svg\+xml;base64,/);
-    });
-
-    it('senza email resta il data URI (link primario condiviso, ospiti)', async () => {
-      process.env.NEXT_PUBLIC_APP_URL = 'https://webinar.example.gov.it';
-      expect(await avatarOf({ email: undefined })).toMatch(
-        /^data:image\/svg\+xml;base64,/,
-      );
     });
 
     afterEach(() => {

@@ -24,6 +24,7 @@ import { useConfirm } from '@/components/ui/confirm-dialog';
 import RecordingRetentionSelect from '@/components/admin/recording-retention-select';
 import type { Destinazione } from '@/lib/recording/destination';
 import { MAX_RETENTION_DAYS } from '@/lib/validation/retention';
+import { DEFAULT_RECORDING_RETENTION_DAYS } from '@/lib/recording/retention-options';
 
 interface SerializedTemplate {
   id: string;
@@ -160,8 +161,8 @@ const DEFAULT_NEW: EditingTemplate = {
   descriptionTemplateOther: {},
   descriptionTemplateItOriginal: '',
   defaultRetentionDays: null,
-  // Come sugli eventi: nessuna cancellazione automatica della registrazione.
-  recordingDeleteAfterDays: null,
+  // As on events: 365 days unless the template says otherwise.
+  recordingDeleteAfterDays: DEFAULT_RECORDING_RETENTION_DAYS,
   defaultExpectedSpeakers: null,
 };
 

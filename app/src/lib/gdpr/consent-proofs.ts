@@ -9,7 +9,12 @@ import { prisma } from '@/lib/db';
 import { tryDecryptPII } from '@/lib/crypto/pii';
 import { PREFISSO_POSTO_MODERATORE } from '@/lib/auth/jwt';
 import { iscrizioneDelPosto } from '@/lib/captions/room';
-import type { Destinazione, PeriodoConsenso } from '@/lib/recording/destination';
+import {
+  finePubblicazioneIscrizione,
+  pubblicazioneSullaRegistrazione,
+  type Destinazione,
+  type PeriodoConsenso,
+} from '@/lib/recording/destination';
 
 /**
  * Le prove dei consensi di un evento, per chi lo gestisce (art. 7.1 GDPR:
@@ -25,7 +30,9 @@ import type { Destinazione, PeriodoConsenso } from '@/lib/recording/destination'
  * interviene.
  */
 
-export type TipoConsenso = 'recording' | 'transcription';
+/** `publication`: the publication of a public video and of its texts, given on
+ *  its own box or, before that box existed, with a public video's text. */
+export type TipoConsenso = 'recording' | 'transcription' | 'publication';
 /** `self-service`: dato di nuovo dalla pagina dei propri dati (lib/gdpr/consent-giving),
  *  con la stessa prova di quello dato in sala. */
 export type OrigineConsenso = 'registration' | 'room' | 'self-service';
@@ -76,7 +83,30 @@ export interface RigaProva {
   /** Chi ha il consenso: l'iscrizione, l'account dello staff o la concessione,
    *  altrimenti il posto. */
   holder: string;
+  /** For a publication row, the consent whose record holds it. */
+  carrier?: PortatorePubblicazione;
+  /** The room proof a row in force comes from (`idProvaDiSala`): with it the
+   *  person withdraws the consent from their own data. Absent for the rows of
+   *  a registration and for the periods before. */
+  roomProofId?: string;
 }
+
+/** The id a room proof is known by outside: its table and its row. */
+export const idProvaDiSala = (tabella: 'recording' | 'transcription', id: string): string =>
+  `${tabella}:${id}`;
+
+/** Where a publication is held and what it ends with: the room proof of the
+ *  recording or of the transcription, or the registration's own columns riding
+ *  on one of the two (`pubblicazioneSullaRegistrazione`, read when the row is
+ *  written: a kept copy cannot work it out). Each proof is its own sequence of
+ *  periods (`periodiSostituiti`). */
+export type PortatorePubblicazione =
+  | 'recording'
+  | 'transcription'
+  | 'registration:recording'
+  | 'registration:transcription';
+
+const SULL_ISCRIZIONE = 'registration:';
 
 /** Le tabelle sorgente: il client, o la transazione che le sta cancellando. */
 export type LettoreProve = Pick<
@@ -137,6 +167,9 @@ export function periodoSostituito(p: {
   withdrawnAt: Date | null;
   destination: Destinazione;
   textVersion: number | null;
+  publicationConsentedAt?: Date | null;
+  publicationWithdrawnAt?: Date | null;
+  publicationSource?: string | null;
 }) {
   // Il tipo resta quello del letterale: un'interfaccia non passa come JSON a Prisma.
   return {
@@ -144,8 +177,86 @@ export function periodoSostituito(p: {
     withdrawnAt: p.withdrawnAt?.toISOString() ?? null,
     destination: p.destination,
     textVersion: p.textVersion,
+    // A withdrawal alone is kept too: on a proof written before the publication
+    // had its own box, it is the end of the publication its text included.
+    ...((p.publicationConsentedAt || p.publicationWithdrawnAt) && {
+      publicationConsentedAt: p.publicationConsentedAt?.toISOString() ?? null,
+      publicationWithdrawnAt: p.publicationWithdrawnAt?.toISOString() ?? null,
+      ...(origine(p.publicationSource) && { publicationSource: origine(p.publicationSource) }),
+    }),
     ...(origineDelPosto(p.jitsiUserId) === 'self-service' && { source: 'self-service' as const }),
   } satisfies PeriodoConsenso;
+}
+
+/** Where a publication was given when not where its proof was. */
+function origine(v: unknown): 'room' | 'self-service' | undefined {
+  return v === 'room' || v === 'self-service' ? v : undefined;
+}
+
+/** A publication period withdrawn and then replaced by a new one, with where it
+ *  was given when not where its proof was. A type, not an interface: it goes
+ *  to Prisma as JSON. */
+type PeriodoPubblicazione = {
+  consentedAt: string;
+  withdrawnAt: string;
+  source?: 'room' | 'self-service';
+};
+
+/** The withdrawn publication periods a registration or a proof keeps
+ *  (`publicationEarlierPeriods`). */
+export function periodiPubblicazione(
+  v: Prisma.JsonValue | null | undefined
+): PeriodoPubblicazione[] {
+  if (!Array.isArray(v)) return [];
+  return v.flatMap((x) => {
+    if (typeof x !== 'object' || x === null || Array.isArray(x)) return [];
+    const { consentedAt, withdrawnAt, source } = x as Record<string, unknown>;
+    if (typeof consentedAt !== 'string' || typeof withdrawnAt !== 'string') return [];
+    const dove = origine(source);
+    return [{ consentedAt, withdrawnAt, ...(dove && { source: dove }) }];
+  });
+}
+
+/**
+ * The publication periods to keep when the publication is given again: the
+ * earlier ones, and the current one if it was withdrawn. Undefined when there
+ * is nothing to add: the column stays as it is. Written by the room
+ * (api/events/[param]/jitsi/token) and the page of one's own data
+ * (lib/gdpr/consent-giving).
+ */
+export function conPubblicazioneRitirata(
+  precedenti: Prisma.JsonValue | null | undefined,
+  attuale: { consentedAt: Date | null; withdrawnAt: Date | null; source?: string | null }
+): Prisma.InputJsonValue | undefined {
+  if (!attuale.consentedAt || !attuale.withdrawnAt) return undefined;
+  const dove = origine(attuale.source);
+  return [
+    ...periodiPubblicazione(precedenti),
+    {
+      consentedAt: attuale.consentedAt.toISOString(),
+      withdrawnAt: attuale.withdrawnAt.toISOString(),
+      ...(dove && { source: dove }),
+    },
+  ];
+}
+
+/** The rows of the withdrawn publication periods, before the current one. */
+function righePubblicazioneRitirate(
+  base: Pick<RigaProva, 'source' | 'role' | 'displayName' | 'emailHash' | 'locale' | 'holder'>,
+  v: Prisma.JsonValue | null | undefined,
+  carrier: PortatorePubblicazione
+): RigaProva[] {
+  return periodiPubblicazione(v).map((p) => ({
+    ...base,
+    ...(p.source && { source: p.source }),
+    carrier,
+    kind: 'publication',
+    superata: false,
+    givenAt: p.consentedAt,
+    withdrawnAt: p.withdrawnAt,
+    textVersion: null,
+    destination: 'PUBLIC',
+  }));
 }
 
 const ruoloDiSala = (p: ProvaDiSala): RuoloConsenso =>
@@ -275,6 +386,8 @@ interface PeriodoConservato {
   source: string;
   role: string;
   holderHash: string;
+  /** Null for a copy made before it was kept. */
+  carrier?: string | null;
   givenAt: Date;
   withdrawnAt: Date | null;
 }
@@ -286,22 +399,36 @@ interface PeriodoConservato {
  * il successivo, uno sostituito no. Un ritiro che arriva dopo la copia segna
  * tutti i periodi ancora aperti, e non cambia questa lettura. Gli altri titolari
  * possono avere piu' prove di sala insieme, una per posto, e restano fuori.
+ * The publication follows the periods of the proofs it rides on: one given
+ * at the same moment on another proof (the transcription) replaces nothing.
  */
 export function periodiSostituiti<T extends PeriodoConservato>(
   righe: readonly T[]
 ): Set<T> {
   const perTitolare = new Map<string, T[]>();
   for (const r of righe) {
-    if (r.kind !== 'recording' || r.source === 'registration' || r.role !== 'registrant')
+    // The registration's own consents are one period each; a publication is a
+    // sequence per record that holds it.
+    if (
+      (r.kind !== 'recording' && r.kind !== 'publication') ||
+      r.source === 'registration' ||
+      r.carrier?.startsWith(SULL_ISCRIZIONE) ||
+      r.role !== 'registrant'
+    )
       continue;
-    perTitolare.set(r.holderHash, [...(perTitolare.get(r.holderHash) ?? []), r]);
+    const chiave = `${r.kind}:${r.carrier ?? ''}:${r.holderHash}`;
+    perTitolare.set(chiave, [...(perTitolare.get(chiave) ?? []), r]);
   }
   const sostituiti = new Set<T>();
   for (const periodi of perTitolare.values()) {
     periodi.sort((a, b) => a.givenAt.getTime() - b.givenAt.getTime());
     periodi.forEach((periodo, i) => {
       const dopo = periodi[i + 1];
-      if (dopo && (!periodo.withdrawnAt || periodo.withdrawnAt > dopo.givenAt)) {
+      if (
+        dopo &&
+        (periodo.kind !== 'publication' || dopo.givenAt > periodo.givenAt) &&
+        (!periodo.withdrawnAt || periodo.withdrawnAt > dopo.givenAt)
+      ) {
         sostituiti.add(periodo);
       }
     });
@@ -354,11 +481,16 @@ export async function leggiRigheProve(
         consentMultitrack: true,
         consentMultitrackVersion: true,
         consentMultitrackWithdrawnAt: true,
+        consentPublication: true,
+        consentPublicationWithdrawnAt: true,
+        consentPublicationAt: true,
+        publicationEarlierPeriods: true,
       },
     }),
     db.recordingConsent.findMany({
       where: { eventId, ...diSala },
       select: {
+        id: true,
         displayName: nomi,
         jitsiUserId: true,
         registrationId: true,
@@ -371,6 +503,10 @@ export async function leggiRigheProve(
         earlierPeriods: true,
         destination: true,
         textVersion: true,
+        publicationConsentedAt: true,
+        publicationWithdrawnAt: true,
+        publicationEarlierPeriods: true,
+        publicationSource: true,
         registration: { select: { emailHash: true } },
         eventModerator: { select: { emailHash: true } },
         staffAccount: { select: { emailHash: true } },
@@ -379,6 +515,7 @@ export async function leggiRigheProve(
     db.multitrackConsent.findMany({
       where: { eventId, ...diSala },
       select: {
+        id: true,
         displayName: nomi,
         jitsiUserId: true,
         registrationId: true,
@@ -389,6 +526,10 @@ export async function leggiRigheProve(
         consentedAt: true,
         withdrawnAt: true,
         textVersion: true,
+        publicationConsentedAt: true,
+        publicationWithdrawnAt: true,
+        publicationEarlierPeriods: true,
+        publicationSource: true,
         registration: { select: { emailHash: true } },
         eventModerator: { select: { emailHash: true } },
         staffAccount: { select: { emailHash: true } },
@@ -425,6 +566,28 @@ export async function leggiRigheProve(
         destination: null,
       });
     }
+    // The publication: on its own box, or with a public video's text before it.
+    // It ends with its withdrawal, or with the consent it rides on.
+    const pubblicazione =
+      r.consentPublication ??
+      (r.consentRecording === true && r.consentRecordingDestination === 'PUBLIC');
+    const portatore: PortatorePubblicazione = pubblicazioneSullaRegistrazione(r)
+      ? 'registration:recording'
+      : 'registration:transcription';
+    righe.push(...righePubblicazioneRitirate(base, r.publicationEarlierPeriods, portatore));
+    if (pubblicazione) {
+      righe.push({
+        ...base,
+        carrier: portatore,
+        kind: 'publication',
+        // Given again from one's own data, it holds from then.
+        ...(r.consentPublicationAt && { source: 'self-service' as const }),
+        givenAt: (r.consentPublicationAt ?? r.consentTimestamp).toISOString(),
+        withdrawnAt: finePubblicazioneIscrizione(r)?.toISOString() ?? null,
+        textVersion: null,
+        destination: 'PUBLIC',
+      });
+    }
   }
   for (const p of registrazione) {
     const base = {
@@ -447,7 +610,30 @@ export async function leggiRigheProve(
         textVersion: periodo.textVersion ?? null,
         destination: periodo.destination ?? null,
       });
+      const pubblicazione = rigaPubblicazione({
+        consentedAt: periodo.consentedAt,
+        withdrawnAt: periodo.withdrawnAt ?? null,
+        destination: periodo.destination,
+        publicationConsentedAt: periodo.publicationConsentedAt,
+        publicationWithdrawnAt: periodo.publicationWithdrawnAt,
+      });
+      if (pubblicazione) {
+        righe.push({
+          ...base,
+          ...pubblicazione,
+          carrier: 'recording',
+          source: periodo.publicationSource ?? periodo.source ?? 'room',
+          superata: !periodo.withdrawnAt && !pubblicazione.withdrawnAt,
+        });
+      }
     }
+    righe.push(
+      ...righePubblicazioneRitirate(
+        { ...base, source: origineDelPosto(p.jitsiUserId) },
+        p.publicationEarlierPeriods,
+        'recording'
+      )
+    );
     righe.push({
       ...base,
       source: origineDelPosto(p.jitsiUserId),
@@ -456,7 +642,25 @@ export async function leggiRigheProve(
       withdrawnAt: p.withdrawnAt?.toISOString() ?? null,
       textVersion: p.textVersion ?? null,
       destination: p.destination ?? null,
+      roomProofId: idProvaDiSala('recording', p.id),
     });
+    const pubblicazione = rigaPubblicazione({
+      consentedAt: p.consentedAt.toISOString(),
+      withdrawnAt: p.withdrawnAt?.toISOString() ?? null,
+      destination: p.destination ?? undefined,
+      publicationConsentedAt: p.publicationConsentedAt?.toISOString() ?? null,
+      publicationWithdrawnAt: p.publicationWithdrawnAt?.toISOString() ?? null,
+    });
+    if (pubblicazione) {
+      righe.push({
+        ...base,
+        ...pubblicazione,
+        carrier: 'recording',
+        source: origine(p.publicationSource) ?? origineDelPosto(p.jitsiUserId),
+        superata: false,
+        roomProofId: idProvaDiSala('recording', p.id),
+      });
+    }
   }
   for (const p of trascrizione) {
     righe.push({
@@ -472,17 +676,74 @@ export async function leggiRigheProve(
       textVersion: p.textVersion,
       destination: null,
       holder: titolareDiSala(p),
+      roomProofId: idProvaDiSala('transcription', p.id),
     });
+    righe.push(
+      ...righePubblicazioneRitirate(
+        {
+          source: origineDelPosto(p.jitsiUserId),
+          role: ruoloDiSala(p),
+          displayName: p.displayName ?? null,
+          emailHash: improntaDiSala(p),
+          locale: p.locale ?? null,
+          holder: titolareDiSala(p),
+        },
+        p.publicationEarlierPeriods,
+        'transcription'
+      )
+    );
+    if (p.publicationConsentedAt) {
+      righe.push({
+        kind: 'publication',
+        carrier: 'transcription',
+        source: origine(p.publicationSource) ?? origineDelPosto(p.jitsiUserId),
+        role: ruoloDiSala(p),
+        displayName: p.displayName ?? null,
+        emailHash: improntaDiSala(p),
+        locale: p.locale ?? null,
+        superata: false,
+        givenAt: p.publicationConsentedAt.toISOString(),
+        withdrawnAt: (p.publicationWithdrawnAt ?? p.withdrawnAt)?.toISOString() ?? null,
+        textVersion: null,
+        destination: 'PUBLIC',
+        holder: titolareDiSala(p),
+        roomProofId: idProvaDiSala('transcription', p.id),
+      });
+    }
   }
   return righe;
 }
 
 /**
- * Le prove di sala date conducendo un evento, per la consegna dei propri dati
- * (art. 15): gli stessi legami con cui la cancellazione le raggiunge. Quelle di
- * un'iscrizione arrivano con l'iscrizione.
+ * The publication row of a recording consent's period: given on its own box
+ * (`publicationConsentedAt`) or, before that box existed, with a public
+ * video's text, from the consent's own time. It ends with its withdrawal or
+ * with the consent. Null: that period carried no publication.
  */
-export async function proveDiSalaDiChiConduce(
+function rigaPubblicazione(p: {
+  consentedAt: string;
+  withdrawnAt: string | null;
+  destination: Destinazione | undefined;
+  publicationConsentedAt?: string | null;
+  publicationWithdrawnAt?: string | null;
+}) {
+  if (!p.publicationConsentedAt && p.destination !== 'PUBLIC') return null;
+  return {
+    kind: 'publication' as const,
+    givenAt: p.publicationConsentedAt ?? p.consentedAt,
+    withdrawnAt: p.publicationWithdrawnAt ?? p.withdrawnAt,
+    textVersion: null,
+    destination: 'PUBLIC' as const,
+  };
+}
+
+/**
+ * The room proofs given without a registration, leading an event or as a guest
+ * with an address, for the delivery of one's own data (art. 15): the same
+ * links the erasure reaches them by. A registration's come with it. The rows
+ * in force carry the id to withdraw them with (`provaDiSalaDellaPersona`).
+ */
+export async function proveDiSalaSenzaIscrizione(
   db: LettoreProve & Pick<Prisma.TransactionClient, 'event'>,
   filtro: Required<Pick<FiltroProve, 'grantIds' | 'staffAccountIds' | 'emailHash'>>
 ) {
@@ -502,10 +763,17 @@ export async function proveDiSalaDiChiConduce(
   const prove = await Promise.all(
     eventi.map(async (evento) =>
       (await leggiRigheProve(db, evento.id, filtro))
-        .filter((r) => r.role === 'host')
+        .filter((r) => r.role !== 'registrant')
         .map((r) => ({
           eventId: evento.id,
           kind: r.kind,
+          role: r.role,
+          // Withdrawable from here only with this address's fingerprint, as
+          // `provaDiSalaDellaPersona` finds it: one reached through a grant or
+          // an account with another address is withdrawn from the room.
+          ...(r.roomProofId && !r.withdrawnAt && r.emailHash === filtro.emailHash
+            ? { roomProofId: r.roomProofId }
+            : {}),
           name: r.displayName ? tryDecryptPII(r.displayName) : null,
           locale: r.locale,
           textVersion: r.textVersion,
@@ -533,6 +801,7 @@ export async function proveConsensoEvento(
         source: true,
         role: true,
         holderHash: true,
+        carrier: true,
         displayName: nomi,
         nameRemovedAt: true,
         textVersion: true,
@@ -598,10 +867,44 @@ export function riepilogoProve(
   const conta = {
     recording: { given: 0, withdrawn: 0 },
     transcription: { given: 0, withdrawn: 0 },
+    publication: { given: 0, withdrawn: 0 },
   };
   for (const [chiave, valido] of stato) {
     const kind = chiave.split('|')[0] as TipoConsenso;
     conta[kind][valido ? 'given' : 'withdrawn'] += 1;
   }
   return conta;
+}
+
+/**
+ * A room proof given without a registration by the person whose address has
+ * this fingerprint, by the id their data gave them (`idProvaDiSala`), and the
+ * seats to withdraw from: those of every proof of that event with the same
+ * fingerprint and no registration, as each visit and reconnection is a new
+ * seat. Null if it is not theirs, or not such a proof.
+ */
+export async function provaDiSalaDellaPersona(
+  emailHash: string,
+  roomProofId: string
+): Promise<{ eventId: string; posti: string[] } | null> {
+  const [tabella, id] = roomProofId.split(':');
+  if (!id) return null;
+  const dove = { id, emailHash, registrationId: null };
+  const select = { eventId: true } as const;
+  const prova =
+    tabella === 'recording'
+      ? await prisma.recordingConsent.findFirst({ where: dove, select })
+      : tabella === 'transcription'
+        ? await prisma.multitrackConsent.findFirst({ where: dove, select })
+        : null;
+  if (!prova) return null;
+  const stessaPersona = { eventId: prova.eventId, emailHash, registrationId: null };
+  const [registrazioni, tracce] = await Promise.all([
+    prisma.recordingConsent.findMany({ where: stessaPersona, select: { jitsiUserId: true } }),
+    prisma.multitrackConsent.findMany({ where: stessaPersona, select: { jitsiUserId: true } }),
+  ]);
+  return {
+    eventId: prova.eventId,
+    posti: [...new Set([...registrazioni, ...tracce].map((p) => p.jitsiUserId))],
+  };
 }

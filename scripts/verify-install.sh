@@ -515,6 +515,26 @@ controlla_rinvio_https() {
   esac
 }
 
+# HSTS on the public host: the ingress or the application must send it. A
+# missing header is a warning (an error with --strict): the browser keeps
+# trying plain HTTP first.
+controlla_hsts() {
+  local host="$1" a=() intestazioni valore eta
+  while IFS= read -r -d '' x; do a+=("$x"); done < <(curl_base "$host")
+  intestazioni="$(curl "${a[@]}" -sS -o /dev/null -D - --max-time 20 "https://$host/" 2>/dev/null || true)"
+  valore="$(printf '%s\n' "$intestazioni" | tr -d '\r' | awk -F': *' 'tolower($1)=="strict-transport-security"{print $2; exit}')"
+  if [ -z "$valore" ]; then
+    avviso "https://$host non manda Strict-Transport-Security: attivalo sull'ingress (ingress-nginx: chiavi hsts del ConfigMap del controller)"
+    return 0
+  fi
+  eta="$(printf '%s' "$valore" | sed -n 's/.*max-age=\([0-9]*\).*/\1/p')"
+  if [ -n "$eta" ] && [ "$eta" -ge 15552000 ]; then
+    ok "https://$host manda HSTS ($valore)"
+  else
+    avviso "https://$host manda HSTS con una durata breve ($valore): almeno sei mesi (max-age=15552000)"
+  fi
+}
+
 controlla_portale() {
   local codice corpo="$TMP/corpo" versione commit
   sezione "Portale ($URL)"
@@ -884,9 +904,11 @@ else
   sezione "Certificati"
   controlla_certificato "$PORTALE_HOST"
   controlla_rinvio_https "$PORTALE_HOST"
+  controlla_hsts "$PORTALE_HOST"
   if [ -n "$MEET_HOST" ]; then
     controlla_certificato "$MEET_HOST"
     controlla_rinvio_https "$MEET_HOST"
+    controlla_hsts "$MEET_HOST"
   else
     avviso "indirizzo della conferenza sconosciuto (--meet-url): conferenza non controllata"
   fi

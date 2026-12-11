@@ -14,6 +14,7 @@
 {{- include "pa-webinar.validateMt" . }}
 {{- include "pa-webinar.validateJvbLoudest" . }}
 {{- include "pa-webinar.validateJibriCallChecks" . }}
+{{- include "pa-webinar.validateRecorderExclusion" . }}
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -125,7 +126,7 @@ spec:
               chi non ha acconsentito e sa che i partecipanti possono comparire.
             */}}
             {{- $testoConferenza := toString (dig "web" "custom" "configs" "_custom_config_js" "" (index .Values "jitsi-meet" | default dict)) }}
-            {{- if contains "hiddenFromRecorderFeatureEnabled" $testoConferenza }}
+            {{- if include "pa-webinar.recorderExclusionConfigured" . }}
             - name: RECORDING_VOICE_EXCLUSION
               value: "true"
             {{- /*

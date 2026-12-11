@@ -4,9 +4,10 @@
 import { NextResponse } from 'next/server';
 
 import { withErrorHandling } from '@/lib/api-handler';
-import { UnauthorizedError } from '@/lib/errors';
+import { refreshPostprodGauges } from '@/lib/ai/metrics';
 import { prisma } from '@/lib/db';
-import { constantTimeEqual } from '@/lib/auth/moderator';
+import { refreshEmailOutboxGauges } from '@/lib/email/outbox-metrics';
+import { assertMetricsApiKey } from '@/lib/auth/cron';
 import { readJvbSnapshot } from '@/lib/jvb-snapshot';
 import { fetchColibriStats } from '@/lib/status/bridge';
 import {
@@ -67,13 +68,7 @@ async function refreshJvbGauges(): Promise<void> {
 }
 
 export const GET = withErrorHandling(async (request) => {
-  const cronKey = process.env.CRON_API_KEY;
-  const authHeader = request.headers.get('authorization');
-  const providedKey = authHeader?.startsWith('Bearer ') ? authHeader.slice(7) : '';
-
-  if (!cronKey || !constantTimeEqual(providedKey, cronKey)) {
-    throw new UnauthorizedError();
-  }
+  assertMetricsApiKey(request);
 
   const [liveCount, totalRegs, statusCounts] = await Promise.all([
     prisma.event.count({ where: { status: 'LIVE' } }),
@@ -83,6 +78,9 @@ export const GET = withErrorHandling(async (request) => {
       _count: { id: true },
     }),
     refreshJvbGauges(),
+    // On every scrape, so that every replica reports the same queue state.
+    refreshPostprodGauges(),
+    refreshEmailOutboxGauges(),
   ]);
 
   activeEventsGauge.set(liveCount);

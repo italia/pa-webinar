@@ -98,9 +98,14 @@ The two capture paths treat consent differently.
   the video ([Jitsi integration](jitsi-integration.md)). The session needs `hiddenFromRecorderFeatureEnabled`
   (`jitsi-meet.web.custom.configs._custom_config_js` in the chart,
   `infra/jitsi/web/custom-config.js` for Docker Compose). A values file that sets
-  `_custom_config_js` replaces that text and has to carry it over: without it
-  `RECORDING_VOICE_EXCLUSION` is unset and a person without the consent listens
-  only. The same fallback holds with a Jitsi other than the chart's. There
+  `_custom_config_js` replaces that text and has to carry it over. With Jibri
+  on, the chart refuses to render a replaced text without the line
+  `config.hiddenFromRecorderFeatureEnabled = true`, unless the operator declares
+  `jitsi.participantsMayAppearInVideo: true` ([A replaced conference
+  text](../operations/upgrades.md#a-replaced-conference-text)). With that
+  declaration, or without Jibri, `RECORDING_VOICE_EXCLUSION` is unset and a
+  person without the consent listens only. The same fallback holds with a Jitsi
+  other than the chart's. There
   participants can appear with face and name, so the box shows the text that
   covers name, voice and image (version 1), and the form, the waiting room and
   the listen-only notice add that the name a person takes part with can appear
@@ -213,14 +218,16 @@ are in `app/src/lib/recording/destination.ts`.
   `REGISTRANTS`, and a consent whose text named no destination covers neither.
   Narrowing therefore asks nobody again, and widening asks those affected.
 - **The text is stored with the consent.** The box text follows the destination
-  (`gdpr.consent.recordingPublic`, `recordingReserved`, or `recording` on an
-  event without one), and the form and the waiting room send the destination
+  (`recordingReserved`, or `recording` on a public event and on an event
+  without one, with the publication in a box of its own on a public event,
+  [Recording destination](../privacy/recordings-and-ai.md#recording-destination)), and the form and the waiting room send the destination
   and the version of the text they showed. It is saved with that version, with
   or without a destination, on the registration
   (`consentRecordingDestination`, `consentRecordingVersion`) and on the room
   proof (`RecordingConsent.destination`, `textVersion`): 1 for the text that
   covers name, voice and image, 2 for the voice-only text, 3 for the text
-  without a video (`versioneDellaProva`). A consent replaced
+  without a video, and 4, 5 and 6 for the same three given in the box that
+  also gives the transcription (`versioneDellaProva`). A consent replaced
   on a new text keeps the earlier period in `earlierPeriods`. A registration
   form left open across a change answers `422` if the box is ticked. The token
   route does not save a consent on a text that does not cover the destination
@@ -886,15 +893,19 @@ stateDiagram-v2
   publication.
 - **Period.** `recordingDeleteAfterDays` is the event's choice, from a fixed
   list (`lib/recording/retention-options.ts`), in the wizard, on the recording
-  panel and on the event template; empty by default, which keeps the recording
-  until someone deletes it. It counts from publication while the video is
-  published and from the event's end otherwise, never before the period was
+  panel and on the event template; 365 days by default. Empty keeps the
+  recording until someone deletes it, and is offered only where an
+  administrator allows it (`SiteSetting.recordingKeepForeverAllowed`,
+  `lib/recording/keep-forever.ts`). It counts from publication while the video
+  is published and from the event's end otherwise, never before the period was
   chosen, the video unpublished or removed, or a new file attached
   (`Event.recordingRetentionFrom`); removing the video does not reset it. On
   an event created before this rule (`Event.legacyRecordingRetention`) a video
   that is not published goes at the latest with the participants' data,
   counted from the event's end or from a later unpublication or new file, and
   the period can only be shortened (`lib/recording/legacy-retention.ts`). At
+  30 days before its end the people running the event get an email
+  (`lib/recording/deletion-notice.ts`). At
   its end the cleanup deletes the files of every session and
   hands the outputs to `postprod-retention`
   ([Recording retention](../GDPR.md#recording-retention)). For as long as the

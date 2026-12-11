@@ -110,7 +110,8 @@
     "roleAdmin": "Administraator",
     "roleOrganizer": "Korraldaja",
     "instanceKey": "Eksemplari võti",
-    "signOutFailed": "Väljalogimine ebaõnnestus: proovi uuesti."
+    "signOutFailed": "Väljalogimine ebaõnnestus: proovi uuesti.",
+    "accountSecurity": "Konto turvalisus"
   },
   "header": {
     "followUs": "Jälgige meid"
@@ -244,6 +245,7 @@
     "email": "E-post",
     "emailPlaceholder": "Saate üritusele ligipääsu lingi",
     "gdprConsent": "Olen lugenud privaatsuspoliitikat, mis käsitleb isikuandmete (nimi, e-post) töötlemist sellel üritusel osalemiseks.",
+    "gdprConsentWithTerms": "Olen lugenud privaatsuspoliitikat, mis käsitleb isikuandmete (nimi, e-post) töötlemist sellel üritusel osalemiseks, ja nõustun <terms>kasutustingimustega</terms>.",
     "consentsLegend": "Privaatsuspoliitika ja nõusolekud",
     "requiredMark": "kohustuslik",
     "optionalMark": "valikuline",
@@ -299,6 +301,7 @@
       "questionnaireRequired": "Registreerumiseks vastake küsimustiku küsimustele.",
       "questionnaireIncomplete": "Vastake kõigile küsimustiku kohustuslikele küsimustele.",
       "recordingDestinationChanged": "Salvestamist käsitlev tekst muutus vormi täitmise ajal: laadige leht uuesti ja lugege tekst uuesti läbi.",
+      "documentsChanged": "Privaatsuspoliitika või tingimused muutusid ajal, mil vorm oli avatud: laadige leht uuesti, lugege need uuesti läbi ja märkige ruut uuesti.",
       "questionnaireChanged": "Küsimustikku muudeti vormi täitmise ajal: laadige leht uuesti ja vastake uuesti."
     }
   },
@@ -668,6 +671,7 @@
     "listenOnly": {
       "title": "Oled ainult kuulaja.",
       "body": "Sa ei andnud salvestamiseks nõusolekut: jälgid ja kirjutad vestlusesse, kuid mikrofon, kaamera ja ekraan jäävad välja ka siis, kui juhataja annab sulle sõna. Sõna võtmiseks anna nõusolek.",
+      "bodyPublication": "Andsid nõusoleku salvestamiseks, mitte avaldamiseks: video on avalik ja siin ei saa häält sellest eemaldada. Saad jälgida ja vestlusesse kirjutada, kuid mikrofon, kaamera ja ekraan jäävad välja lülitatuks. Sõna võtmiseks anna nõusolek avaldamiseks.",
       "consent": "Nõustun salvestamisega ja osalen",
       "joining": "Ruumi tagasi sisenemine…",
       "error": "Tagasi sisenemine ebaõnnestus: proovi uuesti."
@@ -714,6 +718,14 @@
         "giveEffect": "Sinu sõnavõtud lähevad ürituse transkriptsiooni sinu nimega. Ilma nõusolekuta osaled ikka.",
         "withdrawEffect": "Kui võtad selle tagasi, kaotavad su subtiitritest juba transkribeeritud laused teksti ja nime ning nüüdsest su häält ei salvestata eraldi rajale ega transkribeerita. Juba loodud video transkriptsiooni puhul pöördu korraldajate poole.",
         "needsRecording": "Saad selle anda pärast nõusolekut salvestamiseks."
+      },
+      "publication": {
+        "title": "Avaldamine",
+        "give": "Annan nõusoleku avaldamiseks",
+        "giveEffect": "Sinu hääl ja sõnavõtud võivad jõuda avaldatud videosse ja avaldatud tekstidesse. Ilma selleta jäävad need välja ja osaled ikka.",
+        "giveEffectListenOnly": "Sinu hääl ja sõnavõtud võivad jõuda avaldatud videosse ja avaldatud tekstidesse. Ilma selleta jälgid ainult kuulajana: siin ei saa häält videost eemaldada.",
+        "withdrawEffect": "Kui võtad selle tagasi, jääb sinu hääl nüüdsest avaldatud videost ja avaldatud tekstidest välja. Juba avaldatu jääb alles: eemaldamiseks kirjuta korraldajatele.",
+        "needsRecording": "Saad selle anda pärast nõusolekut salvestamiseks ja transkribeerimiseks."
       }
     },
     "recordingQuestion": {
@@ -727,7 +739,8 @@
     "voiceExcluded": {
       "title": "Osalete ilma salvestuseta.",
       "consent": "Annan nõusoleku salvestamiseks",
-      "body": "Sa ei ole andnud nõusolekut salvestamiseks: osaled nagu kõik, kuid sinu hääl jääb salvestisest välja. Sinu nägu ja nimi ei ilmu videole niikuinii kunagi."
+      "body": "Sa ei ole andnud nõusolekut salvestamiseks: osaled nagu kõik, kuid sinu hääl jääb salvestisest välja. Sinu nägu ja nimi ei ilmu videole niikuinii kunagi.",
+      "bodyPublication": "Andsid nõusoleku salvestamiseks, mitte avaldamiseks: video on avalik, seega jääb sinu hääl sellest välja. Osaled nagu kõik teised. Sinu nägu ja nimi ei ilmu videosse niikuinii kunagi."
     },
     "nickname": {
       "reserved": "Moderaator,Esineja,Kõneleja,Osaleja,Külaline,Korraldaja,Administraator,Võõrustaja",
@@ -757,6 +770,11 @@
       "reconnecting": "Uuesti ühendamine…",
       "done": "Valmis: nüüd oled nähtav kui „{nickname}“.",
       "doneRemoved": "Valmis: hüüdnimi on eemaldatud."
+    },
+    "consentEmail": {
+      "label": "Teie e-post nõusoleku andmiseks",
+      "help": "Saadame teile kinnituse. Selle aadressiga võtate nõusoleku tagasi millal tahes lehel „Minu andmed“. Nõusoleku juures hoiame ainult aadressi sõrmejälge; aadressi ennast kasutame ainult kinnituse saatmiseks.",
+      "missing": "Nõusoleku andmiseks sisestage kehtiv e-posti aadress või ärge andke nõusolekut."
     }
   },
   "qa": {
@@ -888,7 +906,19 @@
       "demoteMessage": "{name} kaotab kohe juurdepääsu seadetele ja teiste üritustele ning näeb ainult enda omi.",
       "demote": "Muuda korraldajaks",
       "you": "sina",
-      "selfLocked": "Sinu kontot haldab teine administraator"
+      "selfLocked": "Sinu kontot haldab teine administraator",
+      "colMfa": "Teine samm",
+      "mfaOn": "Sees",
+      "mfaOff": "Väljas",
+      "mfaReset": "Lähtesta teine samm",
+      "mfaResetFor": "Lähtesta kasutaja {name} teine samm",
+      "mfaResetTitle": "Kas lähtestada teine samm?",
+      "mfaResetMessage": "{name} logitakse kõikjalt välja ja järgmisel sisselogimisel seadistab ta autentimisrakenduse uuesti (administraatoritele kohustuslik). Kasutage, kui inimene on kaotanud rakenduse ja taastekoodid.",
+      "mfaResetDone": "Teine samm lähtestatud",
+      "ipaCode": "Asutuse IPA-kood",
+      "ipaCodeHelp": "Valikuline. Asutuse kood Itaalia avaliku halduse registris (IPA): tähed, numbrid ja allkriipsud. Seda ei kontrollita.",
+      "ipaCodeFor": "IPA-kood: {name}",
+      "ipaCodeInvalid": "Ainult tähed, numbrid ja allkriipsud, kõige rohkem 20."
     },
     "fileOrUrl": {
       "choose": "Valige seadmest",
@@ -1080,7 +1110,7 @@
         "recordingDestinationReserved": "Ainult registreerunutele",
         "recordingDestinationReservedDesc": "Seda näevad korraldajad ja registreerunud, viimased seni, kuni nende registreerumisandmeid säilitatakse. Seda ei avaldata. Pärast ruumi avamist ei saa seda enam avalikuks muuta.",
         "recordingDestinationPublic": "Avalik",
-        "recordingDestinationPublicDesc": "Saab avaldada ürituse lehel ja videoteegis. Osalejad annavad nõusoleku ka selleks.",
+        "recordingDestinationPublicDesc": "Selle saab avaldada ürituse lehel ja videoteegis. Avaldamine on eraldi nõusolek: kes seda ei anna, jääb avaldatud videost ja avaldatud tekstidest välja.",
         "recordingDestinationNotSet": "Määramata: üritus loodi enne selle valiku lisamist.",
         "recordingDestinationStaffOnly": "Kuhu salvestis läheb, valib ürituse meeskond: praegu pole see määratud.",
         "recordingDestinationStartsReserved": "Salvestis on alguses ainult registreerunutele: ürituse meeskond saab selle avalikuks muuta kuni ruumi avamiseni.",
@@ -1411,6 +1441,7 @@
         "consentRecordingNotice": "salvestamise kohta ainult teade (osalejad ei räägi ega paista)",
         "consentRecordingHostsOnly": "salvestamise kohta ainult teade (videol on ainult juhid)",
         "consentTranscription": "oma sõnavõttude transkribeerimine, vabatahtlik",
+        "consentPublication": "avaldamine, vabatahtlik (ilma selleta jäävad hääl ja sõnavõtud avaldatud videost ja tekstidest välja)",
         "consentsNone": "Nõusolekut pole vaja küsida: registreerumisel piisab privaatsuspoliitikaga tutvumisest.",
         "consentsWithdraw": "Osalejad saavad need ruumis tagasi võtta nupuga „Nõusolekud”.",
         "participantListShown": "Osalejate loend: nähtav kõigile.",
@@ -1497,6 +1528,8 @@
         "trace": "Kui ta salvestuse ajal sõna võtab, märgib video kõrval olev märkus puuduvat sõnavõttu ning transkriptsioonis on *** koos kellaajaga.",
         "anytime": "Nõusolekut antakse ja võetakse tagasi ruumis, igal ajal.",
         "transcription": "Oma sõnavõttude transkribeerimine on eraldi vabatahtlik nõusolek.",
+        "transcriptionJoined": "Oma sõnavõttude transkriptsiooni küsitakse koos salvestusega, samas kastis; ruumis võetakse need tagasi ükshaaval.",
+        "publication": "Video on avalik: avaldamine on eraldi, vabatahtlik nõusolek. Kes seda ei anna, jääb avaldatud videost ja avaldatud tekstidest välja.",
         "fixedVoice": "See paigaldus ei saa häält videost eemaldada: nõustumata jäädakse kuulajaks ja ruumi lukud järgivad nõusolekut.",
         "fixedNotice": "See paigaldus ei saa häält videost eemaldada: sõna saanu satub salvestusse ja teavitus ütleb seda.",
         "questionTranscription": "Kas transkriptsiooniks on antud nõusolek?",
@@ -1550,7 +1583,8 @@
       "closeMenu": "Sulge menüü",
       "recordingRemovals": "Eemaldamise taotlused",
       "recordingRemovalDetail": "Eemaldamise taotlus",
-      "newInstantCall": "Uus kiirkõne"
+      "newInstantCall": "Uus kiirkõne",
+      "aiQuality": "Tehisintellekti kvaliteet"
     },
     "publications": {
       "subtitle": "Ühtne toimetuskeskus kõigi avaldatud videote jaoks: planeeritud sündmused, kiirkõned, üleslaaditud arhiivisalvestused ja avaldamist ootavad sessioonid.",
@@ -2201,6 +2235,8 @@
         "prerequisitesNote": "Järeltöötlus töötab kogu salvestisega pärast sündmuse lõppu. Spetsiaalne GPU-kogum ärkab, kui järjekorda jõuab esimene töö, ja lülitub välja, kui järjekord tühjeneb – nii hoitakse kulud kontrolli all. Enne töövoo sisselülitamist veendu, et klastris on seadistatud GPU-kogum, paigaldatud NVIDIA operaator, nimeruumis olemas HuggingFace’i mandaadid ja spetsiaalsele kettale eellaaditud mudelite kaalud. Töökorralduslik kontrollnimekiri on failis docs/POSTPROD.md.",
         "pipelineEnabled": "Sündmusejärgne töövoog aktiivne",
         "pipelineEnabledHelp": "Üldlüliti. Kui see on välja lülitatud, ei looda uute sündmuste jaoks ühtegi transkriptsiooni, kokkuvõtet, tõlget ega dubleeringut, isegi kui üksikutel sündmustel on järeltöötlus sisse lülitatud. Juba loodud artefakte ei näidata enam avalikult, kuni lülitad töövoo uuesti sisse. Kasulik töövoo peatamiseks ilma rakendust uuesti juurutamata.",
+        "outputsRequireApproval": "Tehisintellekti väljundid vajavad kinnitust",
+        "outputsRequireApprovalHelp": "Kui see on sisse lülitatud, ei jõua tehisintellekti loodud transkriptsioonid, kokkuvõtted, subtiitrid ja dublaažid avalikkuseni enne, kui üritust haldav inimene need kinnitab; töötajad ja üritusel osalenud näevad neid siiski. Lülitage välja ainult siis, kui inimene vaatab need enne avaldamist muul viisil üle.",
         "timingNote": "Töövoog ei sekku otseülekandesse. Kõik toimub pärast sündmuse lõppu, kui salvestis arhiveeritakse: subtiitrid ja kokkuvõte ei ole kunagi reaalajas saadaval. See valik eelistab transkriptsiooni kvaliteeti ja hoiab GPU-kulu väiksemana kui otsesubtiitrite puhul.",
         "providersSection": "Tehisintellekti mootorid",
         "providersIntro": "Transkribeerimiseks, kokkuvõtete koostamiseks ja dubleerimiseks kasutatavad mootorid määratakse juurutamise ajal. Uue lisamine nõuab sekkumist taristusse (mootori juurutamine klastris, registreerimine toetatud pakkujate nimekirjas, skeemipoolne uuendus). Allolevad rippmenüüd näitavad selles paigalduses praegu saadaolevaid mootoreid.",
@@ -2214,7 +2250,7 @@
         "ttsEngineHelp": "Sünteesib heli valitud keeltes, kasutades avalikke eeltreenitud hääli. Kui kõnelejaid on mitu, saab iga kõneleja saadaolevast kogumist erineva hääle, et vestlust oleks lihtsam jälgida: määramine on suvaline ega taasesita mingil moel osalejate tegelikku häält. Dubleering luuakse ainult siis, kui korraldaja seda konkreetse sündmuse jaoks soovib.",
         "ttsOptionPiper": "Piper TTS · eeltreenitud sünteeshääled",
         "voiceCloningSection": "Toimetuspõhimõte hääle kohta",
-        "voiceCloningNote": "Süsteem kasutab ainult üldisi sünteeshääli (Piper TTS, avalikud mudelid MIT-litsentsi all). See ei analüüsi, ei salvesta ega taasesita osalejate häält: iga kõnelejat esindab kogumist pärinev hääl, mis valitakse deterministlikult kõneaja põhjal, ilma igasuguse seoseta tema häälelise identiteediga. Määratud hääl muutub koos iga sündmuse kõnelejate koosseisuga, seega võib sama esineja olla eri sündmustel dubleeritud eri häältega. See valik välistab IKÜM-i artiklis 9 reguleeritud biomeetriliste andmete töötlemise.",
+        "voiceCloningNote": "Süsteem kasutab ainult üldisi sünteeshääli (Piper TTS, avalikud mudelid, igaühel oma litsents). See ei analüüsi, ei salvesta ega taasesita osalejate häält: iga kõnelejat esindab kogumist pärinev hääl, mis valitakse deterministlikult kõneaja põhjal, ilma igasuguse seoseta tema häälelise identiteediga. Määratud hääl muutub koos iga sündmuse kõnelejate koosseisuga, seega võib sama esineja olla eri sündmustel dubleeritud eri häältega. See valik välistab IKÜM-i artiklis 9 reguleeritud biomeetriliste andmete töötlemise.",
         "limitsSection": "Operatiivsed piirangud",
         "maxConcurrentJobs": "Paralleelsed tööd",
         "maxConcurrentJobsHelp": "Suurim arv töid, mida töövoog GPU-kogumis korraga käivitab. Suuremad väärtused tühjendavad järjekorda kiiremini, kui mitu sündmust lõpeb järjest, kuid nõuavad vabu GPU-sid. Tüüpiline väärtus on 2.",
@@ -2375,6 +2411,10 @@
         "privacyIt": "Sisu (itaalia k.)",
         "privacyEn": "Sisu (inglise k.)",
         "privacyLabel": "Privaatsusteabe sisu",
+        "termsTitle": "Kasutustingimused",
+        "termsHelp": "Jäta tühjaks, kui eksemplar tingimusi ei avalda: leht ja jaluse link ilmuvad ainult siis, kui tekst on olemas.",
+        "termsIt": "Sisu (itaalia k.)",
+        "termsEn": "Sisu (inglise k.)",
         "accessibilityTitle": "Ligipääsetavuse avaldus",
         "accessibilityIt": "Sisu (itaalia k.)",
         "accessibilityEn": "Sisu (inglise k.)",
@@ -2436,12 +2476,17 @@
         "emailFromNameHelp": "Tühi = kasutatakse juurutuses seadistatud nime (SMTP_FROM_NAME). E-kirjad saadetakse endiselt süsteemi aadressilt.",
         "emailReplyTo": "Vastamisaadress",
         "emailReplyToHelp": "E-kirjad saadetakse no-reply aadressilt: ilma selleta ei jõua vastus kellenigi.",
-        "avatarTitle": "Osalejate pildid",
-        "gravatarEnabled": "Kasuta Gravatari, kui see on olemas",
-        "gravatarEnabledHelp": "Osalejad, kes registreerusid e-posti aadressiga, millel on Gravatar, näevad seda ruumis pildina; kõigil teistel jäävad platvormi loodud initsiaalid. Pilt tuuakse läbi meie enda serveri, seega osalejate brauserid ei võta ühendust saidiga gravatar.com – küll aga teeb seda platvorm: märgi see privaatsusteatesse.",
         "liveCaptionsTitle": "Otsesubtiitrid",
         "liveCaptionsEnabled": "Automaatsed subtiitrid videokõnedes",
-        "liveCaptionsEnabledHelp": "Kõneleja häält transkribeerib reaalajas teenus, mis töötab platvormi enda taristus ilma väliste teenusteta, ja teksti ei säilitata. Subtiitrid on vaikimisi sisse lülitatud igal üritusel: üksiku ürituse jaoks saab need välja lülitada selle seadetes ja moderaatorid saavad need välja lülitada ka otseülekande ajal. Ilma paigaldatud teenuseta ei ole sellel valikul mõju."
+        "liveCaptionsEnabledHelp": "Kõneleja häält transkribeerib reaalajas teenus, mis töötab platvormi enda taristus ilma väliste teenusteta, ja teksti ei säilitata. Subtiitrid on vaikimisi sisse lülitatud igal üritusel: üksiku ürituse jaoks saab need välja lülitada selle seadetes ja moderaatorid saavad need välja lülitada ka otseülekande ajal. Ilma paigaldatud teenuseta ei ole sellel valikul mõju.",
+        "recordingKeepForeverAllowed": "Salvestised ilma kustutamiskuupäevata",
+        "recordingKeepForeverAllowedHelp": "Sees: korraldajad saavad salvestisele valida „Automaatne kustutamine puudub“. Väljas: seda valikut ei pakuta; uued üritused algavad 365 päevaga ja need, millel kuupäeva juba pole, jäävad selliseks, kuni kasutatakse allolevat nuppu.",
+        "applyRetention": "Rakenda {days} päeva kuupäevata salvestistele",
+        "applyRetentionHelp": "Annab igale üritusele, mille salvestisel pole kustutamiskuupäeva, {days} päeva alates tänasest. Ürituse läbiviijad saavad teate 30 päeva enne kustutamist.",
+        "applyRetentionConfirmTitle": "Määra kustutamiskuupäev",
+        "applyRetentionConfirm": "Iga üritus, mille salvestisel pole kustutamiskuupäeva, saab {days} päeva alates tänasest. Seda ei saa ühe sammuga tagasi võtta: hiljem muudetakse tähtaega ürituse kaupa.",
+        "applyRetentionDone": "Uuendatud üritused: {count}",
+        "applyRetentionFailed": "Tähtaega ei õnnestunud rakendada. Proovige uuesti."
       },
       "errors": {
         "invalid": "Seadeid ei salvestatud: üks väärtus on vigane. Kontrollige muudetud välju ja proovige uuesti.",
@@ -3390,7 +3435,22 @@
         "chars": "tähemärki",
         "model": "Mudel",
         "notAvailable": "puudub",
-        "contentHidden": "Kättesaadav ainult ürituse korraldajatele."
+        "contentHidden": "Kättesaadav ainult ürituse korraldajatele.",
+        "approvalTitle": "Kinnitamine enne avalikustamist",
+        "approvalIntro": "Kui instants seda nõuab, jõuavad tehisintellekti väljundid avalikkuseni alles pärast seda, kui inimene on need kinnitanud. Uus töötlemine tühistab kinnituse sellelt, mida see uuesti loob.",
+        "approvalPending": "Kinnitada: {n}",
+        "approveAll": "Kinnita kõik",
+        "colOutput": "Väljund",
+        "colStatus": "Olek",
+        "colAction": "Toiming",
+        "approved": "Kinnitatud",
+        "notApproved": "Kinnitada",
+        "approve": "Kinnita",
+        "withdrawApproval": "Võta kinnitus tagasi",
+        "approvalDone": "Kinnitus salvestatud.",
+        "approvalWithdrawn": "Kinnitus tagasi võetud.",
+        "approvalFailed": "Kinnitust ei õnnestunud uuendada.",
+        "approvalStale": "Väljund on lehe avamisest saati muutunud: kontrollige seda uuesti ja kinnitage uuesti."
       },
       "rel": {
         "title": "AI usaldusväärsus",
@@ -3917,6 +3977,7 @@
       "trascrizione": {
         "title": "Transkriptsioon",
         "pubblicata": "Avaldatud.",
+        "daApprovare": "Avaldatud, kuid kinnitust ootavaid tehisintellekti väljundeid: {n}. Avalikkus näeb neid alles pärast teie kinnitust.",
         "prontaAi": "Järeltöötlusest valmis: vaadake see üle; see avaldatakse koos videoga.",
         "prontaSottotitoli": "Subtiitritest valmis: kontrollige nimesid ja avaldage see.",
         "daConfermare": "Tuleb käivitada: video transkribeeritakse ainult kinnitusel, et kõik rääkijad on nõustunud.",
@@ -4124,7 +4185,8 @@
       "none": "Sellele üritusele pole salvestamise ega transkribeerimise nõusolekuid.",
       "kinds": {
         "recording": "Salvestamine",
-        "transcription": "Sõnavõttude transkribeerimine"
+        "transcription": "Sõnavõttude transkribeerimine",
+        "publication": "Avaldamine"
       },
       "counts": "nõus {given} · tagasi võtnud {withdrawn}",
       "download": "Laadi loend alla (CSV)",
@@ -4149,7 +4211,8 @@
         },
         "kinds": {
           "recording": "Salvestamine",
-          "transcription": "Sõnavõttude transkribeerimine"
+          "transcription": "Sõnavõttude transkribeerimine",
+          "publication": "Avaldamine"
         },
         "sources": {
           "registration": "registreerimine",
@@ -4282,6 +4345,66 @@
         "LEGACY": "Imporditud väljaanne",
         "UNCATALOGED": "Kataloogimata"
       }
+    },
+    "mfa": {
+      "codeTitle": "Kinnituskood",
+      "codeIntro": "Sisestage autentimisrakenduse näidatud 6-kohaline kood.",
+      "codeLabel": "Kood",
+      "recoveryLabel": "Taastekood",
+      "recoveryIntro": "Sisestage üks taastekoodidest, mille salvestasite teise sammu sisselülitamisel. Iga kood kehtib üks kord.",
+      "useRecovery": "Kasuta taastekoodi",
+      "useApp": "Kasuta autentimisrakendust",
+      "verify": "Kontrolli",
+      "verifying": "Kontrollimine…",
+      "invalidCode": "Kood ei kehti. Kontrollige telefoni kellaaega ja proovige uuesti.",
+      "tooMany": "Liiga palju katseid. Oodake minut ja proovige uuesti.",
+      "expired": "Sisselogimine on aegunud. Küsige uus link.",
+      "actionError": "Toiming ebaõnnestus. Proovige uuesti.",
+      "loadError": "Konto olekut ei õnnestunud laadida.",
+      "setupTitle": "Lülita teine samm sisse",
+      "setupIntro": "Administraatorid kinnitavad iga sisselogimise telefoni autentimisrakenduse koodiga (sobib iga rakendus, mis loob TOTP-koode).",
+      "setupStep1": "Lisage konto rakendusse: avage link telefonis või sisestage võti käsitsi.",
+      "openInApp": "Ava autentimisrakenduses",
+      "secretLabel": "Käsitsi sisestatav võti",
+      "setupStep2": "Kinnitamiseks sisestage rakenduse näidatud kood.",
+      "confirm": "Kinnita",
+      "setupFailed": "Seadistamist ei õnnestunud alustada. Laadige leht uuesti ja proovige uuesti.",
+      "codesTitle": "Taastekoodid",
+      "codesIntro": "Hoidke neid koode turvalises kohas, telefonist eraldi. Kui kaotate rakenduse, avab iga kood ala ühe korra. Neid näidatakse ainult praegu.",
+      "copy": "Kopeeri koodid",
+      "copied": "Koodid kopeeritud",
+      "codesSaved": "Salvestasin, jätka",
+      "accountTitle": "Konto turvalisus",
+      "accountIntro": "Teine samm kaitseb kontot, kui keegi saab kätte sisselogimislingi.",
+      "statusOn": "Teine samm on sees",
+      "statusOff": "Teine samm on väljas",
+      "requiredForAdmins": "Administraatoritele kohustuslik. Kui kaotate rakenduse ja taastekoodid, saab teine administraator selle lähtestada.",
+      "optionalForOrganizers": "Korraldajatele vabatahtlik.",
+      "recoveryLeft": "Alles jäänud taastekoodid: {n}",
+      "turnOn": "Lülita sisse",
+      "turnOff": "Lülita välja",
+      "turnOffIntro": "Teise sammu väljalülitamiseks sisestage rakenduse praegune kood. Teie konto teised avatud seansid suletakse.",
+      "turnedOff": "Teine samm on välja lülitatud",
+      "newCodes": "Uued taastekoodid",
+      "newCodesIntro": "Sisestage rakenduse praegune kood. Varasemad taastekoodid lakkavad toimimast.",
+      "instanceKey": "Logisite sisse eksemplari võtmega: kaitstavat kontot ei ole. Võtmega avatud seanss kestab 8 tundi ja seda ei pikendata.",
+      "cancel": "Tühista"
+    },
+    "aiQuality": {
+      "subtitle": "Kui palju inimesed parandavad ja kinnitavad automaatse järeltöötluse tulemusi. Ainult arvud, kogu paigalduse kohta.",
+      "periodLabel": "Periood",
+      "periodDays": "Viimased {days} päeva",
+      "colIndicator": "Näitaja",
+      "colValue": "Väärtus",
+      "colBasis": "Üle vaadatud / loodud",
+      "basisOf": "{part} / {total}",
+      "noData": "Andmed puuduvad",
+      "transcriptsWer": "Valed sõnad parandatud transkriptsioonides (WER)",
+      "speakerReassigned": "Parandatud transkriptsioonides teisele häälele omistatud lõigud",
+      "summariesChanged": "Muudetud sõnad parandatud kokkuvõtetes",
+      "approved": "Inimese kinnitatud avalikud tulemused",
+      "medianApproval": "Kinnitamiseni kulunud aja mediaan",
+      "note": "Lävendeid pole: arvud on alus, mida jälgida aja jooksul. Transkriptsioon või kokkuvõte, mida keegi pole parandanud, loetakse loodud, mitte õigeks. Tekste loetakse ainult erinevuste lugemiseks."
     }
   },
   "email": {
@@ -4313,6 +4436,38 @@
       "codeLabel": "Kood on:",
       "instructions": "Sisestage see lehel „Minu andmed“, kust taotluse esitasite. See kehtib {minutes, plural, one {# minut} other {# minutit}}.",
       "ignore": "Kui te taotlust ei esitanud, eirake seda e-kirja: ilma koodita ei muutu midagi. Ärge jagage koodi kellegagi."
+    },
+    "consentReceipt": {
+      "subject": "Teie nõusolekud: „{event}“",
+      "heading": "Teie nõusolekud on muutunud",
+      "intro": "Sündmus „{event}“, {date} kell {time}:",
+      "given": "antud: {consent}",
+      "withdrawn": "tagasi võetud: {consent}",
+      "kinds": {
+        "recording": "sündmuse salvestamine",
+        "transcription": "teie sõnavõttude transkribeerimine",
+        "publication": "video ja tekstide avaldamine",
+        "futureCommunications": "uudised tulevaste sündmuste kohta"
+      },
+      "myData": "Saate oma nõusolekuid igal ajal vaadata ja tagasi võtta lehel „Minu andmed“ selle e-posti aadressiga.",
+      "notYou": "Kui te ei andnud seda nõusolekut ise, saate selle samal lehel tagasi võtta."
+    },
+    "staffDeactivationNotice": {
+      "subject": "Teie konto teenuses {site} deaktiveeritakse",
+      "heading": "Teie konto deaktiveeritakse",
+      "intro": "Tere, {name}! Teie kontoga pole keegi ammu teenuse {site} haldusalasse sisse loginud. Kui te sisse ei logi, deaktiveeritakse konto {date}.",
+      "keep": "Et konto aktiivsena hoida, piisab sisselogimisest enne seda kuupäeva: küsige sisselogimislinki allolevalt lehelt.",
+      "contents": "Deaktiveerimine ei kustuta midagi: teie üritused ja nende sisu jäävad alles, ja administraator saab konto uuesti aktiveerida.",
+      "contact": "Oma sisu saamiseks, näiteks teenusepakkuja vahetamisel, kirjutage aadressile {email}.",
+      "cta": "Logi sisse"
+    },
+    "recordingDeletionNotice": {
+      "subject": "Ürituse „{event}“ salvestis kustutatakse",
+      "heading": "Salvestis kustutatakse",
+      "intro": "Tere, {name}! Ürituse „{event}“ salvestis kustutatakse {date}, selle jaoks valitud tähtaja lõpus.",
+      "contents": "Koos kustutatakse video ja selle osad, transkriptsioonid ning nende põhjal loodud tekstid.",
+      "copies": "Kui avaldasite koopiaid mujal, näiteks videoplatvormil või oma asutuse veebilehel, eemaldage need selleks kuupäevaks: platvorm kustutab ainult selle, mida ta ise hoiab.",
+      "change": "Kauem säilitamiseks saab ürituse korraldaja enne seda kuupäeva salvestise seadetes tähtaega muuta."
     }
   },
   "home": {
@@ -4687,6 +4842,16 @@
       "recordingVisible": "Nõustun selle ürituse heli-/videosalvestamisega.",
       "recordingVisibleReserved": "Nõustun ürituse videosalvestamisega (heli ja video). Video jääb ainult korraldajatele ja registreerunutele: seda ei avaldata. Registreerunud saavad seda vaadata seni, kuni nende registreerumisandmeid säilitatakse.",
       "recordingVisiblePublic": "Nõustun ürituse videosalvestamisega (heli ja video) ja selle avaldamisega: videot saab vaadata igaüks ürituse lehel ja videoteegis.",
+      "recordingAndTranscription": "Nõustun oma sõnavõttude salvestamise ja transkribeerimisega: kui ma räägin, jõuab minu hääl ürituse salvestisse ja see, mida ma ütlen, läheb koos minu nimega transkriptsiooni ülevaate jaoks. Minu nägu ja nimi ei ilmu kunagi videole.",
+      "recordingAndTranscriptionVisible": "Nõustun ürituse videosalvestamisega (heli ja video) ning oma sõnavõttude transkribeerimisega koos minu nimega ürituse ülevaate jaoks.",
+      "recordingAndTranscriptionNoVideo": "Nõustun oma sõnavõttude salvestamise ja transkribeerimisega koos minu nimega ürituse ülevaate jaoks. Ruumi videot ei salvestata.",
+      "tracksNote": "Kui üritus salvestab iga inimese jaoks eraldi heliraja, salvestatakse minu häält ka sinna, ainult transkribeerimiseks, ja helirada kustutatakse pärast transkribeerimist; seda ei kasutata minu hääle tuvastamiseks ega taasesitamiseks.",
+      "tracksNoteRetained": "Kui üritus salvestab iga inimese jaoks eraldi heliraja, salvestatakse minu häält ka sinna, ainult transkribeerimiseks, ja helirada säilitatakse koos ürituse andmetega; seda ei kasutata minu hääle tuvastamiseks ega taasesitamiseks.",
+      "reservedNote": "Video jääb ainult korraldajatele ja registreerunutele: seda ei avaldata. Registreerunud saavad seda vaadata seni, kuni nende registreerumisandmeid säilitatakse.",
+      "publication": "Nõustun avaldamisega: minu hääl ja see, mida ma ütlen, võivad jõuda videosse ja sellest tehtud tekstidesse, nagu transkriptsioon ja kokkuvõte, mida igaüks saab vaadata ürituse lehel ja videoteegis.",
+      "publicationOptional": "See on vabatahtlik: ilma selleta jäävad sinu hääl ja sõnavõtud avaldatud videost ja avaldatud tekstidest välja.",
+      "publicationOptionalListenOnly": "See on vabatahtlik, kuid siin ei saa kõneleja häält videost eemaldada: ilma selleta osaled ainult kuulajana. Saad jälgida ja vestlusesse kirjutada, kuid mikrofon, kaamera ja ekraan jäävad välja lülitatuks.",
+      "publicationNeedsConsent": "See antakse koos nõusolekuga salvestamiseks ja transkribeerimiseks.",
       "recordingNoVideo": "Nõustun ürituse salvestamisega. Ruumi videot ei salvestata: alles jäävad ainult nende helirajad, kes nõustuvad transkribeerimisega, kui üritusel on need ette nähtud.",
       "multitrack": "Nõustun, et minu sõnavõtud transkribeeritakse koos minu nimega ürituse kokkuvõtte jaoks. Kui üritus salvestab iga inimese jaoks eraldi helirea, salvestatakse minu häält ainult sel eesmärgil ja helirida kustutatakse pärast transkribeerimist; seda ei kasutata minu hääle tuvastamiseks ega taasesitamiseks.",
       "multitrackRetained": "Nõustun, et minu sõnavõtud transkribeeritakse koos minu nimega ürituse ülevaate jaoks. Kui üritus salvestab iga inimese jaoks eraldi heliraja, salvestatakse minu häält ainult sel eesmärgil ja heliraja säilitatakse koos ürituse andmetega; seda ei kasutata minu hääle tuvastamiseks ega taasesitamiseks.",
@@ -4828,11 +4993,13 @@
       "proofSuperseded": "Asendatud hilisema nõusolekuga",
       "proofWithdrawEffect": {
         "recording": "Võtate tagasi ka nõusoleku transkribeerimiseks: teie laused ja nimi eemaldatakse subtiitritest tehtud transkriptsioonist. See, mis on juba videos, jääb alles, nagu ka videost või helirajadest tehtud transkriptsioon: nende eemaldamiseks kirjutage vastutavale töötlejale. Sellel lehel ei saa tagasivõtmist tühistada.",
-        "transcription": "Teie laused ja nimi eemaldatakse subtiitritest tehtud transkriptsioonist. Videost või helirajadest tehtud transkriptsioon jääb alles: selle eemaldamiseks kirjutage vastutavale töötlejale. Sellel lehel ei saa tagasivõtmist tühistada."
+        "transcription": "Teie laused ja nimi eemaldatakse subtiitritest tehtud transkriptsioonist. Videost või helirajadest tehtud transkriptsioon jääb alles: selle eemaldamiseks kirjutage vastutavale töötlejale. Sellel lehel ei saa tagasivõtmist tühistada.",
+        "publication": "Tagasivõtmine jääb tõendi juurde. See, mis on juba avaldatud, video või tekstid, jääb alles: selle eemaldamiseks kirjuta vastutavale töötlejale. Tagasivõtmist ei saa sellel lehel tühistada."
       },
+      "proofWithdrawEndsPublication": "Lõpeb ka selle sündmuse avaldamine, kui see tugineb sellele nõusolekule.",
       "proofWithdrawHost": "Vanemad subtiitritest tehtud transkriptsioonid ei tunne juhte ära: neis jäävad teie laused ja nimi alles ning nende eemaldamiseks peate kirjutama vastutavale töötlejale.",
-      "roomProofsTitle": "Ürituse juhina antud nõusolekud",
-      "roomProofsIntro": "Nõusolekud salvestamiseks ja transkribeerimiseks, mille andsite ruumi sisenedes, kui teil oli ürituses roll. Ruumi aknas „Nõusolekud“ saab tagasi võtta praeguse sisenemise nõusolekud ja oma töötajakontoga ka varasemate sisenemiste omad; ülejäänute puhul ja pärast ürituse lõppu jääb üle teie andmete kustutamine.",
+      "roomProofsTitle": "Ruumis ilma registreerimiseta antud nõusolekud",
+      "roomProofsIntro": "Nõusolekud, mille andsite ruumi sisenedes ilma registreerimiseta: sündmust juhtides või külalisena selle e-posti aadressiga. Veel kehtivad võtate siit tagasi, nagu ruumi aknast „Nõusolekud“.",
       "addressBookTitle": "Ürituste aadressraamat",
       "addressBookIntro": "Valisite jääda aadressraamatusse, et teid kutsutaks sarnastele üritustele. Säilitame neid andmeid kuni {date}, välja arvatud juhul, kui võtate nõusoleku tagasi või annate uue.",
       "addressBookOptOut": "Eemalda minu andmed aadressraamatust",
@@ -4997,6 +5164,10 @@
           "body": "Ehkki rakendatakse asjakohaseid tehnilisi ja organisatsioonilisi meetmeid, ei saa platvormi omanik garanteerida katkestuste või tõrgete täielikku puudumist ettenägematute asjaolude, hooldustööde või väliste tegurite tõttu. Seadusest tulenevad vastutused kehtivad vastavalt kohaldatavale õigusele."
         }
       }
+    },
+    "terms": {
+      "metaTitle": "Kasutustingimused",
+      "title": "Kasutustingimused"
     },
     "security": {
       "metaTitle": "Turvalisus ja läbipaistvus",
@@ -5504,6 +5675,7 @@
     "privacy": "Privaatsuspoliitika",
     "accessibility": "Ligipääsetavuse avaldus",
     "legalNotes": "Õigusteave",
+    "terms": "Kasutustingimused",
     "systemStatus": "Süsteemi olek",
     "transparency": "Turvalisus ja läbipaistvus",
     "serviceInventory": "Teenuste inventuur",
@@ -5661,7 +5833,7 @@
         "title": "Dubleerimine",
         "hint": "Kõnesüntees heli loomiseks sihtkeeltes.",
         "engine": "Mootor",
-        "license": "Litsents",
+        "license": "Mootori litsents",
         "policy": "Häälte määramise reegel"
       },
       "languages": {
@@ -5732,6 +5904,12 @@
     "nameHelp": "Teised osalejad näevad seda",
     "nameRequiredToEnter": "Sisenemiseks sisestage oma nimi (vähemalt 2 tähemärki).",
     "roomOpenNameMissing": "Ruum on avatud: sisenemiseks sisestage oma nimi.",
+    "entryAcknowledgement": "Olen lugenud <privacy>privaatsuspoliitikat</privacy>.",
+    "entryAcknowledgementWithTerms": "Olen lugenud <privacy>privaatsuspoliitikat</privacy> ja nõustun <terms>kasutustingimustega</terms>.",
+    "entryAcknowledgementRequired": "Sisenemiseks märkige privaatsuspoliitika ruut.",
+    "entryAcknowledgementChanged": "Privaatsuspoliitika või tingimused on pärast selle lehe avamist muutunud: lugege need uuesti läbi ja märkige sisenemiseks ruut uuesti.",
+    "entryAcknowledgementHostImage": "Juhite seda üritust või esinete sellel: tingimused hõlmavad ka luba teie kujutise ja hääle kasutamiseks.",
+    "roomOpenAcknowledgementMissing": "Ruum on avatud: sisenemiseks märkige privaatsuspoliitika ruut.",
     "joinNowBtn": "Sisene kohe",
     "roomOpen": "Ruum on avatud",
     "whileYouWait": "Ootamise ajal",
@@ -5990,7 +6168,9 @@
     "startEarlyYes": "Alusta kohe",
     "startEarlyNo": "Oota plaanitud aega",
     "anonymousNameHelp": "Sellel sündmusel on publik anonüümne: teised ei näe sinu nime, vaid koodiga pseudonüümi.",
-    "registeredNameHelp": "See on nimi, millega registreerusid: nii oled ruumis nähtav."
+    "registeredNameHelp": "See on nimi, millega registreerusid: nii oled ruumis nähtav.",
+    "consentEmailRequired": "Nõusoleku andmiseks sisestage oma e-post või eemaldage linnuke.",
+    "roomOpenConsentEmailMissing": "Ruum on avatud: nõusoleku andmiseks sisestage oma e-post või eemaldage linnuke."
   },
   "recording": {
     "management": "Videosalvestis",
@@ -6295,7 +6475,8 @@
     "recordingDestinationNotCovered": "Selle ürituse nõusolekud kehtivad salvestisele, mis on ainult registreerunutele: sa ei saa seda kõigile nähtavaks teha ega välist videot linkida.",
     "mtUnavailable": "Masintõlge ei ole selles eksemplaris paigaldatud.",
     "recordingContentOrganizerOnly": "Selle ürituse salvestiste sisu saavad avada, muuta või avaldada ainult selle korraldajad.",
-    "recordingRetentionLegacy": "Selle ürituse registreerunutele öeldi, et avaldamata salvestis kustutatakse koos nende andmetega: kuni video pole avaldatud, saab selle aega lühendada, kuid mitte eemaldada ega pikendada."
+    "recordingRetentionLegacy": "Selle ürituse registreerunutele öeldi, et avaldamata salvestis kustutatakse koos nende andmetega: kuni video pole avaldatud, saab selle aega lühendada, kuid mitte eemaldada ega pikendada.",
+    "recordingKeepForeverNotAllowed": "See platvorm ei säilita kustutamiskuupäevata salvestisi: valige tähtaeg."
   },
   "recordingRemoval": {
     "cardTitle": "Sisu eemaldatud taotluse alusel",

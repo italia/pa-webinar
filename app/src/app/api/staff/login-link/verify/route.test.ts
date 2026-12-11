@@ -39,21 +39,26 @@ let ip = 0;
 function clicca(corpo: unknown, indirizzo = `10.7.0.${(ip += 1)}`) {
   const request = new Request('http://localhost:3000/api/staff/login-link/verify', {
     method: 'POST',
-    headers: { 'x-forwarded-for': indirizzo },
+    headers: { 'content-type': 'application/json', 'x-forwarded-for': indirizzo },
     body: typeof corpo === 'string' ? corpo : JSON.stringify(corpo),
   });
   return POST(request as unknown as NextRequest, { params: Promise.resolve({}) });
 }
 
-function account(ruolo: 'ADMIN' | 'ORGANIZER') {
+function account(ruolo: 'ADMIN' | 'ORGANIZER', extra: Record<string, unknown> = {}) {
   return {
     id: ACCOUNT_ID,
     role: ruolo,
     active: true,
     emailHash: 'impronta-dell-indirizzo',
     name: 'nome-cifrato',
+    sessionVersion: 0,
+    totpEnabledAt: null,
+    ...extra,
   };
 }
+const pendingDi = (r: Response) =>
+  /staff_mfa_pending=([^;]*)/.exec(cookieDi(r))?.[1] ?? '';
 
 const cookieDi = (r: Response) => r.headers.get('set-cookie') ?? '';
 const tokenDi = (r: Response) => /admin_session=([^;]*)/.exec(cookieDi(r))?.[1] ?? '';
@@ -89,18 +94,56 @@ describe('il link che vale', () => {
   it('apre la sessione dell’account, con il suo ruolo', async () => {
     const r = await clicca({ token: TOKEN });
     expect(r.status).toBe(200);
-    await expect(r.json()).resolves.toEqual({ ok: true });
+    await expect(r.json()).resolves.toEqual({ ok: true, next: 'done' });
     const { payload } = await jwtVerify(tokenDi(r), new TextEncoder().encode(SEGRETO));
     expect(payload.sub).toBe(ACCOUNT_ID);
     expect(payload.role).toBe('organizer');
+    expect(payload).toMatchObject({ sv: 0, mfa: false });
     expect(payload.exp! - payload.iat!).toBe(ADMIN_SESSION_TTL_SECONDS);
+    // A completed sign-in: last sign-in moved, deactivation notice emptied.
+    expect(prisma.staffAccount.update).toHaveBeenCalledWith({
+      where: { id: ACCOUNT_ID },
+      data: { lastLoginAt: expect.any(Date), deactivationNoticeAt: null },
+    });
   });
 
-  it('un amministratore entra da amministratore', async () => {
+  it('an administrator gets the second step, not the session: setup the first time', async () => {
     prisma.staffAccount.findUnique.mockResolvedValue(account('ADMIN'));
     const r = await clicca({ token: TOKEN });
-    const { payload } = await jwtVerify(tokenDi(r), new TextEncoder().encode(SEGRETO));
-    expect(payload.role).toBe('admin');
+    expect(r.status).toBe(200);
+    await expect(r.json()).resolves.toEqual({ ok: true, next: 'setup' });
+    expect(tokenDi(r)).toBe('');
+    const { payload } = await jwtVerify(pendingDi(r), new TextEncoder().encode(SEGRETO));
+    expect(payload).toMatchObject({
+      purpose: 'staff-mfa-pending',
+      sub: ACCOUNT_ID,
+      sv: 0,
+    });
+    expect(payload.role).toBeUndefined();
+    expect(payload.exp! - payload.iat!).toBe(600);
+    // Not signed in yet: the account is not touched until the code.
+    expect(prisma.staffAccount.update).not.toHaveBeenCalled();
+    // The pending token opens nothing.
+    const cookies = { get: () => ({ value: pendingDi(r) }) } as unknown as Parameters<
+      typeof getStaffSession
+    >[0];
+    await expect(getStaffSession(cookies)).resolves.toBeNull();
+  });
+
+  it('an organizer who turned the second step on, or an administrator who set it up, gives a code', async () => {
+    prisma.staffAccount.findUnique.mockResolvedValue(
+      account('ORGANIZER', { totpEnabledAt: new Date() })
+    );
+    await expect((await clicca({ token: TOKEN })).json()).resolves.toEqual({
+      ok: true,
+      next: 'code',
+    });
+    prisma.staffAccount.findUnique.mockResolvedValue(
+      account('ADMIN', { totpEnabledAt: new Date() })
+    );
+    const r = await clicca({ token: TOKEN });
+    await expect(r.json()).resolves.toEqual({ ok: true, next: 'code' });
+    expect(tokenDi(r)).toBe('');
   });
 
   it('il ruolo viene dall’account, non da chi chiama', async () => {
@@ -119,6 +162,9 @@ describe('il link che vale', () => {
       role: 'organizer',
       accountId: ACCOUNT_ID,
       emailHash: 'impronta-dell-indirizzo',
+      sessionVersion: 0,
+      // An organizer without the second step signs in with the link alone.
+      mfa: false,
     });
   });
 
@@ -240,12 +286,10 @@ describe('la traccia dell’accesso', () => {
     });
   });
 
-  it('per un amministratore lo dice', async () => {
+  it('for who gives a code, the sign-in is recorded with the code, not with the link', async () => {
     prisma.staffAccount.findUnique.mockResolvedValue(account('ADMIN'));
     await clicca({ token: TOKEN });
-    expect(prisma.adminAuditLog.create.mock.calls[0]![0].data.actorHash).toBe(
-      `admin:${ACCOUNT_ID}`
-    );
+    expect(prisma.adminAuditLog.create).not.toHaveBeenCalled();
   });
 
   it('il token non finisce in risposta, nel cookie, nel registro o nei log', async () => {

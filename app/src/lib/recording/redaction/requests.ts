@@ -18,6 +18,7 @@
  */
 import { Prisma, type RecordingRedactionStatus } from '@prisma/client';
 
+import { iscrizioneDelPosto } from '@/lib/captions/room';
 import { registrazioneConMedia, registrazioneConVideo } from '@/lib/captions/transcript';
 import { encryptPII, tryDecryptPII } from '@/lib/crypto/pii';
 import { prisma } from '@/lib/db';
@@ -28,6 +29,7 @@ import { richiestaAperta, STATI_APERTI } from './access';
 import { leggiIntervalli, leggiProposte } from './intervals';
 import {
   CAMPI_TEMPO,
+  endpointDeiPosti,
   identitaDellIscrizione,
   proposteDellaPersona,
   type IdentitaInSala,
@@ -162,6 +164,155 @@ export async function chiediDaIMieiDati(
   );
 }
 
+/**
+ * The requests for the seats a person entered with outside a registration (a
+ * guest with an address, or whoever leads): one per recording with media in
+ * which they can appear (they were in the room), unless one is already open
+ * for any of those seats. The name is the one on their latest proof.
+ */
+async function rimozioniDeiPosti(
+  tx: Prisma.TransactionClient,
+  eventId: string,
+  posti: readonly string[],
+  registrazioni: ReadonlyArray<{ id: string }>
+): Promise<number> {
+  const endpointIds = await endpointDeiPosti(tx, eventId, posti);
+  if (endpointIds.length === 0) return 0;
+  const dove = { eventId, jitsiUserId: { in: [...posti] } };
+  const scelta = { displayName: true, emailHash: true, consentedAt: true } as const;
+  const [registrazione, trascrizione] = await Promise.all([
+    tx.recordingConsent.findMany({ where: dove, select: scelta }),
+    tx.multitrackConsent.findMany({ where: dove, select: scelta }),
+  ]);
+  const prova = [...registrazione, ...trascrizione].sort(
+    (a, b) => b.consentedAt.getTime() - a.consentedAt.getTime()
+  )[0];
+  if (!prova?.displayName) return 0;
+  // The same lock as the request from one's own data (`chiediDaUnaProva`).
+  if (prova.emailHash) {
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`rimozione:${eventId}:${prova.emailHash}`}))`;
+  }
+  const gia = await tx.recordingRedactionRequest.findMany({
+    where: {
+      recordingId: { in: registrazioni.map((r) => r.id) },
+      status: { in: [...STATI_APERTI] },
+      seatIds: { hasSome: [...posti] },
+    },
+    select: { recordingId: true },
+  });
+  const aperte = new Set(gia.map((g) => g.recordingId));
+  let create = 0;
+  for (const r of registrazioni) {
+    if (aperte.has(r.id)) continue;
+    await creaRichiesta(tx, {
+      recordingId: r.id,
+      source: 'self-service',
+      displayNameCifrato: prova.displayName,
+      emailHash: prova.emailHash,
+      identita: { seatIds: [...posti], endpointIds },
+    });
+    create += 1;
+  }
+  return create;
+}
+
+/**
+ * The requests a withdrawal opens (lib/live/consent-withdrawal): withdrawing
+ * the recording, the transcription or the publication of an event that already
+ * has a recording with media asks to be taken out of it too, where the person
+ * can appear in it. One per recording and person, as from one's own data: a
+ * request already open is enough. Runs in its own transaction, after the
+ * withdrawal has committed.
+ */
+export async function rimozioniDelRitiro(
+  tx: Prisma.TransactionClient,
+  eventId: string,
+  chi: { iscrizioni: readonly string[]; posti: readonly string[] }
+): Promise<number> {
+  const registrazioni = await registrazioniConMedia(tx, eventId);
+  if (registrazioni.length === 0) return 0;
+  let create = 0;
+  for (const registrationId of chi.iscrizioni) {
+    const identita = await identitaDellIscrizione(tx, eventId, registrationId);
+    // Never in the room: nothing of theirs in the video.
+    if (identita.seatIds.length === 0) continue;
+    const iscrizione = await tx.registration.findUnique({
+      where: { id: registrationId },
+      select: { displayName: true, emailHash: true },
+    });
+    if (!iscrizione) continue;
+    // The same lock as the request from one's own data (`chiediDaIMieiDati`).
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`rimozione:${registrationId}`}))`;
+    const gia = await tx.recordingRedactionRequest.findMany({
+      where: {
+        recordingId: { in: registrazioni.map((r) => r.id) },
+        status: { in: [...STATI_APERTI] },
+        OR: [{ registrationId }, { seatIds: { hasSome: [...identita.seatIds] } }],
+      },
+      select: { recordingId: true },
+    });
+    const aperte = new Set(gia.map((g) => g.recordingId));
+    for (const r of registrazioni) {
+      if (aperte.has(r.id)) continue;
+      await creaRichiesta(tx, {
+        recordingId: r.id,
+        source: 'self-service',
+        displayNameCifrato: iscrizione.displayName,
+        emailHash: iscrizione.emailHash,
+        registrationId,
+        identita,
+      });
+      create += 1;
+    }
+  }
+  const postiSenzaIscrizione = chi.posti.filter((p) => !iscrizioneDelPosto(p));
+  if (postiSenzaIscrizione.length > 0) {
+    create += await rimozioniDeiPosti(tx, eventId, postiSenzaIscrizione, registrazioni);
+  }
+  return create;
+}
+
+/**
+ * The request from one's own data of whoever has a room proof of the event
+ * without a registration (lib/gdpr/consent-proofs `proveDiSalaSenzaIscrizione`):
+ * the seats of the proofs with the fingerprint of their address.
+ */
+export async function chiediDaUnaProva(
+  emailHash: string,
+  eventId: string
+): Promise<number> {
+  const dove = { eventId, emailHash, registrationId: null };
+  const scelta = { jitsiUserId: true } as const;
+  const [registrazione, trascrizione] = await Promise.all([
+    prisma.recordingConsent.findMany({ where: dove, select: scelta }),
+    prisma.multitrackConsent.findMany({ where: dove, select: scelta }),
+  ]);
+  const posti = [
+    ...new Set([...registrazione, ...trascrizione].map((p) => p.jitsiUserId)),
+  ];
+  if (posti.length === 0) throw new NotFoundError('Consent proof');
+  return prisma.$transaction(
+    async (tx) => {
+      const registrazioni = await registrazioniConMedia(tx, eventId);
+      if (registrazioni.length === 0) throw new NotFoundError('Recording');
+      const create = await rimozioniDeiPosti(tx, eventId, posti, registrazioni);
+      if (create > 0) return create;
+      // Nothing new: a request already open answers; without one, nothing ties
+      // the person to the recording (they never reached the bridge).
+      const aperte = await tx.recordingRedactionRequest.count({
+        where: {
+          recordingId: { in: registrazioni.map((r) => r.id) },
+          status: { in: [...STATI_APERTI] },
+          seatIds: { hasSome: posti },
+        },
+      });
+      if (aperte === 0) throw new NotFoundError('Recording');
+      return 0;
+    },
+    { timeout: TIMEOUT_DOPO_PULIZIA_MS }
+  );
+}
+
 /** L'errore di una richiesta il cui lavoro non c'e' piu'. */
 const SENZA_LAVORO = 'The removal job no longer exists';
 
@@ -213,6 +364,49 @@ export async function richiesteDellaPersona(
     status: r.status,
     createdAt: r.createdAt.toISOString(),
     closedAt: r.closedAt?.toISOString() ?? null,
+  }));
+}
+
+/**
+ * For the room proofs given without a registration: per event, whether it has
+ * a recording with media, and the requests already made from those proofs
+ * (`chiediDaUnaProva`, or opened by a withdrawal).
+ */
+export async function rimozioniSenzaIscrizione(
+  emailHash: string,
+  eventIds: readonly string[]
+): Promise<
+  Array<{
+    eventId: string;
+    available: boolean;
+    requests: Omit<RichiestaPerLaPersona, 'registrationId'>[];
+  }>
+> {
+  if (eventIds.length === 0) return [];
+  const [registrazioni, richieste] = await Promise.all([
+    prisma.recording.findMany({
+      where: { eventId: { in: [...eventIds] } },
+      select: { eventId: true, blobKey: true, mediaStartedAt: true },
+    }),
+    prisma.recordingRedactionRequest.findMany({
+      where: { emailHash, registrationId: null, eventId: { in: [...eventIds] } },
+      select: { eventId: true, status: true, createdAt: true, closedAt: true },
+      orderBy: { createdAt: 'asc' },
+    }),
+  ]);
+  const conMedia = new Set(
+    registrazioni.filter((r) => registrazioneConMedia(r)).map((r) => r.eventId)
+  );
+  return eventIds.map((eventId) => ({
+    eventId,
+    available: conMedia.has(eventId),
+    requests: richieste
+      .filter((q) => q.eventId === eventId)
+      .map((q) => ({
+        status: q.status,
+        createdAt: q.createdAt.toISOString(),
+        closedAt: q.closedAt?.toISOString() ?? null,
+      })),
   }));
 }
 

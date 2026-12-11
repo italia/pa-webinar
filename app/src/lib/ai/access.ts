@@ -31,6 +31,11 @@
  *     accompagnano il video. Con la pipeline spenta, solo la trascrizione dai
  *     sottotitoli (`soloSottotitoli`), non quella fatta dall'AI.
  *
+ * Human review: while `SiteSetting.aiOutputsRequireApproval` is on, whoever
+ * is not the staff of the event (or, in an instant call, in the room) gets
+ * only the outputs a person approved (`soloApprovati`). The staff sees
+ * everything, to review it.
+ *
  * In tutti i casi di rifiuto torna 404 — non vogliamo distinguere
  * "evento non esiste" da "trascrizione ritirata", per non leakare
  * informazioni operative.
@@ -40,14 +45,21 @@ import { cookies } from 'next/headers';
 import { prisma } from '@/lib/db';
 import { NotFoundError } from '@/lib/errors';
 import { accessoRegistrazioneConStaff, pubblicazioneAperta } from '@/lib/recording/audience';
-import { tracciaLetturaContenuto, type SuperficieContenuto } from '@/lib/recording/content-access';
+import {
+  contenutoStaffDellaRichiesta,
+  tracciaLetturaContenuto,
+  type SuperficieContenuto,
+} from '@/lib/recording/content-access';
 
 export interface PostprodAccessOk {
   eventId: string;
   ambito: 'tutto' | 'trascrizione';
   /** Vale solo la trascrizione dai sottotitoli live (la pipeline AI e' spenta). */
   soloSottotitoli: boolean;
+  /** Only outputs a person approved (`PostprodArtifact.approvedAt`). */
+  soloApprovati: boolean;
 }
+
 
 export async function assertPostprodAccessible(
   slug: string,
@@ -57,7 +69,7 @@ export async function assertPostprodAccessible(
   const [site, event] = await Promise.all([
     prisma.siteSetting.findUnique({
       where: { id: 'singleton' },
-      select: { aiPipelineEnabled: true },
+      select: { aiPipelineEnabled: true, aiOutputsRequireApproval: true },
     }),
     prisma.event.findUnique({
       where: { slug },
@@ -77,10 +89,20 @@ export async function assertPostprodAccessible(
   if (!event) throw new NotFoundError('Event');
   const aiAccesa = !!site?.aiPipelineEnabled;
   if (!aiAccesa && !event.captionsTranscriptEnabled) throw new NotFoundError('Postprod');
-  const { accesso, staff } = await accessoRegistrazioneConStaff(event, await cookies());
+  const cookieStore = await cookies();
+  const { accesso, staff } = await accessoRegistrazioneConStaff(event, cookieStore);
   if (!accesso) throw new NotFoundError('Postprod');
-  if (staff) {
-    await tracciaLetturaContenuto({ ...staff, eventId: event.id, recordingId: null, superficie });
+  const approvalRequired = site?.aiOutputsRequireApproval ?? true;
+  // On published content the audience check answers before it looks for
+  // staff. With approval required, the staff who manage the event still need
+  // the outputs that wait for it, to review them: look for them here.
+  const reviewer =
+    !staff && approvalRequired && accesso !== 'presente'
+      ? await contenutoStaffDellaRichiesta(cookieStore, event.id, superficie)
+      : null;
+  const staffVede = staff ?? reviewer;
+  if (staffVede) {
+    await tracciaLetturaContenuto({ ...staffVede, eventId: event.id, recordingId: null, superficie });
   }
   // Lo staff vede cio' che vedra' il pubblico; prima della pubblicazione,
   // l'anteprima del video pubblicato. Chi era in sala in una chiamata rapida
@@ -92,5 +114,7 @@ export async function assertPostprodAccessible(
     eventId: event.id,
     ambito: (event.recordingPublished || anteprima) && aiAccesa ? 'tutto' : 'trascrizione',
     soloSottotitoli: !aiAccesa,
+    // Settings never saved: the column's default, approval required.
+    soloApprovati: !staffVede && accesso !== 'presente' && approvalRequired,
   };
 }

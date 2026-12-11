@@ -214,6 +214,27 @@ ops_impronta() {
   openssl dgst -sha256 | awk '{print substr($NF, 1, 16)}'
 }
 
+# Whether the personal-data keys of the cluster open a backup's data.
+# Arguments: the fingerprints of the backup's current and second key (either
+# may be empty), then those of the cluster's keys. During a rotation a backup
+# can hold values of both its keys, so each one it had must be among the
+# cluster's; a backup taken before a rotation opens on the new key while the
+# old one is the cluster's second key.
+ops_chiavi_pii_coprono() {
+  local backup_attuale="$1" backup_seconda="$2"
+  shift 2
+  local k c trovata
+  for k in "$backup_attuale" "$backup_seconda"; do
+    [ -n "$k" ] || continue
+    trovata="no"
+    for c in "$@"; do
+      if [ -n "$c" ] && [ "$c" = "$k" ]; then trovata="si"; fi
+    done
+    [ "$trovata" = "si" ] || return 1
+  done
+  return 0
+}
+
 # Converte una data ISO 8601 (UTC) in secondi dall'epoca: GNU date o BSD date.
 ops_epoca() {
   date -u -d "$1" +%s 2>/dev/null \

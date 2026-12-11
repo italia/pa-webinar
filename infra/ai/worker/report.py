@@ -28,6 +28,7 @@ from typing import Any, Callable, Dict, List, Optional
 
 from . import glossary as gl
 from . import llm as llmmod
+from . import untrusted as ut
 
 log = logging.getLogger(__name__)
 
@@ -140,6 +141,7 @@ def _blocco_trascrizione(
     base_url: Optional[str],
     model_id: Optional[str],
     avanzamento: Optional[Callable[[float, str], None]] = None,
+    codice: Optional[str] = None,
 ) -> str:
     trascrizione = inp.get("transcript") or {}
     righe: List[str] = list(trascrizione.get("lines") or [])
@@ -152,7 +154,7 @@ def _blocco_trascrizione(
         else "automatica"
     )
     if len(testo) <= TRASCRIZIONE_DIRETTA:
-        return f"# Trascrizione ({origine})\n{testo}"
+        return f"# Trascrizione ({origine})\n{_dati(testo, codice, 'transcript')}"
     note: List[str] = []
     pezzi = pezzi_trascrizione(righe)
     for i, pezzo in enumerate(pezzi):
@@ -160,24 +162,36 @@ def _blocco_trascrizione(
         # Ogni passo rinnova il lease: una trascrizione lunga fa molte richieste.
         if avanzamento:
             avanzamento(10.0 + 30.0 * i / len(pezzi), f"reading transcript {i + 1}/{len(pezzi)}")
+        # Ogni pezzo ha il suo codice: le note tornano poi nella richiesta
+        # finale fra i delimitatori di quella.
+        cp = ut.new_code()
         note.append(
-            llmmod._chat_completions(  # pylint: disable=protected-access
+            ut.clean(llmmod._chat_completions(  # pylint: disable=protected-access
                 base_url=base_url or "",
                 model_id=model_id or "",
                 messages=[
-                    {"role": "system", "content": NOTE_SISTEMA.format(lingua=_lingua(lingua))},
-                    {"role": "user", "content": pezzo},
+                    {"role": "system", "content": NOTE_SISTEMA.format(lingua=_lingua(lingua)) + ut.rule(cp)},
+                    {"role": "user", "content": ut.fence(pezzo, cp, "transcript") + ut.reminder(cp)},
                 ],
                 temperature=0.1,
                 max_tokens=1500,
-            ).strip()
+            )).strip()
         )
     tronca = " (la trascrizione era piu' lunga del limite: le ultime parti mancano)" if trascrizione.get("truncated") else ""
-    return f"# Note dalla trascrizione ({origine}, riassunta a pezzi){tronca}\n" + "\n".join(note)
+    return f"# Note dalla trascrizione ({origine}, riassunta a pezzi){tronca}\n" + _dati("\n".join(note), codice, "transcript notes")
 
 
-def componi_richiesta(inp: Dict[str, Any], blocco_trascrizione: str) -> str:
-    """Il messaggio per il modello, a blocchi. Puro: si prova senza modello."""
+def _dati(testo: str, codice: Optional[str], etichetta: str) -> str:
+    """Il testo scritto da persone fra i delimitatori della richiesta."""
+    return ut.fence(testo, codice, etichetta) if codice else testo
+
+
+def componi_richiesta(inp: Dict[str, Any], blocco_trascrizione: str, codice: Optional[str] = None) -> str:
+    """Il messaggio per il modello, a blocchi. Puro: si prova senza modello.
+
+    Con ``codice``, cio' che hanno scritto persone (titolo, descrizione, nomi,
+    agenda, sondaggi, parole, domande, commenti) sta fra i delimitatori della
+    richiesta; i numeri della piattaforma restano fuori."""
     ev = inp.get("event") or {}
     m = inp.get("metrics") or {}
     pres = m.get("attendance") or {}
@@ -190,11 +204,15 @@ def componi_richiesta(inp: Dict[str, Any], blocco_trascrizione: str) -> str:
     )
     blocchi.append(
         "# Evento\n"
-        f"Titolo: {ev.get('title', '')}\n"
-        f"Inizio: {ev.get('startsAt', '')} ({ev.get('timezone', '')}), durata circa {ev.get('durationMin', '—')} minuti\n"
-        f"Enti: {', '.join(ev.get('organizations') or []) or '—'}\n"
-        f"Persone dell'evento: {persone or '—'}\n"
-        f"Descrizione: {ev.get('description') or '—'}"
+        + _dati(
+            f"Titolo: {ev.get('title', '')}\n"
+            f"Inizio: {ev.get('startsAt', '')} ({ev.get('timezone', '')}), durata circa {ev.get('durationMin', '—')} minuti\n"
+            f"Enti: {', '.join(ev.get('organizations') or []) or '—'}\n"
+            f"Persone dell'evento: {persone or '—'}\n"
+            f"Descrizione: {ev.get('description') or '—'}",
+            codice,
+            "event",
+        )
     )
 
     agenda = inp.get("agenda") or []
@@ -204,7 +222,7 @@ def componi_richiesta(inp: Dict[str, Any], blocco_trascrizione: str) -> str:
             f"effettivi {_num(a.get('actualMinutes'))} min · d'accordo {a.get('agree', 0)}, non d'accordo {a.get('disagree', 0)}"
             for a in agenda
         ]
-        blocchi.append("# Agenda (voce · stato · tempi · reazioni dei partecipanti)\n" + "\n".join(righe))
+        blocchi.append("# Agenda (voce · stato · tempi · reazioni dei partecipanti)\n" + _dati("\n".join(righe), codice, "agenda"))
 
     blocchi.append(
         "# Numeri della piattaforma\n"
@@ -222,11 +240,14 @@ def componi_richiesta(inp: Dict[str, Any], blocco_trascrizione: str) -> str:
         for p in sondaggi:
             opzioni = ", ".join(f"{o.get('text')}: {o.get('votes')}" for o in p.get("options") or [])
             righe.append(f"- {p.get('question')} ({p.get('totalVotes')} voti) → {opzioni}")
-        blocchi.append("# Sondaggi pubblicati\n" + "\n".join(righe))
+        blocchi.append("# Sondaggi pubblicati\n" + _dati("\n".join(righe), codice, "polls"))
 
     parole = inp.get("words") or []
     if parole:
-        blocchi.append("# Parole piu' frequenti («In una parola»)\n" + ", ".join(f"{w.get('word')} ({w.get('count')})" for w in parole))
+        blocchi.append(
+            "# Parole piu' frequenti («In una parola»)\n"
+            + _dati(", ".join(f"{w.get('word')} ({w.get('count')})" for w in parole), codice, "words")
+        )
 
     domande = inp.get("questions") or []
     if domande:
@@ -237,12 +258,12 @@ def componi_richiesta(inp: Dict[str, Any], blocco_trascrizione: str) -> str:
             if d.get("answer"):
                 riga += f" — Risposta: {d['answer']}"
             righe.append(riga)
-        blocchi.append("# Domande del pubblico\n" + _taglia("\n".join(righe), MAX_DOMANDE))
+        blocchi.append("# Domande del pubblico\n" + _dati(_taglia("\n".join(righe), MAX_DOMANDE), codice, "questions"))
 
     sintesi = inp.get("summary")
     if sintesi and sintesi.get("overall"):
         temi = "\n".join(f"- [{t.get('start')}] {t.get('title')}: {t.get('summary')}" for t in sintesi.get("topics") or [])
-        blocchi.append(f"# Sintesi gia' fatta della registrazione\n{sintesi['overall']}\n{temi}")
+        blocchi.append("# Sintesi gia' fatta della registrazione\n" + _dati(f"{sintesi['overall']}\n{temi}", codice, "summary"))
 
     blocchi.append(blocco_trascrizione)
 
@@ -253,10 +274,10 @@ def componi_richiesta(inp: Dict[str, Any], blocco_trascrizione: str) -> str:
             for it in fb.get("items") or []
         )
         commenti = "\n".join(f"- {c}" for c in fb.get("comments") or [])
+        corpo = (voci + "\n" if voci else "") + ("Commenti:\n" + _taglia(commenti, MAX_COMMENTI) if commenti else "")
         blocchi.append(
             f"# Valutazioni dopo l'evento ({fb.get('responses')} risposte, media {_num(fb.get('average'))})\n"
-            + (voci + "\n" if voci else "")
-            + ("Commenti:\n" + _taglia(commenti, MAX_COMMENTI) if commenti else "")
+            + _dati(corpo, codice, "feedback")
         )
 
     return "\n\n".join(blocchi)
@@ -395,23 +416,24 @@ def genera_resoconto(
     lingua = inp.get("language") or "it"
     if llmmod._stub_enabled() or not base_url or not model_id:  # pylint: disable=protected-access
         return _stub(lingua)
-    trascrizione = _blocco_trascrizione(inp, lingua, base_url, model_id, avanzamento)
-    richiesta = componi_richiesta(inp, trascrizione)
+    codice = ut.new_code()
+    trascrizione = _blocco_trascrizione(inp, lingua, base_url, model_id, avanzamento, codice)
+    richiesta = componi_richiesta(inp, trascrizione, codice)
     if avanzamento:
         avanzamento(40.0, "writing report")
     grezzo = llmmod._chat_completions(  # pylint: disable=protected-access
         base_url=base_url,
         model_id=model_id,
         messages=[
-            {"role": "system", "content": SISTEMA.format(lingua=_lingua(lingua), schema=SCHEMA)},
-            {"role": "user", "content": richiesta},
+            {"role": "system", "content": SISTEMA.format(lingua=_lingua(lingua), schema=SCHEMA) + ut.rule(codice)},
+            {"role": "user", "content": richiesta + ut.reminder(codice)},
         ],
         temperature=0.2,
         max_tokens=6000,
         timeout=900.0,
         json_mode=True,
     )
-    risultato = normalizza(llmmod._parse_json_lenient(grezzo))  # pylint: disable=protected-access
+    risultato = ut.clean_deep(normalizza(llmmod._parse_json_lenient(grezzo)))  # pylint: disable=protected-access
     if not risultato["abstract"] and not risultato["summary"] and not risultato["topics"]:
         raise RuntimeError("il modello non ha restituito un resoconto utilizzabile")
     return risultato
@@ -431,6 +453,7 @@ def traduci_resoconto(
         return {**resoconto, "abstract": f"[stub {destinazione}] " + resoconto.get("abstract", "")}
     presenti = gl.terms_in(json.dumps(resoconto, ensure_ascii=False), glossario or [])
     regole = gl.translation_rules(presenti, destinazione) if presenti else ""
+    codice = ut.new_code()
     grezzo = llmmod._chat_completions(  # pylint: disable=protected-access
         base_url=base_url,
         model_id=model_id,
@@ -440,15 +463,17 @@ def traduci_resoconto(
                 "Keep the SAME JSON keys and structure. Keep these values UNCHANGED: every \"start\", "
                 "\"stance\", \"agreement\", \"kind\", \"id\", \"from\" and \"to\". Translate only human-readable "
                 "text. Output JSON only."
-            ) + (llmmod.GLOSSARY_RULES_PROMPT.format(rules=regole) if regole else "")},
-            {"role": "user", "content": json.dumps(resoconto, ensure_ascii=False)},
+            ) + ut.rule(codice, "en")
+              + (llmmod.GLOSSARY_RULES_PROMPT.format(rules=ut.fence(regole, codice, "glossary")) if regole else "")},
+            {"role": "user", "content": ut.fence(json.dumps(resoconto, ensure_ascii=False), codice, "report")
+             + ut.reminder(codice, "en")},
         ],
         temperature=0.0,
         max_tokens=7000,
         timeout=900.0,
         json_mode=True,
     )
-    tradotto = normalizza(llmmod._parse_json_lenient(grezzo))  # pylint: disable=protected-access
+    tradotto = ut.clean_deep(normalizza(llmmod._parse_json_lenient(grezzo)))  # pylint: disable=protected-access
     if not tradotto["abstract"] and not tradotto["topics"]:
         return None
     # La mappa concettuale tiene i nodi e gli archi della lingua dell'evento

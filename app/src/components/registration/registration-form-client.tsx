@@ -27,13 +27,18 @@ import type { SchedaPrivacy } from '@/lib/events/privacy-sheet';
 import { MESI_RUBRICA_PREDEFINITI } from '@/lib/persons/retention';
 import {
   chiaveAvvisoRegistrazione,
-  chiaveConsenso,
+  chiaviCasellaConsensi,
   destinazioneDelTesto,
   versioneDellaProva,
   type Destinazione,
 } from '@/lib/recording/destination';
-import { chiaveConsensoTrascrizione, consensiRichiesti } from '@/lib/registration/consents';
-import { testoConsensoEvento, type PartecipantiNelVideo } from '@/lib/live/consent-rule';
+import { consensiRichiesti } from '@/lib/registration/consents';
+import {
+  pubblicazioneRichiesta,
+  testoConsensoEvento,
+  type PartecipantiNelVideo,
+} from '@/lib/live/consent-rule';
+import type { DocumentVersions } from '@/lib/settings/document-versions';
 
 interface ProfilingConfig {
   requireOrganization: boolean;
@@ -44,6 +49,12 @@ interface ProfilingConfig {
 interface RegistrationFormClientProps {
   eventSlug: string;
   privacyPolicyUrl: string;
+  /** The installation publishes terms and conditions: the required box cites
+   *  them, with a link (lib/settings/document-versions). */
+  withTerms?: boolean;
+  /** The versions of the privacy notice and terms the required box cites,
+   *  sent with the registration. */
+  documentVersions?: DocumentVersions;
   privacyPolicyText?: string;
   /** La scheda privacy dell'evento (lib/events/privacy-sheet), calcolata sul
    *  server con la riga delle impostazioni. */
@@ -109,6 +120,8 @@ const ERRORI_QUESTIONARIO = new Set([
 export default function RegistrationFormClient({
   eventSlug,
   privacyPolicyUrl,
+  withTerms = false,
+  documentVersions,
   privacyPolicyText,
   schedaPrivacy = null,
   testoIa = null,
@@ -146,6 +159,7 @@ export default function RegistrationFormClient({
   const [consentGiven, setConsentGiven] = useState(false);
   const [consentRecording, setConsentRecording] = useState(false);
   const [consentMultitrack, setConsentMultitrack] = useState(false);
+  const [consentPublication, setConsentPublication] = useState(false);
   // Restare in contatto: informazioni sui prossimi eventi e rubrica, una sola
   // casella per due scopi affini e dichiarati entrambi nel testo (art. 6.1.a,
   // facoltativo, mai spuntata in partenza). Si salvano entrambi i consensi.
@@ -169,7 +183,33 @@ export default function RegistrationFormClient({
   // Dove la voce di chi non acconsente alla registrazione resta fuori, senza
   // quel consenso la trascrizione non vale.
   const voceSoloConConsenso = partecipanti === 'solo-voce';
-  const trascrizioneSospesa = voceSoloConConsenso && richiesti.registrazione && !consentRecording;
+  // The transcription box, where the event asks it on its own.
+  const trascrizioneMostrata =
+    richiesti.tracce && !(voceSoloConConsenso && richiesti.avvisoRegistrazione);
+  // One box for recording and transcription where the event asks both
+  // (lib/recording/destination `chiaviCasellaConsensi`), with its own text version.
+  const casellaUnica = richiesti.registrazione && trascrizioneMostrata;
+  const testoCasella = chiaviCasellaConsensi({
+    registrazione: richiesti.registrazione,
+    tracce: trascrizioneMostrata,
+    destinazione: destinazioneMostrata,
+    partecipanti,
+    tracceConservate,
+  });
+  const testoTrascrizione = chiaviCasellaConsensi({
+    registrazione: false,
+    tracce: true,
+    destinazione: destinazioneMostrata,
+    partecipanti,
+    tracceConservate,
+  });
+  // The publication, where the video is public: a box of its own, given only
+  // with what it publishes (lib/live/consent-rule).
+  const pubblicazioneChiesta =
+    pubblicazioneRichiesta(destinazioneMostrata) && (richiesti.registrazione || trascrizioneMostrata);
+  const pubblicazioneAperta = richiesti.registrazione
+    ? consentRecording
+    : trascrizioneMostrata && consentMultitrack;
   // Dove chi partecipa puo' comparire nel video, il modulo lo dice: anche senza
   // intervenire il suo nome puo' finirci.
   const nomiVisibili = partecipanti === 'visibili';
@@ -315,11 +355,13 @@ export default function RegistrationFormClient({
           consentRecordingDestination: destinazioneMostrata,
           // La versione del testo mostrato: il server non accetta un consenso dato
           // su un testo che non copre piu' cio' che il video riprende.
-          consentRecordingVersion: versioneDellaProva(partecipanti),
+          consentRecordingVersion: versioneDellaProva(partecipanti, casellaUnica),
           locale,
         };
+        if (documentVersions) body.documentVersions = documentVersions;
         if (richiesti.registrazione) body.consentRecording = consentRecording;
-        if (richiesti.tracce) body.consentMultitrack = consentMultitrack;
+        if (richiesti.tracce) body.consentMultitrack = casellaUnica ? consentRecording : consentMultitrack;
+        if (pubblicazioneChiesta) body.consentPublication = pubblicazioneAperta && consentPublication;
         if (showOrg && organization) body.organization = organization;
         if (showRole && organizationRole) body.organizationRole = organizationRole;
         if (showType && organizationType) body.organizationType = organizationType;
@@ -369,6 +411,18 @@ export default function RegistrationFormClient({
             });
             return;
           }
+          // The privacy notice or the terms changed while the form was open:
+          // the error goes on the required box, and the person reloads.
+          if (
+            res.status === 422 &&
+            data.details?.some((d) => d.message === 'registration.errors.documentsChanged')
+          ) {
+            setErrors({ consentGiven: 'registration.errors.documentsChanged' });
+            requestAnimationFrame(() => {
+              formRef.current?.querySelector<HTMLElement>('#consentGiven')?.focus();
+            });
+            return;
+          }
           // Il testo della casella non e' piu' quello in vigore: l'errore va
           // sulla casella, e chi ha acconsentito rilegge dopo aver ricaricato.
           if (res.status === 422 && data.details?.some((d) => d.path?.[0] === 'consentRecording')) {
@@ -401,7 +455,7 @@ export default function RegistrationFormClient({
         setSubmitting(false);
       }
     },
-    [displayName, email, consentGiven, consentRecording, consentMultitrack, consentStayInTouch, organization, organizationRole, organizationType, eventSlug, validate, t, showOrg, showRole, showType, richiesti.registrazione, richiesti.tracce, destinazioneMostrata, partecipanti, locale, questionario],
+    [displayName, email, consentGiven, consentRecording, consentMultitrack, consentPublication, consentStayInTouch, organization, organizationRole, organizationType, eventSlug, validate, t, showOrg, showRole, showType, richiesti.registrazione, richiesti.tracce, casellaUnica, pubblicazioneChiesta, pubblicazioneAperta, destinazioneMostrata, partecipanti, locale, questionario],
   );
 
   // Duplicate sign-up recovery: re-send the original confirmation email
@@ -908,13 +962,23 @@ export default function RegistrationFormClient({
             }}
           />
           <Label for="consentGiven" check>
-            {t('gdprConsent')}
+            {withTerms
+              ? t.rich('gdprConsentWithTerms', {
+                  terms: (chunks) => (
+                    <Link href={percorso('/terms')} target="_blank" rel="noopener">
+                      {chunks}
+                    </Link>
+                  ),
+                })
+              : t('gdprConsent')}
             {(showOrg || showRole || showType) && (' ' + t('gdprConsentProfiling'))}{' '}
             <span className="consent-mark consent-mark--required">{t('requiredMark')}</span>
           </Label>
           {errors.consentGiven && (
             <div id="consentGivenError" className="text-danger small mt-1">
-              {t('errors.consentRequired')}
+              {errors.consentGiven === 'registration.errors.documentsChanged'
+                ? t('errors.documentsChanged')
+                : t('errors.consentRequired')}
             </div>
           )}
         </FormGroup>
@@ -939,14 +1003,13 @@ export default function RegistrationFormClient({
               checked={consentRecording}
               onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
                 setConsentRecording(e.target.checked);
-                // La trascrizione dipende dalla registrazione: tolta questa,
-                // non deve ricomparire gia' spuntata.
-                if (!e.target.checked && voceSoloConConsenso) setConsentMultitrack(false);
+                // The publication goes with what it publishes.
+                if (!e.target.checked) setConsentPublication(false);
                 pulisciErrore('consentRecording');
               }}
             />
             <Label for="consentRecording" check>
-              {tg(`consent.${chiaveConsenso(recordingDestination, partecipanti)}`)}{' '}
+              {testoCasella.map((k) => tg(`consent.${k}`)).join(' ')}{' '}
               <span className="consent-mark">{t('optionalMark')}</span>
             </Label>
             {/* Vale per lo stesso consenso, come in sala d'attesa e in sala. */}
@@ -983,18 +1046,20 @@ export default function RegistrationFormClient({
         {/* ── Trascrizione dei propri interventi (traccia audio per persona,
             sottotitoli salvati o video): facoltativa, chi non la da' partecipa
             lo stesso, ma la sua voce non si registra ne' si trascrive ── */}
-        {richiesti.tracce && !(voceSoloConConsenso && richiesti.avvisoRegistrazione) && (
+        {trascrizioneMostrata && !casellaUnica && (
           <FormGroup check className="mb-3">
             <Input
               type="checkbox"
               id="consentMultitrack"
               aria-describedby="consentMultitrackNota"
-              checked={consentMultitrack && !trascrizioneSospesa}
-              disabled={trascrizioneSospesa}
-              onChange={(e: React.ChangeEvent<HTMLInputElement>) => setConsentMultitrack(e.target.checked)}
+              checked={consentMultitrack}
+              onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
+                setConsentMultitrack(e.target.checked);
+                if (!e.target.checked && !richiesti.registrazione) setConsentPublication(false);
+              }}
             />
             <Label for="consentMultitrack" check>
-              {tg(`consent.${chiaveConsensoTrascrizione(tracceConservate)}`)}{' '}
+              {testoTrascrizione.map((k) => tg(`consent.${k}`)).join(' ')}{' '}
               <span className="consent-mark">{t('optionalMark')}</span>
             </Label>
             {/* La voce resta nel video a prescindere solo dove non si puo' togliere:
@@ -1006,6 +1071,33 @@ export default function RegistrationFormClient({
                   ? 'consent.multitrackOptional'
                   : 'consent.multitrackOptionalShort'
               )}
+            </div>
+          </FormGroup>
+        )}
+
+        {/* ── Publication, where the video is public: optional, and only with
+            what it publishes ── */}
+        {pubblicazioneChiesta && (
+          <FormGroup check className="mb-3">
+            <Input
+              type="checkbox"
+              id="consentPublication"
+              aria-describedby="consentPublicationNota"
+              checked={consentPublication && pubblicazioneAperta}
+              disabled={!pubblicazioneAperta}
+              onChange={(e: React.ChangeEvent<HTMLInputElement>) => setConsentPublication(e.target.checked)}
+            />
+            <Label for="consentPublication" check>
+              {tg('consent.publication')}{' '}
+              <span className="consent-mark">{t('optionalMark')}</span>
+            </Label>
+            <div id="consentPublicationNota" className="text-secondary small mt-1">
+              {tg(
+                partecipanti === 'visibili'
+                  ? 'consent.publicationOptionalListenOnly'
+                  : 'consent.publicationOptional'
+              )}
+              {!pubblicazioneAperta && <> {tg('consent.publicationNeedsConsent')}</>}
             </div>
           </FormGroup>
         )}

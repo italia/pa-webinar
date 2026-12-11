@@ -13,7 +13,7 @@
  *
  * Una voce e' «da fare» solo se chi guarda la scheda la puo' fare da li'.
  */
-import type { RecordingAudience } from '@prisma/client';
+import type { PostprodArtifactType, RecordingAudience } from '@prisma/client';
 
 import {
   confermaVociNecessaria,
@@ -75,6 +75,12 @@ export interface DatiChiusura {
    * la conferma che tutte le voci hanno acconsentito (lib/ai/voice-consent).
    */
   trascrizioneDaConfermare: string | null;
+  /**
+   * AI outputs of the public recording that wait for a person's approval
+   * before the public sees them (lib/ai/access). Absent or null when none
+   * waits, nothing is published or the installation does not require it.
+   */
+  daApprovare?: { recordingId: string; count: number } | null;
   pipelineAi: boolean;
   resocontoGenerato: boolean;
   resocontoPubblicato: boolean;
@@ -109,6 +115,22 @@ export interface StatoChiusura {
   voci: VoceStato[];
   daFare: number;
 }
+
+/**
+ * The output types the public page reads from the public recording
+ * (app/api/events/[param]/postprod): the transcript, the summaries, the
+ * subtitle and dubbing tracks it offers, and the downloads.
+ */
+export const TIPI_PUBBLICI: PostprodArtifactType[] = [
+  'TRANSCRIPT_JSON',
+  'TRANSCRIPT_VTT',
+  'TRANSLATION_VTT',
+  'SUBTITLE_VTT',
+  'SUMMARY_MD',
+  'SUMMARY_JSON',
+  'TRANSLATION_MD',
+  'DUBBED_AUDIO',
+];
 
 export function statoChiusura(
   d: DatiChiusura,
@@ -171,6 +193,21 @@ export function statoChiusura(
   // trascrizione dai sottotitoli) e se e' pubblicata la trascrizione o il video.
   const trascrizioneMostrabile = d.pipelineAi || d.captionsTranscriptEnabled;
   if (
+    d.trascrizione &&
+    trascrizioneMostrabile &&
+    (d.transcriptPublished || d.recordingPublished) &&
+    staff &&
+    d.daApprovare
+  ) {
+    // Published, but the public sees only what a person approved.
+    voci.push({
+      voce: 'trascrizione',
+      stato: 'da-fare',
+      caso: 'daApprovare',
+      numeri: { n: d.daApprovare.count },
+      recordingId: d.daApprovare.recordingId,
+    });
+  } else if (
     d.trascrizione &&
     trascrizioneMostrabile &&
     (d.transcriptPublished || d.recordingPublished)
@@ -466,6 +503,26 @@ export async function caricaDatiChiusura(eventId: string): Promise<DatiChiusura 
   // rilegge di continuo, e qui servono altre letture.
   const daConfermare =
     pubblica && artefatto ? null : await videoDaConfermare(eventId, evento, impostazioni);
+  // The outputs the public would get once approved: those of the recording
+  // the public page uses, of the types its scope serves (lib/ai/access).
+  // The page lists its subtitle and dubbing languages from that recording,
+  // so the outputs of another one stay out. Asked only when something is
+  // published: the card polls this loader.
+  const inAttesa =
+    impostazioni.aiOutputsRequireApproval &&
+    pubblica &&
+    (evento.recordingPublished || evento.transcriptPublished)
+      ? await prisma.postprodArtifact.count({
+          where: {
+            recordingId: pubblica,
+            approvedAt: null,
+            type: {
+              in: evento.recordingPublished && pipelineAi ? TIPI_PUBBLICI : ['TRANSCRIPT_JSON'],
+            },
+          },
+        })
+      : 0;
+  const daApprovare = pubblica && inAttesa > 0 ? { recordingId: pubblica, count: inAttesa } : null;
   const conteggio = (domanda: boolean) =>
     perTipoMessaggio.find((g) => g.isQuestion === domanda)?._count._all ?? 0;
 
@@ -494,6 +551,7 @@ export async function caricaDatiChiusura(eventId: string): Promise<DatiChiusura 
         : null,
     trascrizioneInLavorazione: trascrizioniAttive > 0,
     trascrizioneDaConfermare: daConfermare,
+    daApprovare,
     pipelineAi,
     resocontoGenerato: evento.postEventReportAt != null,
     resocontoPubblicato: evento.postEventReportPublished,

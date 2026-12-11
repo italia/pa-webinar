@@ -109,7 +109,7 @@ describe('ConsentsDialog', () => {
     expect(a.onRitira).not.toHaveBeenCalled();
     expect(document.body.textContent).toContain(messages.live.consents.confirmTitle);
     await clic(pulsante(new RegExp(`^${messages.live.consents.confirm}$`)));
-    expect(a.onRitira).toHaveBeenCalledWith(true);
+    expect(a.onRitira).toHaveBeenCalledWith('registrazione');
   });
 
   it('ritirare solo la trascrizione; «Annulla» non ritira', async () => {
@@ -122,7 +122,7 @@ describe('ConsentsDialog', () => {
     expect(a.onRitira).not.toHaveBeenCalled();
     await clic(pulsante(new RegExp(`^${messages.live.consents.withdraw}$`)));
     await clic(pulsante(new RegExp(`^${messages.live.consents.confirm}$`)));
-    expect(a.onRitira).toHaveBeenCalledWith(false);
+    expect(a.onRitira).toHaveBeenCalledWith('trascrizione');
   });
 
   it("dare il consenso e' un clic; la trascrizione aspetta la registrazione", async () => {
@@ -261,8 +261,10 @@ describe('ConsentsDialog', () => {
       .toBe('live-consents-rec-nota');
     expect(document.getElementById('live-consents-rec-nota')!.textContent).toBe(g.recordingReserved);
 
+    // On a public video the publication has its own row: the recording text does not include it.
     await disegna({ registrazione: registrazione(false, 'voce', { destinazione: 'PUBLIC' }) });
-    expect(document.body.textContent).toContain(g.recordingPublic);
+    expect(document.body.textContent).not.toContain(g.recordingPublic);
+    expect(document.getElementById('live-consents-rec-nota')!.textContent).toBe(g.recording);
 
     await disegna({ registrazione: registrazione(false, 'voce') });
     expect(document.body.textContent).toContain(g.recording);
@@ -323,6 +325,70 @@ describe('ConsentsDialog', () => {
 
     await disegna({ trascrizione: trascrizione(true, false) });
     expect(document.getElementById('live-consents-tr-nota')).toBeNull();
+  });
+
+  it('the publication has its own row: given, it is withdrawn on its own', async () => {
+    const a = azioni();
+    await disegna(
+      {
+        registrazione: registrazione(true, 'voce', { destinazione: 'PUBLIC' }),
+        pubblicazione: { dato: true, serveConsenso: false },
+      },
+      a,
+    );
+    expect(document.getElementById('live-consents-pub-effetto')!.textContent).toBe(
+      messages.live.consents.publication.withdrawEffect,
+    );
+    const ritira = [...document.querySelectorAll('#live-consents-pub-titolo ~ button')].at(0) as
+      | HTMLButtonElement
+      | undefined;
+    await act(async () => ritira?.click());
+    const conferma = [...document.querySelectorAll('button')].find(
+      (b) => b.textContent === messages.live.consents.confirm,
+    );
+    await act(async () => conferma?.click());
+    expect(a.onRitira).toHaveBeenCalledWith('pubblicazione');
+  });
+
+  it('the publication waits for the recording, then is given from its row', async () => {
+    const onAcconsentiPubblicazione = vi.fn();
+    await disegna(
+      {
+        registrazione: registrazione(false, 'voce', { destinazione: 'PUBLIC' }),
+        pubblicazione: { dato: false, serveConsenso: true },
+      },
+      { ...azioni(), onAcconsentiPubblicazione } as ReturnType<typeof azioni>,
+    );
+    const dai = pulsante(new RegExp(messages.live.consents.publication.give))!;
+    expect(dai.disabled).toBe(true);
+    expect(document.getElementById('live-consents-pub-effetto')!.textContent).toBe(
+      messages.live.consents.publication.needsRecording,
+    );
+    await disegna(
+      {
+        registrazione: registrazione(true, 'voce', { destinazione: 'PUBLIC' }),
+        pubblicazione: { dato: false, serveConsenso: false },
+      },
+      { ...azioni(), onAcconsentiPubblicazione } as ReturnType<typeof azioni>,
+    );
+    expect(document.getElementById('live-consents-pub-nota')!.textContent).toBe(
+      messages.gdpr.consent.publication,
+    );
+    await act(async () => pulsante(new RegExp(messages.live.consents.publication.give))!.click());
+    expect(onAcconsentiPubblicazione).toHaveBeenCalled();
+  });
+
+  it('where a voice cannot be taken out of the video, without it one listens only', async () => {
+    await disegna({
+      registrazione: registrazione(true, 'voce', {
+        destinazione: 'PUBLIC',
+        partecipanti: 'visibili',
+      }),
+      pubblicazione: { dato: false, serveConsenso: false },
+    });
+    expect(document.getElementById('live-consents-pub-effetto')!.textContent).toBe(
+      messages.live.consents.publication.giveEffectListenOnly,
+    );
   });
 
   it('il testo del consenso non si ripete a chi l\'ha gia\' dato', async () => {

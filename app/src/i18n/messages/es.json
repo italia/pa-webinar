@@ -110,7 +110,8 @@
     "roleAdmin": "Administrador",
     "roleOrganizer": "Organizador",
     "instanceKey": "Clave de la instancia",
-    "signOutFailed": "No se ha podido cerrar la sesión: inténtalo de nuevo."
+    "signOutFailed": "No se ha podido cerrar la sesión: inténtalo de nuevo.",
+    "accountSecurity": "Seguridad de la cuenta"
   },
   "header": {
     "followUs": "Síganos en"
@@ -244,6 +245,7 @@
     "email": "Correo electrónico",
     "emailPlaceholder": "Recibirá el enlace de acceso al evento",
     "gdprConsent": "He leído la política de privacidad sobre el tratamiento de datos personales (nombre, correo electrónico) para la participación en este evento.",
+    "gdprConsentWithTerms": "He leído la política de privacidad sobre el tratamiento de datos personales (nombre, correo electrónico) para la participación en este evento y acepto los <terms>términos y condiciones</terms>.",
     "consentsLegend": "Política de privacidad y consentimientos",
     "requiredMark": "obligatorio",
     "optionalMark": "opcional",
@@ -299,6 +301,7 @@
       "questionnaireRequired": "Para inscribirse, responda a las preguntas del cuestionario.",
       "questionnaireIncomplete": "Responda a todas las preguntas obligatorias del cuestionario.",
       "recordingDestinationChanged": "El texto sobre la grabación ha cambiado mientras rellenaba el formulario: vuelva a cargar la página y léalo de nuevo.",
+      "documentsChanged": "La política de privacidad o los términos cambiaron mientras el formulario estaba abierto: vuelva a cargar la página, léalos de nuevo y vuelva a marcar la casilla.",
       "questionnaireChanged": "El cuestionario ha cambiado mientras rellenaba el formulario: vuelva a cargar la página y responda de nuevo."
     }
   },
@@ -668,6 +671,7 @@
     "listenOnly": {
       "title": "Solo estás escuchando.",
       "body": "No has dado tu consentimiento a la grabación: sigues el evento y escribes en el chat, pero el micrófono, la cámara y la pantalla siguen apagados, aunque la moderación te dé la palabra. Para intervenir, da tu consentimiento.",
+      "bodyPublication": "Has dado el consentimiento a la grabación, no a la publicación: el vídeo es público y aquí la voz no se puede quitar. Sigues y escribes en el chat, pero el micrófono, la cámara y la pantalla quedan cerrados. Para intervenir, da tu consentimiento a la publicación.",
       "consent": "Doy mi consentimiento a la grabación e intervengo",
       "joining": "Volviendo a entrar en la sala…",
       "error": "No se ha podido volver a entrar: inténtalo de nuevo."
@@ -714,6 +718,14 @@
         "giveEffect": "Tus intervenciones entran en la transcripción del evento con tu nombre. Sin él, participas igualmente.",
         "withdrawEffect": "Si lo retiras, tus frases ya transcritas a partir de los subtítulos pierden el texto y el nombre, y desde ahora tu voz no se graba en una pista aparte ni se transcribe. Para una transcripción del vídeo ya generada, dirígete a quien organiza.",
         "needsRecording": "Puedes darlo después del consentimiento a la grabación."
+      },
+      "publication": {
+        "title": "Publicación",
+        "give": "Doy mi consentimiento a la publicación",
+        "giveEffect": "Tu voz y tus intervenciones pueden entrar en el vídeo publicado y en los textos publicados. Sin él, quedan fuera y participas igualmente.",
+        "giveEffectListenOnly": "Tu voz y tus intervenciones pueden entrar en el vídeo publicado y en los textos publicados. Sin ella, sigues solo escuchando: aquí la voz no se puede quitar del vídeo.",
+        "withdrawEffect": "Si lo retiras, desde ahora tu voz queda fuera del vídeo publicado y de los textos publicados. Lo que ya se ha publicado permanece: para que lo quiten, escribe a quien organiza.",
+        "needsRecording": "Puedes darlo después del consentimiento a la grabación y a la transcripción."
       }
     },
     "recordingQuestion": {
@@ -727,7 +739,8 @@
     "voiceExcluded": {
       "title": "Participas sin grabación.",
       "consent": "Doy mi consentimiento a la grabación",
-      "body": "No has dado tu consentimiento a la grabación: participas como todos, pero tu voz queda fuera de la grabación. Tu cara y tu nombre nunca aparecen en el vídeo de todos modos."
+      "body": "No has dado tu consentimiento a la grabación: participas como todos, pero tu voz queda fuera de la grabación. Tu cara y tu nombre nunca aparecen en el vídeo de todos modos.",
+      "bodyPublication": "Has dado el consentimiento a la grabación, no a la publicación: el vídeo es público, así que tu voz queda fuera. Participas como todos. Tu cara y tu nombre nunca aparecen en el vídeo de todos modos."
     },
     "nickname": {
       "reserved": "Moderador,Moderadora,Ponente,Orador,Oradora,Participante,Invitado,Invitada,Organizador,Organizadora,Administrador,Administradora,Anfitrión,Anfitriona",
@@ -757,6 +770,11 @@
       "reconnecting": "Volviendo a conectar…",
       "done": "Hecho: ahora apareces como «{nickname}».",
       "doneRemoved": "Hecho: se ha quitado el apodo."
+    },
+    "consentEmail": {
+      "label": "Tu correo, para dar el consentimiento",
+      "help": "Te enviamos un justificante. Con esta dirección retiras el consentimiento cuando quieras desde la página «Mis datos». Con el consentimiento solo guardamos una huella de la dirección; la dirección solo sirve para enviar el justificante.",
+      "missing": "Escribe una dirección de correo válida para dar el consentimiento, o no lo des."
     }
   },
   "qa": {
@@ -888,7 +906,19 @@
       "demoteMessage": "{name} perderá de inmediato el acceso a la configuración y a los eventos de los demás, y solo verá los suyos.",
       "demote": "Volver a organizador",
       "you": "tú",
-      "selfLocked": "Tu cuenta la gestiona otro administrador"
+      "selfLocked": "Tu cuenta la gestiona otro administrador",
+      "colMfa": "Segundo paso",
+      "mfaOn": "Activado",
+      "mfaOff": "Desactivado",
+      "mfaReset": "Restablecer el segundo paso",
+      "mfaResetFor": "Restablecer el segundo paso de {name}",
+      "mfaResetTitle": "¿Restablecer el segundo paso?",
+      "mfaResetMessage": "{name} saldrá de todas las sesiones y volverá a configurar la aplicación de autenticación en el próximo acceso (obligatorio para quienes administran). Úsalo cuando la persona haya perdido la aplicación y los códigos de recuperación.",
+      "mfaResetDone": "Segundo paso restablecido",
+      "ipaCode": "Código IPA de la administración",
+      "ipaCodeHelp": "Opcional. El código de la administración en el índice italiano de administraciones públicas (IPA): letras, cifras y guiones bajos. No se comprueba.",
+      "ipaCodeFor": "Código IPA de {name}",
+      "ipaCodeInvalid": "Solo letras, cifras y guiones bajos, 20 como máximo."
     },
     "fileOrUrl": {
       "choose": "Elegir del dispositivo",
@@ -1080,7 +1110,7 @@
         "recordingDestinationReserved": "Reservada",
         "recordingDestinationReservedDesc": "La ven quienes organizan y quienes se han inscrito, estos últimos mientras se conserven los datos de su inscripción. No se publica. Tras la apertura de la sala ya no se puede hacer pública.",
         "recordingDestinationPublic": "Pública",
-        "recordingDestinationPublicDesc": "Se puede publicar en la página del evento y en la biblioteca de vídeos. Quien participa también da su consentimiento a esto.",
+        "recordingDestinationPublicDesc": "Se puede publicar en la página del evento y en la videoteca. La publicación es un consentimiento aparte: quien no lo da queda fuera del vídeo publicado y de los textos publicados.",
         "recordingDestinationNotSet": "No indicada: el evento se creó antes de que existiera esta opción.",
         "recordingDestinationStaffOnly": "A dónde va la grabación lo elige el equipo del evento: por ahora no está indicado.",
         "recordingDestinationStartsReserved": "La grabación empieza como reservada: puede hacerla pública el equipo del evento, hasta que se abra la sala.",
@@ -1411,6 +1441,7 @@
         "consentRecordingNotice": "para la grabación solo un aviso (quien participa no habla ni se muestra)",
         "consentRecordingHostsOnly": "para la grabación solo un aviso (en el vídeo solo aparece quien modera)",
         "consentTranscription": "transcripción de las propias intervenciones, opcional",
+        "consentPublication": "publicación, opcional (sin ella, la voz y las intervenciones quedan fuera del vídeo y de los textos publicados)",
         "consentsNone": "Ningún consentimiento que pedir: en la inscripción basta con la lectura de la política de privacidad.",
         "consentsWithdraw": "Quien participa puede retirarlos en la sala, con el botón «Consentimientos».",
         "participantListShown": "Lista de participantes: visible para todos.",
@@ -1497,6 +1528,8 @@
         "trace": "Si interviene durante la grabación, una nota junto al vídeo indica que falta una intervención, y la transcripción marca *** con la hora.",
         "anytime": "El consentimiento se da y se retira en la sala, en cualquier momento.",
         "transcription": "La transcripción de las propias intervenciones es un consentimiento aparte, opcional.",
+        "transcriptionJoined": "La transcripción de las propias intervenciones se pide junto con la grabación, en la misma casilla; en la sala se retiran una por una.",
+        "publication": "El vídeo es público: la publicación es un consentimiento aparte y opcional. Quien no lo da queda fuera del vídeo publicado y de los textos publicados.",
         "fixedVoice": "Esta instalación no puede quitar una voz del vídeo: quien no consiente queda solo como oyente, y los bloqueos de la sala siguen el consentimiento.",
         "fixedNotice": "Esta instalación no puede quitar una voz del vídeo: quien recibe la palabra entra en la grabación, y el aviso lo dice.",
         "questionTranscription": "¿Ha dado su consentimiento a la transcripción?",
@@ -1550,7 +1583,8 @@
       "closeMenu": "Cerrar el menú",
       "recordingRemovals": "Solicitudes de retirada",
       "recordingRemovalDetail": "Solicitud de retirada",
-      "newInstantCall": "Nueva llamada rápida"
+      "newInstantCall": "Nueva llamada rápida",
+      "aiQuality": "Calidad de la IA"
     },
     "publications": {
       "subtitle": "Hub editorial único para todos los vídeos publicados: eventos planificados, llamadas instantáneas, archivos históricos cargados y sesiones a la espera de promoción.",
@@ -2201,6 +2235,8 @@
         "prerequisitesNote": "La posproducción trabaja sobre la grabación completa, una vez terminado el evento. El pool de GPU dedicado se enciende cuando llega el primer trabajo a la cola y se apaga cuando la cola queda vacía, para contener el coste. Antes de activar el pipeline, comprueba que el clúster tenga el pool de GPU configurado, el operador NVIDIA instalado, las credenciales de HuggingFace presentes en el namespace y el volumen con los pesos de los modelos precargado. La lista de comprobación operativa está en docs/POSTPROD.md.",
         "pipelineEnabled": "Pipeline posevento activo",
         "pipelineEnabledHelp": "Interruptor general. Cuando está desactivado, no se produce ninguna transcripción, resumen, traducción ni doblaje para los nuevos eventos, aunque cada evento tenga la posproducción habilitada. Los artefactos ya generados dejan de mostrarse al público hasta que vuelvas a activar el interruptor. Es útil para pausar el pipeline sin volver a desplegar la aplicación.",
+        "outputsRequireApproval": "Los resultados de la IA requieren aprobación",
+        "outputsRequireApprovalHelp": "Si está activado, las transcripciones, resúmenes, subtítulos y doblajes generados por la IA no llegan al público hasta que quien gestiona el evento los aprueba; el personal y quienes asistieron al evento los ven igualmente. Desactívalo solo si una persona los revisa de otro modo antes de publicarlos.",
         "timingNote": "El pipeline no interviene en el directo. Todo ocurre después del final del evento, cuando la grabación se archiva: los subtítulos y el resumen nunca están disponibles en tiempo real. Esta decisión prioriza la calidad de la transcripción y contiene el consumo de GPU frente al subtitulado en directo.",
         "providersSection": "Motores de inteligencia artificial",
         "providersIntro": "Los motores usados para la transcripción, el resumen y el doblaje se declaran en el momento del despliegue. Añadir uno nuevo requiere una intervención en la infraestructura (desplegar el motor en el clúster, registrarlo en la lista de proveedores admitidos, actualizar el esquema). Los desplegables de abajo muestran los motores disponibles actualmente en esta instancia.",
@@ -2214,7 +2250,7 @@
         "ttsEngineHelp": "Sintetiza el audio en los idiomas elegidos usando voces preentrenadas públicas. Cuando hay varios hablantes, cada uno recibe una voz distinta del pool disponible para facilitar la escucha de la diversidad: la asignación es arbitraria y no reproduce en modo alguno la voz real de los participantes. El doblaje se produce solo si el organizador lo solicita para ese evento concreto.",
         "ttsOptionPiper": "Piper TTS · voces sintéticas preentrenadas",
         "voiceCloningSection": "Línea editorial sobre la voz",
-        "voiceCloningNote": "El sistema usa exclusivamente voces sintéticas genéricas (Piper TTS, modelos públicos con licencia MIT). No analiza, no almacena ni reproduce la voz de los participantes reales: cada hablante se representa con una voz del pool elegida de forma determinista en función del tiempo de habla, sin ningún vínculo con su identidad vocal. La voz asignada cambia según la composición de los hablantes de cada evento, por lo que un mismo ponente puede doblarse con voces distintas en eventos distintos. Esta decisión evita el tratamiento de datos biométricos regulado por el art. 9 del RGPD.",
+        "voiceCloningNote": "El sistema usa exclusivamente voces sintéticas genéricas (Piper TTS, modelos públicos, cada uno con su propia licencia). No analiza, no almacena ni reproduce la voz de los participantes reales: cada hablante se representa con una voz del pool elegida de forma determinista en función del tiempo de habla, sin ningún vínculo con su identidad vocal. La voz asignada cambia según la composición de los hablantes de cada evento, por lo que un mismo ponente puede doblarse con voces distintas en eventos distintos. Esta decisión evita el tratamiento de datos biométricos regulado por el art. 9 del RGPD.",
         "limitsSection": "Límites operativos",
         "maxConcurrentJobs": "Trabajos en paralelo",
         "maxConcurrentJobsHelp": "Número máximo de trabajos que el pipeline ejecuta simultáneamente en el pool de GPU. Más trabajos en paralelo aceleran el vaciado de la cola cuando terminas varios eventos seguidos, pero requieren GPU disponibles. El valor típico es 2.",
@@ -2375,6 +2411,10 @@
         "privacyIt": "Contenido (italiano)",
         "privacyEn": "Contenido (inglés)",
         "privacyLabel": "Contenido del aviso de privacidad",
+        "termsTitle": "Términos y condiciones",
+        "termsHelp": "Déjalo vacío si la instancia no publica términos: la página y el enlace del pie de página solo aparecen cuando hay un texto.",
+        "termsIt": "Contenido (italiano)",
+        "termsEn": "Contenido (inglés)",
         "accessibilityTitle": "Declaración de accesibilidad",
         "accessibilityIt": "Contenido (italiano)",
         "accessibilityEn": "Contenido (inglés)",
@@ -2436,12 +2476,17 @@
         "emailFromNameHelp": "Vacío = se usa el nombre configurado en el despliegue (SMTP_FROM_NAME). Los correos se siguen enviando desde la dirección del sistema.",
         "emailReplyTo": "Dirección para las respuestas",
         "emailReplyToHelp": "Los correos salen de una dirección no-reply: sin esto, quien responda no llega a nadie.",
-        "avatarTitle": "Imágenes de los participantes",
-        "gravatarEnabled": "Usar Gravatar cuando esté disponible",
-        "gravatarEnabledHelp": "Quien se haya inscrito con un correo que tenga un Gravatar lo verá como imagen en la sala; para el resto se mantienen las iniciales generadas por la plataforma. La imagen pasa por nuestro servidor, así que el navegador de los participantes no contacta con gravatar.com, pero la plataforma sí: hay que declararlo en la información sobre privacidad.",
         "liveCaptionsTitle": "Subtítulos en directo",
         "liveCaptionsEnabled": "Subtítulos automáticos en las videollamadas",
-        "liveCaptionsEnabledHelp": "La voz de quien habla se transcribe en tiempo real mediante un servicio que funciona en la infraestructura de la plataforma, sin servicios externos, y el texto no se conserva. Están activos por defecto en cada evento: se pueden desactivar para un evento concreto en su configuración, y quien modera también puede desactivarlos durante el directo. Sin el servicio instalado, esta opción no tiene efecto."
+        "liveCaptionsEnabledHelp": "La voz de quien habla se transcribe en tiempo real mediante un servicio que funciona en la infraestructura de la plataforma, sin servicios externos, y el texto no se conserva. Están activos por defecto en cada evento: se pueden desactivar para un evento concreto en su configuración, y quien modera también puede desactivarlos durante el directo. Sin el servicio instalado, esta opción no tiene efecto.",
+        "recordingKeepForeverAllowed": "Grabaciones sin fecha de eliminación",
+        "recordingKeepForeverAllowedHelp": "Activada, quien organiza puede elegir «Sin eliminación automática» para una grabación. Desactivada, la opción no aparece: los eventos nuevos parten de 365 días, y los que ya no tienen fecha la mantienen hasta que se use el botón de abajo.",
+        "applyRetention": "Aplicar {days} días a las grabaciones sin fecha",
+        "applyRetentionHelp": "Da a cada evento cuya grabación no tiene fecha de eliminación {days} días contados desde hoy. Quienes conducen cada evento reciben un aviso 30 días antes de la eliminación.",
+        "applyRetentionConfirmTitle": "Fijar una fecha de eliminación",
+        "applyRetentionConfirm": "Cada evento cuya grabación no tiene fecha de eliminación recibe {days} días, contados desde hoy. No se deshace de una vez: después, el plazo se cambia evento por evento.",
+        "applyRetentionDone": "Eventos actualizados: {count}",
+        "applyRetentionFailed": "No se ha podido aplicar el plazo. Inténtelo de nuevo."
       },
       "errors": {
         "invalid": "La configuración no se ha guardado: un valor no es válido. Revisa los campos modificados y vuelve a intentarlo.",
@@ -3390,7 +3435,22 @@
         "chars": "caracteres",
         "model": "Modelo",
         "notAvailable": "n/d",
-        "contentHidden": "Disponible solo para quienes organizan el evento."
+        "contentHidden": "Disponible solo para quienes organizan el evento.",
+        "approvalTitle": "Aprobación antes del público",
+        "approvalIntro": "Cuando la instancia lo exige, los resultados de la IA llegan al público solo después de que una persona los apruebe. Un nuevo procesamiento retira la aprobación de lo que vuelve a generar.",
+        "approvalPending": "Por aprobar: {n}",
+        "approveAll": "Aprobar todo",
+        "colOutput": "Resultado",
+        "colStatus": "Estado",
+        "colAction": "Acción",
+        "approved": "Aprobado",
+        "notApproved": "Por aprobar",
+        "approve": "Aprobar",
+        "withdrawApproval": "Retirar la aprobación",
+        "approvalDone": "Aprobación registrada.",
+        "approvalWithdrawn": "Aprobación retirada.",
+        "approvalFailed": "No se ha podido actualizar la aprobación.",
+        "approvalStale": "El resultado ha cambiado desde que abriste la página: revísalo y apruébalo de nuevo."
       },
       "rel": {
         "title": "Fiabilidad de la IA",
@@ -3917,6 +3977,7 @@
       "trascrizione": {
         "title": "Transcripción",
         "pubblicata": "Publicada.",
+        "daApprovare": "Publicada, pero {n} resultados de la IA esperan aprobación: el público no los ve hasta que los apruebes.",
         "prontaAi": "Lista desde la posproducción: revísala; se publica junto con el vídeo.",
         "prontaSottotitoli": "Lista a partir de los subtítulos: comprueba los nombres y publícala.",
         "daConfermare": "Por iniciar: el vídeo solo se transcribe con la confirmación de que todas las voces han dado su consentimiento.",
@@ -4124,7 +4185,8 @@
       "none": "Ningún consentimiento a la grabación o a la transcripción para este evento.",
       "kinds": {
         "recording": "Grabación",
-        "transcription": "Transcripción de las intervenciones"
+        "transcription": "Transcripción de las intervenciones",
+        "publication": "Publicación"
       },
       "counts": "consienten {given} · han retirado {withdrawn}",
       "download": "Descargar la lista (CSV)",
@@ -4149,7 +4211,8 @@
         },
         "kinds": {
           "recording": "Grabación",
-          "transcription": "Transcripción de las intervenciones"
+          "transcription": "Transcripción de las intervenciones",
+          "publication": "Publicación"
         },
         "sources": {
           "registration": "inscripción",
@@ -4282,6 +4345,66 @@
         "LEGACY": "Publicación importada",
         "UNCATALOGED": "Sin catalogar"
       }
+    },
+    "mfa": {
+      "codeTitle": "Código de verificación",
+      "codeIntro": "Introduce el código de 6 dígitos que muestra tu aplicación de autenticación.",
+      "codeLabel": "Código",
+      "recoveryLabel": "Código de recuperación",
+      "recoveryIntro": "Introduce uno de los códigos de recuperación que guardaste al activar el segundo paso. Cada código sirve una vez.",
+      "useRecovery": "Usar un código de recuperación",
+      "useApp": "Usar la aplicación de autenticación",
+      "verify": "Verificar",
+      "verifying": "Comprobando…",
+      "invalidCode": "El código no es válido. Comprueba la hora del teléfono y vuelve a intentarlo.",
+      "tooMany": "Demasiados intentos. Espera un minuto y vuelve a intentarlo.",
+      "expired": "El acceso ha caducado. Pide un enlace nuevo.",
+      "actionError": "La operación ha fallado. Vuelve a intentarlo.",
+      "loadError": "No se ha podido cargar el estado de la cuenta.",
+      "setupTitle": "Activar el segundo paso",
+      "setupIntro": "Quienes administran confirman cada acceso con un código de una aplicación de autenticación en el teléfono (sirve cualquier aplicación que genere códigos TOTP).",
+      "setupStep1": "Añade la cuenta a la aplicación: abre el enlace en el teléfono o escribe la clave a mano.",
+      "openInApp": "Abrir en la aplicación de autenticación",
+      "secretLabel": "Clave para escribir a mano",
+      "setupStep2": "Introduce el código que muestra la aplicación para confirmar.",
+      "confirm": "Confirmar",
+      "setupFailed": "No se ha podido iniciar la activación. Recarga la página y vuelve a intentarlo.",
+      "codesTitle": "Códigos de recuperación",
+      "codesIntro": "Guarda estos códigos en un lugar seguro, lejos del teléfono. Si pierdes la aplicación, cada uno abre el área una vez. Solo se muestran ahora.",
+      "copy": "Copiar los códigos",
+      "copied": "Códigos copiados",
+      "codesSaved": "Los he guardado, continuar",
+      "accountTitle": "Seguridad de la cuenta",
+      "accountIntro": "El segundo paso protege la cuenta si alguien obtiene un enlace de acceso.",
+      "statusOn": "Segundo paso activado",
+      "statusOff": "Segundo paso desactivado",
+      "requiredForAdmins": "Obligatorio para quienes administran. Si pierdes la aplicación y los códigos de recuperación, otra persona administradora puede restablecerlo.",
+      "optionalForOrganizers": "Opcional para quienes organizan.",
+      "recoveryLeft": "Códigos de recuperación restantes: {n}",
+      "turnOn": "Activar",
+      "turnOff": "Desactivar",
+      "turnOffIntro": "Introduce un código actual de la aplicación para desactivar el segundo paso. Las demás sesiones abiertas de tu cuenta se cerrarán.",
+      "turnedOff": "Segundo paso desactivado",
+      "newCodes": "Nuevos códigos de recuperación",
+      "newCodesIntro": "Introduce un código actual de la aplicación. Los códigos de recuperación anteriores dejarán de funcionar.",
+      "instanceKey": "Has entrado con la clave de la instancia: no hay ninguna cuenta que proteger. Una sesión abierta con la clave dura 8 horas y no se renueva.",
+      "cancel": "Cancelar"
+    },
+    "aiQuality": {
+      "subtitle": "Cuánto corrigen y aprueban las personas los resultados de la posproducción automática. Solo cifras, para toda la instalación.",
+      "periodLabel": "Periodo",
+      "periodDays": "Últimos {days} días",
+      "colIndicator": "Indicador",
+      "colValue": "Valor",
+      "colBasis": "Revisados sobre producidos",
+      "basisOf": "{part} de {total}",
+      "noData": "Sin datos",
+      "transcriptsWer": "Palabras erróneas en las transcripciones corregidas (WER)",
+      "speakerReassigned": "Segmentos atribuidos a otra voz en las transcripciones corregidas",
+      "summariesChanged": "Palabras cambiadas en los resúmenes corregidos",
+      "approved": "Resultados públicos aprobados por una persona",
+      "medianApproval": "Tiempo mediano hasta la aprobación",
+      "note": "Sin umbrales: son una base para leer a lo largo del tiempo. Una transcripción o un resumen que nadie ha corregido cuenta como producido, no como correcto. Los textos se leen solo para contar las diferencias."
     }
   },
   "email": {
@@ -4313,6 +4436,38 @@
       "codeLabel": "El código es:",
       "instructions": "Escríbelo en la página Mis datos desde la que hiciste la solicitud. Vale {minutes, plural, one {# minuto} other {# minutos}}.",
       "ignore": "Si no has hecho tú la solicitud, ignora este correo: sin el código no cambia nada. No compartas el código con nadie."
+    },
+    "consentReceipt": {
+      "subject": "Tus consentimientos para «{event}»",
+      "heading": "Tus consentimientos han cambiado",
+      "intro": "Para el evento «{event}», {date} a las {time}:",
+      "given": "dado: {consent}",
+      "withdrawn": "retirado: {consent}",
+      "kinds": {
+        "recording": "grabación del evento",
+        "transcription": "transcripción de tus intervenciones",
+        "publication": "publicación del vídeo y de los textos",
+        "futureCommunications": "novedades sobre próximos eventos"
+      },
+      "myData": "Puedes ver tus consentimientos y retirarlos cuando quieras desde la página «Mis datos», con esta dirección de correo.",
+      "notYou": "Si no diste tú este consentimiento, puedes retirarlo desde la misma página."
+    },
+    "staffDeactivationNotice": {
+      "subject": "Su cuenta en {site} va a ser desactivada",
+      "heading": "Su cuenta va a ser desactivada",
+      "intro": "Hola, {name}: hace mucho tiempo que nadie accede con su cuenta al área de administración de {site}. Si no accede, se desactivará el {date}.",
+      "keep": "Para mantenerla activa basta con acceder antes de esa fecha: solicite un enlace de acceso en la página de abajo.",
+      "contents": "La desactivación no borra nada: sus eventos y sus contenidos se quedan como están, y un administrador puede reactivar la cuenta.",
+      "contact": "Para recibir sus contenidos, por ejemplo al cambiar de proveedor, escriba a {email}.",
+      "cta": "Acceder"
+    },
+    "recordingDeletionNotice": {
+      "subject": "La grabación de «{event}» se eliminará",
+      "heading": "La grabación se eliminará",
+      "intro": "Hola, {name}: la grabación del evento «{event}» se eliminará el {date}, al final del plazo elegido para ella.",
+      "contents": "Se eliminan juntos el vídeo y sus sesiones, las transcripciones y los textos producidos a partir de ellas.",
+      "copies": "Si ha publicado copias en otro lugar, por ejemplo en una plataforma de vídeo o en el sitio web de su organismo, retírelas antes de esa fecha: la plataforma solo elimina lo que conserva ella.",
+      "change": "Para conservarla más tiempo, quien organiza el evento puede cambiar el plazo en los ajustes de la grabación antes de esa fecha."
     }
   },
   "home": {
@@ -4687,6 +4842,16 @@
       "recordingVisible": "Consiento la grabación de audio/vídeo de este evento.",
       "recordingVisibleReserved": "Consiento la grabación de audio/vídeo de este evento. El vídeo queda reservado a quienes organizan y a quienes se han inscrito: no se publica. Quienes se han inscrito pueden verlo mientras se conserven los datos de su inscripción.",
       "recordingVisiblePublic": "Consiento la grabación de audio/vídeo de este evento y su publicación: cualquier persona puede ver el vídeo en la página del evento y en la biblioteca de vídeos.",
+      "recordingAndTranscription": "Consiento la grabación y la transcripción de mis intervenciones: mi voz, cuando intervengo, entra en la grabación del evento, y lo que digo entra con mi nombre en la transcripción para el informe. Mi cara y mi nombre nunca aparecen en el vídeo.",
+      "recordingAndTranscriptionVisible": "Consiento la grabación de audio/vídeo de este evento y la transcripción de mis intervenciones, con mi nombre, para el informe del evento.",
+      "recordingAndTranscriptionNoVideo": "Consiento la grabación y la transcripción de mis intervenciones, con mi nombre, para el informe del evento. El vídeo de la sala no se graba.",
+      "tracksNote": "Si el evento graba una pista de audio separada para cada persona, mi voz también se graba allí, solo para la transcripción, y la pista se elimina después de la transcripción; no se usa para identificar ni reproducir mi voz.",
+      "tracksNoteRetained": "Si el evento graba una pista de audio separada para cada persona, mi voz también se graba allí, solo para la transcripción, y la pista se conserva con los datos del evento; no se usa para identificar ni reproducir mi voz.",
+      "reservedNote": "El vídeo queda reservado a quienes organizan y a quienes se han inscrito: no se publica. Quienes se han inscrito pueden verlo mientras se conserven los datos de su inscripción.",
+      "publication": "Consiento la publicación: mi voz y lo que digo pueden aparecer en el vídeo y en los textos que se derivan de él, como la transcripción y el resumen, que cualquier persona puede ver en la página del evento y en la biblioteca de vídeos.",
+      "publicationOptional": "Es opcional: sin él, tu voz y tus intervenciones quedan fuera del vídeo publicado y de los textos publicados.",
+      "publicationOptionalListenOnly": "Es opcional, pero aquí la voz de quien interviene no se puede quitar del vídeo: sin ella participas solo escuchando. Sigues y escribes en el chat, pero el micrófono, la cámara y la pantalla quedan cerrados.",
+      "publicationNeedsConsent": "Se da junto con el consentimiento a la grabación y a la transcripción.",
       "recordingNoVideo": "Consiento la grabación de este evento. El vídeo de la sala no se graba: solo quedan las pistas de audio de quienes dan su consentimiento a la transcripción, si el evento las prevé.",
       "multitrack": "Doy mi consentimiento para que mis intervenciones se transcriban, con mi nombre, para el informe del evento. Si el evento graba una pista de audio separada para cada persona, mi voz se graba solo con este fin y la pista se elimina después de la transcripción; no se usa para identificar ni reproducir mi voz.",
       "multitrackRetained": "Doy mi consentimiento para que mis intervenciones se transcriban, con mi nombre, para el informe del evento. Si el evento graba una pista de audio separada para cada persona, mi voz se graba solo con este fin y la pista se conserva con los datos del evento; no se usa para identificar ni reproducir mi voz.",
@@ -4828,11 +4993,13 @@
       "proofSuperseded": "Sustituido por un consentimiento posterior",
       "proofWithdrawEffect": {
         "recording": "También retiras el consentimiento a la transcripción: tus frases y tu nombre salen de la transcripción a partir de los subtítulos. Lo que ya está en el vídeo permanece, igual que una transcripción hecha a partir del vídeo o de las pistas de audio: para que los quiten, escribe al responsable del tratamiento. Desde esta página la retirada no se puede deshacer.",
-        "transcription": "Tus frases y tu nombre salen de la transcripción a partir de los subtítulos. Una transcripción hecha a partir del vídeo o de las pistas de audio permanece: para que la quiten, escribe al responsable del tratamiento. Desde esta página la retirada no se puede deshacer."
+        "transcription": "Tus frases y tu nombre salen de la transcripción a partir de los subtítulos. Una transcripción hecha a partir del vídeo o de las pistas de audio permanece: para que la quiten, escribe al responsable del tratamiento. Desde esta página la retirada no se puede deshacer.",
+        "publication": "La retirada queda con la prueba. Lo que ya se ha publicado, el vídeo o los textos, se queda: para que lo quiten, escribe al responsable del tratamiento. La retirada no se puede deshacer desde esta página."
       },
+      "proofWithdrawEndsPublication": "También termina la publicación de este evento, si se apoya en este consentimiento.",
       "proofWithdrawHost": "Las transcripciones más antiguas a partir de los subtítulos no reconocen a quien modera: allí quedan tus frases y tu nombre y, para que los quiten, debes escribir al responsable del tratamiento.",
-      "roomProofsTitle": "Consentimientos dados al conducir un evento",
-      "roomProofsIntro": "Los consentimientos a la grabación y a la transcripción que diste al entrar en la sala con un rol en el evento. Desde la ventana «Consentimientos» de la sala se retiran los de la entrada en curso y, con tu cuenta del personal, también los de entradas anteriores; para los demás, y una vez concluido el evento, queda la supresión de tus datos.",
+      "roomProofsTitle": "Consentimientos dados en la sala sin inscripción",
+      "roomProofsIntro": "Los consentimientos que diste al entrar en la sala sin inscripción: dirigiendo el evento, o como invitado con esta dirección de correo. Retiras aquí los que siguen vigentes, como desde la ventana «Consentimientos» de la sala.",
       "addressBookTitle": "Agenda de eventos",
       "addressBookIntro": "Has elegido permanecer en la agenda para recibir invitaciones a eventos similares. Conservamos estos datos hasta el {date}, salvo que retires tu consentimiento o lo des de nuevo.",
       "addressBookOptOut": "Eliminar mis datos de la agenda",
@@ -4997,6 +5164,10 @@
           "body": "Aun adoptando medidas técnicas y organizativas adecuadas, el titular de la plataforma no puede garantizar la ausencia total de interrupciones o fallos debidos a eventos imprevistos, tareas de mantenimiento o factores externos. Las responsabilidades legales se rigen por la legislación aplicable."
         }
       }
+    },
+    "terms": {
+      "metaTitle": "Términos y condiciones",
+      "title": "Términos y condiciones"
     },
     "security": {
       "metaTitle": "Seguridad y transparencia",
@@ -5504,6 +5675,7 @@
     "privacy": "Política de privacidad",
     "accessibility": "Declaración de accesibilidad",
     "legalNotes": "Aviso legal",
+    "terms": "Términos y condiciones",
     "systemStatus": "Estado del sistema",
     "transparency": "Seguridad y transparencia",
     "serviceInventory": "Inventario de servicios",
@@ -5661,7 +5833,7 @@
         "title": "Doblaje",
         "hint": "Síntesis de voz para generar el audio en los idiomas de destino.",
         "engine": "Motor",
-        "license": "Licencia",
+        "license": "Licencia del motor",
         "policy": "Regla de asignación de las voces"
       },
       "languages": {
@@ -5732,6 +5904,12 @@
     "nameHelp": "Aparecerá ante los demás participantes",
     "nameRequiredToEnter": "Para entrar, introduzca su nombre (al menos 2 caracteres).",
     "roomOpenNameMissing": "La sala está abierta: introduzca su nombre para entrar.",
+    "entryAcknowledgement": "He leído la <privacy>política de privacidad</privacy>.",
+    "entryAcknowledgementWithTerms": "He leído la <privacy>política de privacidad</privacy> y acepto los <terms>términos y condiciones</terms>.",
+    "entryAcknowledgementRequired": "Para entrar, marque la casilla sobre la política de privacidad.",
+    "entryAcknowledgementChanged": "La política de privacidad o los términos han cambiado desde que abrió esta página: vuelva a leerlos y marque de nuevo la casilla para entrar.",
+    "entryAcknowledgementHostImage": "Conduce o interviene en este evento: los términos incluyen también la autorización para el uso de su imagen y su voz.",
+    "roomOpenAcknowledgementMissing": "La sala está abierta: marque la casilla sobre la política de privacidad para entrar.",
     "joinNowBtn": "Entrar ahora",
     "roomOpen": "La sala está abierta",
     "whileYouWait": "Mientras esperas",
@@ -5990,7 +6168,9 @@
     "startEarlyYes": "Iniciar ahora",
     "startEarlyNo": "Esperar a la hora prevista",
     "anonymousNameHelp": "En este evento el público es anónimo: los demás no ven tu nombre, sino un seudónimo con un código.",
-    "registeredNameHelp": "Es el nombre con el que te inscribiste: así aparecerás en la sala."
+    "registeredNameHelp": "Es el nombre con el que te inscribiste: así aparecerás en la sala.",
+    "consentEmailRequired": "Para dar el consentimiento escribe tu correo, o quita la marca.",
+    "roomOpenConsentEmailMissing": "La sala está abierta: para dar el consentimiento escribe tu correo, o quita la marca."
   },
   "recording": {
     "management": "Grabación de vídeo",
@@ -6295,7 +6475,8 @@
     "recordingDestinationNotCovered": "Los consentimientos de este evento valen para una grabación reservada a los inscritos: no puedes hacerla visible para todos ni vincular un vídeo externo.",
     "mtUnavailable": "La traducción automática no está instalada en esta instancia.",
     "recordingContentOrganizerOnly": "Solo quienes organizan este evento pueden abrir, modificar o publicar el contenido de sus grabaciones.",
-    "recordingRetentionLegacy": "A los inscritos en este evento se les dijo que una grabación no publicada se elimina con sus datos: mientras el vídeo no esté publicado, su plazo se puede acortar, pero no quitar ni alargar."
+    "recordingRetentionLegacy": "A los inscritos en este evento se les dijo que una grabación no publicada se elimina con sus datos: mientras el vídeo no esté publicado, su plazo se puede acortar, pero no quitar ni alargar.",
+    "recordingKeepForeverNotAllowed": "Esta plataforma no conserva grabaciones sin fecha de eliminación: elija un plazo."
   },
   "recordingRemoval": {
     "cardTitle": "Contenido retirado a petición",

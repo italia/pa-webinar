@@ -30,7 +30,7 @@
 import { z } from 'zod';
 
 import { JSON_BODY_MAX_BYTES, readBodyBytes, withErrorHandling } from '@/lib/api-handler';
-import { assertCronApiKey } from '@/lib/auth/cron';
+import { assertCronApiKey, assertInternalAddress } from '@/lib/auth/cron';
 import { verificaFirmaProsody } from '@/lib/auth/prosody-signature';
 import { captionsInstalled, liveCaptionsAvailable } from '@/lib/captions/availability';
 import { eventoDellaStanza } from '@/lib/captions/room';
@@ -80,6 +80,10 @@ function decisione(
 }
 
 export const POST = withErrorHandling(async (request) => {
+  // Like every internal route, on the internal address only, before the body
+  // is read: also with Prosody's signature, which assertCronApiKey below does
+  // not see.
+  assertInternalAddress(request);
   const corpo = new TextDecoder().decode(await readBodyBytes(request, JSON_BODY_MAX_BYTES));
   let json: unknown;
   try {

@@ -32,6 +32,7 @@ vi.mock('next/headers', () => ({
 
 import { signStaffSession } from '@/lib/auth/staff-session';
 import { encryptPII } from '@/lib/crypto/pii';
+import { withSessionFactors } from '@/test/staff-session';
 
 import { POST } from './route';
 
@@ -59,6 +60,7 @@ function invita(id = DESTINATARIO, corpo?: unknown) {
     method: 'POST',
     headers: {
       'x-forwarded-for': '203.0.113.9',
+      ...(corpo === undefined ? {} : { 'content-type': 'application/json' }),
       ...(sessione ? { cookie: `admin_session=${sessione}` } : {}),
     },
     body:
@@ -86,7 +88,7 @@ beforeEach(async () => {
   process.env.NEXT_PUBLIC_APP_URL = 'https://webinar.example.com';
   biscotti.clear();
   biscotti.set('admin_session', {
-    value: await new SignJWT({ role: 'admin' })
+    value: await new SignJWT(withSessionFactors({ role: 'admin' }))
       .setProtectedHeader({ alg: 'HS256' })
       .setExpirationTime('1h')
       .sign(new TextEncoder().encode(SEGRETO)),
@@ -117,7 +119,7 @@ describe('chi invita', () => {
       name: 'x',
     });
     biscotti.set('admin_session', {
-      value: await signStaffSession({ id: AMMINISTRATORE, role: 'ORGANIZER' }),
+      value: await signStaffSession({ id: AMMINISTRATORE, role: 'ORGANIZER' }, { mfa: true }),
     });
     expect((await invita()).status).toBe(401);
     nessunInvio();
@@ -132,7 +134,7 @@ describe('chi invita', () => {
       name: 'x',
     });
     biscotti.set('admin_session', {
-      value: await signStaffSession({ id: AMMINISTRATORE, role: 'ADMIN' }),
+      value: await signStaffSession({ id: AMMINISTRATORE, role: 'ADMIN' }, { mfa: true }),
     });
     expect((await invita()).status).toBe(401);
     nessunInvio();

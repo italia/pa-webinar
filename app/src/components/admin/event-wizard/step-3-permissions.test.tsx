@@ -348,11 +348,11 @@ describe('la trascrizione del video nel diagramma', () => {
   }
 
   it('con la pipeline accesa il consenso alla trascrizione si chiede anche senza tracce', () => {
-    expect(apri(true)).toContain(messages.admin.wizard.consentMap.transcription);
+    expect(apri(true)).toContain(messages.admin.wizard.consentMap.transcriptionJoined);
   });
 
   it('con la pipeline spenta no', () => {
-    expect(apri(false)).not.toContain(messages.admin.wizard.consentMap.transcription);
+    expect(apri(false)).not.toContain(messages.admin.wizard.consentMap.transcriptionJoined);
   });
 });
 

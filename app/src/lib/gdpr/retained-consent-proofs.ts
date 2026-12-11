@@ -139,6 +139,7 @@ export async function conservaProve(
       source: r.source,
       role: r.role,
       holderHash: improntaTitolare(eventId, r.holder),
+      carrier: r.carrier ?? null,
       emailHash: r.emailHash,
       displayName: senzaNome ? null : r.displayName,
       nameRemovedAt: senzaNome ? adesso : null,
@@ -260,23 +261,55 @@ export async function ritiraProveDelleIscrizioni(
   tx: Pick<Prisma.TransactionClient, 'retainedConsentProof'>,
   eventId: string,
   registrationIds: readonly string[],
-  cosa: { registrazione: boolean; trascrizione: boolean },
+  cosa: { registrazione: boolean; trascrizione: boolean; pubblicazione?: boolean },
   adesso: Date
 ): Promise<Record<TipoConsenso, number>> {
   const holderHash = {
     in: registrationIds.map((id) => improntaTitolare(eventId, titolareIscrizione(id))),
   };
-  const ritira = async (kind: TipoConsenso) =>
+  const ritira = async (
+    kind: TipoConsenso,
+    filtro: Prisma.RetainedConsentProofWhereInput = {}
+  ) =>
     (
       await tx.retainedConsentProof.updateMany({
-        where: { eventId, holderHash, kind, withdrawnAt: null },
+        where: { eventId, holderHash, kind, withdrawnAt: null, ...filtro },
         data: { withdrawnAt: adesso },
       })
     ).count;
+  const pubblicazioni = cosa.pubblicazione
+    ? {}
+    : pubblicazioniCheFiniscono(cosa.registrazione, cosa.trascrizione);
   return {
     recording: cosa.registrazione ? await ritira('recording') : 0,
     transcription: cosa.trascrizione ? await ritira('transcription') : 0,
+    publication: pubblicazioni ? await ritira('publication', pubblicazioni) : 0,
   };
+}
+
+/**
+ * The kept publication rows that end with the consents withdrawn, as the live
+ * ones do: those held by the proof of one of them, or riding on it from the
+ * registration (lib/gdpr/consent-proofs, PortatorePubblicazione). A copy
+ * without a carrier rode on the recording. Null: none.
+ */
+function pubblicazioniCheFiniscono(
+  registrazione: boolean,
+  trascrizione: boolean
+): Prisma.RetainedConsentProofWhereInput | null {
+  if (registrazione && trascrizione) return {};
+  if (registrazione) {
+    return {
+      OR: [
+        { carrier: { in: ['recording', 'registration:recording'] } },
+        { carrier: null },
+      ],
+    };
+  }
+  if (trascrizione) {
+    return { carrier: { in: ['transcription', 'registration:transcription'] } };
+  }
+  return null;
 }
 
 /**
@@ -290,8 +323,9 @@ export async function ritiraProveDelleIscrizioni(
  * esce dalla trascrizione dai sottotitoli, come con il ritiro dalla sala, con il
  * limite dei corpi senza impronte per chi conduce.
  *
- * Restituisce false se la prova non si trova; ritirarla due volte non cambia
- * niente e non scrive nel registro.
+ * Returns the ids of the kept proofs it withdrew, which the page marks as such,
+ * or null if the proof is not found; withdrawing it twice changes nothing and
+ * writes nothing to the log.
  */
 export async function ritiraProvaConservata(
   emailHash: string,
@@ -299,40 +333,58 @@ export async function ritiraProvaConservata(
   consent: TipoConsenso,
   adesso: Date = new Date(),
   { trascrizione = true }: { trascrizione?: boolean } = {}
-): Promise<boolean> {
+): Promise<string[] | null> {
   // Il ritiro della trascrizione la ritira sempre; quello della registrazione,
-  // salvo `trascrizione: false`.
-  const conTrascrizione = consent === 'transcription' || trascrizione;
+  // salvo `trascrizione: false`; quello della pubblicazione, mai.
+  const conTrascrizione =
+    consent === 'transcription' || (consent === 'recording' && trascrizione);
   return prisma.$transaction(
     async (tx) => {
       const prova = await tx.retainedConsentProof.findFirst({
         where: { id: proofId, emailHash, kind: consent },
         select: { eventId: true },
       });
-      if (!prova) return false;
+      if (!prova) return null;
       const { eventId } = prova;
       await bloccaTrascrizioneEvento(tx, eventId);
-      const ritira = async (kind: TipoConsenso) =>
-        (
-          await tx.retainedConsentProof.updateMany({
-            where: { eventId, emailHash, kind, withdrawnAt: null },
-            data: { withdrawnAt: adesso },
-          })
-        ).count;
+      const ritirate: string[] = [];
+      const ritira = async (
+        kind: TipoConsenso,
+        filtro: Prisma.RetainedConsentProofWhereInput = {}
+      ) => {
+        const righe = await tx.retainedConsentProof.updateManyAndReturn({
+          where: { eventId, emailHash, kind, withdrawnAt: null, ...filtro },
+          data: { withdrawnAt: adesso },
+          select: { id: true },
+        });
+        ritirate.push(...righe.map((r) => r.id));
+        return righe.length;
+      };
       const recording = consent === 'recording' ? await ritira('recording') : 0;
       const transcription = conTrascrizione ? await ritira('transcription') : 0;
+      // The publication ends alone, or with what it rides on.
+      const pubblicazioni =
+        consent === 'publication'
+          ? {}
+          : pubblicazioniCheFiniscono(consent === 'recording', conTrascrizione);
+      const publication = pubblicazioni ? await ritira('publication', pubblicazioni) : 0;
       if (conTrascrizione) await togliDalleTrascrizioni(tx, eventId, emailHash);
-      if (recording + transcription > 0) {
+      if (recording + transcription + publication > 0) {
         await tx.gdprAuditLog.create({
           data: {
             eventId,
             action: 'CONSENT_WITHDRAWN',
-            recordCount: recording + transcription,
-            details: JSON.stringify({ source: 'self-service', recording, transcription }),
+            recordCount: recording + transcription + publication,
+            details: JSON.stringify({
+              source: 'self-service',
+              recording,
+              transcription,
+              publication,
+            }),
           },
         });
       }
-      return true;
+      return ritirate;
     },
     { timeout: TIMEOUT_DOPO_PULIZIA_MS }
   );
@@ -349,6 +401,7 @@ export async function proveConservateDellaPersona(emailHash: string) {
       source: true,
       role: true,
       holderHash: true,
+      carrier: true,
       displayName: true,
       nameRemovedAt: true,
       locale: true,

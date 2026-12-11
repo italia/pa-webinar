@@ -512,3 +512,138 @@ describe('RegistrationConsents', () => {
     });
   });
 });
+
+describe('RegistrationConsents — the publication', () => {
+  const g = messages.gdpr.consent;
+  const l = messages.live.consents;
+  const pubblico: OffertaVista = {
+    recording: {
+      destination: 'PUBLIC',
+      voice: 'rimovibile',
+      participants: 'solo-voce',
+      textVersion: 1,
+      eventText: null,
+      inForce: false,
+    },
+    transcription: null,
+    publication: { inForce: false, needsConsent: true },
+    futureCommunications: false,
+  };
+  const corpo = (richiesta: ReturnType<typeof vi.fn>) => {
+    const [, init] = richiesta.mock.calls.at(-1) as unknown as [string, RequestInit];
+    return JSON.parse(String(init.body));
+  };
+
+  it('where a voice cannot be taken out of the video, its text says one listens only', () => {
+    monta(
+      { recording: { dato: true, ritiratoIl: null } },
+      {
+        offerta: {
+          ...pubblico,
+          recording: { ...pubblico.recording!, participants: 'visibili', inForce: true },
+          publication: { inForce: false, needsConsent: false },
+        },
+        locale: 'it',
+      }
+    );
+    expect(container.textContent).toContain(g.publicationOptionalListenOnly);
+    expect(container.textContent).not.toContain(g.publicationOptional);
+  });
+
+  it('waits for the recording, whose text leaves the publication to its own row', async () => {
+    const richiesta = vi.fn(async () => new Response('{}', { status: 200 }));
+    vi.stubGlobal('fetch', richiesta);
+    monta({ recording: { dato: false, ritiratoIl: null } }, { offerta: pubblico, locale: 'it' });
+
+    expect(container.textContent).toContain(l.publication.title);
+    expect(container.textContent).toContain(l.publication.needsRecording);
+    expect(container.textContent).not.toContain(g.recordingPublic);
+    expect(pulsante(l.publication.give)?.disabled).toBe(true);
+
+    await clic(l.recording.give);
+    expect(corpo(richiesta)).toMatchObject({
+      consent: 'recording',
+      recordingDestination: 'PUBLIC',
+      publication: false,
+    });
+    expect(pulsante(l.publication.give)?.disabled).toBe(false);
+
+    await clic(l.publication.give);
+    expect(corpo(richiesta)).toEqual({
+      token: 'tok en',
+      registrationId: 'r1',
+      consent: 'publication',
+      give: true,
+      locale: 'it',
+    });
+    expect(container.textContent).toContain(l.given);
+  });
+
+  it('withdrawn on its own, the recording stays', async () => {
+    const richiesta = vi.fn(async () => new Response('{}', { status: 200 }));
+    vi.stubGlobal('fetch', richiesta);
+    monta(
+      { recording: dato, publication: dato },
+      {
+        offerta: {
+          ...pubblico,
+          recording: { ...pubblico.recording!, inForce: true },
+          publication: { inForce: true, needsConsent: false },
+        },
+      },
+    );
+    const ritira = [...container.querySelectorAll('li')]
+      .find((li) => li.textContent?.startsWith(l.publication.title))!
+      .querySelector('button')!;
+    await act(async () => ritira.click());
+    await clic(l.confirm);
+    expect(corpo(richiesta)).toEqual({
+      token: 'tok en',
+      registrationId: 'r1',
+      consent: 'publication',
+    });
+    expect(pulsante(l.publication.give)?.disabled).toBe(false);
+    expect(pulsante(l.recording.give)).toBeUndefined();
+  });
+
+  it('withdrawing the recording withdraws the publication too', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => new Response('{}', { status: 200 })));
+    monta(
+      { recording: dato, publication: dato },
+      {
+        offerta: {
+          ...pubblico,
+          recording: { ...pubblico.recording!, inForce: true },
+          publication: { inForce: true, needsConsent: false },
+        },
+      },
+    );
+    const ritira = [...container.querySelectorAll('li')]
+      .find((li) => li.textContent?.startsWith(l.recording.title))!
+      .querySelector('button')!;
+    await act(async () => ritira.click());
+    await clic(l.confirm);
+    expect(pulsante(l.publication.give)?.disabled).toBe(true);
+  });
+
+  it('a 409 without a base says the publication needs the recording', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () =>
+        new Response(JSON.stringify({ code: 'RECORDING_CONSENT_REQUIRED' }), { status: 409 }),
+      ),
+    );
+    monta(
+      { recording: dato },
+      {
+        offerta: {
+          ...pubblico,
+          recording: { ...pubblico.recording!, inForce: true },
+          publication: { inForce: false, needsConsent: false },
+        },
+      },
+    );
+    await clic(l.publication.give);
+    expect(container.querySelector('[role="alert"]')?.textContent).toBe(l.publication.needsRecording);
+  });
+});

@@ -727,6 +727,7 @@ export default function StepPermissions({
             )}
             {...togglesFromMatrix(value.permissionMatrix)}
             partecipanti={partecipantiNelVideo}
+            pubblico={value.recordingDestination === 'PUBLIC'}
           />
         )}
 

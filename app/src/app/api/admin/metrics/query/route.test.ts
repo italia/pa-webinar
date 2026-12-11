@@ -35,6 +35,8 @@ vi.mock('next/headers', () => ({
   }),
 }));
 
+import { withSessionFactors } from '@/test/staff-session';
+
 import { POST } from './route';
 
 const SEGRETO = 'segreto-di-prova-della-sessione-abbastanza-lungo';
@@ -51,7 +53,7 @@ function firma(
   claims: Record<string, unknown>,
   opzioni: { segreto?: string; soggetto?: string } = {}
 ) {
-  const jwt = new SignJWT(claims)
+  const jwt = new SignJWT(withSessionFactors(claims, opzioni.soggetto))
     .setProtectedHeader({ alg: 'HS256' })
     .setIssuedAt()
     .setExpirationTime('1h');
@@ -62,6 +64,7 @@ function firma(
 function interroga(corpo: unknown) {
   const request = new Request('http://localhost:3000/api/admin/metrics/query', {
     method: 'POST',
+    headers: { 'content-type': 'application/json' },
     body: typeof corpo === 'string' ? corpo : JSON.stringify(corpo),
   });
   return POST(request as unknown as NextRequest, { params: Promise.resolve({}) });

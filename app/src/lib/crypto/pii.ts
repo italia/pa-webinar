@@ -49,12 +49,11 @@ function insecureKeyAllowed(): boolean {
   return process.env.ALLOW_INSECURE_PII_KEY === 'true';
 }
 
-function getKey(): Buffer {
-  const hex = process.env.PII_ENCRYPTION_KEY;
-  if (!hex || hex.length !== 64) {
-    throw new PiiKeyError(
-      'PII_ENCRYPTION_KEY must be a 64-char hex string (32 bytes)',
-    );
+function parseKey(name: string, value: string | undefined): Buffer {
+  // A Secret loaded from a file often ends with a newline.
+  const hex = value?.trim();
+  if (!hex || !/^[0-9a-fA-F]{64}$/.test(hex)) {
+    throw new PiiKeyError(`${name} must be a 64-char hex string (32 bytes)`);
   }
   if (
     process.env.NODE_ENV === 'production' &&
@@ -62,12 +61,45 @@ function getKey(): Buffer {
     !insecureKeyAllowed()
   ) {
     throw new PiiKeyError(
-      'PII_ENCRYPTION_KEY is a public placeholder key (a short block repeated); ' +
+      `${name} is a public placeholder key (a short block repeated); ` +
         'generate a real one with `openssl rand -hex 32`. ' +
         'For the local docker-compose stack set ALLOW_INSECURE_PII_KEY=true.',
     );
   }
   return Buffer.from(hex, 'hex');
+}
+
+function getKey(): Buffer {
+  return parseKey('PII_ENCRYPTION_KEY', process.env.PII_ENCRYPTION_KEY);
+}
+
+/**
+ * A second key the portal reads with and never writes with. During a
+ * rotation it holds first the next key, so that every replica can read what
+ * the replicas already on the new key write, and then the old one, while the
+ * stored values are encrypted again (`lib/crypto/pii-rotation.ts`). Unset,
+ * or equal to the current key, means there is none.
+ */
+function getPreviousKey(): Buffer | null {
+  const value = process.env.PII_ENCRYPTION_KEY_PREVIOUS;
+  if (!value?.trim()) return null;
+  const previous = parseKey('PII_ENCRYPTION_KEY_PREVIOUS', value);
+  return previous.equals(getKey()) ? null : previous;
+}
+
+/**
+ * The second key: `unset`, `set`, or `same` as the current key, which is
+ * ignored for reading but is a mistake during a rotation (step 3 not done).
+ */
+export function previousPiiKeyState(): 'unset' | 'same' | 'set' {
+  const value = process.env.PII_ENCRYPTION_KEY_PREVIOUS;
+  if (!value?.trim()) return 'unset';
+  return getPreviousKey() === null ? 'same' : 'set';
+}
+
+/** True when a second key is configured for a rotation in progress. */
+export function hasPreviousPiiKey(): boolean {
+  return getPreviousKey() !== null;
 }
 
 /**
@@ -90,13 +122,7 @@ export function encryptPII(plaintext: string): string {
   return Buffer.concat([iv, authTag, encrypted]).toString('base64');
 }
 
-/**
- * Decrypt PII encrypted with encryptPII.
- */
-export function decryptPII(ciphertext: string): string {
-  const key = getKey();
-  const buf = Buffer.from(ciphertext, 'base64');
-
+function decryptWith(key: Buffer, buf: Buffer): string {
   const iv = buf.subarray(0, IV_LENGTH);
   const authTag = buf.subarray(IV_LENGTH, IV_LENGTH + AUTH_TAG_LENGTH);
   const encrypted = buf.subarray(IV_LENGTH + AUTH_TAG_LENGTH);
@@ -110,6 +136,51 @@ export function decryptPII(ciphertext: string): string {
     decipher.update(encrypted),
     decipher.final(),
   ]).toString('utf8');
+}
+
+/**
+ * Decrypt PII encrypted with encryptPII, with the current key or, during a
+ * rotation, with `PII_ENCRYPTION_KEY_PREVIOUS`. The value carries no key
+ * identifier: the GCM tag tells the keys apart, since a wrong key fails its
+ * check. Keeping the format unchanged lets a release that does not know about
+ * rotation read every value written with the current key.
+ */
+export function decryptPII(ciphertext: string): string {
+  const key = getKey();
+  const buf = Buffer.from(ciphertext, 'base64');
+  try {
+    return decryptWith(key, buf);
+  } catch (err) {
+    const previous = getPreviousKey();
+    if (!previous) throw err;
+    return decryptWith(previous, buf);
+  }
+}
+
+/**
+ * The value encrypted again with the current key, when it decrypts only with
+ * the previous one; `null` for a value of the current key, plaintext, or
+ * anything neither key opens.
+ */
+export function reencryptWithCurrentKey(value: string): string | null {
+  const previous = getPreviousKey();
+  if (!previous) return null;
+  const buf = Buffer.from(value, 'base64');
+  // An empty string encrypts to the IV and the tag alone.
+  if (buf.length < IV_LENGTH + AUTH_TAG_LENGTH) return null;
+  try {
+    decryptWith(getKey(), buf);
+    return null;
+  } catch {
+    // Not the current key: try the previous one.
+  }
+  let plaintext: string;
+  try {
+    plaintext = decryptWith(previous, buf);
+  } catch {
+    return null;
+  }
+  return encryptPII(plaintext);
 }
 
 /**

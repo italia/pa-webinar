@@ -49,7 +49,6 @@ flowchart LR
     direction TB
     SM["SMTP server"]:::ext
     OS["Object storage<br/>Azure Blob or S3-compatible"]:::ext
-    GR["Gravatar<br/>optional, server-side proxy"]:::ext
     PR["Prometheus stack<br/>optional"]:::ext
   end
   style EXT fill:#F7F9FB,stroke:#5C6F82,color:#17324D
@@ -60,9 +59,8 @@ flowchart LR
   PW -.->|"post-production Jobs"| GPU
   PW -->|"outgoing email"| SM
   PW -->|"materials, recordings,<br/>AI outputs"| OS
-  PW -.->|"avatar lookup"| GR
   PW -.->|"metrics, PromQL"| PR
-  class GPU,GR,PR optional
+  class GPU,PR optional
 ```
 
 | Actor | How they get in | What they reach |
@@ -81,7 +79,6 @@ Systems around the portal:
 - **SMTP server** for every outgoing email, sent through a persistent outbox ([Email and calendar](architecture/email.md), [SMTP settings](configuration/email.md)).
 - **Object storage**, Azure Blob or any S3-compatible service, for materials, recordings, audio tracks and AI outputs ([Object storage](configuration/storage.md)).
 - **A GPU node pool in the installation's own cluster**, optional, for AI post-production ([AI post-production](POSTPROD.md)).
-- **Gravatar**, optional and off by default (`gravatarEnabled` in `app/prisma/schema.prisma`). The server queries it through the `/api/avatar` proxy, so participants' browsers never contact it.
 - **A Prometheus stack**, optional. It scrapes `/api/metrics`, and the app queries it through `PROMETHEUS_URL` ([Monitoring and health](operations/monitoring.md)).
 
 ## Building blocks

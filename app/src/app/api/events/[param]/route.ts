@@ -32,6 +32,7 @@ import {
   verifyModeratorToken,
   isEventModerator,
   constantTimeEqual,
+  resolveGrantForEvent,
 } from '@/lib/auth/moderator';
 import { sendStaffCalendarUpdates } from '@/lib/email/calendar-invite';
 import { sendDateChangeNotifications } from '@/lib/email/notification';
@@ -45,7 +46,7 @@ import { encryptPIIOrNull, tryDecryptPII } from '@/lib/crypto/pii';
 import { calculateEstimates } from '@/lib/estimates';
 import { hashJoinPassword } from '@/lib/auth/password';
 import { getStaffSession, isEventManager, requireEventManager } from '@/lib/auth/staff-session';
-import { logAdminAction } from '@/lib/audit/admin-audit';
+import { changedFields, logAdminAction, moderatorSeatActor } from '@/lib/audit/admin-audit';
 import { coerceMatrix, togglesFromMatrix } from '@/lib/utils/permission-matrix';
 import { riconciliaTraduzioni } from '@/lib/text-translation/auto';
 import { improntaSorgente, testoSorgente } from '@/lib/text-translation/source';
@@ -66,6 +67,7 @@ import {
   type Destinazione,
 } from '@/lib/recording/destination';
 import { videoDellApp, videoPerTutti } from '@/lib/recording/audience';
+import { assertKeepForeverAllowed } from '@/lib/recording/keep-forever';
 import { organizzaEvento } from '@/lib/recording/content-access';
 import { durataAmmessa } from '@/lib/recording/legacy-retention';
 import { assertVideoDellEvento, assertVideoNelloStorage } from '@/lib/storage/recordings';
@@ -354,6 +356,9 @@ export const PUT = withErrorHandling(async (request, context) => {
       'RECORDING_RETENTION_LEGACY'
     );
   }
+  // "No deletion" only where the instance allows it, and only when it is a
+  // change: an event that already has it saves its other fields.
+  await assertKeepForeverAllowed(data.recordingDeleteAfterDays, event.recordingDeleteAfterDays);
 
   // Le etichette le manda il wizard a ogni salvataggio, l'elenco intero: si
   // scrivono solo se sono cambiate, e le cambia lo staff che gestisce
@@ -502,14 +507,18 @@ export const PUT = withErrorHandling(async (request, context) => {
   // aggancia un file nuovo. Nessuna di queste
   // scelte, su un evento finito da tempo, cancella la registrazione al giro
   // dopo della pulizia.
-  // Negli eventi nati prima della regola scegliere la durata non sposta il punto
-  // di partenza: la promessa conta dalla fine dell'evento, e una durata scelta
-  // adesso la allungherebbe (lib/recording/legacy-retention). Una pubblicazione
-  // tolta o un file nuovo si', come per ogni evento.
+  // On events created before the rule, choosing the period of a video that is
+  // not published does not move the start: the promise counts from the end of
+  // the event, and a period chosen now would lengthen it
+  // (lib/recording/legacy-retention). A published video counts like any other,
+  // so a period chosen for one published long ago starts now. An unpublication
+  // or a new file moves it, as on every event.
+  const pubblicatoDopo =
+    data.recordingUrl === null ? false : (data.recordingPublished ?? event.recordingPublished);
   const durataDaAdesso =
     (data.recordingDeleteAfterDays !== undefined &&
       data.recordingDeleteAfterDays !== event.recordingDeleteAfterDays &&
-      !event.legacyRecordingRetention) ||
+      !(event.legacyRecordingRetention && !pubblicatoDopo)) ||
     ((data.recordingPublished === false || data.recordingUrl === null) && event.recordingPublished) ||
     (!!data.recordingUrl && data.recordingUrl !== event.recordingUrl);
   const destinazioneDopo: Destinazione =
@@ -982,14 +991,25 @@ export const PUT = withErrorHandling(async (request, context) => {
     await recordLiveAction({ eventId, kind: 'event.ended', actor: 'moderator' });
   }
 
+  // The change comes through a moderator link: the register names the seat
+  // (shared primary link or per-person grant), never the token. A staff
+  // session, when there is one, stays the actor.
+  const seat = await resolveGrantForEvent(event, token);
+  const changes = changedFields(
+    { ...event, hasRecording: !!event.recordingUrl },
+    { ...updated, hasRecording: !!updated.recordingUrl },
+    ['recordingPublished', 'transcriptPublished', 'postEventPublic', 'recordingAudience', 'hasRecording', 'status'],
+  );
   await logAdminAction({
     request,
     action: 'EVENT_UPDATE',
     target: eventId,
+    ...(seat && { seat: moderatorSeatActor(seat) }),
     details: {
       fields: Object.keys(data),
       dateChanged,
       ...(nuoveEtichette !== null && { tags: nuoveEtichette.map((tag) => tag.slug) }),
+      ...(Object.keys(changes).length > 0 && { changes }),
     },
   });
 
@@ -1053,6 +1073,8 @@ export const DELETE = withErrorHandling(async (request, context) => {
 
   const event = await verifyModeratorToken(eventId, token);
   if (!event) throw new ForbiddenError('Invalid moderator token or event not found');
+  // The seat for the audit log, read now: a grant goes away with the event.
+  const seat = await resolveGrantForEvent(event, token);
   // Un evento in diretta ha persone in sala: prima si termina, poi si elimina.
   // La riga resta bloccata finche' file e riga se ne vanno: un cambio di stato
   // nel frattempo (la sala che parte) aspetta, e la decisione presa qui vale
@@ -1082,6 +1104,7 @@ export const DELETE = withErrorHandling(async (request, context) => {
     request,
     action: 'EVENT_DELETE',
     target: eventId,
+    ...(seat && { seat: moderatorSeatActor(seat) }),
     details: { slug: event.slug },
   });
 

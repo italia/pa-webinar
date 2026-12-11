@@ -26,13 +26,23 @@
  * pubblicate, esattamente come il subtitle endpoint.
  */
 
-import { AI_GENERATED_HEADER, AI_GENERATED_HEADER_VALUE, markMarkdown, markPlainText } from '@/lib/ai/marking';
+import { getTranslations } from 'next-intl/server';
+
+import {
+  AI_GENERATED_HEADER,
+  AI_GENERATED_HEADER_VALUE,
+  markMarkdown,
+  markPlainText,
+  srtNoticeEnd,
+} from '@/lib/ai/marking';
 import { withErrorHandling } from '@/lib/api-handler';
 import { prisma } from '@/lib/db';
 import { NotFoundError, ValidationError } from '@/lib/errors';
 import { tryDecryptPII } from '@/lib/crypto/pii';
 import { assertPostprodAccessible } from '@/lib/ai/access';
+import { filtroApprovati } from '@/lib/ai/approval';
 import { registrazionePubblica } from '@/lib/captions/transcript';
+import { locales } from '@/i18n/config';
 
 export const dynamic = 'force-dynamic';
 
@@ -91,9 +101,11 @@ function toTxt(segments: Segment[], speakerMap: Map<string, string>): string {
   return lines.join('\n') + '\n';
 }
 
-function toSrt(segments: Segment[], speakerMap: Map<string, string>): string {
+function toSrt(segments: Segment[], speakerMap: Map<string, string>, notice: string): string {
   const out: string[] = [];
-  let i = 1;
+  // SubRip has no comments: the AI notice is the first cue (lib/ai/marking).
+  out.push('1', `${fmtSrtTs(0)} --> ${fmtSrtTs(srtNoticeEnd(segments[0]?.start))}`, notice, '');
+  let i = 2;
   for (const seg of segments) {
     const speaker = seg.speaker
       ? speakerMap.get(seg.speaker) ?? seg.speaker
@@ -137,7 +149,7 @@ export const GET = withErrorHandling(async (request, context) => {
 
   // Access policy: same as the sibling transcript / subtitle endpoints
   // (kill-switch + recordingPublished + postEventPublic + window).
-  const { eventId, ambito, soloSottotitoli } = await assertPostprodAccessible(
+  const { eventId, ambito, soloSottotitoli, soloApprovati } = await assertPostprodAccessible(
     slug,
     fmt === 'summary.md' ? 'sintesi' : 'trascrizione',
   );
@@ -148,7 +160,7 @@ export const GET = withErrorHandling(async (request, context) => {
   const requestedLang = (url.searchParams.get('lang') ?? '').toLowerCase().trim();
 
   // Prima la trascrizione AI, poi quella dai sottotitoli (lib/captions/transcript).
-  const scelta = await registrazionePubblica(eventId, soloSottotitoli);
+  const scelta = await registrazionePubblica(eventId, soloSottotitoli, undefined, soloApprovati);
   if (!scelta) throw new NotFoundError('Transcript');
   const recording = await prisma.recording.findUnique({
     where: { id: scelta },
@@ -156,6 +168,7 @@ export const GET = withErrorHandling(async (request, context) => {
       id: true,
       sourceLanguage: true,
       artifacts: {
+        where: filtroApprovati(soloApprovati),
         select: {
           type: true,
           language: true,
@@ -272,8 +285,12 @@ export const GET = withErrorHandling(async (request, context) => {
     });
   }
 
-  // transcript.srt — SubRip non ha commenti: la marcatura sta nell'intestazione.
-  const body = toSrt(segments, speakerMap);
+  // transcript.srt: the notice cue speaks the language of the subtitles; a
+  // language without a catalog falls back to English.
+  const noticeLocale = (locales as readonly string[]).includes(effectiveLang) ? effectiveLang : 'en';
+  const t = await getTranslations({ locale: noticeLocale, namespace: 'postprod' });
+  const notice = revised ? `${t('aiBadgeLabel')}. ${t('revisedByPerson')}` : `${t('aiBadgeLabel')}.`;
+  const body = toSrt(segments, speakerMap, notice);
   return new Response(body, {
     status: 200,
     headers: {

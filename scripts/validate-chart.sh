@@ -284,12 +284,13 @@ argomenti_profilo() {
     # a richiesta, con il motore di traduzione su CPU e la NetworkPolicy, e
     # senza il worker senza GPU.
     postprod)
-      printf '%s\n' --set postprod.enabled=true --set postprod.vllm.autoscale=true ;;
+      printf '%s\n' --set postprod.enabled=true --set postprod.vllm.autoscale=true \
+        --set metrics.prometheusRule.enabled=true ;;
     postprod-mt)
       printf '%s\n' --set postprod.enabled=true --set postprod.vllm.autoscale=true \
         --set postprod.mt.enabled=true --set networkPolicy.enabled=true ;;
     postprod-senza-cpu)
-      printf '%s\n' --set postprod.enabled=true --set postprod.worker.cpu.enabled=false ;;
+      printf '%s\n' --set postprod.enabled=true --set postprod.worker.cpu.enabled=false --set networkPolicy.enabled=true ;;
     # Il bridge che inoltra ogni voce, e quello con tre voci e la cascata fra
     # bridge (Octo): il portale deve saperlo come lo sa il bridge.
     ponte-tutte-le-voci)
@@ -770,6 +771,75 @@ for pol in docs:
         porte_u = {p.get("port") for r in spec.get("egress") or [] for p in r.get("ports") or []}
         if not {53, 443} <= porte_u:
             print(f"la NetworkPolicy {nome} dovrebbe lasciar uscire DNS e HTTPS (53, 443), non {sorted(porte_u)}")
+        continue
+    # The policy of the scheduled jobs that only call the application: it
+    # selects every CronJob whose command calls an /api/cron/ route, and
+    # nothing else; nothing comes in; only DNS and the application (3000) go
+    # out, and the application is reachable.
+    if (pol["metadata"].get("labels") or {}).get("app.kubernetes.io/component") == "cronjobs":
+        def chiama_cron(m):
+            return any("/api/cron/" in " ".join(str(x) for x in (c.get("command") or []) + (c.get("args") or []))
+                       for c in (m.get("spec") or {}).get("containers") or [])
+        for t, n, m in carichi:
+            sel = seleziona(selettore, etichette(m))
+            del_cron = t == "CronJob" and chiama_cron(m)
+            if del_cron and not sel:
+                print(f"the NetworkPolicy {nome} does not select {t}/{n}, which only calls the application")
+            if sel and not del_cron:
+                print(f"the NetworkPolicy {nome} also selects {t}/{n}")
+        if spec.get("ingress") or "Ingress" not in (spec.get("policyTypes") or []):
+            print(f"the NetworkPolicy {nome} should let nothing into the scheduled jobs")
+        uscite = spec.get("egress") or []
+        porte_u = {p.get("port") for r in uscite for p in r.get("ports") or []}
+        if porte_u != {53, 3000}:
+            print(f"the NetworkPolicy {nome} should let out only DNS and the application (53, 3000), not {sorted(porte_u)}")
+        app_c = next((m for t, n, m in carichi if t == "Deployment"
+                      and "app.kubernetes.io/component" not in etichette(m)
+                      and etichette(m).get("app.kubernetes.io/name") == "pa-webinar"), None)
+        if app_c is not None and not any(
+                any(p.get("port") == 3000 for p in r.get("ports") or [])
+                and any("podSelector" in d and seleziona(d["podSelector"] or {}, etichette(app_c))
+                        for d in r.get("to") or [])
+                for r in uscite):
+            print(f"the NetworkPolicy {nome} does not let the scheduled jobs reach the application (3000)")
+        if any(not r.get("to") for r in uscite):
+            print(f"the NetworkPolicy {nome} has an egress rule with no destination")
+        continue
+    # The post-production worker policy: it selects the worker pods, with
+    # and without a GPU, and nothing else; nothing comes in; DNS, the
+    # application (3000), the language model and HTTPS go out, and the CPU
+    # translation engine (8080) when it is rendered.
+    if (pol["metadata"].get("labels") or {}).get("app.kubernetes.io/component") == "postprod-worker":
+        dei_worker = ("postprod-worker", "postprod-worker-cpu")
+        for t, n, m in carichi:
+            sel = seleziona(selettore, etichette(m))
+            del_worker = etichette(m).get("app.kubernetes.io/component") in dei_worker
+            if del_worker and not sel:
+                print(f"the NetworkPolicy {nome} does not select {t}/{n}")
+            if sel and not del_worker:
+                print(f"the NetworkPolicy {nome} also selects {t}/{n}")
+        if not any(etichette(m).get("app.kubernetes.io/component") in dei_worker for t, n, m in carichi):
+            print(f"the NetworkPolicy {nome} is rendered but no post-production worker is")
+        if spec.get("ingress") or "Ingress" not in (spec.get("policyTypes") or []):
+            print(f"the NetworkPolicy {nome} should let nothing into the worker pods")
+        uscite = spec.get("egress") or []
+        porte_u = {p.get("port") for r in uscite for p in r.get("ports") or []}
+        attese = {53, 3000, 8000, 443}
+        if any(etichette(m).get("app.kubernetes.io/component") == "postprod-mt" for t, n, m in carichi):
+            attese.add(8080)
+        if not attese <= porte_u:
+            print(f"the NetworkPolicy {nome} should let out {sorted(attese)}, not {sorted(porte_u)}")
+        app_w = next((m for t, n, m in carichi if t == "Deployment"
+                      and "app.kubernetes.io/component" not in etichette(m)
+                      and etichette(m).get("app.kubernetes.io/name") == "pa-webinar"), None)
+        if app_w is not None and not any(
+                any(p.get("port") == 3000 for p in r.get("ports") or [])
+                and any("podSelector" in d and "namespaceSelector" not in d and seleziona(d["podSelector"] or {}, etichette(app_w))
+                        for d in r.get("to") or [])
+                for r in uscite):
+            print(f"the NetworkPolicy {nome} does not let the worker reach the application (3000)")
+        if any(not r.get("to") for r in uscite):
+            print(f"the NetworkPolicy {nome} has an egress rule with no destination: the worker would reach everything")
         continue
     if not any(t == "Deployment" and n == nome and seleziona(selettore, etichette(m)) for t, n, m in carichi):
         print(f"la NetworkPolicy {nome} non seleziona il Deployment dell'applicazione, che resterebbe senza restrizioni")
@@ -2032,6 +2102,72 @@ deve_fallire "durata dei controlli di Jibri con uno spazio" "global.jibri.callSt
 deve_fallire "opzioni della JVM di Jibri senza i controlli" "JAVA_TOOL_OPTIONS" \
   --set jitsi-meet.jibri.enabled=true \
   --set-string 'jitsi-meet.jibri.extraEnvs.JAVA_TOOL_OPTIONS=-Djibri.api.http.external-api-host=0.0.0.0'
+# Participants out of the recorded video: with Jibri, a conference text that
+# replaces the chart's without the hidden-from-recorder feature stops the
+# render, an empty one too, unless the operator declares that participants may
+# appear. The declaration renders, and the portal is told (no
+# RECORDING_VOICE_EXCLUSION). Without Jibri there is no composite video, and an
+# external Jitsi is not the chart's to check.
+deve_fallire "Jibri with a conference text that drops the recorder exclusion" "hiddenFromRecorderFeatureEnabled" \
+  --set jitsi-meet.jibri.enabled=true \
+  --set-string 'jitsi-meet.web.custom.configs._custom_config_js=config.p2p = { enabled: false };'
+deve_fallire "Jibri with an empty conference text" "jitsi.participantsMayAppearInVideo" \
+  --set jitsi-meet.jibri.enabled=true \
+  --set-string 'jitsi-meet.web.custom.configs._custom_config_js='
+deve_fallire "external Jibri with a conference text that drops the recorder exclusion" "hiddenFromRecorderFeatureEnabled" \
+  --set jitsi-meet.jibri.enabled=true --set jitsi-meet.jibri.useExternalJibri=true \
+  --set-string 'jitsi-meet.web.custom.configs._custom_config_js=// own lines'
+deve_fallire "Jibri with the recorder exclusion set to false" "hiddenFromRecorderFeatureEnabled" \
+  --set jitsi-meet.jibri.enabled=true \
+  --set-string 'jitsi-meet.web.custom.configs._custom_config_js=config.hiddenFromRecorderFeatureEnabled = false;'
+deve_fallire "Jibri with the recorder exclusion only in a comment" "hiddenFromRecorderFeatureEnabled" \
+  --set jitsi-meet.jibri.enabled=true \
+  --set-string 'jitsi-meet.web.custom.configs._custom_config_js=// config.hiddenFromRecorderFeatureEnabled = true;'
+deve_fallire "participants declared with the string false" "jitsi.participantsMayAppearInVideo" \
+  --set jitsi-meet.jibri.enabled=true --set-string jitsi.participantsMayAppearInVideo=false \
+  --set-string 'jitsi-meet.web.custom.configs._custom_config_js=// own lines'
+if ! reso_dichiarato=$(helm template videocall "$CHART" -n videocall "${comuni[@]}" \
+    -f "$CHART/examples/values-simple.yaml" --set jitsi-meet.jibri.enabled=true \
+    --set jitsi.participantsMayAppearInVideo=true \
+    --set-string 'jitsi-meet.web.custom.configs._custom_config_js=// own lines' 2>"$OUT/guardia.err"); then
+  errore "participants declared in the video: render fails: $(head -2 "$OUT/guardia.err" | tr '\n' ' ')"
+elif grep -q -- '- name: RECORDING_VOICE_EXCLUSION$' <<<"$reso_dichiarato"; then
+  errore "participants declared in the video: RECORDING_VOICE_EXCLUSION still set"
+fi
+{
+  printf 'jitsi-meet:\n  web:\n    custom:\n      configs:\n        _custom_config_js: |\n'
+  printf '%s\nconfig.p2p = { enabled: false };\n' "$testo_chart" | sed 's/^/          /'
+} >"$OUT/testo-esteso.yaml"
+if ! reso_testo_esteso=$(helm template videocall "$CHART" -n videocall "${comuni[@]}" \
+    -f "$CHART/examples/values-simple.yaml" --set jitsi-meet.jibri.enabled=true \
+    -f "$OUT/testo-esteso.yaml" 2>"$OUT/guardia.err"); then
+  errore "chart's conference text with lines added after it: render fails: $(head -2 "$OUT/guardia.err" | tr '\n' ' ')"
+elif ! grep -q -- '- name: RECORDING_PARTICIPANT_VOICE$' <<<"$reso_testo_esteso"; then
+  errore "chart's conference text with lines added after it: RECORDING_PARTICIPANT_VOICE missing"
+fi
+if ! helm template videocall "$CHART" -n videocall "${comuni[@]}" \
+    -f "$CHART/examples/values-simple.yaml" \
+    --set-string 'jitsi-meet.web.custom.configs._custom_config_js=// own lines' >/dev/null 2>"$OUT/guardia.err"; then
+  errore "conference text replaced without Jibri: render fails: $(head -2 "$OUT/guardia.err" | tr '\n' ' ')"
+fi
+
+# Pinning by digest: the app and the migration image are pulled as
+# repository:tag@digest, and a digest of the wrong form stops the render.
+digest_app="sha256:$(printf 'app' | sha256sum | cut -c1-64)"
+digest_migr="sha256:$(printf 'migrate' | sha256sum | cut -c1-64)"
+if ! reso_digest=$(helm template videocall "$CHART" -n videocall "${comuni[@]}" \
+    -f "$CHART/examples/values-simple.yaml" --set app.image.tag=1.2.3 \
+    --set "app.image.digest=$digest_app" --set "app.migration.image.digest=$digest_migr" 2>"$OUT/guardia.err"); then
+  errore "images pinned by digest: render fails: $(head -2 "$OUT/guardia.err" | tr '\n' ' ')"
+else
+  grep -q "image: ghcr.io/italia/pa-webinar:1.2.3@$digest_app\$" <<<"$reso_digest" ||
+    errore "images pinned by digest: the app container does not pull by digest"
+  grep -q "image: ghcr.io/italia/pa-webinar:1.2.3-migrate@$digest_migr\$" <<<"$reso_digest" ||
+    errore "images pinned by digest: the migration container does not pull by digest"
+fi
+deve_fallire "app image digest of the wrong form" "app.image.digest" --set app.image.digest=sha256:abc
+deve_fallire "migration image digest with a tag in it" "app.migration.image.digest" \
+  --set "app.migration.image.digest=1.2.3@$digest_migr"
 
 echo
 if [ "$fallimenti" -gt 0 ]; then

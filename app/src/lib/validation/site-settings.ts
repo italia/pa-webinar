@@ -34,6 +34,14 @@ function jsonText(v: unknown): unknown {
   }
 }
 
+/**
+ * Columns that no release reads any more. They stay in the table, because
+ * migrations only add, and the settings form sends back the row it read: the
+ * route drops them before validation, so a save never writes them and never
+ * fails on them.
+ */
+export const RETIRED_SETTING_FIELDS = ['gravatarEnabled'] as const;
+
 export const updateSettingsSchema = z.object({
   siteName: z.string().min(1).max(200).optional(),
   siteDescription: z.string().max(2000).optional(),
@@ -68,6 +76,7 @@ export const updateSettingsSchema = z.object({
   })).max(20)).optional(),
   privacyPolicy: z.record(z.string(), z.string().max(100000)).optional(),
   accessibility: z.record(z.string(), z.string().max(100000)).optional(),
+  termsAndConditions: z.record(z.string(), z.string().max(100000)).optional(),
   defaultLocale: z.string().min(2).max(5).optional(),
   defaultTimezone: z.string().min(1).max(64).optional(),
   statusPageEnabled: z.boolean().optional(),
@@ -89,7 +98,6 @@ export const updateSettingsSchema = z.object({
   githubUrl: urlField().nullish(),
   supportEmail: z.string().email().nullish(),
   // Nome mittente mostrato in posta; stringa vuota = torna al default.
-  gravatarEnabled: z.boolean().optional(),
   // Sottotitoli live nell'istanza (ADR-018): interruttore generale.
   liveCaptionsEnabled: z.boolean().optional(),
   emailFromName: z.string().max(100).nullish(),
@@ -131,7 +139,10 @@ export const updateSettingsSchema = z.object({
   aiMaxConcurrentJobs: z.number().int().min(1).max(20).optional(),
   aiJobMaxAttempts: z.number().int().min(1).max(20).optional(),
   aiArtifactRetentionDays: z.number().int().min(0).max(3650).optional(),
+  aiOutputsRequireApproval: z.boolean().optional(),
   aiConsentDisclosure: z.record(z.string(), z.string().max(2000)).optional(),
   // Spenta, nessun evento propone la rubrica.
   addressBookEnabled: z.boolean().optional(),
+  // Off: no event offers "no deletion" for its recording.
+  recordingKeepForeverAllowed: z.boolean().optional(),
 }).strict();

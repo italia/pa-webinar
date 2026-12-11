@@ -7,7 +7,7 @@ import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import messages from '@/i18n/messages/it.json';
-import type { WaitingRoomJoinPrefs } from '@/components/live/waiting-room';
+import type { EntryAcknowledgementBox, WaitingRoomJoinPrefs } from '@/components/live/waiting-room';
 import type { SchedaPrivacy } from '@/lib/events/privacy-sheet';
 import type * as Riconnessione from '@/lib/jitsi/riconnessione';
 
@@ -27,6 +27,7 @@ type PropsAttesa = {
   recordingConsentRequired?: boolean;
   recordingAskedInRoom?: boolean;
   recordingDestination?: unknown;
+  publication?: { held: boolean; rides: string | null };
   partecipanti?: unknown;
   schedaPrivacy?: SchedaPrivacy | null;
   nickname?: {
@@ -34,6 +35,7 @@ type PropsAttesa = {
     iniziale: string | null;
     errore?: { motivo: string; suggerimento?: string; nickname?: string } | null;
   };
+  entryAcknowledgement?: EntryAcknowledgementBox | null;
   onEnterLive: (nome: string, prefs: WaitingRoomJoinPrefs) => void;
 };
 const attesa = vi.hoisted(() => ({ props: null as unknown }));
@@ -194,7 +196,13 @@ interface Risposta {
   listenOnly?: boolean;
   role?: 'moderator';
   consentsRecorded?: { recording: boolean; multitrack: boolean };
-  consentsInForce?: { recording: boolean; transcription: boolean };
+  consentEmailRequired?: boolean;
+  consentsInForce?: {
+    recording: boolean;
+    transcription: boolean;
+    recordingGiven?: boolean;
+    publication?: boolean;
+  };
   /** Lo stato della risposta, se non e' un 200. */
   stato?: number;
 }
@@ -279,6 +287,9 @@ async function monta(props: Partial<Props> = {}) {
         <LiveEventClient
           event={evento}
           token="token-iscritto"
+          // A registrant on their own link, unless a test opens someone else's
+          // or enters as a guest.
+          registrantOwnsLink={!props.isGuest && props.token !== ''}
           isModerator={false}
           displayName="Relatore 1"
           locale="it"
@@ -587,7 +598,7 @@ describe('sala — il testo su cui si acconsente', () => {
     await monta({ event: { ...evento, recordingDestination: 'REGISTRANTS' } });
     risposte.push({ recordingDestination: 'PUBLIC', voiceExcluded: true });
     await entra({ recordingConsent: true, recordingConsentDestination: 'REGISTRANTS' });
-    expect(testo()).toContain(g.recordingPublic);
+    expect(testo()).toContain(g.recording);
     expect(testo()).not.toContain(g.recordingReserved);
     expect(testo()).toContain(l.consents.textChanged);
 
@@ -616,7 +627,7 @@ describe('sala — il testo su cui si acconsente', () => {
     await entra({ recordingConsent: true, recordingConsentDestination: 'REGISTRANTS' });
     expect(testo()).toContain(l.listenOnly.title);
     // Il solo ascolto c'e' dove chi partecipa puo' comparire: il testo lo dice.
-    expect(testo()).toContain(g.recordingVisiblePublic);
+    expect(testo()).toContain(g.recordingVisible);
     expect(testo()).toContain(g.namesMayAppear);
     expect(testo()).toContain(l.consents.textChanged);
     expect(testo()).not.toContain(l.listenOnly.error);
@@ -627,7 +638,7 @@ describe('sala — il testo su cui si acconsente', () => {
     risposte.push({ recordingDestination: 'PUBLIC', voiceExcluded: true });
     await entra();
     expect(testo()).toContain(l.voiceExcluded.title);
-    expect(testo()).toContain(g.recordingPublic);
+    expect(testo()).toContain(g.recording);
     expect(testo()).not.toContain(l.consents.textChanged);
   });
 
@@ -643,7 +654,7 @@ describe('sala — il testo su cui si acconsente', () => {
     await entra({ recordingConsent: true, recordingConsentDestination: 'REGISTRANTS' });
     await premi(pulsante(l.consents.button));
     expect(testo()).toContain(l.consents.notGiven);
-    expect(testo()).toContain(g.recordingPublic);
+    expect(testo()).toContain(g.recording);
 
     risposte.push({ recordingDestination: 'PUBLIC', voiceExcluded: true });
     await caduta();
@@ -848,7 +859,7 @@ describe('sala — il testo su cui si acconsente', () => {
     await monta({ event: { ...evento, recordingDestination: 'PUBLIC' } });
     risposte.push({ voiceExcluded: true });
     await entra();
-    expect(testo()).toContain(g.recordingPublic);
+    expect(testo()).toContain(g.recording);
   });
 
   it("chi conduce non ha un consenso alla registrazione da dare o da ritirare: e' nel video", async () => {
@@ -871,7 +882,7 @@ describe('sala — il testo su cui si acconsente', () => {
     expect(ultimoToken()?.consentReplay).toBeUndefined();
     await premi(pulsante(l.consents.button));
     expect(testo()).toContain(messages.gdpr.consent.recordingHostAlwaysPublic);
-    expect(testo()).not.toContain(g.recordingPublic);
+    expect(testo()).not.toContain(g.recording);
     expect(testo()).not.toContain(l.consents.recording.give);
     expect(testo()).not.toContain(l.consents.recording.withdraw.conduce);
     expect(testo()).toContain(l.consents.transcription.title);
@@ -942,7 +953,7 @@ describe('sala — il testo su cui si acconsente', () => {
     expect(testo()).toContain(l.consents.textChanged);
     await premi(pulsante(l.consents.button));
     expect(testo()).toContain(l.consents.notGiven);
-    expect(testo()).toContain(g.recordingPublic);
+    expect(testo()).toContain(g.recording);
 
     risposte.push({ stato: 409 });
     statiEvento.push('LIVE', 'PUBLISHED');
@@ -964,15 +975,21 @@ describe('sala — acconsentire dalla sala', () => {
     await premi(pulsante(l.voiceExcluded.consent));
     expect(ultimoToken()).toMatchObject({ recordingConsentDestination: 'REGISTRANTS' });
     expect(testo()).toContain(l.voiceExcluded.title);
-    expect(testo()).toContain(g.recordingPublic);
+    expect(testo()).toContain(g.recording);
     expect(testo()).toContain(l.consents.textChanged);
     expect(testo()).not.toContain(l.listenOnly.error);
     expect(pulsante(l.voiceExcluded.consent).disabled).toBe(false);
 
-    // Riletto, il consenso vale.
+    expect(ultimoToken()).not.toHaveProperty('publicationConsent');
+
+    // Riletto, il consenso vale. The text read leaves the publication to its
+    // own row: on a public video it goes as not given.
     risposte.push({ recordingDestination: 'PUBLIC' });
     await premi(pulsante(l.voiceExcluded.consent));
-    expect(ultimoToken()).toMatchObject({ recordingConsentDestination: 'PUBLIC' });
+    expect(ultimoToken()).toMatchObject({
+      recordingConsentDestination: 'PUBLIC',
+      publicationConsent: false,
+    });
     expect(testo()).not.toContain(l.consents.textChanged);
     expect(testo()).not.toContain(l.voiceExcluded.title);
   });
@@ -997,7 +1014,7 @@ describe('sala — acconsentire dalla sala', () => {
     expect(testo()).toContain(g.recordingVisibleReserved);
     risposte.push({ recordingDestination: 'PUBLIC', listenOnly: true });
     await premi(pulsante(l.listenOnly.consent));
-    expect(testo()).toContain(g.recordingVisiblePublic);
+    expect(testo()).toContain(g.recordingVisible);
     expect(testo()).toContain(l.consents.textChanged);
   });
 
@@ -1210,9 +1227,10 @@ describe('sala — i consensi riletti a sala aperta', () => {
     await premi(pulsante(l.consents.button));
     await tutti();
     expect(pulsante(l.consents.recording.give).disabled).toBe(false);
-    expect(document.getElementById('live-consents-rec-nota')?.textContent).toContain(
-      g.recordingPublic
-    );
+    // On a public video the publication has its own row: the recording text
+    // is the one in force, without it.
+    expect(document.getElementById('live-consents-rec-nota')?.textContent).toContain(g.recording);
+    expect(document.getElementById('live-consents-pub-titolo')).not.toBeNull();
   });
 
   it('il rientro dopo la rilettura non riporta il consenso che non vale piu', async () => {
@@ -1723,15 +1741,42 @@ describe("sala — la chiamata rapida chiede a chi partecipa, all'avvio della re
     expect(testo()).not.toContain(q.question);
     await registra(true);
     expect(testo()).toContain(q.question);
+    // A guest's yes goes with an address: without one it asks for it.
+    const richieste = chiamate.length;
+    await premi(pulsante(q.yes));
+    expect(testo()).toContain(messages.live.consentEmail.missing);
+    expect(chiamate.length).toBe(richieste);
+    const campo = document.querySelector<HTMLInputElement>('input[type="email"]')!;
+    await act(async () => {
+      const imposta = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!;
+      imposta.call(campo, 'ospite@example.org');
+      campo.dispatchEvent(new Event('input', { bubbles: true }));
+    });
     risposte.push({
       voiceExcluded: false,
       consentsInForce: { recording: true, transcription: false },
     });
     await premi(pulsante(q.yes));
     await vi.waitFor(() =>
-      expect(ultimoToken()).toMatchObject({ recordingConsent: true })
+      expect(ultimoToken()).toMatchObject({
+        recordingConsent: true,
+        consentEmail: 'ospite@example.org',
+      })
     );
     await vi.waitFor(() => expect(testo()).not.toContain(q.question));
+  });
+
+  it('a registrant the server sees as someone else\'s link is asked the address too', async () => {
+    // The access cookie expired during the visit: the page still believes the
+    // link is the registrant's, the server says an address is needed.
+    await monta({ event: rapida, token: 'tok-iscritto', registrantOwnsLink: true });
+    risposte.push({ voiceExcluded: true, consentEmailRequired: true });
+    await entra();
+    await registra(true);
+    const richieste = chiamate.length;
+    await premi(pulsante(q.yes));
+    expect(testo()).toContain(messages.live.consentEmail.missing);
+    expect(chiamate.length).toBe(richieste);
   });
 
   it('un no vale per quella registrazione, e alla successiva si richiede', async () => {
@@ -1911,7 +1956,7 @@ describe('sala — il nickname', () => {
   });
 
   it('chi apre il link di un altro col pubblico anonimo resta con lo pseudonimo', async () => {
-    await monta({ event: { ...conNickname, audienceAnonymous: true } });
+    await monta({ event: { ...conNickname, audienceAnonymous: true }, registrantOwnsLink: false });
     expect(leggiAttesa().nickname).toBeUndefined();
   });
 
@@ -1932,5 +1977,325 @@ describe('sala — il nickname', () => {
         nickname: 'Pippo',
       });
     });
+  });
+});
+
+describe('the entry box on the privacy notice and terms', () => {
+  const ACK = { privacyPolicyVersion: 0, termsVersion: 0 };
+
+  it('a registrant on their own link is not asked, and sends nothing', async () => {
+    await monta({ registrantOwnsLink: true });
+    expect(leggiAttesa().entryAcknowledgement).toBeNull();
+    await entra();
+    expect(ultimoToken()).not.toHaveProperty('entryAcknowledgement');
+  });
+
+  it('whoever opens someone else\'s link, a guest and a host are asked', async () => {
+    await monta({ registrantOwnsLink: false });
+    expect(leggiAttesa().entryAcknowledgement).toMatchObject({ versions: ACK, host: false, changed: false });
+    await act(async () => root.unmount());
+    root = createRoot(container);
+    await monta({ token: '', isGuest: true });
+    expect(leggiAttesa().entryAcknowledgement).toMatchObject({ host: false });
+    await act(async () => root.unmount());
+    root = createRoot(container);
+    await monta({ isModerator: true });
+    expect(leggiAttesa().entryAcknowledgement).toMatchObject({ host: true });
+  });
+
+  it('sends the versions accepted, with the language, on entry and on every reconnection', async () => {
+    await monta({ registrantOwnsLink: false });
+    await entra({ entryAcknowledgement: ACK });
+    expect(ultimoToken()).toMatchObject({ entryAcknowledgement: ACK, locale: 'it' });
+    await caduta();
+    expect(ultimoToken()).toMatchObject({ entryAcknowledgement: ACK });
+  });
+
+  it('a refusal on older versions goes back to the waiting room, which asks again on the new ones', async () => {
+    await monta({ registrantOwnsLink: false });
+    risposte.push({
+      stato: 428,
+      code: 'ENTRY_ACKNOWLEDGEMENT_REQUIRED',
+      privacyPolicyVersion: 2,
+      termsVersion: 1,
+    } as never);
+    await entra({ entryAcknowledgement: ACK });
+    expect(leggiAttesa().entryAcknowledgement).toMatchObject({
+      versions: { privacyPolicyVersion: 2, termsVersion: 1 },
+      changed: true,
+    });
+    expect(testo()).not.toContain(l.connectionError);
+
+    await entra({ entryAcknowledgement: { privacyPolicyVersion: 2, termsVersion: 1 } });
+    expect(ultimoToken()).toMatchObject({
+      entryAcknowledgement: { privacyPolicyVersion: 2, termsVersion: 1 },
+    });
+  });
+});
+
+const TOKEN_ISCRITTO = 'token-iscritto';
+
+describe('a registrant\'s own link refused for the entry box', () => {
+  const RIFIUTO = {
+    stato: 428,
+    code: 'ENTRY_ACKNOWLEDGEMENT_REQUIRED',
+    privacyPolicyVersion: 0,
+    termsVersion: 0,
+  } as never;
+  let ricarica: ReturnType<typeof vi.fn>;
+  let sostituisci: ReturnType<typeof vi.fn>;
+  function indirizzo(href: string) {
+    ricarica = vi.fn();
+    sostituisci = vi.fn();
+    vi.stubGlobal('location', { ...window.location, href, reload: ricarica, replace: sostituisci });
+  }
+  beforeEach(() => {
+    window.sessionStorage.clear();
+    indirizzo('http://localhost:3000/it/eventi/evento/diretta');
+  });
+
+  it('opened from the event page (no token in the address): reloads with the token', async () => {
+    await monta({ registrantOwnsLink: true, hasRecordingConsent: true });
+    expect(leggiAttesa().entryAcknowledgement).toBeNull();
+    risposte.push(RIFIUTO);
+    await entra();
+    expect(sostituisci).toHaveBeenCalledTimes(1);
+    const dopo = new URL(String(sostituisci.mock.calls[0]?.[0]));
+    expect(dopo.pathname).toBe('/it/eventi/evento/diretta');
+    expect(dopo.searchParams.get('token')).toBe(TOKEN_ISCRITTO);
+    expect(ricarica).not.toHaveBeenCalled();
+    expect(testo()).not.toContain(l.connectionError);
+  });
+
+  it('opened from the personal link: reloads the same address', async () => {
+    indirizzo(`http://localhost:3000/it/eventi/evento/diretta?token=${TOKEN_ISCRITTO}`);
+    await monta({ registrantOwnsLink: true });
+    risposte.push(RIFIUTO);
+    await entra();
+    expect(ricarica).toHaveBeenCalledTimes(1);
+    expect(sostituisci).not.toHaveBeenCalled();
+  });
+
+  it('without storage the page still reloads', async () => {
+    vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+      throw new Error('storage disabled');
+    });
+    await monta({ registrantOwnsLink: true });
+    risposte.push(RIFIUTO);
+    await entra();
+    expect(sostituisci).toHaveBeenCalledTimes(1);
+    vi.restoreAllMocks();
+  });
+
+  it('an automatic reconnection goes back to the waiting room, without leaving the page', async () => {
+    await monta({ registrantOwnsLink: true });
+    await entra();
+    attesa.props = null;
+    risposte.push(RIFIUTO);
+    await caduta();
+    expect(ricarica).not.toHaveBeenCalled();
+    expect(sostituisci).not.toHaveBeenCalled();
+    expect(attesa.props).not.toBeNull();
+  });
+
+  it('a consent given in the room stays in the room', async () => {
+    await monta({ registrantOwnsLink: true });
+    risposte.push({ consentsInForce: { recording: false, transcription: false } });
+    await entra();
+    await premi(pulsante(l.consents.button));
+    risposte.push(RIFIUTO);
+    await premi(pulsante(l.consents.recording.give));
+    expect(ricarica).not.toHaveBeenCalled();
+    expect(sostituisci).not.toHaveBeenCalled();
+    expect(testo()).not.toContain(l.connectionError);
+  });
+
+  it('a second refusal right after a reload is an error, not a loop', async () => {
+    window.sessionStorage.setItem(`pa-webinar:registration-lost:${evento.id}`, String(Date.now()));
+    await monta({ registrantOwnsLink: true });
+    risposte.push(RIFIUTO);
+    await entra();
+    expect(ricarica).not.toHaveBeenCalled();
+    expect(sostituisci).not.toHaveBeenCalled();
+    expect(testo()).toContain(l.connectionError);
+  });
+
+  it('a guest refused on older texts stays on the page and is shown the box again', async () => {
+    await monta({ isGuest: true });
+    risposte.push(RIFIUTO);
+    await entra({ entryAcknowledgement: { privacyPolicyVersion: 0, termsVersion: 0 } });
+    expect(ricarica).not.toHaveBeenCalled();
+    expect(sostituisci).not.toHaveBeenCalled();
+    expect(leggiAttesa().entryAcknowledgement).toMatchObject({ changed: true });
+  });
+});
+
+/**
+ * Where the video is public the publication is a consent of its own: the room
+ * asks it alone of whoever gave the recording without it, sends it with the
+ * consent it rides on, and withdraws it without touching the others.
+ */
+describe('room — the publication', () => {
+  const pubblico = { ...evento, recordingDestination: 'PUBLIC' as const };
+  const ritiri = () => chiamate.filter((c) => c.url.endsWith('/consents/withdraw'));
+  const tutti = async () => {
+    await act(async () => {
+      await new Promise((fatto) => setTimeout(fatto, 0));
+    });
+  };
+
+  it('the waiting room asks it alone of whoever gave the recording without it', async () => {
+    await monta({ event: pubblico, hasRecordingGiven: true });
+    expect(leggiAttesa().recordingConsentRequired).toBe(false);
+    expect(leggiAttesa().publication).toEqual({ held: false, rides: 'recording' });
+  });
+
+  it('is not asked of whoever holds it, nor of whoever leads', async () => {
+    await monta({ event: pubblico, hasRecordingConsent: true, hasPublication: true });
+    expect(leggiAttesa().publication).toEqual({ held: true, rides: 'recording' });
+    await monta({ event: pubblico, isModerator: true });
+    expect(leggiAttesa().publication).toBeUndefined();
+  });
+
+  it('travels with the recording consent, in the joined text version', async () => {
+    await monta({ event: { ...pubblico, multitrackRecordingEnabled: true }, isGuest: true });
+    risposte.push({ consentsInForce: { recording: true, transcription: true } });
+    await entra({
+      recordingConsent: true,
+      recordingConsentDestination: 'PUBLIC',
+      multitrackConsent: true,
+      publicationConsent: true,
+      joinedConsent: true,
+    });
+    expect(ultimoToken()).toMatchObject({
+      recordingConsent: true,
+      multitrackConsent: true,
+      publicationConsent: true,
+      recordingConsentVersion: 4,
+    });
+  });
+
+  it('given on separate boxes, the recording keeps its own text version', async () => {
+    await monta({ event: { ...pubblico, multitrackRecordingEnabled: true }, isSpeaker: true });
+    risposte.push({ consentsInForce: { recording: true, transcription: true } });
+    await entra({
+      recordingConsent: true,
+      recordingConsentDestination: 'PUBLIC',
+      multitrackConsent: true,
+    });
+    expect(ultimoToken()).toMatchObject({ recordingConsent: true, multitrackConsent: true });
+    expect([4, 5, 6]).not.toContain(ultimoToken()?.recordingConsentVersion);
+  });
+
+  it('a recording click keeps the publication already held', async () => {
+    await monta({ event: pubblico, hasPublication: true });
+    risposte.push({ recordingDestination: 'PUBLIC', voiceExcluded: true });
+    await entra();
+    risposte.push({ recordingDestination: 'PUBLIC', consentsRecorded: { recording: true, multitrack: false } });
+    await premi(pulsante(l.voiceExcluded.consent));
+    expect(ultimoToken()).toMatchObject({ recordingConsent: true, publicationConsent: true });
+  });
+
+  it('only the publication missing: the strip says so and asks it alone', async () => {
+    await monta({ event: pubblico, hasRecordingGiven: true });
+    risposte.push({
+      recordingDestination: 'PUBLIC',
+      voiceExcluded: true,
+      consentsInForce: {
+        recording: false,
+        transcription: false,
+        recordingGiven: true,
+        publication: false,
+      },
+    });
+    await entra();
+    expect(testo()).toContain(l.voiceExcluded.bodyPublication);
+    expect(testo()).not.toContain(l.voiceExcluded.body);
+    expect(testo()).toContain(g.publication);
+    risposte.push({ recordingDestination: 'PUBLIC', consentsRecorded: { recording: true, multitrack: false } });
+    await premi(pulsante(l.consents.publication.give));
+    expect(ultimoToken()).toMatchObject({ recordingConsent: true, publicationConsent: true });
+  });
+
+  it('listening only for the missing publication, the strip says why', async () => {
+    await monta({
+      event: { ...pubblico, partecipantiNelVideo: 'visibili' },
+      hasRecordingGiven: true,
+    });
+    risposte.push({
+      recordingDestination: 'PUBLIC',
+      listenOnly: true,
+      consentsInForce: {
+        recording: false,
+        transcription: false,
+        recordingGiven: true,
+        publication: false,
+      },
+    });
+    await entra();
+    expect(testo()).toContain(l.listenOnly.bodyPublication);
+    expect(pulsante(l.consents.publication.give)).toBeTruthy();
+  });
+
+  it('given from the room, it goes with the recording consent already given', async () => {
+    await monta({ event: pubblico, hasRecordingGiven: true });
+    risposte.push({
+      consentsInForce: {
+        recording: false,
+        transcription: false,
+        recordingGiven: true,
+        publication: false,
+      },
+    });
+    await entra();
+    await premi(pulsante(l.consents.button));
+    risposte.push({
+      consentsInForce: {
+        recording: true,
+        transcription: false,
+        recordingGiven: true,
+        publication: true,
+      },
+    });
+    await premi(pulsante(l.consents.publication.give));
+    await vi.waitFor(() =>
+      expect(ultimoToken()).toMatchObject({ recordingConsent: true, publicationConsent: true }),
+    );
+  });
+
+  it('withdrawn alone, the recording and the transcription stay', async () => {
+    await monta({ event: pubblico, hasRecordingConsent: true, hasPublication: true });
+    risposte.push({
+      consentsInForce: {
+        recording: true,
+        transcription: false,
+        recordingGiven: true,
+        publication: true,
+      },
+    });
+    await entra();
+    await premi(pulsante(l.consents.button));
+    const ritira = [...document.querySelectorAll<HTMLButtonElement>('#live-consents-pub-titolo ~ button')][0]!;
+    await premi(ritira);
+    risposte.push({
+      consentsInForce: {
+        recording: false,
+        transcription: false,
+        recordingGiven: true,
+        publication: false,
+      },
+    });
+    // «Withdraw consent» on the recording row contains the confirm label too.
+    await premi(
+      [...document.querySelectorAll('button')].find((b) => b.textContent === l.consents.confirm)!,
+    );
+    await vi.waitFor(() => expect(ritiri()).toHaveLength(1));
+    expect(ritiri()[0]!.body).toEqual({
+      roomTokens: ['jwt-1'],
+      recording: false,
+      publication: true,
+    });
+    await tutti();
+    expect(pulsante(l.consents.publication.give).disabled).toBe(false);
   });
 });

@@ -7,10 +7,12 @@ import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Button, Modal, ModalBody, ModalFooter, ModalHeader } from 'design-react-kit';
 
+import ConsentEmailField from '@/components/live/consent-email-field';
+import { indirizzoValido } from '@/lib/live/consent-email';
 import { testoConsensoEvento, type PartecipantiNelVideo } from '@/lib/live/consent-rule';
 import {
   chiaveAvvisoConduce,
-  chiaveConsenso,
+  chiaviCasellaConsensi,
   type Destinazione,
 } from '@/lib/recording/destination';
 import type { chiaveConsensoTrascrizione } from '@/lib/registration/consents';
@@ -69,13 +71,27 @@ export interface ConsensiInSala {
     testo: ReturnType<typeof chiaveConsensoTrascrizione>;
     partecipanti: PartecipantiNelVideo;
   };
+  /** Where the video is public: the publication of the video and of its texts.
+   *  `serveConsenso`: nothing to publish yet, the recording comes first. */
+  pubblicazione?: {
+    dato: boolean;
+    serveConsenso: boolean;
+  };
 }
 
-type Azione = 'ritiraRegistrazione' | 'ritiraTrascrizione';
+type Azione = 'ritiraRegistrazione' | 'ritiraTrascrizione' | 'ritiraPubblicazione';
+
+const COSA_RITIRATA = {
+  ritiraRegistrazione: 'registrazione',
+  ritiraTrascrizione: 'trascrizione',
+  ritiraPubblicazione: 'pubblicazione',
+} as const;
 
 /** Dove il consenso non cambia cio' che si fa in sala, la riga e' la stessa. */
 const senzaConsenso = (ritiro: EffettoRitiroRegistrazione) =>
   ritiro === 'avvertenza' || ritiro === 'assente' ? 'comeTutti' : ritiro;
+
+const ID_INDIRIZZO = 'live-consents-email';
 
 export default function ConsentsDialog({
   aperta,
@@ -83,34 +99,60 @@ export default function ConsentsDialog({
   consensi,
   onAcconsentiRegistrazione,
   onAcconsentiTrascrizione,
+  onAcconsentiPubblicazione,
   onRitira,
   inCorso,
   errore,
   testoCambiato = false,
   container,
+  chiediIndirizzo = false,
 }: {
   aperta: boolean;
   onChiudi: () => void;
   consensi: ConsensiInSala;
-  onAcconsentiRegistrazione: () => void;
-  onAcconsentiTrascrizione: () => void;
-  /** `registrazione`: ritira anche il consenso alla registrazione. */
-  onRitira: (registrazione: boolean) => void;
+  /** Each gets the address given here, where one is asked. */
+  onAcconsentiRegistrazione: (email?: string) => void;
+  onAcconsentiTrascrizione: (email?: string) => void;
+  onAcconsentiPubblicazione?: (email?: string) => void;
+  /** What is withdrawn: the recording (with the transcription that depends on
+   *  it), the transcription, or the publication alone. */
+  onRitira: (cosa: 'registrazione' | 'trascrizione' | 'pubblicazione') => void;
   inCorso: boolean;
   errore: boolean;
   /** Il consenso e' arrivato su un testo non piu' in vigore: va riletto. */
   testoCambiato?: boolean;
   container?: HTMLElement | null;
+  /** Whoever has no registration, grant or account gives a consent with an
+   *  address (lib/live/consent-email); withdrawing needs none. */
+  chiediIndirizzo?: boolean;
 }) {
   const t = useTranslations('live.consents');
   const tc = useTranslations('common');
   const tGdpr = useTranslations('gdpr.consent');
   const [conferma, setConferma] = useState<Azione | null>(null);
+  const [email, setEmail] = useState('');
+  const [indirizzoMancante, setIndirizzoMancante] = useState(false);
   const chiudi = () => {
     setConferma(null);
+    setIndirizzoMancante(false);
     onChiudi();
   };
-  const { registrazione, trascrizione, conduce } = consensi;
+  // A consent given here goes with the address, where one is asked.
+  // False: the address is missing, and the focus went to its field.
+  const conIndirizzo = (dai: (email?: string) => void): boolean => {
+    if (!chiediIndirizzo) {
+      dai();
+      return true;
+    }
+    if (!indirizzoValido(email)) {
+      setIndirizzoMancante(true);
+      document.getElementById(ID_INDIRIZZO)?.focus();
+      return false;
+    }
+    dai(email.trim());
+    return true;
+  };
+  const { registrazione, trascrizione, pubblicazione, conduce } = consensi;
   const testoEvento = registrazione
     ? testoConsensoEvento(registrazione.testoEvento, registrazione.partecipanti)
     : null;
@@ -179,7 +221,7 @@ export default function ConsentsDialog({
           disabled={inCorso}
           onClick={() => {
             setConferma(null);
-            onRitira(azione === 'ritiraRegistrazione');
+            onRitira(COSA_RITIRATA[azione]);
             restaQui(id);
           }}
         >
@@ -223,6 +265,18 @@ export default function ConsentsDialog({
       </ModalHeader>
       <ModalBody>
         <p className="small mb-3">{t('intro')}</p>
+        {chiediIndirizzo && (
+          <ConsentEmailField
+            id={ID_INDIRIZZO}
+            className="mb-3"
+            value={email}
+            onChange={(v) => {
+              setEmail(v);
+              if (indirizzoValido(v)) setIndirizzoMancante(false);
+            }}
+            segnalato={indirizzoMancante}
+          />
+        )}
         <div className="d-flex flex-column gap-3">
           {conduce && (
             <section className="live-consents__voce" aria-labelledby="live-consents-host-titolo">
@@ -241,7 +295,15 @@ export default function ConsentsDialog({
               registrazione.dato,
               effettoRegistrazione(registrazione),
               !registrazione.dato
-                ? [testoEvento, tGdpr(chiaveConsenso(registrazione.destinazione, registrazione.partecipanti))]
+                ? [
+                    testoEvento,
+                    ...chiaviCasellaConsensi({
+                      registrazione: true,
+                      tracce: false,
+                      destinazione: registrazione.destinazione,
+                      partecipanti: registrazione.partecipanti,
+                    }).map((k) => tGdpr(k)),
+                  ]
                     .filter(Boolean)
                     .join(' ')
                 : registrazione.ritiro !== 'conduce' && registrazione.ritiro !== 'assente'
@@ -255,8 +317,7 @@ export default function ConsentsDialog({
                   size="sm"
                   disabled={inCorso}
                   onClick={() => {
-                    onAcconsentiRegistrazione();
-                    restaQui('live-consents-rec');
+                    if (conIndirizzo(onAcconsentiRegistrazione)) restaQui('live-consents-rec');
                   }}
                   aria-describedby="live-consents-rec-nota"
                 >
@@ -292,12 +353,44 @@ export default function ConsentsDialog({
                   size="sm"
                   disabled={inCorso || trascrizione.serveRegistrazione}
                   onClick={() => {
-                    onAcconsentiTrascrizione();
-                    restaQui('live-consents-tr');
+                    if (conIndirizzo(onAcconsentiTrascrizione)) restaQui('live-consents-tr');
                   }}
                   aria-describedby="live-consents-tr-effetto live-consents-tr-nota"
                 >
                   {t('transcription.give')}
+                </Button>
+              )
+            )}
+          {pubblicazione &&
+            blocco(
+              'live-consents-pub',
+              t('publication.title'),
+              pubblicazione.dato,
+              pubblicazione.dato
+                ? t('publication.withdrawEffect')
+                : pubblicazione.serveConsenso
+                  ? t('publication.needsRecording')
+                  : t(
+                      registrazione?.partecipanti === 'visibili'
+                        ? 'publication.giveEffectListenOnly'
+                        : 'publication.giveEffect'
+                    ),
+              pubblicazione.dato ? null : tGdpr('publication'),
+              pubblicazione.dato ? (
+                confermaRitiro('live-consents-pub', 'ritiraPubblicazione', t('withdraw'))
+              ) : (
+                <Button
+                  color="primary"
+                  size="sm"
+                  disabled={inCorso || pubblicazione.serveConsenso || !onAcconsentiPubblicazione}
+                  onClick={() => {
+                    if (onAcconsentiPubblicazione && conIndirizzo(onAcconsentiPubblicazione)) {
+                      restaQui('live-consents-pub');
+                    }
+                  }}
+                  aria-describedby="live-consents-pub-effetto live-consents-pub-nota"
+                >
+                  {t('publication.give')}
                 </Button>
               )
             )}

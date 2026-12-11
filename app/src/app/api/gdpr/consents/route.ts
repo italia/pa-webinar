@@ -12,9 +12,11 @@
  * Il corpo porta esattamente uno tra:
  *  - `registrationId` con `consent`, l'iscrizione che esiste ancora: gli effetti
  *    sono gli stessi del ritiro dalla sala (lib/live/consent-withdrawal);
- *  - `proofId`, la prova conservata dopo la cancellazione dell'iscrizione
- *    (lib/gdpr/retained-consent-proofs), solo per registrazione e trascrizione:
- *    le comunicazioni future non hanno una prova conservata;
+ *  - `proofId`, the proof kept after the registration was deleted
+ *    (lib/gdpr/retained-consent-proofs), for the recording, the transcription
+ *    or the publication: future communications have no kept proof. The answer
+ *    lists in `withdrawnProofIds` the kept proofs it ended, which the page
+ *    marks;
  *  - `registrationId` con `confirmAddressBook`, la conferma della spunta della
  *    rubrica rimasta in attesa (lib/persons/spunta-in-attesa). Il token prova la
  *    casella e il pulsante e' la scelta. Per annullarla si ritirano le
@@ -33,16 +35,24 @@
 import { z } from 'zod';
 
 import { parseJsonBody, withErrorHandling } from '@/lib/api-handler';
-import { linguaPagina } from '@/lib/email/lingua';
+import {
+  cambiDelRitiro,
+  ricevutaAlTitolare,
+  senzaFermare,
+  titolareDeiPosti,
+  type CambioDiConsenso,
+} from '@/lib/email/consent-receipt';
+import { lingueIscrizione, linguaPagina } from '@/lib/email/lingua';
 import { prisma } from '@/lib/db';
 import { AppError, NotFoundError, RateLimitError, ValidationError } from '@/lib/errors';
 import { verifyGdprToken } from '@/lib/gdpr/request-token';
 import { daiConsenso, type EsitoConsensoDato } from '@/lib/gdpr/consent-giving';
+import { provaDiSalaDellaPersona } from '@/lib/gdpr/consent-proofs';
 import { ritiraProvaConservata } from '@/lib/gdpr/retained-consent-proofs';
 import { ritiroPortaTrascrizione } from '@/lib/live/consent-rule';
 import { ritiraComunicazioni, ritiraConsensi } from '@/lib/live/consent-withdrawal';
 import { applicaSpuntaInAttesa } from '@/lib/persons/spunta-in-attesa';
-import { getClientIp, rateLimit } from '@/lib/rate-limit';
+import { getClientIp, sharedRateLimit } from '@/lib/rate-limit';
 import { partecipantiNelVideo } from '@/lib/recording/availability';
 import { versioneTestoRegistrazione } from '@/lib/validation/schemas';
 
@@ -55,14 +65,25 @@ const schema = z.union([
     .object({
       token,
       registrationId: z.guid(),
-      consent: z.enum(['recording', 'transcription', 'futureCommunications']),
+      consent: z.enum(['recording', 'transcription', 'publication', 'futureCommunications']),
     })
     .strict(),
   z
     .object({
       token,
       proofId: z.guid(),
-      consent: z.enum(['recording', 'transcription']),
+      consent: z.enum(['recording', 'transcription', 'publication']),
+    })
+    .strict(),
+  // A room proof in force, given without a registration (lib/gdpr/consent-proofs
+  // `idProvaDiSala`): withdrawn as from the room.
+  z
+    .object({
+      token,
+      roomProofId: z
+        .string()
+        .regex(/^(recording|transcription):[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i),
+      consent: z.enum(['recording', 'transcription', 'publication']),
     })
     .strict(),
   z
@@ -76,10 +97,13 @@ const schema = z.union([
     .object({
       token,
       registrationId: z.guid(),
-      consent: z.enum(['recording', 'transcription', 'futureCommunications']),
+      consent: z.enum(['recording', 'transcription', 'publication', 'futureCommunications']),
       give: z.literal(true),
       recordingDestination: destinatariVideo.nullable().optional(),
       recordingVersion: versioneTestoRegistrazione.optional(),
+      // The publication box, given with the recording consent or left empty
+      // (lib/live/consent-rule). Absent from a page opened before it existed.
+      publication: z.boolean().optional(),
       transcriptionText: z.enum(['multitrack', 'multitrackRetained']).optional(),
       locale: z.string().max(10).optional(),
     })
@@ -101,7 +125,7 @@ const RIFIUTI: Partial<Record<EsitoConsensoDato, { messaggio: string; codice: st
 };
 
 export const POST = withErrorHandling(async (request) => {
-  const rl = rateLimit(`gdpr-consents:${getClientIp(request)}`, {
+  const rl = await sharedRateLimit(`gdpr-consents:${getClientIp(request)}`, {
     limit: 30,
     windowMs: 3_600_000,
   });
@@ -112,8 +136,25 @@ export const POST = withErrorHandling(async (request) => {
   const corpo = parsed.data;
   const verificato = verifyGdprToken(corpo.token, 'consents');
   if (!verificato) throw new AppError('Invalid or expired token', 401, 'UNAUTHORIZED');
-  const risposta = (esito: Record<string, string>) =>
+  const risposta = (esito: Record<string, unknown>) =>
     Response.json(esito, { headers: { 'Cache-Control': 'no-store' } });
+  // The receipt of the change, to the registration's address, in its language
+  // (lib/email/consent-receipt).
+  // A failure here never turns a change that succeeded into an error.
+  const ricevuta = async (registrationId: string, changes: CambioDiConsenso[]) => {
+    if (changes.length === 0) return;
+    await senzaFermare(registrationId, async () => {
+      const r = await prisma.registration.findUnique({
+        where: { id: registrationId },
+        select: { locale: true, event: { select: { id: true, title: true, timezone: true } } },
+      });
+      if (!r) return;
+      await ricevutaAlTitolare(
+        { registrationId },
+        { locale: lingueIscrizione(r.locale).pagina, event: r.event, at: new Date(), changes }
+      );
+    });
+  };
 
   if ('give' in corpo) {
     const esito = await daiConsenso(verificato.emailHash, corpo.registrationId, corpo.consent, {
@@ -121,12 +162,25 @@ export const POST = withErrorHandling(async (request) => {
         destinazione: corpo.recordingDestination ?? null,
         versione: corpo.recordingVersion,
         trascrizione: corpo.transcriptionText,
+        pubblicazione: corpo.publication,
       },
       locale: linguaPagina(corpo.locale),
     });
     if (esito === 'nonTrovata') throw new NotFoundError('Registration');
     const rifiuto = RIFIUTI[esito];
     if (rifiuto) throw new AppError(rifiuto.messaggio, 409, rifiuto.codice);
+    if (esito === 'dato') {
+      // The recording given with the publication, on the text of a public
+      // video (a text that changed answered 409 above): both.
+      await ricevuta(corpo.registrationId, [
+        { consent: corpo.consent, given: true },
+        ...(corpo.consent === 'recording' &&
+        corpo.publication === true &&
+        corpo.recordingDestination === 'PUBLIC'
+          ? [{ consent: 'publication' as const, given: true }]
+          : []),
+      ]);
+    }
     return risposta({ given: corpo.consent });
   }
 
@@ -134,14 +188,52 @@ export const POST = withErrorHandling(async (request) => {
   const conTrascrizione = ritiroPortaTrascrizione(partecipantiNelVideo());
 
   if ('proofId' in corpo) {
-    const trovata = await ritiraProvaConservata(
+    const ritirate = await ritiraProvaConservata(
       verificato.emailHash,
       corpo.proofId,
       corpo.consent,
       new Date(),
       { trascrizione: conTrascrizione }
     );
-    if (!trovata) throw new NotFoundError('Consent proof');
+    if (!ritirate) throw new NotFoundError('Consent proof');
+    // The kept proofs it ended: the page marks those, as the rule chose them.
+    return risposta({ withdrawn: corpo.consent, withdrawnProofIds: ritirate });
+  }
+
+  if ('roomProofId' in corpo) {
+    const prova = await provaDiSalaDellaPersona(verificato.emailHash, corpo.roomProofId);
+    if (!prova) throw new NotFoundError('Consent proof');
+    const titolare = await titolareDeiPosti(prova.eventId, prova.posti);
+    const esito = await ritiraConsensi(
+      prova.eventId,
+      prova.posti,
+      {
+        registrazione: corpo.consent === 'recording',
+        trascrizione: conTrascrizione,
+        pubblicazione: corpo.consent === 'publication',
+      },
+      new Date(),
+      { origine: 'self-service' }
+    );
+    // A guest's address is not stored: their receipt went with the consent,
+    // and the page says the withdrawal.
+    const cambi = cambiDelRitiro(esito);
+    if (titolare && cambi.length > 0) {
+      await senzaFermare(prova.eventId, async () => {
+        const evento = await prisma.event.findUnique({
+          where: { id: prova.eventId },
+          select: { id: true, title: true, timezone: true },
+        });
+        if (evento) {
+          await ricevutaAlTitolare(titolare, {
+            locale: titolare.locale,
+            event: evento,
+            at: new Date(),
+            changes: cambi,
+          });
+        }
+      });
+    }
     return risposta({ withdrawn: corpo.consent });
   }
 
@@ -159,18 +251,25 @@ export const POST = withErrorHandling(async (request) => {
 
   const { consent } = corpo;
   if (consent === 'futureCommunications') {
-    await ritiraComunicazioni(verificato.emailHash);
+    if (await ritiraComunicazioni(verificato.emailHash)) {
+      await ricevuta(iscrizione.id, [{ consent, given: false }]);
+    }
   } else {
-    await ritiraConsensi(
+    const esito = await ritiraConsensi(
       iscrizione.eventId,
       [],
-      { registrazione: consent === 'recording', trascrizione: conTrascrizione },
+      {
+        registrazione: consent === 'recording',
+        trascrizione: conTrascrizione,
+        pubblicazione: consent === 'publication',
+      },
       new Date(),
       {
         iscrizioni: [iscrizione.id],
         origine: 'self-service',
       }
     );
+    await ricevuta(iscrizione.id, cambiDelRitiro(esito));
   }
   return risposta({ withdrawn: consent });
 });

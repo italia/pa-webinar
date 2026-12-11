@@ -119,7 +119,12 @@ describe('briciole di pane', () => {
       // calendario) non stanno dentro l'area.
       .filter(
         (p) =>
-          p !== '/admin/login' && p !== '/admin/access' && p !== '/admin' && p !== '/admin/calendar',
+          p !== '/admin/login' &&
+          p !== '/admin/access' &&
+          p !== '/admin' &&
+          p !== '/admin/calendar' &&
+          // The account's own page, reached from the user menu.
+          p !== '/admin/account',
       );
     expect(pagine.filter((p) => !nomePagina(p))).toEqual([]);
   });

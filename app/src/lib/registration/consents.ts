@@ -55,6 +55,14 @@ import type { PartecipantiNelVideo } from '@/lib/live/consent-rule';
  */
 export const VERSIONE_TESTO_TRASCRIZIONE = 2;
 
+/**
+ * The transcription text of the recording and transcription box (one box where
+ * the event asks both, lib/recording/destination `chiaviCasellaConsensi`): the
+ * same purpose as text 2, said together with the recording. It is at least
+ * VERSIONE_TESTO_TRASCRIZIONE, so every reader that asks for text 2 takes it.
+ */
+export const VERSIONE_TESTO_TRASCRIZIONE_UNICA = 3;
+
 export interface FormatoEvento {
   recordingEnabled: boolean;
   multitrackRecordingEnabled: boolean;

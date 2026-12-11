@@ -1,0 +1,95 @@
+name: Release image scan
+
+# Scans the images of the latest release once a week: a vulnerability
+# published after the release would otherwise go unnoticed until the next
+# one. A red run means a fix exists (only known vulnerabilities, unfixed
+# ones left out) and a patch release would ship it. It reads the images and
+# the repository, nothing else: read-only token (packages: read for the
+# images that accept no anonymous pull), GitHub-hosted runners, no results
+# uploaded.
+
+on:
+  schedule:
+    - cron: "23 4 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  IMAGE_PREFIX: ghcr.io/italia
+
+jobs:
+  latest:
+    name: Find the latest release
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+    steps:
+      - id: v
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag=$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName --jq .tagName)
+          if [[ ! "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::latest release tag '$tag' is not vX.Y.Z"
+            exit 1
+          fi
+          echo "version=${tag#v}" >> "$GITHUB_OUTPUT"
+
+  scan:
+    name: Scan ${{ matrix.image }}
+    needs: latest
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      packages: read
+    strategy:
+      fail-fast: false
+      matrix:
+        # The images release.yml publishes, with the tag suffix of each.
+        include:
+          - image: pa-webinar
+            suffix: ""
+          - image: pa-webinar
+            suffix: "-migrate"
+          - image: pa-webinar-recorder
+            suffix: ""
+          - image: pa-webinar-recorder-controller
+            suffix: ""
+          - image: pa-webinar-postprod-worker
+            suffix: ""
+          - image: pa-webinar-postprod-worker-cpu
+            suffix: ""
+          - image: pa-webinar-captions-gateway
+            suffix: ""
+          - image: pa-webinar-captions-engine
+            suffix: ""
+    steps:
+      # Only for .trivyignore, the accepted findings with their reasons.
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      # Some images accept no anonymous pull. A login, not TRIVY_USERNAME and
+      # TRIVY_PASSWORD: Trivy would send those to every registry that asks,
+      # its vulnerability database's included; the login reaches GHCR only.
+      - name: Login to GHCR
+        uses: docker/login-action@dbcb813823bdd20940b903addbd779551569679f # v4.6.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Scan ${{ matrix.image }}:${{ needs.latest.outputs.version }}${{ matrix.suffix }}
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: ${{ env.IMAGE_PREFIX }}/${{ matrix.image }}:${{ needs.latest.outputs.version }}${{ matrix.suffix }}
+          severity: "CRITICAL,HIGH"
+          # Vulnerabilities only: a secret-looking test file in a package
+          # has no fix to ship.
+          scanners: vuln
+          ignore-unfixed: true
+          exit-code: "1"

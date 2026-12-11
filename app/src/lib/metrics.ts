@@ -3,6 +3,8 @@
 
 import client from 'prom-client';
 
+import { POSTPROD_JOB_KINDS } from '@/lib/ai/job-classes';
+
 const register = new client.Registry();
 
 const METRICS_APP_LABEL = process.env['METRICS_APP_LABEL'] || 'pa-webinar';
@@ -182,6 +184,9 @@ export const postprodJobsCompletedTotal = new client.Counter({
   labelNames: ['kind', 'status'] as const, // kind: TRANSCRIBE|SUMMARIZE|TRANSLATE|SUBTITLE; status: DONE|FAILED
   registers: [register],
 });
+// The FAILED series exist from the start: `increase()` does not count the
+// step from no series to the first failure, and the alert reads it.
+for (const kind of POSTPROD_JOB_KINDS) postprodJobsCompletedTotal.labels(kind, 'FAILED').inc(0);
 
 // Durata end-to-end per kind. Buckets espressi in secondi tarati sui
 // tempi reali misurati: TRANSCRIBE 60-3600s (Whisper x4-realtime su
@@ -218,6 +223,53 @@ export const postprodArtifactBytesTotal = new client.Counter({
   name: 'eventi_postprod_artifact_bytes_total',
   help: 'Total bytes written across postprod artifacts',
   labelNames: ['type'] as const,
+  registers: [register],
+});
+
+// How long the oldest runnable job has been waiting: PENDING, due, and with
+// its dependency done. Recomputed from the database on each scrape, so every
+// replica reports the same value.
+export const postprodOldestPendingSeconds = new client.Gauge({
+  name: 'eventi_postprod_oldest_pending_seconds',
+  help: 'Seconds the oldest runnable post-production job has waited since it was due; 0 when none waits',
+  registers: [register],
+});
+
+// The email outbox, recomputed from the database on each scrape.
+export const emailOutboxPendingGauge = new client.Gauge({
+  name: 'eventi_email_outbox_pending',
+  help: 'Emails waiting in the outbox (PENDING), due or not',
+  registers: [register],
+});
+
+export const emailOutboxOldestDueSeconds = new client.Gauge({
+  name: 'eventi_email_outbox_oldest_due_seconds',
+  help: 'Seconds the oldest due email has waited past its next attempt; 0 when none is due',
+  registers: [register],
+});
+
+export const emailOutboxFailedGauge = new client.Gauge({
+  name: 'eventi_email_outbox_failed',
+  help: 'Emails the outbox gave up on (FAILED) and still holds',
+  registers: [register],
+});
+
+// Each send attempt of the outbox job: sent, failed and retried later, or
+// failed for the last time. Every series exists from the start.
+export const emailOutboxAttemptsTotal = new client.Counter({
+  name: 'eventi_email_outbox_attempts_total',
+  help: 'Send attempts of the email outbox, by outcome (sent, retry, gave_up)',
+  labelNames: ['outcome'] as const,
+  registers: [register],
+});
+for (const outcome of ['sent', 'retry', 'gave_up']) emailOutboxAttemptsTotal.labels(outcome).inc(0);
+
+// Object storage calls that failed, counted by the provider wrapper in
+// lib/storage/index.ts. Per pod: sum across replicas.
+export const storageErrorsTotal = new client.Counter({
+  name: 'eventi_storage_errors_total',
+  help: 'Object storage operations that failed',
+  labelNames: ['domain', 'operation'] as const,
   registers: [register],
 });
 

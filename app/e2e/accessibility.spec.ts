@@ -241,6 +241,16 @@ test('sala in diretta', async ({ page }) => {
     await expect(entra).toBeVisible({ timeout: 15_000 });
     const nome = page.getByRole('textbox', { name: /il tuo nome/i });
     if (await nome.isVisible()) await nome.fill(`Persona ${chi}`);
+    // The required box on the privacy notice and terms (ADR-023): both links
+    // here enter without a registration of their own, since the cookies of the
+    // registering browser were cleared.
+    // Bootstrap Italia draws the box on the label, over the input: click the
+    // box, at the label's start, as a person does (the rest of the label
+    // holds the links to the documents).
+    await page
+      .locator('label[for="waiting-entry-acknowledgement"]')
+      .click({ position: { x: 8, y: 10 } });
+    await expect(page.locator('#waiting-entry-acknowledgement')).toBeChecked();
     await entra.click();
     // Sul telefono le schede sono i pulsanti della barra in basso, che aprono
     // il cassetto.

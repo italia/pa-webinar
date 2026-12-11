@@ -2,17 +2,22 @@
 // SPDX-FileCopyrightText: 2026 Dipartimento per la Trasformazione Digitale
 
 /**
- * Simple in-memory rate limiter for API routes.
+ * Rate limits for API routes.
  *
- * Not suitable for multi-instance deployments — each pod has its own
- * state. Global per-IP limits, where wanted, belong to the ingress
- * (NGINX `limit-*` annotations, off by default in the chart). This
- * in-memory limiter still protects per-user/per-action limits (e.g. Q&A
- * submission cooldowns) where approximate enforcement per pod is
- * acceptable.
+ * `rateLimit` counts in the memory of this process: each replica has its own
+ * count, which is enough for per-user and per-action cooldowns (a Q&A
+ * submission, a reaction). `sharedRateLimit` counts once for every replica,
+ * in Redis: it guards sign-in, sign-in links, second steps and the
+ * data-subject routes, where a limit multiplied by the replica count is one
+ * an attacker can plan around. Global per-IP limits, where wanted, belong to
+ * the ingress (NGINX `limit-*` annotations, off by default in the chart).
  */
 
+import { createHmac } from 'node:crypto';
 import { isIP } from 'node:net';
+
+import { liveRedisReady } from './live-state/pubsub';
+import { getRedis, withDeadline } from './redis';
 
 interface RateLimitEntry {
   count: number;
@@ -84,6 +89,113 @@ export function rateLimit(
     remaining: limit - entry.count,
     resetAt: entry.resetAt,
   };
+}
+
+/**
+ * Whether `key` has already used its `limit` in the current window, without
+ * counting this call or creating an entry.
+ */
+export function rateLimitReached(key: string, limit: number): boolean {
+  const entry = store.get(key);
+  return entry !== undefined && entry.resetAt > Date.now() && entry.count >= limit;
+}
+
+// ── Limits shared by every replica ───────────────────────────────────
+
+/** How long a shared count may wait for Redis before this replica counts alone. */
+const SHARED_WAIT_MS = 1000;
+
+/**
+ * The Redis key: an HMAC of the limiter key under APP_SECRET. A plain hash
+ * of `admin-login:<IPv4 address>` gives the address back to whoever reads
+ * Redis and tries the 2^32 addresses; the HMAC does not, without the secret.
+ * Without APP_SECRET, which only development runs with (production cannot
+ * sign a session), the HMAC has an empty key and gives that protection up.
+ */
+const sharedKey = (key: string) =>
+  `rl:${createHmac('sha256', process.env.APP_SECRET ?? '').update(key).digest('hex')}`;
+
+let sharedFallbackWarnedAt = 0;
+
+function warnSharedFallback(reason: string): void {
+  const now = Date.now();
+  if (now - sharedFallbackWarnedAt < 60_000) return;
+  sharedFallbackWarnedAt = now;
+  // The reason only: the key holds an address or an email hash.
+  console.warn(`[rate-limit] Redis did not answer (${reason}): limits count on this replica only`);
+}
+
+/** Redis when it is configured and answers, `null` without it, `false` when it does not answer. */
+async function sharedRedis() {
+  const redis = getRedis();
+  if (!redis) return null;
+  return (await liveRedisReady(SHARED_WAIT_MS)) ? redis : false;
+}
+
+/**
+ * The same limit as `rateLimit`, counted once for every replica of the
+ * application: for sign-in, sign-in links, second steps and the data-subject
+ * routes, where a limit multiplied by the replica count would be a limit an
+ * attacker can plan around.
+ *
+ * The count lives in Redis under a hash of the key (no address or email hash
+ * in Redis), with the window as its expiry, through plain commands (SET,
+ * INCR, PTTL, PEXPIRE in a MULTI): no script, so a managed Redis that refuses
+ * scripts does not stop sign-in. Without Redis the count is this replica's,
+ * as `rateLimit`. With Redis configured but not answering within a second,
+ * the count falls back to this replica's memory too, with a warning in the
+ * log: a sign-in that waits on Redis would lock staff out, the instance key
+ * included, when the key exists for emergencies.
+ */
+export async function sharedRateLimit(
+  key: string,
+  options: RateLimitOptions,
+): Promise<RateLimitResult> {
+  const redis = await sharedRedis();
+  if (redis === null) return rateLimit(key, options);
+  if (redis === false) {
+    warnSharedFallback('not ready');
+    return rateLimit(key, options);
+  }
+  const k = sharedKey(key);
+  const replies = await withDeadline(
+    redis.multi().set(k, 0, 'PX', options.windowMs, 'NX').incr(k).pttl(k).exec(),
+    SHARED_WAIT_MS,
+    null,
+  );
+  const count = Number(replies?.[1]?.[1]);
+  let ttl = Number(replies?.[2]?.[1]);
+  if (!replies || replies.some(([err]) => err) || !Number.isFinite(count)) {
+    warnSharedFallback('command failed');
+    return rateLimit(key, options);
+  }
+  if (!(ttl > 0)) {
+    // A key without expiry would count forever: give it the window.
+    await withDeadline(redis.pexpire(k, options.windowMs), SHARED_WAIT_MS, 0);
+    ttl = options.windowMs;
+  }
+  const resetAt = Date.now() + ttl;
+  return {
+    allowed: count <= options.limit,
+    remaining: Math.max(0, options.limit - count),
+    resetAt,
+  };
+}
+
+/** `rateLimitReached`, read from the shared count. */
+export async function sharedRateLimitReached(key: string, limit: number): Promise<boolean> {
+  const redis = await sharedRedis();
+  if (redis === null) return rateLimitReached(key, limit);
+  if (redis === false) {
+    warnSharedFallback('not ready');
+    return rateLimitReached(key, limit);
+  }
+  const value = await withDeadline(redis.get(sharedKey(key)), SHARED_WAIT_MS, undefined);
+  if (value === undefined) {
+    warnSharedFallback('command failed');
+    return rateLimitReached(key, limit);
+  }
+  return Number(value ?? 0) >= limit;
 }
 
 // ── Indirizzo del client ─────────────────────────────────────────────

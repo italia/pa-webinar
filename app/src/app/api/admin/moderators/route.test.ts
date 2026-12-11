@@ -30,6 +30,7 @@ vi.mock('next/headers', () => ({
 
 import { signStaffSession } from '@/lib/auth/staff-session';
 import { encryptPII } from '@/lib/crypto/pii';
+import { withSessionFactors } from '@/test/staff-session';
 
 import { GET, POST } from './route';
 
@@ -41,14 +42,14 @@ const TOKEN_VECCHIO = '33333333-3333-4333-8333-333333333333';
 let conto: { id: string; active: boolean; role: string; emailHash: string; name: string };
 
 function entraConLaChiave() {
-  return new SignJWT({ role: 'admin' })
+  return new SignJWT(withSessionFactors({ role: 'admin' }))
     .setProtectedHeader({ alg: 'HS256' })
     .setExpirationTime('1h')
     .sign(new TextEncoder().encode(SEGRETO));
 }
 
 function entraConIlConto(ruoloNelToken: 'ADMIN' | 'ORGANIZER') {
-  return signStaffSession({ id: ACCOUNT, role: ruoloNelToken });
+  return signStaffSession({ id: ACCOUNT, role: ruoloNelToken }, { mfa: true });
 }
 
 function intestazioni(): Record<string, string> {
@@ -66,7 +67,7 @@ function elenca(query = '') {
 function rigenera(corpo: unknown) {
   const request = new Request('http://localhost:3000/api/admin/moderators', {
     method: 'POST',
-    headers: { 'x-forwarded-for': '203.0.113.9', ...intestazioni() },
+    headers: { 'content-type': 'application/json', 'x-forwarded-for': '203.0.113.9', ...intestazioni() },
     body: typeof corpo === 'string' ? corpo : JSON.stringify(corpo),
   });
   return POST(request as unknown as NextRequest, { params: Promise.resolve({}) });
@@ -128,7 +129,7 @@ describe.each(['elenca', 'rigenera'] as const)('%s: chi entra', (azione) => {
 
   it('con una sessione firmata da altri e’ 401', async () => {
     biscotti.set('admin_session', {
-      value: await new SignJWT({ role: 'admin' })
+      value: await new SignJWT(withSessionFactors({ role: 'admin' }))
         .setProtectedHeader({ alg: 'HS256' })
         .setExpirationTime('1h')
         .sign(

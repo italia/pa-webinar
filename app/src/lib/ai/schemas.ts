@@ -295,6 +295,12 @@ export const progressPayloadSchema = z.object({
   workerId: z.string().max(200).optional(),
   /** Il numero del claim (`attempts` della risposta): per il resoconto vale solo quello corrente. */
   attempt: z.number().int().min(1).optional(),
+  /**
+   * With status=FAILED, false for a failure that no retry can fix (an AI
+   * engine address outside the cluster): the job ends FAILED at once.
+   * Absent, the usual retries apply.
+   */
+  retryable: z.boolean().optional(),
 });
 
 /**

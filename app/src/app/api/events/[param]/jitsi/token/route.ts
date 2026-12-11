@@ -11,7 +11,10 @@ import {
   AppError,
 } from '@/lib/errors';
 import { prisma } from '@/lib/db';
-import { VERSIONE_TESTO_TRASCRIZIONE } from '@/lib/registration/consents';
+import {
+  VERSIONE_TESTO_TRASCRIZIONE,
+  VERSIONE_TESTO_TRASCRIZIONE_UNICA,
+} from '@/lib/registration/consents';
 import { getSettings } from '@/lib/settings';
 import { chiedeConsensoPerVoce, type EventoConsensoVoce } from '@/lib/ai/voice-consent';
 import { jitsiTokenRequestSchema } from '@/lib/validation/schemas';
@@ -24,14 +27,20 @@ import {
   postoDaTokenSala,
   guestJitsiId,
 } from '@/lib/auth/jwt';
-import { decryptPII, encryptPII, hashEmail, tryDecryptPII } from '@/lib/crypto/pii';
+import { encryptPII, hashEmail, tryDecryptPII } from '@/lib/crypto/pii';
 import { findPhotoByEmailHash, profilePhotoUrl } from '@/lib/profile-photo';
 import { rateLimit, getClientIp } from '@/lib/rate-limit';
 import { limiteTokenOspiti } from '@/lib/room-rate-limit';
 import { readOwnedEventAccess } from '@/lib/event-session';
 import { guestAccessAllowed } from '@/lib/events/guest-window';
-import { periodoSostituito } from '@/lib/gdpr/consent-proofs';
-import { registrazioneDellIscrizione, trascrizioneInVigore } from '@/lib/live/consents-in-force';
+import { conPubblicazioneRitirata, periodoSostituito } from '@/lib/gdpr/consent-proofs';
+import { ricevutaAlTitolare, type CambioDiConsenso } from '@/lib/email/consent-receipt';
+import {
+  type ConsensiInVigore,
+  pubblicazioneDeiPosti,
+  registrazioneDellIscrizione,
+  trascrizioneInVigore,
+} from '@/lib/live/consents-in-force';
 import type { PartecipantiNelVideo } from '@/lib/live/consent-rule';
 import { mediaDelToken, regolaConsenso } from '@/lib/live/listen-only';
 import { elencoVisibileAlPubblico } from '@/lib/live/participant-list';
@@ -45,13 +54,23 @@ import { guestSenderId } from '@/lib/chat/sender-key';
 import { partecipantiNelVideo, recordingAvailableFor } from '@/lib/recording/availability';
 import {
   consensoOra,
+  consensoOraCopre,
+  destinazioneConsentitaOra,
   destinazioneDelTesto,
   provaCopre,
+  pubblicazioneOra,
+  registrazioneData,
+  testoDellaCasellaUnica,
   testoLetto,
   versioneLetta,
   type Destinazione,
 } from '@/lib/recording/destination';
 import { hasJoinGrant } from '@/lib/events/join-grant';
+import {
+  checkDocumentVersions,
+  entryAcknowledgementRequired,
+  recordEntryAcknowledgement,
+} from '@/lib/live/entry-acknowledgement';
 import type { JitsiTokenRequest } from '@/lib/validation/schemas';
 
 export const dynamic = 'force-dynamic';
@@ -94,10 +113,21 @@ interface ReplicaValida {
   registrazione: {
     consentedAt: Date;
     locale: string | null;
+    /** The holder's fingerprint: a guest's address is sent only with the click. */
+    emailHash: string | null;
     destination: Destinazione;
     textVersion: number | null;
+    publicationConsentedAt: Date | null;
+    publicationWithdrawnAt: Date | null;
   } | null;
-  tracce: { consentedAt: Date; locale: string | null; textVersion: number } | null;
+  tracce: {
+    consentedAt: Date;
+    locale: string | null;
+    emailHash: string | null;
+    textVersion: number;
+    publicationConsentedAt: Date | null;
+    publicationWithdrawnAt: Date | null;
+  } | null;
 }
 
 const NESSUNA_REPLICA: ReplicaValida = { registrazione: null, tracce: null };
@@ -133,19 +163,39 @@ async function provaDellaReplica(
       ? prisma.recordingConsent.findMany({
           where: { eventId: event.id, withdrawnAt: null, OR: dove },
           orderBy: { consentedAt: 'desc' },
-          select: { consentedAt: true, locale: true, destination: true, textVersion: true },
+          select: {
+            consentedAt: true,
+            locale: true,
+            emailHash: true,
+            destination: true,
+            textVersion: true,
+            publicationConsentedAt: true,
+            publicationWithdrawnAt: true,
+          },
         })
       : [],
     replica.multitrack && dove.length > 0
       ? prisma.multitrackConsent.findFirst({
           where: { eventId: event.id, withdrawnAt: null, OR: dove },
           orderBy: { textVersion: 'desc' },
-          select: { consentedAt: true, locale: true, textVersion: true },
+          select: {
+            consentedAt: true,
+            locale: true,
+            emailHash: true,
+            textVersion: true,
+            publicationConsentedAt: true,
+            publicationWithdrawnAt: true,
+          },
         })
       : null,
   ]);
+  // A proof that covers the video first; otherwise one given without the
+  // publication, which the new seat carries as it is.
   return {
-    registrazione: registrazione.find((p) => provaCopre(p, destinazione, partecipanti)) ?? null,
+    registrazione:
+      registrazione.find((p) => provaCopre(p, destinazione, partecipanti)) ??
+      registrazione.find((p) => registrazioneData(p, destinazione, partecipanti)) ??
+      null,
     tracce,
   };
 }
@@ -177,7 +227,11 @@ function replicaConVoce(
  * l'ultimo stato noto.
  */
 async function consensiInVigore(
-  event: EventoConsensoVoce & { id: string },
+  event: EventoConsensoVoce & {
+    id: string;
+    recordingEnabled: boolean;
+    recordingDestination: Destinazione | null;
+  },
   posto: string,
   registrazione: boolean,
   /** La trascrizione gia' letta per questo posto in questa richiesta, se nessuna
@@ -185,14 +239,23 @@ async function consensiInVigore(
    *  riuscita, e il token l'ha trattata come assente; la sala riceve lo stesso,
    *  e la puo' ridare. */
   trascrizioneLetta?: boolean | null,
-): Promise<{ recording: boolean; transcription: boolean } | undefined> {
-  if (trascrizioneLetta !== undefined) {
-    return { recording: registrazione, transcription: trascrizioneLetta === true };
-  }
+): Promise<ConsensiInVigore | undefined> {
   try {
+    // The publication, where the video is public (lib/live/consents-in-force).
+    const partecipanti = partecipantiNelVideo();
+    const pubblicazione = await pubblicazioneDeiPosti(
+      event,
+      [posto],
+      destinazioneDelTesto(event.recordingDestination, partecipanti),
+      partecipanti,
+    );
     return {
       recording: registrazione,
-      transcription: await trascrizioneInVigore(event, posto),
+      transcription:
+        trascrizioneLetta !== undefined
+          ? trascrizioneLetta === true
+          : await trascrizioneInVigore(event, posto),
+      ...pubblicazione,
     };
   } catch (err) {
     console.error('[jitsi/token] consents in force not read', {
@@ -204,12 +267,18 @@ async function consensiInVigore(
 }
 
 async function registraConsensi(
-  event: EventoConsensoVoce & { id: string; recordingEnabled: boolean },
+  event: EventoConsensoVoce & {
+    id: string;
+    recordingEnabled: boolean;
+    title: unknown;
+    timezone: string;
+  },
   data: {
     recordingConsent?: boolean;
     recordingConsentDestination?: Destinazione;
     recordingConsentVersion?: number;
     multitrackConsent?: boolean;
+    publicationConsent?: boolean;
     locale?: string;
   },
   posto: {
@@ -221,6 +290,9 @@ async function registraConsensi(
     staffAccountId?: string;
     /** L'impronta dell'indirizzo di una concessione nominale. */
     emailHash?: string;
+    /** The address a guest gave with the consent: only its fingerprint is
+     *  stored, and the receipt goes there (lib/email/consent-receipt). */
+    email?: string;
   },
   /** La destinazione del testo in vigore (`destinazioneDelTesto`). */
   destinazione: Destinazione,
@@ -250,7 +322,16 @@ async function registraConsensi(
         select: { emailHash: true },
       })
     : null;
-  const emailHash = posto.emailHash ?? account?.emailHash ?? null;
+  const emailHash =
+    posto.emailHash ?? account?.emailHash ?? (posto.email ? hashEmail(posto.email) : null);
+  // What a click changed now, for the receipt: a replay changes nothing.
+  const cambi: CambioDiConsenso[] = [];
+  const conPubblicazione = (consent: 'recording' | 'transcription', pubblicata: boolean) => {
+    cambi.push({ consent, given: true });
+    if (pubblicata && !cambi.some((c) => c.consent === 'publication')) {
+      cambi.push({ consent: 'publication', given: true });
+    }
+  };
   const prova = () => ({
     eventId: event.id,
     jitsiUserId: posto.jitsiUserId,
@@ -261,11 +342,28 @@ async function registraConsensi(
     emailHash,
     locale: data.locale ?? null,
   });
-  const destinazioneLetta = testoLetto(data.recordingConsentDestination, destinazione);
+  // The destination stored is the widest audience consented: on a public
+  // video's text, PUBLIC only with the publication box (lib/live/consent-rule).
+  const destinazioneLetta = destinazioneConsentitaOra(
+    testoLetto(data.recordingConsentDestination, destinazione),
+    data.publicationConsent,
+  );
+  const ora = new Date();
   const testoDellaProva = {
     destination: destinazioneLetta,
     textVersion: versioneLetta(data.recordingConsentVersion, partecipanti),
+    ...pubblicazioneOra(destinazioneLetta, ora),
   };
+  const nuovaCopre = provaCopre(testoDellaProva, destinazione, partecipanti);
+  // Where no recording consent carries it, the transcription proof does: the
+  // texts of a public video are published with it.
+  const pubblicazioneTrascrizione =
+    destinazione === 'PUBLIC' && data.publicationConsent === true ? ora : null;
+  // The joined recording and transcription box has a transcription text of its
+  // own (lib/registration/consents).
+  const versioneTrascrizione = testoDellaCasellaUnica(data.recordingConsentVersion)
+    ? VERSIONE_TESTO_TRASCRIZIONE_UNICA
+    : VERSIONE_TESTO_TRASCRIZIONE;
   const alMeglio = async (quale: string, scrivi: () => Promise<unknown>): Promise<boolean> => {
     try {
       await scrivi();
@@ -287,6 +385,7 @@ async function registraConsensi(
             {
               ...prova(),
               ...registrazionePortata,
+              emailHash: emailHash ?? registrazionePortata.emailHash,
               eventModeratorId: posto.eventModeratorId ?? null,
               staffAccountId: posto.staffAccountId ?? null,
             },
@@ -312,13 +411,21 @@ async function registraConsensi(
                 earlierPeriods: true,
                 destination: true,
                 textVersion: true,
+                publicationConsentedAt: true,
+                publicationWithdrawnAt: true,
+                publicationSource: true,
               },
             })
           : null;
+        // Given again after a withdrawal, or on a text the proof does not cover:
+        // a consent that changes nothing (the same reserved consent on a public
+        // video, ticked again) leaves the proof as it is.
         if (
           registrationId &&
           esistente &&
-          (esistente.withdrawnAt || !provaCopre(esistente, destinazione, partecipanti))
+          (esistente.withdrawnAt ||
+            (!provaCopre(esistente, destinazione, partecipanti) &&
+              (nuovaCopre || !registrazioneData(esistente, destinazione, partecipanti))))
         ) {
           const ridata = await prisma.recordingConsent.updateMany({
             where: {
@@ -334,7 +441,6 @@ async function registraConsensi(
             },
             data: {
               withdrawnAt: null,
-              consentedAt: new Date(),
               // Il periodo di prima resta nella prova (lib/gdpr/consent-proofs).
               // Con `withdrawnAt` nullo e' stato sostituito, non ritirato.
               earlierPeriods: [
@@ -342,12 +448,14 @@ async function registraConsensi(
                 periodoSostituito(esistente),
               ],
               ...testoDellaProva,
+              consentedAt: ora,
               jitsiUserId: posto.jitsiUserId,
               displayName: encryptPII(posto.displayName),
               locale: data.locale ?? null,
             },
           });
           if (ridata.count > 0) {
+            conPubblicazione('recording', !!testoDellaProva.publicationConsentedAt);
             await prisma.gdprAuditLog.create({
               data: {
                 eventId: event.id,
@@ -366,7 +474,7 @@ async function registraConsensi(
             });
           }
         }
-        await prisma.recordingConsent.createMany({
+        const nuova = await prisma.recordingConsent.createMany({
           data: [
             {
               ...prova(),
@@ -375,6 +483,9 @@ async function registraConsensi(
           ],
           skipDuplicates: true,
         });
+        if (nuova.count > 0) {
+          conPubblicazione('recording', !!testoDellaProva.publicationConsentedAt);
+        }
       }),
     tracce &&
       alMeglio('multitrack', async () => {
@@ -389,22 +500,77 @@ async function registraConsensi(
                 textVersion: { gte: VERSIONE_TESTO_TRASCRIZIONE },
                 withdrawnAt: null,
               },
-              select: { id: true },
+              select: {
+                id: true,
+                publicationConsentedAt: true,
+                publicationWithdrawnAt: true,
+                publicationEarlierPeriods: true,
+                publicationSource: true,
+              },
             })
           : null;
         if (!gia) {
           await prisma.multitrackConsent.create({
-            data: { ...prova(), textVersion: VERSIONE_TESTO_TRASCRIZIONE },
+            data: {
+              ...prova(),
+              textVersion: versioneTrascrizione,
+              publicationConsentedAt: pubblicazioneTrascrizione,
+            },
           });
+          conPubblicazione('transcription', !!pubblicazioneTrascrizione);
+        } else if (
+          pubblicazioneTrascrizione &&
+          (!gia.publicationConsentedAt || gia.publicationWithdrawnAt)
+        ) {
+          // The publication given now, on the transcription already given: a
+          // withdrawn period stays in the proof.
+          await prisma.multitrackConsent.update({
+            where: { id: gia.id },
+            data: {
+              publicationConsentedAt: pubblicazioneTrascrizione,
+              publicationWithdrawnAt: null,
+              // Given in the room, on a proof that may come from one's own data.
+              publicationSource: 'room',
+              publicationEarlierPeriods: conPubblicazioneRitirata(gia.publicationEarlierPeriods, {
+                consentedAt: gia.publicationConsentedAt,
+                withdrawnAt: gia.publicationWithdrawnAt,
+                source: gia.publicationSource,
+              }),
+            },
+          });
+          if (!cambi.some((c) => c.consent === 'publication')) {
+            cambi.push({ consent: 'publication', given: true });
+          }
         }
       }),
     traccePortate &&
       alMeglio('multitrack', () =>
-        prisma.multitrackConsent.create({ data: { ...prova(), ...traccePortate } }),
+        prisma.multitrackConsent.create({
+          data: { ...prova(), ...traccePortate, emailHash: emailHash ?? traccePortate.emailHash },
+        }),
       ),
   ]);
+  // The receipt of what the click changed, to whoever holds the consent.
+  if (cambi.length > 0) {
+    await ricevutaAlTitolare(
+      {
+        registrationId: registrationId ?? null,
+        eventModeratorId: posto.eventModeratorId ?? null,
+        staffAccountId: posto.staffAccountId ?? null,
+        jitsiUserId: posto.jitsiUserId,
+        email: posto.email ?? null,
+      },
+      { locale: data.locale ?? null, event, at: ora, changes: cambi },
+    );
+  }
   return {
-    recording: !!recording || !!recordingPortata,
+    // The consent written covers the video: without the publication, a public
+    // video keeps the voice out, and the room asks the publication alone.
+    recording:
+      (!!recording && nuovaCopre) ||
+      (!!recordingPortata &&
+        !!registrazionePortata &&
+        provaCopre(registrazionePortata, destinazione, partecipanti)),
     multitrack: !!multitrack || !!multitrackPortata,
   };
 }
@@ -462,7 +628,11 @@ export const POST = withErrorHandling(async (request, context) => {
   // testo giusto e non rimanda un consenso dato su quello vecchio. Dove non c'e'
   // un video vale null, mai la colonna dell'evento.
   const destinazione = destinazioneDelTesto(event.recordingDestination, partecipanti);
-  const consensoDato = consensoOra(parsed.data, destinazione, partecipanti);
+  // Covers the video: on a public video only with the publication.
+  const consensoDato = consensoOraCopre(parsed.data, destinazione, partecipanti);
+  // A replicated recording proof covers the video only with the publication too.
+  const replicaCopre = (r: ReplicaValida): boolean =>
+    !!r.registrazione && provaCopre(r.registrazione, destinazione, partecipanti);
   // Vale da quando si entra: chi aspetta da prima non ha una scelta vecchia.
   const participantListVisible = elencoVisibileAlPubblico(event);
   // Il token di chi partecipa: il consenso non e' mai una condizione per
@@ -477,8 +647,30 @@ export const POST = withErrorHandling(async (request, context) => {
     regola.voceDallaTrascrizione &&
     parsed.data.multitrackConsent === true &&
     chiedeConsensoPerVoce(eventoConsensi, await getSettings());
-  const consensoVoce = (registrazione: boolean, trascrizioneValida: boolean): boolean =>
-    regola.voceDallaTrascrizione ? trascrizioneOra || trascrizioneValida : registrazione;
+  const consensoVoce = (
+    registrazione: boolean,
+    trascrizioneValida: boolean,
+    /** False: the click of this request is not a consent (a guest without an address). */
+    clic = true,
+  ): boolean =>
+    regola.voceDallaTrascrizione
+      ? (clic && trascrizioneOra) || trascrizioneValida
+      : registrazione;
+  // A seat without a registration, grant or account gives a consent now only
+  // with an address (lib/email/consent-receipt): the receipt goes there, and
+  // with it the person withdraws the consent later from their own data.
+  // Without one the click is not a consent, and the seat enters as one who
+  // refused: refusing stays free.
+  const conIndirizzo = !!parsed.data.consentEmail;
+  const clicOspite = <
+    T extends { recordingConsent?: boolean; multitrackConsent?: boolean; publicationConsent?: boolean },
+  >(
+    d: T,
+  ): T =>
+    conIndirizzo
+      ? d
+      : { ...d, recordingConsent: undefined, multitrackConsent: undefined, publicationConsent: undefined };
+  const consensoDatoOspite = conIndirizzo && consensoDato;
   // La trascrizione dell'iscritto, letta per il segno della voce. Null: la
   // lettura non e' riuscita. Non toglie il JWT, e la voce resta fuori.
   const trascrizioneDelPosto = async (posto: string): Promise<boolean | null> => {
@@ -499,6 +691,27 @@ export const POST = withErrorHandling(async (request, context) => {
     regola.voceDallaTrascrizione ? { ...data, recordingConsent: false } : data;
   const replicaSenzaRegistrazione = (replica: ReplicaValida): ReplicaValida =>
     regola.voceDallaTrascrizione ? { ...replica, registrazione: null } : replica;
+
+  // The entry box (lib/live/entry-acknowledgement): every seat without a
+  // registration of its own enters only with the versions in force of the
+  // privacy notice and of the terms. Checked in each branch after its own
+  // refusals (invalid link, event not open, rate limit), so those keep their
+  // answer.
+  const { accepted: conAccettazione, inForce: versioniInVigore } =
+    await checkDocumentVersions(parsed.data.entryAcknowledgement);
+  const senzaAccettazione = !conAccettazione;
+  const provaAccettazione = (seat: {
+    jitsiUserId: string;
+    eventModeratorId?: string | null;
+    staffAccountId?: string | null;
+    emailHash?: string | null;
+  }) =>
+    recordEntryAcknowledgement({
+      eventId: event.id,
+      versions: versioniInVigore,
+      locale: parsed.data.locale ?? null,
+      ...seat,
+    });
 
   // ── Grant flow (primary moderator, co-moderator, or speaker) ──
   if (moderatorToken) {
@@ -529,6 +742,8 @@ export const POST = withErrorHandling(async (request, context) => {
     } else {
       name = trimmedOverride || grant.displayName || (isSpeaker ? 'Relatore' : 'Moderatore');
     }
+    // Whoever leads the event accepts the documents like everyone else.
+    if (senzaAccettazione) return entryAcknowledgementRequired(versioniInVigore);
 
     // Un identificativo per ingresso (con suffisso casuale): lo stesso nel
     // consenso e nel JWT.
@@ -553,12 +768,6 @@ export const POST = withErrorHandling(async (request, context) => {
       uniqueId: postoModeratore,
       isModerator: !isSpeaker,
       ...mediaConduce,
-      // Chi sta sullo schermo è soprattutto chi modera e chi parla: se l'avatar
-      // Gravatar valesse solo per il pubblico, la funzione si vedrebbe dove
-      // conta meno. `grant.email` è null per il link primario — condiviso da
-      // tutto il team, nessuna persona dietro — e lì restano le iniziali.
-      email: grant.email ?? undefined,
-      useGravatar: (await getSettings()).gravatarEnabled,
     });
     const consentsRecorded = await registraConsensi(
       eventoConsensi,
@@ -574,6 +783,12 @@ export const POST = withErrorHandling(async (request, context) => {
       partecipanti,
       replicaConduce,
     );
+    await provaAccettazione({
+      jitsiUserId: postoModeratore,
+      eventModeratorId: grant.grantId ?? null,
+      staffAccountId: staff?.accountId ?? null,
+      emailHash: grant.email ? hashEmail(grant.email) : null,
+    });
 
     return Response.json({
       jwt,
@@ -629,6 +844,9 @@ export const POST = withErrorHandling(async (request, context) => {
       if (!rl.allowed) {
         throw new RateLimitError((rl.resetAt - Date.now()) / 1000);
       }
+      // Whoever opens someone else's link did not register: they accept the
+      // documents in the waiting room, like a guest.
+      if (senzaAccettazione) return entryAcknowledgementRequired(versioniInVigore);
       // Il nickname di chi apre il link di un altro vale per la visita, come
       // quello di un ospite. Col pubblico anonimo resta lo pseudonimo del
       // posto: la chat lo nomina dall'iscrizione, e i due nomi non si
@@ -655,7 +873,11 @@ export const POST = withErrorHandling(async (request, context) => {
         partecipanti,
       );
       const mediaInoltro = mediaPartecipante(
-        consensoVoce(consensoDato || !!replicaInoltro.registrazione, !!replicaInoltro.tracce),
+        consensoVoce(
+          consensoDatoOspite || replicaCopre(replicaInoltro),
+          !!replicaInoltro.tracce,
+          conIndirizzo,
+        ),
       );
       // Pubblico anonimo: lo pseudonimo del posto (lo stesso della chat).
       const nomeInoltro = await nomeDiChiPartecipa(event, `reg-${registration.id}`, nicknameInoltro, typedName);
@@ -671,12 +893,17 @@ export const POST = withErrorHandling(async (request, context) => {
       // sottotitoli nomina il posto da qui (lib/captions/room).
       const consentsRecorded = await registraConsensi(
         eventoConsensi,
-        senzaRegistrazione(conVoce(parsed.data, mediaInoltro)),
-        { jitsiUserId: postoOspite, displayName: nicknameInoltro ?? typedName },
+        senzaRegistrazione(conVoce(clicOspite(parsed.data), mediaInoltro)),
+        {
+          jitsiUserId: postoOspite,
+          displayName: nicknameInoltro ?? typedName,
+          email: parsed.data.consentEmail,
+        },
         destinazione,
         partecipanti,
         replicaSenzaRegistrazione(replicaConVoce(replicaInoltro, mediaInoltro)),
       );
+      await provaAccettazione({ jitsiUserId: postoOspite });
       return Response.json(
         {
           jwt: guestJwt,
@@ -685,10 +912,13 @@ export const POST = withErrorHandling(async (request, context) => {
           nickname: nicknameInoltro,
           role: 'participant',
           consentsRecorded,
+          // A consent from this seat needs an address: the page asks it, also
+          // for a registrant whose access cookie expired in the meantime.
+          consentEmailRequired: true,
           consentsInForce: await consensiInVigore(
             event,
             postoOspite,
-            consentsRecorded.recording || !!replicaInoltro.registrazione,
+            consentsRecorded.recording || replicaCopre(replicaInoltro),
           ),
           participantListVisible,
           listenOnly: !!mediaInoltro.listenOnly,
@@ -735,12 +965,6 @@ export const POST = withErrorHandling(async (request, context) => {
     }
 
     const name = tryDecryptPII(registration.displayName) ?? registration.displayName;
-    let email: string | undefined;
-    try {
-      email = decryptPII(registration.email);
-    } catch {
-      // PII decryption failure — skip Gravatar, use SVG fallback
-    }
 
     // La foto vale per l'indirizzo in tutti gli eventi: si mostra solo a chi
     // ha provato che l'indirizzo e' suo aprendo il link dell'email. Iscriversi
@@ -766,11 +990,7 @@ export const POST = withErrorHandling(async (request, context) => {
       uniqueId: postoIscritto,
       isModerator: false,
       ...mediaIscritto,
-      email: anonimo ? undefined : email,
       photoUrl: fotoIscritto && conVolto ? profilePhotoUrl(fotoIscritto) : null,
-      // La scelta è dell'amministratore, e la legge il chiamante: il minter del
-      // token resta puro (vedi JitsiTokenPayload.useGravatar).
-      useGravatar: conVolto && (await getSettings()).gravatarEnabled,
     });
     const consentsRecorded = await registraConsensi(
       eventoConsensi,
@@ -834,6 +1054,7 @@ export const POST = withErrorHandling(async (request, context) => {
     if (!rl.allowed) {
       throw new RateLimitError((rl.resetAt - Date.now()) / 1000);
     }
+    if (senzaAccettazione) return entryAcknowledgementRequired(versioniInVigore);
 
     // Il nickname dell'ospite vale per la visita: controllato e preso per la
     // sua chiave in chat (lib/live/nickname), che e' quella con cui la sala
@@ -858,7 +1079,11 @@ export const POST = withErrorHandling(async (request, context) => {
       partecipanti,
     );
     const mediaOspite = mediaPartecipante(
-      consensoVoce(consensoDato || !!replicaOspite.registrazione, !!replicaOspite.tracce),
+      consensoVoce(
+        consensoDatoOspite || replicaCopre(replicaOspite),
+        !!replicaOspite.tracce,
+        conIndirizzo,
+      ),
     );
     // Pubblico anonimo: lo pseudonimo del posto in chat (la chiave dell'ospite).
     const nomeOspite = await nomeDiChiPartecipa(
@@ -878,12 +1103,17 @@ export const POST = withErrorHandling(async (request, context) => {
     // Il nome con cui l'ospite e' in sala: la trascrizione lo prende da qui.
     const consentsRecorded = await registraConsensi(
       eventoConsensi,
-      senzaRegistrazione(conVoce(parsed.data, mediaOspite)),
-      { jitsiUserId: postoOspite, displayName: nicknameOspite ?? guestName },
+      senzaRegistrazione(conVoce(clicOspite(parsed.data), mediaOspite)),
+      {
+        jitsiUserId: postoOspite,
+        displayName: nicknameOspite ?? guestName,
+        email: parsed.data.consentEmail,
+      },
       destinazione,
       partecipanti,
       replicaSenzaRegistrazione(replicaConVoce(replicaOspite, mediaOspite)),
     );
+    await provaAccettazione({ jitsiUserId: postoOspite });
 
     return Response.json({
       jwt,
@@ -892,10 +1122,11 @@ export const POST = withErrorHandling(async (request, context) => {
       nickname: nicknameOspite,
       role: 'guest',
       consentsRecorded,
+      consentEmailRequired: true,
       consentsInForce: await consensiInVigore(
         event,
         postoOspite,
-        consentsRecorded.recording || !!replicaOspite.registrazione,
+        consentsRecorded.recording || replicaCopre(replicaOspite),
       ),
       participantListVisible,
       listenOnly: !!mediaOspite.listenOnly,

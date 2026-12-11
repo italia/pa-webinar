@@ -126,7 +126,7 @@ describe('RetainedConsentProofs', () => {
   it('l’esito annuncia entrambi i consensi quando la registrazione porta via la trascrizione', async () => {
     vi.stubGlobal(
       'fetch',
-      vi.fn(async () => new Response('{}', { status: 200 }))
+      vi.fn(async () => Response.json({ withdrawnProofIds: ['p1', 'p2'] }))
     );
     monta([prova('p1', 'recording'), prova('p2', 'transcription')]);
 
@@ -141,7 +141,7 @@ describe('RetainedConsentProofs', () => {
   it('l’esito nomina solo il consenso ritirato se la trascrizione non c’era', async () => {
     vi.stubGlobal(
       'fetch',
-      vi.fn(async () => new Response('{}', { status: 200 }))
+      vi.fn(async () => Response.json({ withdrawnProofIds: ['p1'] }))
     );
     monta([prova('p1', 'recording'), prova('p2', 'transcription', { eventId: 'e2' })]);
 
@@ -160,10 +160,10 @@ describe('RetainedConsentProofs', () => {
     expect(pulsanti('Ritira il consenso')).toHaveLength(1);
   });
 
-  it('ritirare la registrazione ritira la trascrizione dello stesso evento, non degli altri', async () => {
+  it('marks the proofs the server ended: the transcription of the same event, not of others', async () => {
     vi.stubGlobal(
       'fetch',
-      vi.fn(async () => new Response('{}', { status: 200 }))
+      vi.fn(async () => Response.json({ withdrawnProofIds: ['p1', 'p2'] }))
     );
     monta([
       prova('p1', 'recording'),
@@ -181,7 +181,7 @@ describe('RetainedConsentProofs', () => {
   it('ritirare la trascrizione non tocca la registrazione', async () => {
     vi.stubGlobal(
       'fetch',
-      vi.fn(async () => new Response('{}', { status: 200 }))
+      vi.fn(async () => Response.json({ withdrawnProofIds: ['p2'] }))
     );
     monta([prova('p2', 'transcription'), prova('p1', 'recording')]);
 
@@ -190,6 +190,50 @@ describe('RetainedConsentProofs', () => {
 
     expect(elenco()?.match(/Ritirato il/g)).toHaveLength(1);
     expect(pulsanti('Ritira il consenso')).toHaveLength(1);
+  });
+
+  it('a publication riding on the withdrawn consent is marked and announced', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => Response.json({ withdrawnProofIds: ['p2', 'p3'] }))
+    );
+    monta([
+      prova('p1', 'recording'),
+      prova('p2', 'transcription'),
+      prova('p3', 'publication'),
+    ]);
+
+    await act(async () => pulsanti('Ritira il consenso')[1]?.click());
+    expect(container.querySelector('[role="group"]')?.textContent).toContain(
+      messages.gdpr.export.proofWithdrawEndsPublication
+    );
+    await clic('Ritira');
+
+    expect(elenco()?.match(/Ritirato il/g)).toHaveLength(2);
+    const esito = container.querySelector('[role="status"]')?.textContent;
+    expect(esito).toContain('Trascrizione dei tuoi interventi');
+    expect(esito).toContain(messages.live.consents.publication.title);
+    expect(esito).not.toContain("Registrazione dell'evento");
+  });
+
+  it('a proof another page had already withdrawn is marked all the same', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => Response.json({ withdrawnProofIds: [] }))
+    );
+    monta([prova('p1', 'recording')]);
+    await clic('Ritira il consenso');
+    await clic('Ritira');
+    expect(elenco()?.match(/Ritirato il/g)).toHaveLength(1);
+    expect(pulsanti('Ritira il consenso')).toHaveLength(0);
+  });
+
+  it('without a publication in force the confirmation does not mention it', async () => {
+    monta([prova('p1', 'transcription')]);
+    await clic('Ritira il consenso');
+    expect(container.querySelector('[role="group"]')?.textContent).not.toContain(
+      messages.gdpr.export.proofWithdrawEndsPublication
+    );
   });
 
   it('una prova gia’ ritirata non ha il pulsante', () => {
@@ -345,5 +389,71 @@ describe('RetainedConsentProofs', () => {
     expect(container.querySelector('[role="alert"]')?.textContent).toBe(
       messages.live.consents.error
     );
+  });
+
+  describe('room proofs given without a registration', () => {
+    const montaSala = (prove: ProvaConservataVista[], onRitirata = vi.fn()) =>
+      act(() =>
+        root.render(
+          <NextIntlClientProvider locale="it" messages={messages} timeZone="Europe/Rome">
+            <RetainedConsentProofs
+              token="tok"
+              prove={prove}
+              variante="sala"
+              onRitirata={onRitirata}
+            />
+          </NextIntlClientProvider>
+        )
+      );
+
+    it('withdraws by the room proof, and the page reads its data again', async () => {
+      const richiesta = vi.fn(async () => new Response('{}', { status: 200 }));
+      vi.stubGlobal('fetch', richiesta);
+      const onRitirata = vi.fn();
+      montaSala(
+        [
+          prova('recording:r1', 'recording', { role: 'guest' }),
+          prova('recording:r1', 'publication', { role: 'guest' }),
+        ],
+        onRitirata
+      );
+      expect(container.textContent).toContain(messages.gdpr.export.roomProofsTitle);
+      await clic('Ritira il consenso');
+      await clic('Ritira');
+      expect(
+        JSON.parse(
+          (richiesta.mock.calls[0] as unknown as [string, RequestInit])[1].body as string
+        )
+      ).toEqual({
+        token: 'tok',
+        roomProofId: 'recording:r1',
+        consent: 'recording',
+      });
+      // The recording ends its publication row too.
+      expect(pulsanti('Ritira il consenso')).toHaveLength(0);
+      expect(onRitirata).toHaveBeenCalledTimes(1);
+    });
+
+    it('the publication alone leaves the consent it rides on', async () => {
+      vi.stubGlobal(
+        'fetch',
+        vi.fn(async () => new Response('{}', { status: 200 }))
+      );
+      montaSala([
+        prova('recording:r1', 'recording', { role: 'guest' }),
+        prova('recording:r1', 'publication', { role: 'guest' }),
+      ]);
+      await act(async () => {
+        pulsanti('Ritira il consenso')[1]?.click();
+      });
+      await clic('Ritira');
+      expect(pulsanti('Ritira il consenso')).toHaveLength(1);
+    });
+
+    it('a row with no id is shown, with nothing to press', () => {
+      montaSala([prova(null as unknown as string, 'transcription', { role: 'host' })]);
+      expect(pulsanti('Ritira il consenso')).toHaveLength(0);
+      expect(container.textContent).toContain('Evento passato');
+    });
   });
 });

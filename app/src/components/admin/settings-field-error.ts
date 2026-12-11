@@ -70,7 +70,6 @@ const POSTO: Record<string, [SettingsTab, string]> = {
   siteTagline: ['header', 'hdr-tagline'],
   githubUrl: ['features', 'githubUrl'],
   supportEmail: ['features', 'supportEmail'],
-  gravatarEnabled: ['features', 'gravatarEnabled'],
   addressBookEnabled: ['features', 'addressBookEnabled'],
   liveCaptionsEnabled: ['features', 'liveCaptionsEnabled'],
   emailFromName: ['features', 'emailFromName'],
@@ -100,6 +99,7 @@ const POSTO: Record<string, [SettingsTab, string]> = {
   aiMaxConcurrentJobs: ['postprod', 'aiMaxConcurrentJobs'],
   aiJobMaxAttempts: ['postprod', 'aiJobMaxAttempts'],
   aiArtifactRetentionDays: ['postprod', 'aiArtifactRetentionDays'],
+  aiOutputsRequireApproval: ['postprod', 'aiOutputsRequireApproval'],
 };
 
 /**
@@ -109,6 +109,7 @@ const POSTO: Record<string, [SettingsTab, string]> = {
 const PER_LINGUA: Record<string, string> = {
   privacyPolicy: 'privacy',
   accessibility: 'accessibility',
+  termsAndConditions: 'terms',
 };
 const LINGUE_DEI_TESTI_LEGALI: Record<string, string> = { it: 'It', en: 'En' };
 

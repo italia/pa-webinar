@@ -61,8 +61,10 @@ assessment belongs to the controller of each installation.
   per-participant tracks**), or when transcription never completes. It then
   goes at the event's retention, provided the purge job runs.
 - The event page labels transcripts, summaries and dubbed audio as
-  machine-generated. Subtitles in the player and downloaded files carry no
-  marker. The models used for a recording appear on the event page only when
+  machine-generated, and the files the portal serves carry a marker: a note in
+  WebVTT subtitles and in the `.txt` and `.md` downloads, and an HTTP header on
+  every AI output. The `.srt` download and the dubbed audio carry only the
+  header. The models used for a recording appear on the event page only when
   the pipeline produced a summary.
 - Dubbing uses catalog synthetic voices, never a participant's voice, assigned
   by speaking time. Nothing is inferred about the speaker from their name.
@@ -126,7 +128,7 @@ recording box. The rules are in `app/src/lib/recording/destination.ts`.
 | Destination | Who can see the video | Box |
 |---|---|---|
 | Reserved (`REGISTRANTS`) | The organizers of the event, and registrants for as long as their registration exists. It is not public and not in the video library | `gdpr.consent.recordingReserved` |
-| Public (`PUBLIC`) | Anyone, once staff publish it | `gdpr.consent.recordingPublic` |
+| Public (`PUBLIC`) | Anyone, once staff publish it | `gdpr.consent.recording`, and the publication box `gdpr.consent.publication` |
 | Not declared (null) | What staff decide after the event, with a warning when they publish. Only events that recorded before the choice existed, events that received a file after their room opened, instant calls, and imported archives, which publish with no warning | `gdpr.consent.recording` |
 
 - **Starting value.** Staff choose it, or the event's format and template
@@ -148,6 +150,46 @@ recording box. The rules are in `app/src/lib/recording/destination.ts`.
   waiting room, and stays out of the video without a new consent. A page left
   open while the destination changes is told so: the registration form asks to
   read the text again, and the waiting room shows the current text.
+- **The boxes.** A person sees at most four: the required one, recording and
+  transcription, publication, address book. Where an event asks both the
+  recording and the transcription of a person who does not lead it, one box
+  gives both (`chiaviCasellaConsensi` in `app/src/lib/recording/destination.ts`,
+  text versions 4, 5 and 6 for the recording and 3 for the transcription); in
+  the room and in **My data** they stay separate rows, withdrawn one by one.
+  Where only one of them is asked, its box stands alone.
+- **The publication.** Where the video is public, the publication is a box of
+  its own, optional, opened only once the recording or the transcription is
+  ticked. The recording text no longer includes it. The voice of a participant
+  reaches the public video, and the texts published with it, only with the
+  publication as well (`effettoDeiConsensi` in `app/src/lib/live/consent-rule.ts`);
+  without it the person is recorded and transcribed for a reserved use. Where
+  participants may appear in the video (`visibili`), a voice cannot be taken out
+  of it: without the publication the person follows a public video listening
+  only, the box's note says so, and the room's strip asks the publication alone.
+  It is given on the registration form, in the waiting room, from the room's
+  **Consents** window and from **My data**, and each of them withdraws it on its
+  own. A recording consent's destination is the widest audience the person
+  consented to: a public text read with the publication box left empty is stored
+  as `REGISTRANTS`. The publication has its own columns:
+  `Registration.consentPublication` (null where it was not asked) and
+  `consentPublicationWithdrawnAt`, `publicationConsentedAt` and
+  `publicationWithdrawnAt` on `RecordingConsent` and `MultitrackConsent`. A
+  consent given on the public video's text before the publication had its own
+  box included it, and still does. Giving the publication later stamps the
+  proofs it rides on, and the registration (`consentPublicationAt`); a withdrawn
+  period it replaces stays (`publicationEarlierPeriods`), so the proofs show
+  each period; withdrawing it narrows the consent to a reserved video and
+  keeps the recording and the transcription. It ends with the consent it rides
+  on: the recording where it was in force when the publication was given,
+  otherwise the transcription. On a
+  public video the AI pipeline's per-person tracks, when they are transcribed,
+  and the transcript from live captions keep only who holds the publication,
+  and whoever leads the event, who is in the video by the controller's
+  decision; only recordings made under the consent rule (`transcriptConsentRule`)
+  are filtered. A transcription consent given before the publication had a box
+  of its own, where participants never enter the video (`esclusi`), carries no
+  publication: on a public video that person's sentences leave the published
+  texts until they give it.
 - **The guard.** On a reserved event the API refuses with `409`
   (`RECORDING_DESTINATION_NOT_COVERED`) a recording shown to everyone, a video or
   transcript published for everyone, a new external video or catch-up address,
@@ -585,7 +627,11 @@ this section covers what matters for privacy.
   marks in the transcript (`untranscribed`: start and end only, with no
   speaker and no text, nearby rows merged), and the public transcript panel
   shows them as **Not transcribed: the speaker did not consent**, so a reader
-  following the transcript knows that someone spoke there. Live captions are
+  following the transcript knows that someone spoke there. Where the video is
+  public the transcript is published with it: when it is built, the sentences
+  of a seat whose person does not hold the publication consent become the same
+  marks, unless that person leads the event
+  ([Recording destination](#recording-destination)). Live captions are
   shown to everyone in the room for accessibility; the consent governs what
   is kept, not what is captioned live.
 - **The full room recording.** See
@@ -682,10 +728,12 @@ watermark and the waiting-room notice) is described in
 [AI post-production](../POSTPROD.md#transparency-ai-act-article-50). The gaps
 that matter for a privacy notice:
 
-- the `.srt` download and the dubbed audio carry the AI marker only in the
-  HTTP response header, because the formats have no place for it (the audio
-  also carries its watermark); subtitles served from storage instead of the
-  database copy, which happens only above the 8 MiB inline limit, carry none;
+- the dubbed audio carries the AI marker only in the HTTP response header
+  and in its watermark; the `.srt` download carries it as its first cue,
+  shown for a few seconds, and subtitles served from storage instead of the
+  database copy, above the 8 MiB inline limit, carry only the
+  machine-readable `NOTE` line, and translated subtitles in that case none;
+- the subtitles inside the archive MKV carry no marker;
 - the public transparency panel appears only on events with a summary (see
   [Processing transparency](#processing-transparency));
 - the panel names a fixed language-model vendor and license, constants in
@@ -735,7 +783,10 @@ The worker then embeds an inaudible AudioSeal watermark in the dubbed audio
 and records `watermarkType` on the output. Watermarking is best effort. If the
 AudioSeal model is missing from the model cache or the step fails, the audio
 is published without a watermark and `watermarkType` stays empty. Setting
-`AI_WATERMARK=0` on the worker turns watermarking off.
+`AI_WATERMARK=0` on the worker turns watermarking off only when the operator
+also writes the reason in `AI_WATERMARK_OFF_REASON`; without it the worker
+keeps the watermark. Either way, the pipeline snapshot lists the languages
+dubbed without a watermark (`dubbingWithoutWatermark`).
 
 ### Data sovereignty
 
@@ -763,6 +814,11 @@ where the rule is enforced. See
   prove a registration that still exists, without the need for
   `postEventPublic` on an event with a declared destination
   ([Recording destination](#recording-destination)).
+
+  With **AI outputs require approval** on (`aiOutputsRequireApproval`, the
+  default), each output must also have been approved by a person who may
+  publish the event's content; until then it is not served
+  ([Human review](../POSTPROD.md#human-review)).
 
   With only the transcript published (`transcriptPublished`), or with the AI
   switch off and a transcript from captions kept, the public reaches the
@@ -1062,9 +1118,12 @@ not regenerated:
 
 ### Removing a person from a recording
 
-A person who appears in a recording can ask not to appear in it. A registrant
-asks from **My data**; anyone else asks the controller, and an administrator
-registers the request. The request, its statuses and its audit are described
+A person who appears in a recording can ask not to appear in it. A registrant,
+and a guest who gave a consent with an email address, asks from **My data**;
+anyone else asks the controller, and an administrator registers the request.
+Withdrawing the recording, the transcription or the publication after a
+recording with media exists opens the same request, from the room or from
+**My data**. The request, its statuses and its audit are described
 in [Privacy and data protection](../GDPR.md#removal-from-a-recording); the job
 in [AI post-production](../POSTPROD.md#removal-from-a-recording).
 
@@ -1109,9 +1168,14 @@ captions and the request not to appear in a recording:
   captions ([Transcript from live captions](#transcript-from-live-captions));
   it does not reach recordings, tracks or AI outputs. The proof of a consent to
   a video or transcript that exists, published or not, stays, without a name;
+- the access page lists the consents given in the room without a
+  registration, as a guest with that address or leading the event, and
+  withdraws those still in force with the effects of a withdrawal from the
+  room;
 - the access page offers, for each registration to an event with a
-  recording, **I don't want to appear in this recording**: the request goes to
-  the controller and the page shows its status
+  recording, and for each event of a guest's room proofs, **I don't want to
+  appear in this recording**: the request goes to the controller and the page
+  shows its status
   ([Removing a person from a recording](#removing-a-person-from-a-recording)).
 
 Requests about recordings and transcripts therefore go to the controller, who
@@ -1235,9 +1299,10 @@ Consent and transparency:
 - **The transparency panel names a fixed LLM vendor and license.** They are
   constants in `app/src/lib/ai/pipeline-snapshot.ts` and match only the
   default model. The model ID is the real one.
-- **Subtitles and downloaded files are not marked.** Subtitles in the player
-  and downloaded files (`.txt`, `.srt`, `.vtt`, `.md`) carry no AI marker; the
-  disclosure comes from the transcript panel and the transparency panel.
+- **Not every AI file carries the marker in its content.** The dubbed audio
+  has only the header and the watermark, and the subtitles inside the archive
+  MKV have none (see
+  [Marking machine-generated content](#marking-machine-generated-content)).
 - **The watermark is best effort.** Dubbed audio can be published without it.
 - **The speaking timeline has no dedicated consent.** It is collected in every
   live room that a moderator attends and stored with plain-text names until the
@@ -1254,11 +1319,12 @@ Consent and transparency:
 
 Retention and deletion:
 
-- **A recording without a period stays.** With **No automatic deletion**, the
-  default, the video and its outputs stay after the participants' data is
-  gone, until someone deletes them; deleting the video by hand leaves the
-  outputs. Choose a period in the recording panel, the wizard or the template
-  where the notice promises one.
+- **A recording without a period stays.** With **No automatic deletion**,
+  offered only where an administrator allows it, the video and its outputs
+  stay after the participants' data is gone, until someone deletes them;
+  deleting the video by hand leaves the outputs. New events start from 1 year.
+  Events that already have no deletion date keep it until an administrator
+  applies the default period to them (**Settings → Features**).
 - **The outputs of an expired recording need `postprod-retention`.** The
   cleanup deletes the video files and what lives only in the database, and
   marks the rest; with `postprod.retention.enabled` off, the stored outputs and

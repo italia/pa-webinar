@@ -8,7 +8,11 @@ import {
   decryptPII,
   encryptPIIOrNull,
   encryptJSON,
+  hasPreviousPiiKey,
   hashEmail,
+  previousPiiKeyState,
+  PiiKeyError,
+  reencryptWithCurrentKey,
   tryDecryptJSON,
   tryDecryptPII,
 } from './pii';
@@ -290,5 +294,98 @@ describe('ALLOW_INSECURE_PII_KEY', () => {
     vi.stubEnv('NODE_ENV', 'production');
     vi.stubEnv('PII_ENCRYPTION_KEY', 'c0ffee00'.repeat(8));
     expect(() => tryDecryptPII(ct)).toThrow(/placeholder/i);
+  });
+});
+
+// ── rotation: the previous key ──────────────────────────────
+
+describe('PII_ENCRYPTION_KEY_PREVIOUS', () => {
+  const OLD_KEY = 'a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f91';
+  const NEW_KEY = '9f8e7d6c5b4a39281706f5e4d3c2b1a09f8e7d6c5b4a39281706f5e4d3c2b1a1';
+
+  function withKeys<T>(current: string, previous: string | undefined, run: () => T): T {
+    vi.stubEnv('PII_ENCRYPTION_KEY', current);
+    if (previous === undefined) vi.stubEnv('PII_ENCRYPTION_KEY_PREVIOUS', '');
+    else vi.stubEnv('PII_ENCRYPTION_KEY_PREVIOUS', previous);
+    try {
+      return run();
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  }
+
+  it('reads a value of the previous key after the rotation', () => {
+    const old = withKeys(OLD_KEY, undefined, () => encryptPII('Maria Bianchi'));
+    expect(withKeys(NEW_KEY, OLD_KEY, () => decryptPII(old))).toBe('Maria Bianchi');
+    expect(withKeys(NEW_KEY, OLD_KEY, () => tryDecryptPII(old))).toBe('Maria Bianchi');
+  });
+
+  it('does not read it without the previous key', () => {
+    const old = withKeys(OLD_KEY, undefined, () => encryptPII('Maria Bianchi'));
+    expect(() => withKeys(NEW_KEY, undefined, () => decryptPII(old))).toThrow();
+  });
+
+  it('reads an encrypted JSON wrapper of the previous key', () => {
+    const old = withKeys(OLD_KEY, undefined, () => encryptJSON([{ name: 'Luca' }]));
+    expect(withKeys(NEW_KEY, OLD_KEY, () => tryDecryptJSON(old))).toEqual([{ name: 'Luca' }]);
+  });
+
+  it('encrypts again with the current key what only the previous key opens', () => {
+    const old = withKeys(OLD_KEY, undefined, () => encryptPII('Maria Bianchi'));
+    const again = withKeys(NEW_KEY, OLD_KEY, () => reencryptWithCurrentKey(old));
+    expect(again).not.toBeNull();
+    expect(withKeys(NEW_KEY, undefined, () => decryptPII(again!))).toBe('Maria Bianchi');
+  });
+
+  it('encrypts again the encryption of an empty string', () => {
+    const old = withKeys(OLD_KEY, undefined, () => encryptPII(''));
+    expect(old).toHaveLength(40);
+    const again = withKeys(NEW_KEY, OLD_KEY, () => reencryptWithCurrentKey(old));
+    expect(withKeys(NEW_KEY, undefined, () => decryptPII(again!))).toBe('');
+  });
+
+  it('leaves alone a value of the current key, plaintext and hashes', () => {
+    const current = withKeys(NEW_KEY, undefined, () => encryptPII('Maria Bianchi'));
+    withKeys(NEW_KEY, OLD_KEY, () => {
+      expect(reencryptWithCurrentKey(current)).toBeNull();
+      expect(reencryptWithCurrentKey('Maria Bianchi')).toBeNull();
+      expect(reencryptWithCurrentKey('a'.repeat(64))).toBeNull();
+      expect(reencryptWithCurrentKey(hashEmail('maria@example.com'))).toBeNull();
+    });
+  });
+
+  it('does nothing without a previous key, or with the current one repeated', () => {
+    const old = withKeys(OLD_KEY, undefined, () => encryptPII('Maria Bianchi'));
+    expect(withKeys(NEW_KEY, undefined, () => hasPreviousPiiKey())).toBe(false);
+    expect(withKeys(NEW_KEY, NEW_KEY, () => hasPreviousPiiKey())).toBe(false);
+    expect(withKeys(NEW_KEY, NEW_KEY, () => reencryptWithCurrentKey(old))).toBeNull();
+    expect(withKeys(NEW_KEY, OLD_KEY, () => hasPreviousPiiKey())).toBe(true);
+  });
+
+  it('refuses a malformed previous key, also 64 characters that are not hex', () => {
+    expect(() => withKeys(NEW_KEY, 'abc', () => hasPreviousPiiKey())).toThrow(PiiKeyError);
+    const notHex = `z${OLD_KEY.slice(1)}`;
+    expect(() => withKeys(NEW_KEY, notHex, () => hasPreviousPiiKey())).toThrow(PiiKeyError);
+  });
+
+  it('reads both keys the same way: a trailing newline is not part of the key', () => {
+    const old = withKeys(OLD_KEY, undefined, () => encryptPII('Maria Bianchi'));
+    expect(withKeys(`${NEW_KEY}\n`, `${OLD_KEY}\n`, () => decryptPII(old))).toBe('Maria Bianchi');
+    expect(withKeys(`${OLD_KEY}\n`, undefined, () => decryptPII(old))).toBe('Maria Bianchi');
+  });
+
+  it('tells a repeated key apart from no second key', () => {
+    expect(withKeys(NEW_KEY, undefined, () => previousPiiKeyState())).toBe('unset');
+    expect(withKeys(NEW_KEY, NEW_KEY, () => previousPiiKeyState())).toBe('same');
+    expect(withKeys(NEW_KEY, OLD_KEY, () => previousPiiKeyState())).toBe('set');
+  });
+
+  it('refuses a placeholder previous key in production', () => {
+    expect(() =>
+      withKeys(NEW_KEY, '0'.repeat(64), () => {
+        vi.stubEnv('NODE_ENV', 'production');
+        return hasPreviousPiiKey();
+      })
+    ).toThrow(PiiKeyError);
   });
 });

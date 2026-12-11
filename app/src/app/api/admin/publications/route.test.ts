@@ -18,6 +18,8 @@ const { prisma, sessione } = vi.hoisted(() => ({
   sessione: { cookie: undefined as string | undefined },
 }));
 
+const impostazioni = vi.hoisted(() => ({ recordingKeepForeverAllowed: false }));
+vi.mock('@/lib/settings', () => ({ getSettings: vi.fn(async () => impostazioni) }));
 vi.mock('@/lib/db', () => ({ prisma }));
 vi.mock('next/headers', () => ({
   cookies: async () => ({
@@ -55,7 +57,7 @@ async function entra(role: 'ADMIN' | 'ORGANIZER') {
     role,
     emailHash: 'impronta-account',
   });
-  sessione.cookie = await signStaffSession({ id: ACCOUNT, role });
+  sessione.cookie = await signStaffSession({ id: ACCOUNT, role }, { mfa: true });
 }
 
 const evento = (id: string, extra: Record<string, unknown> = {}) => ({
@@ -231,6 +233,18 @@ describe('POST', () => {
       expect((await importa(corpo)).status).toBe(422);
     }
     expect(prisma.event.create).not.toHaveBeenCalled();
+  });
+
+  it('a library video gets the default period, or none where the instance allows it', async () => {
+    await importa(ARCHIVIO);
+    expect(prisma.event.create.mock.calls[0]![0].data.recordingDeleteAfterDays).toBe(365);
+    impostazioni.recordingKeepForeverAllowed = true;
+    try {
+      await importa(ARCHIVIO);
+      expect(prisma.event.create.mock.calls[1]![0].data.recordingDeleteAfterDays).toBeNull();
+    } finally {
+      impostazioni.recordingKeepForeverAllowed = false;
+    }
   });
 
   it('un evento d’archivio non ha una destinazione: nessun consenso da coprire', async () => {

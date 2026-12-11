@@ -1,6 +1,6 @@
 # ADR-020: Consents follow the event format, which sets starting values and never rights
 
-**Status:** Accepted; the retention of consent proofs follows the recording retention described in [GDPR.md](../GDPR.md#recording-retention)
+**Status:** Accepted; amended by [The publication is a consent of its own](#the-publication-is-a-consent-of-its-own), which replaces the publication part of [One recording box per event](#one-recording-box-per-event). The retention of consent proofs follows the recording retention described in [GDPR.md](../GDPR.md#recording-retention)
 
 **Extends:** [ADR-011](011-person-rubrica.md)
 
@@ -71,7 +71,7 @@ The rules for the value:
 
 ### One recording box per event
 
-Each event asks at most one recording box, and it covers both the recording and where the video goes. The text follows the destination. The form, the waiting room and the room show the same text, chosen by `chiaveConsenso()`:
+Each event asks at most one recording box, and it states where the video goes. On a public video the publication is now a box of its own ([below](#the-publication-is-a-consent-of-its-own)). The text follows the destination. The form, the waiting room and the room show the same text, chosen by `chiaveConsenso()`:
 
 | Case | Text says |
 |---|---|
@@ -90,7 +90,17 @@ The destination and text version a person read are stored with the consent, on t
 
 So narrowing asks nothing, and widening before the room opens asks again. A person whose consent does not cover the event sees the new text in the room, and stays out of the video by not accepting it. A person filling in the form when the destination changes gets a 422 and reads the text again before registering. A consent replaced by a later one stays as an earlier period of the same proof, marked as superseded, so a change of text is not mistaken for a withdrawal.
 
-The transcription consent stays a separate, optional box ([ADR-013](013-multitrack-speaker-attribution.md)). It is also asked when the AI pipeline would transcribe the full video.
+The transcription consent stays a separate, optional consent ([ADR-013](013-multitrack-speaker-attribution.md)). It is also asked when the AI pipeline would transcribe the full video.
+
+### The publication is a consent of its own
+
+The recording, the transcription and the publication are three purposes, and the privacy notice lists them as such. A person sees at most four boxes: the required one, recording and transcription, publication, address book.
+
+- **Recording and transcription share one box** where the event asks both of a person who does not lead it. Its texts are versions 4, 5 and 6 of the recording text (voice only, people visible, no room video) and version 3 of the transcription text, so the proof says which box was ticked. In the room and in **My data** the two stay separate rows, withdrawn one by one. Where only one is asked, its box stands alone.
+- **The publication has its own box** where the video is public and something publishable is asked. It is optional, opens once the recording or the transcription is ticked, and is offered again in the waiting room, the room's **Consents** window and **My data**. The recording text no longer includes it.
+- **The rule.** The voice is in the public video only with the recording and the publication; on a reserved video the recording is enough. The per-person tracks and the transcript depend on the transcription consent; on a public video the transcript from captions and the AI inputs, when the tracks are transcribed, keep only who holds the publication. Whoever leads the event counts as holding it, because they are in the video by the controller's decision.
+- **Stored.** A recording consent read on a public text with the publication left empty is stored as `REGISTRANTS`, the widest audience consented to. The publication has its own times on the registration and on both room proofs; giving it later stamps them without touching the destination, and it ends with its withdrawal or with the consent it rides on.
+- **Earlier consents.** A recording consent given on the public text before this box existed included the publication and keeps it. A transcription consent given alone, where participants never enter the video, carried none: on a public video that person's sentences leave the published texts until they give it.
 
 ```mermaid
 flowchart LR
@@ -204,7 +214,7 @@ A webinar could have recorded everyone, or skipped the box, on the grounds that 
 
 ### A2. Two boxes, one for recording and one for publication
 
-A person could have accepted the recording and refused its publication. This was rejected because a video has one destination for everyone in it. Honoring that refusal would mean either leaving the person out, which is what refusing the single box does, or letting one person block the publication for all. The destination is a property of the event, and the text of one box can state it.
+A person could have accepted the recording and refused its publication. This was first rejected because a video has one destination for everyone in it, and honoring the refusal seemed to mean either leaving the person out or letting one person block the publication for all. It is now the decision ([The publication is a consent of its own](#the-publication-is-a-consent-of-its-own)): leaving out of the public video whoever refuses the publication, while keeping their recording and transcription for a reserved use, honors the refusal without blocking anyone else, and keeps the three purposes of the privacy notice apart.
 
 ### A3. A guard that counts the consents behind a video
 

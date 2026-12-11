@@ -5,6 +5,8 @@ import { randomUUID } from 'crypto';
 
 import { expect, type APIRequestContext, type APIResponse } from '@playwright/test';
 
+import { base32Decode, totp } from '../../src/lib/auth/totp';
+
 import { linkDallaCasella } from './casella';
 
 /**
@@ -37,8 +39,11 @@ export async function creaAccountStaff(
 }
 
 /**
- * Entra con il link arrivato all'indirizzo dell'account: la sessione resta nei
- * cookie di `request`, al posto di quella che c'era.
+ * Signs in with the link sent to the account's address, as the link page
+ * does: an administrator, the first time, also sets up the authenticator app,
+ * with a code computed here from the secret it receives (ADR-024). The
+ * session stays in the cookies of `request`, in place of the one there was.
+ * The answer is that of the step that opened the session.
  */
 export async function accediConLink(
   request: APIRequestContext,
@@ -47,7 +52,20 @@ export async function accediConLink(
   const link = await linkDallaCasella(request, account.email);
   const token = new URL(link).searchParams.get('t');
   expect(token, `link senza token: ${link}`).toBeTruthy();
-  return request.post('/api/staff/login-link/verify', { data: { token } });
+  const verify = await request.post('/api/staff/login-link/verify', { data: { token } });
+  if (!verify.ok()) return verify;
+  const { next } = (await verify.json()) as { next: 'done' | 'setup' | 'code' };
+  if (next === 'done') return verify;
+  // A new account has no app yet: the code step would need one.
+  expect(next, 'second step of a new account').toBe('setup');
+  const setup = await request.post('/api/staff/mfa/setup', { data: { via: 'sign-in' } });
+  expect(setup.status(), await setup.text()).toBe(200);
+  const { secret } = (await setup.json()) as { secret: string };
+  const key = base32Decode(secret);
+  expect(key, 'secret not in base32').toBeTruthy();
+  return request.put('/api/staff/mfa/setup', {
+    data: { code: totp(key!, Date.now()), via: 'sign-in' },
+  });
 }
 
 /**

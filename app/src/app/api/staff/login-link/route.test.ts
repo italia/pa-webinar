@@ -48,7 +48,7 @@ let ip = 0;
 function chiedi(corpo: unknown, indirizzo = `10.6.0.${(ip += 1)}`) {
   const request = new Request('http://localhost:3000/api/staff/login-link', {
     method: 'POST',
-    headers: { 'x-forwarded-for': indirizzo },
+    headers: { 'content-type': 'application/json', 'x-forwarded-for': indirizzo },
     body: typeof corpo === 'string' ? corpo : JSON.stringify(corpo),
   });
   return POST(request as unknown as NextRequest, { params: Promise.resolve({}) });
@@ -218,6 +218,15 @@ describe('i limiti', () => {
     const quarta = risposte[3]!;
     expect(quarta.status).toBe(202);
     await expect(quarta.text()).resolves.toBe('{"ok":true}');
+  });
+
+  it('an IPv6 host rotating addresses in its /64 counts as one network for the pair', async () => {
+    const email = 'marta.rossi@example.com';
+    for (let i = 1; i <= 10; i += 1) await chiedi({ email }, `2001:db8:0:7::${i}`);
+    expect(dopoLaRisposta).toHaveLength(3);
+    dopoLaRisposta.length = 0;
+    await chiedi({ email }, '2001:db8:0:8::1');
+    expect(dopoLaRisposta).toHaveLength(1);
   });
 
   it('il limite della coppia non tiene fuori la persona da un’altra rete', async () => {

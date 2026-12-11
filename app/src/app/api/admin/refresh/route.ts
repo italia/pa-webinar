@@ -9,6 +9,7 @@
  * admin is actively working (tab visible + recent activity), well inside
  * the 6h JWT TTL, so a working operator never gets logged out mid-session.
  * A walked-away laptop stops refreshing and decays to the 6h idle ceiling;
+ * a session opened with the instance key is never renewed (8h, fixed);
  * the cookie itself lingers ~1 day (ADMIN_COOKIE_MAX_AGE_SECONDS) purely as
  * a "was an admin here" marker, granting no access.
  *
@@ -19,15 +20,11 @@
 
 import { cookies } from 'next/headers';
 import { NextResponse } from 'next/server';
-import { SignJWT } from 'jose';
 
 import { withErrorHandling } from '@/lib/api-handler';
 import { UnauthorizedError, AppError } from '@/lib/errors';
 import { requireAppSecretKey } from '@/lib/auth/app-secret';
-import {
-  ADMIN_SESSION_TTL_SECONDS,
-  setAdminSessionCookie,
-} from '@/lib/auth/admin-session';
+import { setAdminSessionCookie } from '@/lib/auth/admin-session';
 import { getStaffSession, signStaffSession } from '@/lib/auth/staff-session';
 
 export const dynamic = 'force-dynamic';
@@ -40,26 +37,31 @@ export const POST = withErrorHandling(async (_request) => {
   const session = await getStaffSession(cookieStore);
   if (!session) throw new UnauthorizedError();
 
-  let secret: Uint8Array;
+  // A session opened with the instance key has a fixed lifetime and is not
+  // renewed (lib/auth/instance-key): the answer says so and sets nothing.
+  if (session.accountId === null) {
+    return NextResponse.json({ success: true, renewed: false });
+  }
+
+  // The new token carries what getStaffSession verified in this one: the
+  // role, the version and whether the second step was passed. Nothing is
+  // read again, so a promotion, demotion or deactivation that lands during
+  // the refresh raises the version past the new token, which closes at its
+  // next request as the old one would (ADR-024).
+  let token: string;
   try {
-    secret = requireAppSecretKey();
+    requireAppSecretKey();
+    token = await signStaffSession(
+      {
+        id: session.accountId,
+        role: session.role === 'admin' ? 'ADMIN' : 'ORGANIZER',
+        sessionVersion: session.sessionVersion ?? 0,
+      },
+      { mfa: session.mfa === true }
+    );
   } catch {
     throw new AppError('server_misconfigured', 500, 'INTERNAL_ERROR');
   }
-
-  // Il ruolo del nuovo token e' quello dell'account adesso: un rinnovo dopo
-  // una nomina o un declassamento allinea anche il middleware.
-  const token =
-    session.accountId !== null
-      ? await signStaffSession({
-          id: session.accountId,
-          role: session.role === 'admin' ? 'ADMIN' : 'ORGANIZER',
-        })
-      : await new SignJWT({ role: 'admin' })
-          .setProtectedHeader({ alg: 'HS256' })
-          .setIssuedAt()
-          .setExpirationTime(`${ADMIN_SESSION_TTL_SECONDS}s`)
-          .sign(secret);
 
   // No audit-log row here: this is a silent keepalive slide (called every few
   // minutes per active tab by AdminSessionKeepAlive), not a meaningful admin

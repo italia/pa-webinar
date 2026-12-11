@@ -36,7 +36,7 @@ import { withErrorHandling } from '@/lib/api-handler';
 import { AppError, RateLimitError } from '@/lib/errors';
 import { prisma } from '@/lib/db';
 import { cancellaEmailInviti } from '@/lib/email/outbox';
-import { getClientIp, rateLimit } from '@/lib/rate-limit';
+import { getClientIp, sharedRateLimit } from '@/lib/rate-limit';
 import { TIMEOUT_DOPO_PULIZIA_MS } from '@/lib/gdpr/cleanup-selection';
 import { eraseRegistrations } from '@/lib/gdpr/erase-registrations';
 import { verifyGdprToken } from '@/lib/gdpr/request-token';
@@ -53,7 +53,7 @@ export const dynamic = 'force-dynamic';
 
 export const POST = withErrorHandling(async (request) => {
   const ip = getClientIp(request);
-  const rl = rateLimit(`gdpr-erasure:${ip}`, {
+  const rl = await sharedRateLimit(`gdpr-erasure:${ip}`, {
     limit: 10,
     windowMs: 3_600_000,
   });
@@ -92,6 +92,16 @@ export const POST = withErrorHandling(async (request) => {
     select: { id: true },
   });
   await cancellaEmailInviti(prisma, inviti.map((i) => i.id));
+  // The consent receipts sent to the address, also those of a guest, a grant
+  // or an account: their metadata holds the address's fingerprint.
+  await prisma.emailOutbox.deleteMany({
+    where: {
+      AND: [
+        { metadata: { path: ['kind'], equals: 'consent-receipt' } },
+        { metadata: { path: ['emailHash'], equals: emailHash } },
+      ],
+    },
+  });
   const invitations = await prisma.eventInvitation.deleteMany({ where: { emailHash } });
 
   // Le concessioni nominali con lo stesso indirizzo (nome, email, ente):
@@ -171,6 +181,11 @@ export const POST = withErrorHandling(async (request) => {
       await tx.multitrackConsent.deleteMany({ where: scelte });
     }, { timeout: TIMEOUT_DOPO_PULIZIA_MS });
   }
+  // The proofs of the entry box tied to the person: by address fingerprint,
+  // grant or staff account. Not a consent: nothing of them is kept.
+  const entryAcknowledgements = await prisma.entryAcknowledgement.deleteMany({
+    where: { OR: dellaPersona },
+  });
   const grants = await prisma.eventModerator.deleteMany({ where: { emailHash } });
   for (const g of daTogliere) invalidateModeratorCache(g.eventId, g.token);
   // Le foto di quelle concessioni, caricate dallo staff: via, salvo quelle
@@ -234,6 +249,7 @@ export const POST = withErrorHandling(async (request) => {
       grantsDeleted: grants.count,
       grantPhotosDeleted,
       profilePhotoDeleted,
+      entryAcknowledgementsDeleted: entryAcknowledgements.count,
       consentProofsKept: await proveRimaste(),
     });
   }
@@ -265,6 +281,7 @@ export const POST = withErrorHandling(async (request) => {
     questionnaireResponsesDeleted: counts.questionnaireResponses,
     chatMessagesDeleted: counts.chatMessages,
     outboxRowsDeleted: counts.outboxRows,
+    entryAcknowledgementsDeleted: entryAcknowledgements.count,
     consentProofsKept: await proveRimaste(),
     ...(attachmentFilesNotDeleted > 0 && { attachmentFilesNotDeleted }),
   });

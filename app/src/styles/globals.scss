@@ -15098,6 +15098,12 @@ button.back-to-top {
 
   // Il testo dell'ente puo' essere lungo, e la fascia sta sopra una conferenza che
   // non scorre: scorre da se', e conferenza e pulsante restano sullo schermo.
+  // The address a guest gives with the consent: beside the button when it fits.
+  .live-listen-only__indirizzo {
+    flex: 1 1 14rem;
+    max-width: 22rem;
+  }
+
   .live-listen-only__testo-ente {
     display: block;
     max-height: 15vh;

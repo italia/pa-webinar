@@ -59,7 +59,11 @@ describe('assertPostprodAccessible', () => {
   it('lo staff che organizza l\'evento vede tutto anche prima della pubblicazione, e la lettura si traccia', async () => {
     mockEvent.mockResolvedValue({ ...base });
     mockManager.mockResolvedValue(true);
-    await expect(assertPostprodAccessible('s', 'sintesi')).resolves.toMatchObject({ ambito: 'tutto' });
+    // The staff reviews: it sees the outputs nobody approved yet.
+    await expect(assertPostprodAccessible('s', 'sintesi')).resolves.toMatchObject({
+      ambito: 'tutto',
+      soloApprovati: false,
+    });
     expect(tracciate).toHaveBeenCalledWith(
       expect.objectContaining({ eventId: 'ev-1', superficie: 'sintesi', via: 'organizzatore' })
     );
@@ -128,6 +132,7 @@ describe('assertPostprodAccessible', () => {
       eventId: 'ev-1',
       ambito: 'tutto',
       soloSottotitoli: false,
+      soloApprovati: true,
     });
   });
 
@@ -137,7 +142,34 @@ describe('assertPostprodAccessible', () => {
       eventId: 'ev-1',
       ambito: 'trascrizione',
       soloSottotitoli: false,
+      soloApprovati: true,
     });
+  });
+
+  it('on published content the staff of the event still gets the outputs waiting for approval', async () => {
+    mockEvent.mockResolvedValue({ ...base, recordingPublished: true });
+    mockManager.mockResolvedValue(true);
+    await expect(assertPostprodAccessible('s', 'sintesi')).resolves.toMatchObject({
+      ambito: 'tutto',
+      soloApprovati: false,
+    });
+    expect(tracciate).toHaveBeenCalledWith(
+      expect.objectContaining({ eventId: 'ev-1', superficie: 'sintesi' })
+    );
+  });
+
+  it('with review off, published content does not look for staff', async () => {
+    mockSite.mockResolvedValue({ aiPipelineEnabled: true, aiOutputsRequireApproval: false });
+    mockEvent.mockResolvedValue({ ...base, recordingPublished: true });
+    mockManager.mockResolvedValue(true);
+    await assertPostprodAccessible('s');
+    expect(mockManager).not.toHaveBeenCalled();
+  });
+
+  it('the public gets every output when the installation turned review off', async () => {
+    mockSite.mockResolvedValue({ aiPipelineEnabled: true, aiOutputsRequireApproval: false });
+    mockEvent.mockResolvedValue({ ...base, recordingPublished: true });
+    await expect(assertPostprodAccessible('s')).resolves.toMatchObject({ soloApprovati: false });
   });
 
   it('resta chiuso se non sono pubblicati né il video né la trascrizione', async () => {
@@ -160,6 +192,7 @@ describe('assertPostprodAccessible', () => {
       eventId: 'ev-1',
       ambito: 'trascrizione',
       soloSottotitoli: true,
+      soloApprovati: true,
     });
   });
 });

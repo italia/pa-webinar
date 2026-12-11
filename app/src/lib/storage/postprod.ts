@@ -92,6 +92,9 @@ export async function presignArtifactDownload(opts: {
  * perché l'archivio non risponde. Restituisce false, e chi chiama decide come
  * dirlo.
  */
+/** Object metadata that marks a machine-generated output (AI Act, Art. 50). */
+export const AI_GENERATED_METADATA = { aigenerated: 'true' } as const;
+
 export async function rewritePostprodBlob(
   blobKey: string,
   body: string,
@@ -101,8 +104,11 @@ export async function rewritePostprodBlob(
 ): Promise<boolean> {
   if (!blobKey.startsWith(`${POSTPROD_PREFIX}/`)) return false;
   try {
+    // Every file rewritten here is an AI output: a rewrite replaces the
+    // object's metadata, so the marker the worker set goes back on it.
     await getPostprodStorage().put(blobKey, Buffer.from(body, 'utf8'), contentType, {
       signal: AbortSignal.timeout(timeoutMs),
+      metadata: AI_GENERATED_METADATA,
     });
     return true;
   } catch {

@@ -16,6 +16,7 @@
 import { prisma } from '@/lib/db';
 import {
   postprodJobsByStatusGauge,
+  postprodOldestPendingSeconds,
   postprodPipelineEnabledGauge,
 } from '@/lib/metrics';
 
@@ -23,6 +24,8 @@ interface QueueStats {
   pipelineEnabled: boolean;
   byStatus: Record<string, number>;
   total: number;
+  /** Seconds the oldest runnable PENDING job has waited since it was due. */
+  oldestPendingSeconds: number;
 }
 
 const ALL_STATUSES = ['PENDING', 'CLAIMED', 'RUNNING', 'DONE', 'FAILED'] as const;
@@ -50,10 +53,21 @@ async function readPostprodQueueStats(): Promise<QueueStats> {
   for (const s of ALL_STATUSES) byStatus[s] = 0;
   for (const row of rows) byStatus[row.status] = Number(row.count);
 
+  // Runnable: due, and its dependency (if any) done. A job behind a failed
+  // dependency never runs, and is not a queue that stopped moving.
+  const [oldest] = await prisma.$queryRaw<Array<{ age: number | null }>>`
+    SELECT EXTRACT(EPOCH FROM (now() - MIN(j.next_attempt_at)))::float8 AS age
+    FROM postprod_jobs j
+    LEFT JOIN postprod_jobs d ON d.id = j.depends_on_id
+    WHERE j.status = 'PENDING'
+      AND j.next_attempt_at <= now()
+      AND (j.depends_on_id IS NULL OR d.status = 'DONE')`;
+
   return {
     pipelineEnabled: enabled,
     byStatus,
     total: rows.reduce((acc, r) => acc + Number(r.count), 0),
+    oldestPendingSeconds: Math.max(0, Number(oldest?.age ?? 0)),
   };
 }
 
@@ -65,6 +79,7 @@ async function readPostprodQueueStats(): Promise<QueueStats> {
 export async function refreshPostprodGauges(): Promise<QueueStats> {
   const stats = await readPostprodQueueStats();
   postprodPipelineEnabledGauge.set(stats.pipelineEnabled ? 1 : 0);
+  postprodOldestPendingSeconds.set(stats.oldestPendingSeconds);
   for (const status of ALL_STATUSES) {
     postprodJobsByStatusGauge.labels(status).set(stats.byStatus[status] ?? 0);
   }

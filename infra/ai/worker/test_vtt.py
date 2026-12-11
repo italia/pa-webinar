@@ -9,6 +9,8 @@ togliere SIA il tag SIA il prefisso duplicato (altrimenti Piper pronuncia
 Round-trip writer→reader così i due non possono divergere.
 """
 
+from pathlib import Path
+
 import vtt
 
 
@@ -73,3 +75,44 @@ def test_plain_text_without_names_keeps_label():
         [{"start": 0.0, "end": 1.0, "text": "x", "speaker": "SPEAKER_00"}]
     )
     assert "SPEAKER_00: x" in out
+
+
+def test_vtt_opens_with_the_ai_marker_block():
+    text = vtt.segments_to_vtt([{"start": 0.0, "end": 1.0, "text": "ciao", "speaker": None}])
+    assert text.startswith("WEBVTT\n\nNOTE\nai-generated: true\n\n1\n00:00:00.000 --> ")
+
+
+def test_parse_skips_note_blocks():
+    text = (
+        "WEBVTT\n\nNOTE\nai-generated: true\nai-notice: AI-generated content\n\n"
+        "1\n00:00:01.000 --> 00:00:02.000\n<v A>A: Good morning\n\n"
+        "NOTE a comment\nspanning two lines\n\n"
+        "2\n00:00:03.000 --> 00:00:04.000\nEveryone\n"
+    )
+    segs, total = vtt.parse_translated_vtt(text)
+    assert [s["text"] for s in segs] == ["Good morning", "Everyone"]
+    assert segs[0]["start"] == 1.0 and segs[0]["speaker"] == "A"
+    assert total == 4.0
+
+
+def test_marker_line_matches_the_portal():
+    marking = (Path(__file__).resolve().parents[3] / "app/src/lib/ai/marking.ts").read_text()
+    assert f"export const VTT_MARKER_LINE = '{vtt.AI_MARKER_NOTE[1]}';" in marking
+
+
+def test_cue_text_that_starts_with_note_is_kept():
+    text = "WEBVTT\n\n1\n00:00:01.000 --> 00:00:02.000\nNOTE this is said aloud\n"
+    segs, _ = vtt.parse_translated_vtt(text)
+    assert segs[0]["text"] == "NOTE this is said aloud"
+
+
+def test_translations_can_leave_the_marker_out():
+    text = vtt.segments_to_vtt([{"start": 0.0, "end": 1.0, "text": "hi", "speaker": None}], ai_marker=False)
+    assert text.startswith("WEBVTT\n\n1\n")
+    assert "NOTE" not in text
+
+
+def test_the_translate_job_stores_translations_without_the_marker():
+    # The dubbing parser of the previous release does not skip NOTE blocks.
+    source = (Path(__file__).parent / "main.py").read_text()
+    assert "segments_to_vtt(\n            translated_segments, speaker_names=names, ai_marker=False\n" in source

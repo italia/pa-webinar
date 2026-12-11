@@ -13,6 +13,7 @@ import { Icon } from '@/components/ui/icon';
 import { getLocalized, type LocalizedField } from '@/lib/utils/locale';
 import { resolveKickerEnabled } from '@/lib/utils/title-kicker';
 import { getSettings } from '@/lib/settings';
+import { documentVersionsInForce, hasTerms } from '@/lib/settings/document-versions';
 import { captionsTranscriptActive } from '@/lib/captions/availability';
 import { isEventOpenForRegistration } from '@/lib/events/visibility';
 import { registrationAccessFor } from '@/lib/events/registration-access';
@@ -149,6 +150,8 @@ export default async function RegistrationPage({
             partecipanti={partecipanti}
             privacyPolicyUrl={privacyUrl}
             privacyPolicyText={privacyText}
+            withTerms={hasTerms(settings.termsAndConditions)}
+            documentVersions={documentVersionsInForce(settings)}
             schedaPrivacy={schedaPrivacyEvento(event, settings)}
             testoIa={testoIaDelSito(settings, locale)}
             // Dove la scheda dice che non si registra niente non si chiede il

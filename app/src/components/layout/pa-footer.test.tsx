@@ -111,3 +111,32 @@ describe('piè di pagina — essenziale', () => {
     expect(h).not.toContain('href="/legal-notice"');
   });
 });
+
+describe('footer — terms and conditions', () => {
+  it('links the terms when the instance wrote them', () => {
+    const h = html({ termsAndConditions: { it: '<p>Termini</p>' } });
+    expect(h).toContain('href="/terms"');
+    expect(h).toContain(`>${messages.footer.terms}<`);
+  });
+
+  it('shows no link without terms, or with only empty texts', () => {
+    expect(html({})).not.toContain('href="/terms"');
+    expect(html({ termsAndConditions: { it: '  ', en: '' } })).not.toContain('href="/terms"');
+  });
+
+  it('keeps the link when the administrator chose the legal links', () => {
+    const h = html({
+      termsAndConditions: { en: '<p>Terms</p>' },
+      footerLinks: [{ title: 'Privacy', url: '/privacy', section: 'legal' }],
+    });
+    expect(h).toContain('href="/terms"');
+  });
+
+  it('does not repeat a terms link the administrator already listed', () => {
+    const h = html({
+      termsAndConditions: { it: '<p>Termini</p>' },
+      footerLinks: [{ title: 'Le condizioni', url: '/terms', section: 'legal' }],
+    });
+    expect(h.match(/href="\/terms"/g)).toHaveLength(1);
+  });
+});

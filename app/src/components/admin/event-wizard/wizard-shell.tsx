@@ -63,6 +63,8 @@ import {
   puoCambiareDestinazione,
   videoDaDestinare,
 } from '@/lib/recording/destination';
+import { startingRetention } from '@/lib/recording/retention-options';
+import { useOptionalSettings } from '@/lib/settings-context';
 import type { StatoTestiEvento } from '@/lib/text-translation/auto';
 import { entroILimiti, haTesto } from '@/lib/text-translation/stato-lingue';
 
@@ -505,6 +507,7 @@ export type WizardForm = Step1Value &
   CampiCatalogo;
 
 export default function EventWizard(props: WizardProps) {
+  const keepForeverAllowed = useOptionalSettings()?.recordingKeepForeverAllowed ?? false;
   const t = useTranslations('admin.wizard');
   const tc = useTranslations('common');
   const tDetail = useTranslations('admin.eventDetail');
@@ -868,8 +871,12 @@ export default function EventWizard(props: WizardProps) {
         tpl?.defaultRetentionDays ?? props.defaultRetentionDays,
         MAX_RETENTION_DAYS
       ),
-      // La durata della registrazione che il modello propone; senza, nessuna.
-      recordingDeleteAfterDays: tpl?.recordingDeleteAfterDays ?? null,
+      // The period the template proposes; without a template, or with "no
+      // deletion" where the instance does not allow it, 365 days.
+      recordingDeleteAfterDays: startingRetention(
+        keepForeverAllowed,
+        tpl ? tpl.recordingDeleteAfterDays : undefined
+      ),
       // Il valore del modello vale su invito solo con il video pubblico per scelta.
       postEventPublic:
         (tpl?.postEventPublic ?? true) &&
@@ -1690,6 +1697,14 @@ export default function EventWizard(props: WizardProps) {
         ...(initialEvent?.agendaLocked || !Array.isArray(salvata.form.agenda)
           ? { agenda: prima.agenda }
           : {}),
+        // "No deletion" from a draft written before the instance stopped
+        // allowing it: the starting period instead, unless the event already
+        // has it (the server would refuse the save).
+        ...(datiBozza.recordingDeleteAfterDays === null &&
+        !keepForeverAllowed &&
+        !(mode === 'edit' && initialEvent?.event.recordingDeleteAfterDays === null)
+          ? { recordingDeleteAfterDays: prima.recordingDeleteAfterDays }
+          : {}),
       }));
     // La bozza della versione precedente, ripresa, vive ora sotto la chiave
     // di questo formato.
@@ -1702,6 +1717,7 @@ export default function EventWizard(props: WizardProps) {
   }, [
     draftKey,
     viaToken,
+    keepForeverAllowed,
     initialEvent,
     initial,
     mode,

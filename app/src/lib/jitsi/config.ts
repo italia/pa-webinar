@@ -213,11 +213,9 @@ export const jitsiConfigOverwrite = {
   p2p: { enabled: false },
   enableFileSharing: false,
   enableLobbyChat: false,
-  // Gravatar disabled HERE means: the browser must never ask gravatar.com
-  // itself. In the deployed bundle this flag only gates the avatar that Jitsi
-  // would DERIVE from an email — the explicit `avatarURL` we put in the JWT is
-  // used before that branch is ever reached. So when an admin enables Gravatar
-  // it still resolves, but through /api/avatar, server-side.
+  // The browser must never ask gravatar.com: Jitsi would derive an avatar
+  // from an email address otherwise. The token always carries an explicit
+  // avatar (initials, or the photo the person uploaded, served by the portal).
   gravatar: { disabled: true },
   brandingRoomAlias: null,
 

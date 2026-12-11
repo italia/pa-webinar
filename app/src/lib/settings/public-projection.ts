@@ -24,6 +24,7 @@ import type { SiteSetting } from '@prisma/client';
 
 /** Columns withheld from non-admin callers, each with the reason. */
 export const NON_PUBLIC_SETTING_FIELDS = {
+  gravatarEnabled: 'a retired column that no release reads any more',
   customHomeHtml:
     'operator-authored HTML for the home page; not needed by any public consumer',
   emailReplyTo:
@@ -64,6 +65,8 @@ export const PUBLIC_SETTING_FIELDS = [
   'ogCardEnabled', 'ogShowPoster', 'ogShowDate', 'ogShowSpeakers',
   'ogShowOrganization',
   'homePageMode', 'homeShowProject', 'footerLinks', 'privacyPolicy', 'accessibility',
+  // Published on /terms; the versions say which text a person accepts on entry.
+  'termsAndConditions', 'termsVersion', 'privacyPolicyVersion',
   'statusPageEnabled', 'guestAccessEnabled', 'publicRegistrationEnabled',
   'calendarPublic', 'parseTitleKicker', 'waitingRoomEngine',
   'jitsiWatermarkUrl', 'jitsiWatermarkEnabled', 'jitsiWatermarkOpacity',
@@ -72,11 +75,12 @@ export const PUBLIC_SETTING_FIELDS = [
   'githubUrl', 'supportEmail',
   // The sender NAME appears in every message we send: it is public by nature.
   'emailFromName',
-  // Sapere SE l'istanza usa Gravatar non rivela nulla di nessuno.
-  'gravatarEnabled',
   // Che la sala mostri i sottotitoli live lo vede chiunque entri: lo dice
   // anche l'avviso della sala d'attesa.
   'liveCaptionsEnabled',
+  // Whether the recording forms offer "no deletion": a rule of the instance,
+  // about no one.
+  'recordingKeepForeverAllowed',
   'defaultLocale', 'availableLocales', 'localeNames', 'translationOverrides',
   'jvbInactiveGraceMinutes', 'jvbPreScaleMinutes', 'waitingRoomLeadMinutes',
   'jvbEmptyCloseMinutes', 'reactionsMode',
@@ -88,7 +92,7 @@ export const PUBLIC_SETTING_FIELDS = [
   'eventGracePeriodMinutes', 'eventOvertimeEmptyMinutes',
   'aiPipelineEnabled', 'aiDefaultTargetLocales', 'aiLlmProvider',
   'aiAsrProvider', 'aiTtsEngine', 'aiMaxConcurrentJobs', 'aiJobMaxAttempts',
-  'aiArtifactRetentionDays', 'aiConsentDisclosure',
+  'aiArtifactRetentionDays', 'aiConsentDisclosure', 'aiOutputsRequireApproval',
   'updatedAt',
 ] as const;
 

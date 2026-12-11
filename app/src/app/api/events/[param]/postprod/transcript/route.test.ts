@@ -135,6 +135,7 @@ beforeEach(() => {
     eventId: 'ev-1',
     ambito: 'tutto',
     soloSottotitoli: false,
+    soloApprovati: false,
   });
   h.registrazionePubblica.mockResolvedValue('rec-1');
   h.event.mockResolvedValue({ multitrackRecordingEnabled: true });
@@ -148,6 +149,25 @@ describe('accesso', () => {
     h.assertPostprodAccessible.mockRejectedValue(new NotFoundError('Postprod'));
     expect((await chiedi()).status).toBe(404);
     expect(h.recording).not.toHaveBeenCalled();
+  });
+
+  it('the public gets only approved outputs, and the recording is chosen among approved transcripts', async () => {
+    h.assertPostprodAccessible.mockResolvedValue({
+      eventId: 'ev-1',
+      ambito: 'tutto',
+      soloSottotitoli: false,
+      soloApprovati: true,
+    });
+    await chiedi();
+    expect(h.registrazionePubblica).toHaveBeenCalledWith('ev-1', false, undefined, true);
+    const query = h.recording.mock.calls[0]![0] as {
+      select: { artifacts: { where: Record<string, unknown> } };
+    };
+    expect(query.select.artifacts.where).toMatchObject({ approvedAt: { not: null } });
+    // Every type the answer uses is read, edited subtitles included.
+    expect(query.select.artifacts.where).toMatchObject({
+      type: { in: expect.arrayContaining(['TRANSCRIPT_VTT', 'TRANSLATION_VTT', 'SUBTITLE_VTT']) },
+    });
   });
 
   it('senza registrazione pubblica, o se e’ sparita, e’ 404', async () => {
@@ -170,6 +190,7 @@ describe('accesso', () => {
       eventId: 'ev-1',
       ambito: 'trascrizione',
       soloSottotitoli: true,
+      soloApprovati: false,
     });
     registrazione({
       artifacts: [

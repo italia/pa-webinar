@@ -20,8 +20,12 @@ vi.mock('@/lib/auth/moderator', () => ({
   verifyModeratorToken: vi.fn(async () => eventoEsistente()),
   isEventModerator: vi.fn(async () => true),
   constantTimeEqual: vi.fn(() => true),
+  resolveGrantForEvent: vi.fn(async () => ({ isPrimaryShared: true, grantId: null })),
 }));
-vi.mock('@/lib/audit/admin-audit', () => ({ logAdminAction: vi.fn(async () => undefined) }));
+vi.mock('@/lib/audit/admin-audit', async (actual) => ({
+  ...(await actual<typeof AdminAuditModule>()),
+  logAdminAction: vi.fn(async () => undefined),
+}));
 vi.mock('@/lib/crypto/pii', () => ({
   encryptPIIOrNull: vi.fn((v: string | null | undefined) => v ?? null),
   tryDecryptPII: vi.fn((v: string | null | undefined) => v ?? null),
@@ -51,6 +55,7 @@ vi.mock('@/lib/db', () => ({
 }));
 
 import { prisma } from '@/lib/db';
+import type * as AdminAuditModule from '@/lib/audit/admin-audit';
 import { sendStaffCalendarUpdates } from '@/lib/email/calendar-invite';
 import { sendGrantModeratorLinks, sendPrimaryModeratorLink } from '@/lib/email/moderator-link';
 import { sendDateChangeNotifications } from '@/lib/email/notification';

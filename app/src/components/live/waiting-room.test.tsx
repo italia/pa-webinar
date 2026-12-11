@@ -504,6 +504,55 @@ describe('sala d\'attesa — chiamata rapida che registra', () => {
 describe('sala d\'attesa — consenso alla registrazione', () => {
   const evento: Evento = { ...eventoLive, recordingEnabled: true };
 
+  describe('without a registration, grant or account, a consent goes with an address', () => {
+    const ospite = {
+      event: evento,
+      defaultName: 'Relatore 1',
+      recordingConsentRequired: true,
+      consentEmailRequired: true,
+    };
+
+    it('refusing needs no address: nothing is asked', () => {
+      render(ospite);
+      expect($('#waiting-consent-email')).toBeNull();
+      premi(pulsante(t.joinNowBtn));
+      expect(onEnterLive).toHaveBeenCalledWith('Relatore 1', { cameraOn: false, micOn: false });
+    });
+
+    it('a ticked consent asks the address, holds the entry until it is valid, then sends it', () => {
+      render(ospite);
+      premi($<HTMLInputElement>('#waiting-recording-consent')!);
+      expect($('#waiting-consent-email')).not.toBeNull();
+      premi(pulsante(t.joinNowBtn));
+      expect(onEnterLive).not.toHaveBeenCalled();
+      expect(document.activeElement).toBe($('#waiting-consent-email'));
+      expect($('#waiting-consent-email')!.getAttribute('aria-invalid')).toBe('true');
+      expect($('#waiting-consent-email-required')?.textContent).toContain(t.consentEmailRequired);
+
+      scrivi('#waiting-consent-email', 'non-un-indirizzo');
+      premi(pulsante(t.joinNowBtn));
+      expect(onEnterLive).not.toHaveBeenCalled();
+
+      scrivi('#waiting-consent-email', ' ospite@example.org ');
+      premi(pulsante(t.joinNowBtn));
+      expect(onEnterLive).toHaveBeenCalledWith('Relatore 1', {
+        cameraOn: false,
+        micOn: false,
+        recordingConsent: true,
+        recordingConsentDestination: null,
+        consentEmail: 'ospite@example.org',
+      });
+    });
+
+    it('unticking the box lets the person in without an address', () => {
+      render(ospite);
+      premi($<HTMLInputElement>('#waiting-recording-consent')!);
+      premi($<HTMLInputElement>('#waiting-recording-consent')!);
+      premi(pulsante(t.joinNowBtn));
+      expect(onEnterLive).toHaveBeenCalledWith('Relatore 1', { cameraOn: false, micOn: false });
+    });
+  });
+
   it('chi non l\'ha dato all\'iscrizione lo da\' qui, e la spunta viaggia con l\'ingresso', () => {
     render({ event: evento, defaultName: 'Relatore 1', recordingConsentRequired: true });
     expect(container.textContent).toContain(t.recordingConsentIntro);
@@ -602,20 +651,25 @@ describe('sala d\'attesa — consenso alla registrazione', () => {
     expect(link?.getAttribute('href')).toBe('/it/privacy');
   });
 
-  it('con la registrazione per partecipante si chiedono entrambi, e nessuno ferma', () => {
+  it('with per-person tracks one box gives both, and neither stops the entry', () => {
     render({
       event: { ...evento, multitrackRecordingEnabled: true },
       defaultName: 'Relatore 1',
       recordingConsentRequired: true,
     });
+    expect($('#waiting-multitrack-consent')).toBeNull();
+    expect($('label[for="waiting-recording-consent"]')?.textContent).toContain(
+      messages.gdpr.consent.recordingAndTranscription,
+    );
     premi($<HTMLInputElement>('#waiting-recording-consent')!);
-    premi($<HTMLInputElement>('#waiting-multitrack-consent')!);
     premi(pulsante(t.joinNowBtn));
     expect(onEnterLive).toHaveBeenCalledWith('Relatore 1', {
       cameraOn: false,
       micOn: false,
       recordingConsent: true,
       recordingConsentDestination: null,
+      // The proofs record the joined box's texts.
+      joinedConsent: true,
       multitrackConsent: true,
     });
   });
@@ -871,6 +925,16 @@ describe('sala d\'attesa — consenso alla registrazione di chi conduce o interv
     expect(onEnterLive).toHaveBeenCalledWith('Relatore 1', { cameraOn: false, micOn: false });
   });
 
+  it('separate boxes: the proofs do not claim the joined text', () => {
+    render(conduce);
+    premi($<HTMLInputElement>('#waiting-recording-consent')!);
+    premi($<HTMLInputElement>('#waiting-multitrack-consent')!);
+    premi(pulsante(t.joinNowBtn));
+    const prefs = onEnterLive.mock.calls[0]?.[1];
+    expect(prefs).toMatchObject({ recordingConsent: true, multitrackConsent: true });
+    expect(prefs).not.toHaveProperty('joinedConsent');
+  });
+
   it('la trascrizione dei propri interventi si apre solo dopo il consenso alla registrazione', () => {
     render(conduce);
     const trascrizione = $<HTMLInputElement>('#waiting-multitrack-consent')!;
@@ -910,8 +974,9 @@ describe('sala d\'attesa — il testo segue la destinazione', () => {
   it('la casella dichiara dove va il video', () => {
     render({ ...ingresso, recordingDestination: 'REGISTRANTS' });
     expect(etichetta()).toBe(g.recordingReserved);
+    // The publication is a box of its own: the recording text does not include it.
     render({ ...ingresso, recordingDestination: 'PUBLIC' });
-    expect(etichetta()).toBe(g.recordingPublic);
+    expect(etichetta()).toBe(g.recording);
     render({ ...ingresso, recordingDestination: null });
     expect(etichetta()).toBe(g.recording);
   });
@@ -963,7 +1028,7 @@ describe('sala d\'attesa — il testo segue la destinazione', () => {
     render({ ...ingresso, recordingDestination: 'REGISTRANTS' });
     premi($<HTMLInputElement>('#waiting-recording-consent')!);
     render({ ...ingresso, recordingDestination: 'PUBLIC' });
-    expect(etichetta()).toBe(g.recordingPublic);
+    expect(etichetta()).toBe(g.recording);
     premi(pulsante(t.joinNowBtn));
     expect(onEnterLive.mock.calls[0]?.[1]).toMatchObject({
       recordingConsentDestination: 'REGISTRANTS',
@@ -985,6 +1050,76 @@ describe('sala d\'attesa — il testo segue la destinazione', () => {
     expect(container.textContent).toContain(g.recordingHostAlwaysPublic);
     render({ ...conduce, recordingDestination: null });
     expect(container.textContent).toContain(g.recordingHostAlways);
+  });
+});
+
+describe('waiting room — publication', () => {
+  const evento: Evento = { ...eventoLive, recordingEnabled: true };
+  const pubblico = {
+    event: evento,
+    defaultName: 'Relatore 1',
+    recordingConsentRequired: true,
+    recordingDestination: 'PUBLIC' as const,
+    publication: { held: false, rides: null },
+  };
+  const casella = () => $<HTMLInputElement>('#waiting-publication-consent');
+
+  it('is a box of its own, open only with the recording', () => {
+    render(pubblico);
+    expect($('label[for="waiting-publication-consent"]')?.textContent).toBe(
+      messages.gdpr.consent.publication,
+    );
+    expect(casella()?.disabled).toBe(true);
+    premi($<HTMLInputElement>('#waiting-recording-consent')!);
+    expect(casella()?.disabled).toBe(false);
+  });
+
+  it('travels given, or left empty, with the recording', () => {
+    render(pubblico);
+    premi($<HTMLInputElement>('#waiting-recording-consent')!);
+    premi(casella()!);
+    premi(pulsante(t.joinNowBtn));
+    expect(onEnterLive.mock.calls[0]?.[1]).toMatchObject({
+      recordingConsent: true,
+      recordingConsentDestination: 'PUBLIC',
+      publicationConsent: true,
+    });
+  });
+
+  it('left empty, it says so', () => {
+    render(pubblico);
+    premi($<HTMLInputElement>('#waiting-recording-consent')!);
+    premi(pulsante(t.joinNowBtn));
+    expect(onEnterLive.mock.calls[0]?.[1]).toMatchObject({
+      recordingConsent: true,
+      publicationConsent: false,
+    });
+  });
+
+  it('on a recording already given, it is asked alone and sends that consent again', () => {
+    render({ ...pubblico, recordingConsentRequired: false, publication: { held: false, rides: 'recording' } });
+    expect($('#waiting-recording-consent')).toBeNull();
+    expect(casella()?.disabled).toBe(false);
+    premi(casella()!);
+    premi(pulsante(t.joinNowBtn));
+    expect(onEnterLive.mock.calls[0]?.[1]).toMatchObject({
+      recordingConsent: true,
+      recordingConsentDestination: 'PUBLIC',
+      publicationConsent: true,
+    });
+  });
+
+  it('where a voice cannot be taken out of the video, without it one listens only', () => {
+    render({ ...pubblico, partecipanti: 'visibili' });
+    expect(container.textContent).toContain(messages.gdpr.consent.publicationOptionalListenOnly);
+    expect(container.textContent).not.toContain(messages.gdpr.consent.publicationOptional);
+    render(pubblico);
+    expect(container.textContent).toContain(messages.gdpr.consent.publicationOptional);
+  });
+
+  it('is not asked again once given', () => {
+    render({ ...pubblico, recordingConsentRequired: false, publication: { held: true, rides: 'recording' } });
+    expect(casella()).toBeNull();
   });
 });
 
@@ -1390,5 +1525,128 @@ describe('sala d\'attesa — la chat prima della diretta', () => {
   it('con la chat spenta dall\'evento non compare', () => {
     render({ event: { ...inAccensione, chatEnabled: false }, jvbReady: false });
     expect($('.wr-chat')).toBeNull();
+  });
+});
+
+describe('sala d\'attesa — the entry box on the privacy notice and terms', () => {
+  const box = (o: Partial<NonNullable<Props['entryAcknowledgement']>> = {}) => ({
+    entryAcknowledgement: {
+      versions: { privacyPolicyVersion: 3, termsVersion: 2 },
+      withTerms: true,
+      host: false,
+      changed: false,
+      ...o,
+    },
+  });
+  const casella = () => $<HTMLInputElement>('#waiting-entry-acknowledgement')!;
+  function spunta() {
+    act(() => {
+      casella().click();
+    });
+  }
+
+  it('is never ticked in advance, links both texts in a new tab, and holds the entry until ticked', () => {
+    render(box());
+    scrivi('#waiting-name', 'Relatore 1');
+    expect(casella().checked).toBe(false);
+    const link = Array.from(casella().closest('.form-check')!.querySelectorAll('a'));
+    expect(link.map((a) => a.getAttribute('href'))).toEqual(['/privacy', '/terms']);
+    expect(link.every((a) => a.getAttribute('target') === '_blank')).toBe(true);
+
+    premi(pulsante(t.joinNowBtn));
+    expect(onEnterLive).not.toHaveBeenCalled();
+    expect(casella().getAttribute('aria-invalid')).toBe('true');
+    expect(document.activeElement).toBe(casella());
+    expect($('#waiting-entry-acknowledgement-required')?.textContent).toContain(
+      t.entryAcknowledgementRequired,
+    );
+
+    spunta();
+    premi(pulsante(t.joinNowBtn));
+    expect(onEnterLive).toHaveBeenCalledWith('Relatore 1', {
+      cameraOn: false,
+      micOn: false,
+      entryAcknowledgement: { privacyPolicyVersion: 3, termsVersion: 2 },
+    });
+  });
+
+  it('asks the name first, then the box', () => {
+    render(box());
+    premi(pulsante(t.joinNowBtn));
+    expect(document.activeElement).toBe($('#waiting-name'));
+    expect(casella().hasAttribute('aria-invalid')).toBe(false);
+  });
+
+  it('cites the event\'s own notice: its link, or its text opened just above the box', () => {
+    render({ ...box(), privacy: { url: 'https://ente.example/privacy-evento' } });
+    const link = Array.from(casella().closest('.form-check')!.querySelectorAll('a'));
+    expect(link.map((a) => a.getAttribute('href'))).toEqual([
+      'https://ente.example/privacy-evento',
+      '/terms',
+    ]);
+    render({ ...box(), privacy: { url: '/it/privacy', testo: 'Informativa dell\'evento' } });
+    const soloTermini = Array.from(casella().closest('.form-check')!.querySelectorAll('a'));
+    expect(soloTermini.map((a) => a.getAttribute('href'))).toEqual(['/terms']);
+    // The expander of the event's text is on the page, before the box.
+    expect(pulsante(messages.registration.gdprLink)).toBeTruthy();
+  });
+
+  it('without terms it cites only the privacy notice', () => {
+    render(box({ withTerms: false }));
+    const link = Array.from(casella().closest('.form-check')!.querySelectorAll('a'));
+    expect(link.map((a) => a.getAttribute('href'))).toEqual(['/privacy']);
+  });
+
+  it('reminds whoever leads or speaks that the terms include the release for their image', () => {
+    render(box({ host: true }));
+    expect(container.textContent).toContain(t.entryAcknowledgementHostImage);
+    render(box({ host: true, withTerms: false }));
+    expect(container.textContent).not.toContain(t.entryAcknowledgementHostImage);
+  });
+
+  it('after a change of the texts it says so and asks again on the new versions', () => {
+    render(box());
+    scrivi('#waiting-name', 'Relatore 1');
+    spunta();
+    expect(casella().checked).toBe(true);
+    render(box({ versions: { privacyPolicyVersion: 4, termsVersion: 2 }, changed: true }));
+    expect(container.textContent).toContain(t.entryAcknowledgementChanged);
+    expect(casella().checked).toBe(false);
+    spunta();
+    premi(pulsante(t.joinNowBtn));
+    expect(onEnterLive).toHaveBeenLastCalledWith('Relatore 1', {
+      cameraOn: false,
+      micOn: false,
+      entryAcknowledgement: { privacyPolicyVersion: 4, termsVersion: 2 },
+    });
+  });
+
+  it('a registrant on their own link sees no box and enters without it', () => {
+    render({ entryAcknowledgement: null });
+    expect(casella()).toBeNull();
+    scrivi('#waiting-name', 'Relatore 1');
+    premi(pulsante(t.joinNowBtn));
+    expect(onEnterLive).toHaveBeenCalledWith('Relatore 1', { cameraOn: false, micOn: false });
+  });
+
+  it('the piazza gate is refused without the box, says what is missing and takes to the box', () => {
+    render({ ...box(), event: { ...eventoLive, waitingRoomEngine: 'GAME' }, defaultName: 'Relatore 1' });
+    premi(pulsante(t.enterGardenTitle));
+    expect($('.wr-piazza-hint')?.textContent).toBe(t.entryAcknowledgementRequired);
+    act(() => {
+      expect(() => piazza.onEnterLive?.('', { cameraOn: false, micOn: false })).toThrow();
+    });
+    expect(onEnterLive).not.toHaveBeenCalled();
+    expect(document.activeElement).toBe(casella());
+
+    spunta();
+    act(() => {
+      piazza.onEnterLive?.('', { cameraOn: false, micOn: false });
+    });
+    expect(onEnterLive).toHaveBeenCalledWith('Relatore 1', {
+      cameraOn: false,
+      micOn: false,
+      entryAcknowledgement: { privacyPolicyVersion: 3, termsVersion: 2 },
+    });
   });
 });

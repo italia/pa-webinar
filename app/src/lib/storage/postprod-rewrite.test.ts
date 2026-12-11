@@ -23,6 +23,8 @@ describe('rewritePostprodBlob', () => {
       'application/json',
       {
         signal: expect.any(AbortSignal),
+        // A rewrite replaces the object's metadata: the AI marker goes back on.
+        metadata: { aigenerated: 'true' },
       }
     );
   });

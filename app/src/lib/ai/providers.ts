@@ -60,11 +60,10 @@ export interface ResolvedAsr {
  *
  * Reads from SiteSetting-derived inputs + env vars. The worker
  * receives `(provider, baseUrl, modelId)` and any credential from its
- * own pod env (never crossing the wire from the app). The base URL is
- * **always** a cluster-internal Service DNS — refusing wire egress is
- * defence in depth even if env is misconfigured (network policy on
- * the worker pod must block egress to anything other than the app +
- * Postgres + the object-storage endpoint).
+ * own pod env (never crossing the wire from the app). The default base
+ * URL is a cluster-internal Service. `AI_VLLM_BASE_URL` overrides it; the
+ * portal refuses to start with an address outside the cluster, and the
+ * worker checks it again before each job (`./endpoint-policy.ts`).
  */
 export function resolveLlmProvider(opts: {
   siteProvider: string;

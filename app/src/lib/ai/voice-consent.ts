@@ -22,6 +22,7 @@
 import type { Prisma, PrismaClient } from '@prisma/client';
 import { z } from 'zod';
 
+import { declaresJson } from '@/lib/api-handler';
 import { captionsTranscriptActive } from '@/lib/captions/availability';
 import { isMultitrackPlaceholder } from '@/lib/recorder/lifecycle';
 import { partecipantiNelVideo, recordingAvailable } from '@/lib/recording/availability';
@@ -219,9 +220,14 @@ const corpoAvvioPipeline = z.object({
 
 export type CorpoAvvioPipeline = z.infer<typeof corpoAvvioPipeline>;
 
-/** Legge e valida il corpo; assente o non JSON vale come vuoto. */
+/**
+ * Legge e valida il corpo; assente o non JSON vale come vuoto. A body that
+ * does not declare JSON counts as empty too: another site can make a browser
+ * send one without asking.
+ */
 export async function leggiCorpoAvvio(request: Request): Promise<CorpoAvvioPipeline> {
   const vuoto: CorpoAvvioPipeline = { summary: false, translation: false };
+  if (!declaresJson(request)) return vuoto;
   let dati: unknown;
   try {
     dati = JSON.parse(await request.text());

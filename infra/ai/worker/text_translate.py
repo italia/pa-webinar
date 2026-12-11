@@ -26,11 +26,14 @@ Il modello traduce bene una frase alla volta con il suo formato di richiesta
   * il titolo si divide sul primo ``|`` (il sopratitolo) e le due parti si
     traducono a parte.
 
-Il motore si accende quando il lavoro e' in coda (l'orchestratore lo porta a
-una replica): la prima richiesta aspetta che finisca di scaricare e caricare
-il modello, fino a MT_CONNECT_WAIT_S secondi. Il testo che torna e' da
-rileggere: il portale lo salva come proposta, mai al posto del testo
-dell'evento.
+The engine starts when the job is queued (the orchestrator scales it to one
+replica): the first request waits up to MT_CONNECT_WAIT_S seconds for the
+model to download and load. The portal stores the returned text as the
+event's machine translation and shows it in the languages that are empty or
+already machine-translated, never over a person's text; the event page labels
+it as a machine translation that nobody has reviewed yet. A link or an image
+in the translation whose address is not in the source text is removed: the
+model may not add one.
 """
 
 from __future__ import annotations
@@ -47,9 +50,11 @@ import httpx
 try:  # nel pacchetto del worker
     from . import glossary as gl
     from . import llm
+    from . import untrusted as ut
 except ImportError:  # nei test, che importano i moduli per nome (conftest.py)
     import glossary as gl  # type: ignore[no-redef]
     import llm  # type: ignore[no-redef]
+    import untrusted as ut  # type: ignore[no-redef]
 
 log = logging.getLogger(__name__)
 
@@ -514,6 +519,10 @@ def traduci_testi(
             log.warning("translation to %s failed: %s", lingua, e)
             esito.mancanti.append(lingua)
             continue
+        # A link or an image the model added is not the author's: only the
+        # addresses of the source text stay.
+        t = ut.clean(t, ut.urls_in(titolo))
+        d = ut.clean(d, ut.urls_in(descrizione))
         if t:
             esito.title[lingua] = t
         if d:

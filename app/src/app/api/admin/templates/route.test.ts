@@ -64,7 +64,7 @@ async function entra(role: 'ADMIN' | 'ORGANIZER') {
     role,
     emailHash: 'impronta-account',
   });
-  sessione.cookie = await signStaffSession({ id: ACCOUNT, role });
+  sessione.cookie = await signStaffSession({ id: ACCOUNT, role }, { mfa: true });
 }
 
 const nessunaScrittura = () => {
@@ -166,7 +166,12 @@ describe('POST', () => {
   it('senza ordine il modello va in fondo all’elenco', async () => {
     const r = await crea({ name: 'Webinar' });
     expect(r.status).toBe(201);
-    expect(creato()).toEqual({ name: 'Webinar', sortOrder: 5 });
+    // Without a recording period, the default one.
+    expect(creato()).toEqual({
+      name: 'Webinar',
+      sortOrder: 5,
+      recordingDeleteAfterDays: 365,
+    });
   });
 
   it('il primo modello in assoluto ha ordine 1', async () => {

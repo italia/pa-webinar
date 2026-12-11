@@ -110,7 +110,8 @@
     "roleAdmin": "Amministratur",
     "roleOrganizer": "Organizzatur",
     "instanceKey": "Ċavetta tal-istanza",
-    "signOutFailed": "Il-ħruġ ma rnexxiex: erġa' pprova."
+    "signOutFailed": "Il-ħruġ ma rnexxiex: erġa' pprova.",
+    "accountSecurity": "Sigurtà tal-kont"
   },
   "header": {
     "followUs": "Segwina fuq"
@@ -244,6 +245,7 @@
     "email": "Email",
     "emailPlaceholder": "Se tirċievi l-link biex taċċessa l-avveniment",
     "gdprConsent": "Qrajt l-avviż dwar il-privatezza li jikkonċerna l-ipproċessar tad-dejta personali (isem, email) biex nipparteċipa f'dan l-avveniment.",
+    "gdprConsentWithTerms": "Qrajt l-avviż dwar il-privatezza li jikkonċerna l-ipproċessar tad-dejta personali (isem, email) biex nipparteċipa f'dan l-avveniment u naċċetta t-<terms>termini u l-kundizzjonijiet</terms>.",
     "consentsLegend": "Avviż dwar il-privatezza u kunsensi",
     "requiredMark": "obbligatorju",
     "optionalMark": "fakultattiv",
@@ -299,6 +301,7 @@
       "questionnaireRequired": "Biex tirreġistra, wieġeb il-mistoqsijiet tal-kwestjonarju.",
       "questionnaireIncomplete": "Wieġeb il-mistoqsijiet obbligatorji kollha tal-kwestjonarju.",
       "recordingDestinationChanged": "It-test dwar ir-rekording inbidel waqt li kont qed timla l-formola: erġa' tella' l-paġna u erġa' aqrah.",
+      "documentsChanged": "L-avviż dwar il-privatezza jew it-termini nbidlu waqt li l-formola kienet miftuħa: erġa' tella' l-paġna, erġa' aqrahom u erġa' mmarka l-kaxxa.",
       "questionnaireChanged": "Il-kwestjonarju nbidel waqt li kont qed timla l-formola: erġa' tella' l-paġna u wieġeb mill-ġdid."
     }
   },
@@ -668,6 +671,7 @@
     "listenOnly": {
       "title": "Qed tisma' biss.",
       "body": "Ma tajtx kunsens għar-reġistrazzjoni: issegwi u tikteb fiċ-chat, iżda l-mikrofonu, il-kamera u l-iskrin jibqgħu mitfija, anki jekk min imexxi jagħtik il-kelma. Biex titkellem, agħti l-kunsens.",
+      "bodyPublication": "Tajt il-kunsens għar-reġistrazzjoni, mhux għall-pubblikazzjoni: il-video huwa pubbliku u hawn il-vuċi ma tistax titneħħa minnu. Issegwi u tikteb fiċ-chat, iżda l-mikrofonu, il-kamera u l-iskrin jibqgħu magħluqa. Biex titkellem, agħti l-kunsens għall-pubblikazzjoni.",
       "consent": "Nagħti l-kunsens għar-reġistrazzjoni u nipparteċipa",
       "joining": "Qed terġa' tidħol fil-kamra…",
       "error": "Ma kienx possibbli terġa' tidħol: erġa' pprova."
@@ -714,6 +718,14 @@
         "giveEffect": "Dak li tgħid jidħol fit-traskrizzjoni tal-avveniment b'ismek. Mingħajru xorta tipparteċipa.",
         "withdrawEffect": "Jekk tirtirah, is-sentenzi tiegħek diġà traskritti mis-sottotitoli jitilfu t-test u ismek, u minn issa 'l quddiem leħnek la jiġi rrekordjat f'binarju separat u lanqas traskritt. Għal traskrizzjoni tal-vidjo diġà prodotta, ikkuntattja lil min jorganizza.",
         "needsRecording": "Tista' tagħtih wara l-kunsens għar-reġistrazzjoni."
+      },
+      "publication": {
+        "title": "Pubblikazzjoni",
+        "give": "Nagħti l-kunsens għall-pubblikazzjoni",
+        "giveEffect": "Leħnek u l-interventi tiegħek jistgħu jidħlu fil-vidjo ppubblikat u fit-testi ppubblikati. Mingħajru jibqgħu barra, u xorta tipparteċipa.",
+        "giveEffectListenOnly": "Il-vuċi tiegħek u l-interventi tiegħek jistgħu jidhru fil-video ppubblikat u fit-testi ppubblikati. Mingħajrha ssegwi billi tisma’ biss: hawn il-vuċi ma tistax titneħħa mill-video.",
+        "withdrawEffect": "Jekk tirtirah, minn issa 'l quddiem leħnek jibqa' barra mill-vidjo ppubblikat u mit-testi ppubblikati. Dak li diġà ġie ppubblikat jibqa': biex jitneħħa, ikteb lill-organizzaturi.",
+        "needsRecording": "Tista' tagħtih wara l-kunsens għar-reġistrazzjoni u t-traskrizzjoni."
       }
     },
     "recordingQuestion": {
@@ -727,7 +739,8 @@
     "voiceExcluded": {
       "title": "Qed tipparteċipa mingħajr reġistrazzjoni.",
       "consent": "Nagħti l-kunsens għar-reġistrazzjoni",
-      "body": "Ma tajtx il-kunsens għar-reġistrazzjoni: qed tipparteċipa bħal kulħadd, iżda leħnek jibqa' barra mir-reġistrazzjoni. Wiċċek u ismek xorta qatt ma jidhru fil-vidjo."
+      "body": "Ma tajtx il-kunsens għar-reġistrazzjoni: qed tipparteċipa bħal kulħadd, iżda leħnek jibqa' barra mir-reġistrazzjoni. Wiċċek u ismek xorta qatt ma jidhru fil-vidjo.",
+      "bodyPublication": "Tajt il-kunsens għar-reġistrazzjoni, mhux għall-pubblikazzjoni: il-video huwa pubbliku, għalhekk il-vuċi tiegħek tibqa’ barra minnu. Tipparteċipa bħal kulħadd. Wiċċek u ismek ma jidhru qatt fil-video xorta waħda."
     },
     "nickname": {
       "reserved": "Moderatur,Moderatriċi,Kelliem,Kelliema,Parteċipant,Mistieden,Mistiedna,Organizzatur,Organizzatriċi,Amministratur,Amministratriċi",
@@ -757,6 +770,11 @@
       "reconnecting": "Qed terġa' tiġi mqabbad…",
       "done": "Lest: issa tidher bħala “{nickname}”.",
       "doneRemoved": "Lest: il-laqam tneħħa."
+    },
+    "consentEmail": {
+      "label": "L-email tiegħek, biex tagħti l-kunsens",
+      "help": "Nibagħtulek riċevuta. B'dan l-indirizz tirtira l-kunsens meta trid mill-paġna “Id-data tiegħi”. Mal-kunsens inżommu biss marka tal-indirizz; l-indirizz innifsu jintuża biss biex nibagħtu r-riċevuta.",
+      "missing": "Ikteb indirizz tal-email validu biex tagħti l-kunsens, jew tagħtihx."
     }
   },
   "qa": {
@@ -888,7 +906,19 @@
       "demoteMessage": "{name} jitlef minnufih l-aċċess għas-settings u għall-avvenimenti tal-oħrajn, u jara biss tiegħu.",
       "demote": "Erġa’ lura għal organizzatur",
       "you": "int",
-      "selfLocked": "Il-kont tiegħek jimmaniġġjah amministratur ieħor"
+      "selfLocked": "Il-kont tiegħek jimmaniġġjah amministratur ieħor",
+      "colMfa": "It-tieni pass",
+      "mfaOn": "Mixgħul",
+      "mfaOff": "Mitfi",
+      "mfaReset": "Erġa’ ssettja t-tieni pass",
+      "mfaResetFor": "Erġa’ ssettja t-tieni pass ta’ {name}",
+      "mfaResetTitle": "Terġa’ tissettja t-tieni pass?",
+      "mfaResetMessage": "{name} joħroġ minn kullimkien u fid-dħul li jmiss jerġa’ jissettja l-app tal-awtentikazzjoni (obbligatorju għall-amministraturi). Użah meta l-persuna tilfet l-app u l-kodiċijiet ta’ rkupru.",
+      "mfaResetDone": "It-tieni pass ġie ssettjat mill-ġdid",
+      "ipaCode": "Kodiċi IPA tal-amministrazzjoni",
+      "ipaCodeHelp": "Mhux obbligatorju. Il-kodiċi tal-amministrazzjoni fl-indiċi Taljan tal-amministrazzjonijiet pubbliċi (IPA): ittri, ċifri u underscores. Ma jiġix ivverifikat.",
+      "ipaCodeFor": "Kodiċi IPA ta’ {name}",
+      "ipaCodeInvalid": "Ittri, ċifri u underscores biss, mhux aktar minn 20."
     },
     "fileOrUrl": {
       "choose": "Agħżel mit-tagħmir",
@@ -1080,7 +1110,7 @@
         "recordingDestinationReserved": "Riservat",
         "recordingDestinationReservedDesc": "Jarawh min jorganizza u min irreġistra, sakemm id-dejta tar-reġistrazzjoni tiegħu tkun miżmuma. Ma jiġix ippubblikat. Wara li tinfetaħ is-sala ma jistax isir pubbliku aktar.",
         "recordingDestinationPublic": "Pubbliku",
-        "recordingDestinationPublicDesc": "Jista' jiġi ppubblikat fil-paġna tal-avveniment u fil-librerija tal-vidjos. Min jipparteċipa jagħti l-kunsens ukoll għal dan.",
+        "recordingDestinationPublicDesc": "Tista' tiġi ppubblikata fil-paġna tal-avveniment u fil-librerija tal-videos. Il-pubblikazzjoni hija kunsens separat: min ma jagħtihx jibqa' barra mill-video ppubblikat u mit-testi ppubblikati.",
         "recordingDestinationNotSet": "Mhux indikat: l-avveniment inħoloq qabel din l-għażla.",
         "recordingDestinationStaffOnly": "Il-persunal tal-avveniment jagħżel fejn imur ir-rekording: għalissa mhux indikat.",
         "recordingDestinationStartsReserved": "Ir-rekording jibda riservat: il-persunal tal-avveniment jista' jagħmlu pubbliku, sakemm tinfetaħ is-sala.",
@@ -1411,6 +1441,7 @@
         "consentRecordingNotice": "għar-reġistrazzjoni avviż biss (il-parteċipanti la jitkellmu u lanqas jidhru)",
         "consentRecordingHostsOnly": "għar-reġistrazzjoni avviż biss (fil-vidjo jidhru biss dawk li jmexxu)",
         "consentTranscription": "traskrizzjoni ta' dak li jgħidu, fakultattiva",
+        "consentPublication": "pubblikazzjoni, fakultattiva (mingħajrha, il-vuċi u l-interventi jibqgħu barra mill-video u mit-testi ppubblikati)",
         "consentsNone": "L-ebda kunsens x'jintalab: fir-reġistrazzjoni jkun biżżejjed il-qari tal-avviż dwar il-privatezza.",
         "consentsWithdraw": "Il-parteċipanti jistgħu jirtirawhom fis-sala, bil-buttuna “Kunsensi”.",
         "participantListShown": "Lista tal-parteċipanti: viżibbli għal kulħadd.",
@@ -1497,6 +1528,8 @@
         "trace": "Jekk jitkellem waqt ir-reġistrazzjoni, nota ħdejn il-vidjo tgħid li nieqsa intervent, u t-traskrizzjoni tpoġġi *** mal-ħin.",
         "anytime": "Il-kunsens jingħata u jinsab lura fis-sala, fi kwalunkwe ħin.",
         "transcription": "It-traskrizzjoni tal-interventi tiegħek hija kunsens separat, fakultattiv.",
+        "transcriptionJoined": "It-traskrizzjoni tal-interventi tiegħek tintalab flimkien mar-reġistrazzjoni, fl-istess kaxxa; fil-kamra jiġu rtirati waħda waħda.",
+        "publication": "Il-video huwa pubbliku: il-pubblikazzjoni hija kunsens separat u fakultattiv. Min ma jagħtihx jibqa' barra mill-video ppubblikat u mit-testi ppubblikati.",
         "fixedVoice": "Din l-installazzjoni ma tistax tneħħi leħen mill-vidjo: min ma jagħtix il-kunsens jibqa' jisma' biss, u l-lokks tas-sala jsegwu l-kunsens.",
         "fixedNotice": "Din l-installazzjoni ma tistax tneħħi leħen mill-vidjo: min jingħata l-kelma jidħol fir-reġistrazzjoni, u l-avviż jgħid dan.",
         "questionTranscription": "Ingħata l-kunsens għat-traskrizzjoni?",
@@ -1550,7 +1583,8 @@
       "closeMenu": "Agħlaq il-menu",
       "recordingRemovals": "Talbiet għat-tneħħija",
       "recordingRemovalDetail": "Talba għat-tneħħija",
-      "newInstantCall": "Sejħa rapida ġdida"
+      "newInstantCall": "Sejħa rapida ġdida",
+      "aiQuality": "Kwalità tal-IA"
     },
     "publications": {
       "subtitle": "Hub editorjali uniku għall-vidjos pubblikati kollha: avvenimenti skedati, telefonati istantanji, arkivji storiċi mtellgħin u sessjonijiet jistennew il-promozzjoni.",
@@ -2201,6 +2235,8 @@
         "prerequisitesNote": "Il-post-produzzjoni taħdem fuq ir-reġistrazzjoni sħiħa, wara li jintemm l-avveniment. Il-pool tal-GPU dedikat jixgħel meta jasal l-ewwel xogħol fil-kju u jintefa meta l-kju jkun vojt, biex jinżamm baxx l-ispiż. Qabel ma tattiva l-pipeline, iċċekkja li l-cluster ikollu l-pool tal-GPU ikkonfigurat, l-operatur NVIDIA installat, il-kredenzjali HuggingFace preżenti fin-namespace u l-volum bil-piżijiet tal-mudelli mgħobbi minn qabel. Il-lista ta' kontroll operattiva tinsab f'docs/POSTPROD.md.",
         "pipelineEnabled": "Pipeline ta' wara l-avveniment attiva",
         "pipelineEnabledHelp": "Swiċċ prinċipali. Meta jkun mitfi, l-ebda traskrizzjoni, sommarju, traduzzjoni jew doppjaġġ ma jiġi prodott għal avvenimenti ġodda, anke jekk l-avvenimenti individwali jkollhom il-post-produzzjoni attivata. L-artefatti li diġà ġew iġġenerati ma jibqgħux esposti lill-pubbliku sakemm terġa' tixgħel is-swiċċ. Utli biex twaqqaf il-pipeline mingħajr ma tiddeplojja mill-ġdid l-applikazzjoni.",
+        "outputsRequireApproval": "Ir-riżultati tal-IA jeħtieġu approvazzjoni",
+        "outputsRequireApprovalHelp": "Meta tkun attiva, it-traskrizzjonijiet, is-sommarji, is-sottotitoli u d-dubbing magħmula mill-IA ma jaslux għand il-pubbliku sakemm min jamministra l-avveniment japprovahom; il-persunal u min attenda l-avveniment jarawhom xorta waħda. Itfiha biss jekk persuna tirrevedihom b'mod ieħor qabel ma jiġu ppubblikati.",
         "timingNote": "Il-pipeline qatt ma tindaħal fid-dirett. Kollox iseħħ wara li jintemm l-avveniment, meta r-reġistrazzjoni tiġi arkivjata: is-sottotitli u s-sommarju qatt ma jkunu disponibbli f'ħin reali. Din l-għażla tagħti prijorità lill-kwalità tat-traskrizzjoni u trażżan il-konsum tal-GPU meta mqabbla mas-sottotitolar dirett.",
         "providersSection": "Magni ta' intelliġenza artifiċjali",
         "providersIntro": "Il-magni użati għat-traskrizzjoni, is-sommarju u d-doppjaġġ jiġu ddikjarati fil-mument tad-deployment. Biex iżżid waħda ġdida jinħtieġ intervent fuq l-infrastruttura (deployment tal-magna fil-cluster, reġistrazzjoni fil-lista tal-fornituri appoġġjati, aġġornament tal-iskema). Il-menus hawn taħt juru l-magni disponibbli bħalissa fuq din l-istanza.",
@@ -2214,7 +2250,7 @@
         "ttsEngineHelp": "Tissintetizza l-awdjo fil-lingwi magħżula billi tuża vuċijiet pubbliċi mħarrġa minn qabel. Meta jkun hemm aktar minn kelliem wieħed, kull kelliem jingħata vuċi differenti mill-ġabra disponibbli biex is-semmiegħa jsegwu aħjar il-konverżazzjoni: l-assenjazzjoni hija arbitrarja u qatt ma tirriproduċi l-vuċi reali tal-parteċipanti. Id-doppjaġġ jiġi prodott biss jekk l-organizzatur jitolbu għall-avveniment speċifiku.",
         "ttsOptionPiper": "Piper TTS · vuċijiet sintetiċi mħarrġa minn qabel",
         "voiceCloningSection": "Linja editorjali dwar il-vuċi",
-        "voiceCloningNote": "Is-sistema tuża esklużivament vuċijiet sintetiċi ġeneriċi (Piper TTS, mudelli pubbliċi taħt liċenzja MIT). Ma tanalizzax, ma taħżinx u ma tirriproduċix il-vuċi tal-parteċipanti reali: kull kelliem jiġi rappreżentat b'vuċi mill-ġabra, magħżula b'mod deterministiku abbażi tal-ħin li jitkellem, mingħajr l-ebda rabta mal-identità vokali tiegħu. Il-vuċi assenjata tinbidel skont il-kompożizzjoni tal-kelliema ta' kull avveniment, għalhekk l-istess kelliem jista' jiġi doppjat b'vuċijiet differenti f'avvenimenti differenti. Din l-għażla tevita l-ipproċessar ta' data bijometrika rregolat mill-Artikolu 9 tal-GDPR.",
+        "voiceCloningNote": "Is-sistema tuża esklużivament vuċijiet sintetiċi ġeneriċi (Piper TTS, mudelli pubbliċi, kull wieħed bil-liċenzja tiegħu). Ma tanalizzax, ma taħżinx u ma tirriproduċix il-vuċi tal-parteċipanti reali: kull kelliem jiġi rappreżentat b'vuċi mill-ġabra, magħżula b'mod deterministiku abbażi tal-ħin li jitkellem, mingħajr l-ebda rabta mal-identità vokali tiegħu. Il-vuċi assenjata tinbidel skont il-kompożizzjoni tal-kelliema ta' kull avveniment, għalhekk l-istess kelliem jista' jiġi doppjat b'vuċijiet differenti f'avvenimenti differenti. Din l-għażla tevita l-ipproċessar ta' data bijometrika rregolat mill-Artikolu 9 tal-GDPR.",
         "limitsSection": "Limiti operattivi",
         "maxConcurrentJobs": "Xogħlijiet paralleli",
         "maxConcurrentJobsHelp": "In-numru massimu ta' xogħlijiet li l-pipeline tesegwixxi fl-istess ħin fuq il-pool tal-GPU. Aktar xogħlijiet paralleli jbattlu l-kju aktar malajr meta jintemmu ħafna avvenimenti wieħed wara l-ieħor, imma jeħtieġu GPUs disponibbli. Il-valur tipiku huwa 2.",
@@ -2375,6 +2411,10 @@
         "privacyIt": "Kontenut (Taljan)",
         "privacyEn": "Kontenut (Ingliż)",
         "privacyLabel": "Contenuto avviż privatezza",
+        "termsTitle": "Termini u kundizzjonijiet",
+        "termsHelp": "Ħallih vojt jekk l-istanza ma tippubblikax termini: il-paġna u l-link fil-footer jidhru biss meta jkun hemm test.",
+        "termsIt": "Kontenut (Taljan)",
+        "termsEn": "Kontenut (Ingliż)",
         "accessibilityTitle": "Dikjarazzjoni ta' aċċessibbiltà",
         "accessibilityIt": "Kontenut (Taljan)",
         "accessibilityEn": "Kontenut (Ingliż)",
@@ -2436,12 +2476,17 @@
         "emailFromNameHelp": "Vojt = jintuża l-isem ikkonfigurat fid-deployment (SMTP_FROM_NAME). L-emails xorta jintbagħtu mill-indirizz tas-sistema.",
         "emailReplyTo": "Indirizz għat-tweġibiet",
         "emailReplyToHelp": "L-emails jitilqu minn indirizz no-reply: mingħajr dan, min iwieġeb ma jasal għand ħadd.",
-        "avatarTitle": "Stampi tal-parteċipanti",
-        "gravatarEnabled": "Uża Gravatar meta jkun disponibbli",
-        "gravatarEnabledHelp": "Min irreġistra b'email li għandha Gravatar jarah bħala stampa fil-kamra; għall-oħrajn jibqgħu l-inizjali ġġenerati mill-pjattaforma. L-istampa tgħaddi mis-server tagħna, għalhekk il-browser tal-parteċipanti qatt ma jikkuntattja lil gravatar.com — imma l-pjattaforma iva: dan irid jiġi ddikjarat fl-avviż tal-privatezza.",
         "liveCaptionsTitle": "Sottotitoli diretti",
         "liveCaptionsEnabled": "Sottotitoli awtomatiċi fis-sejħiet bil-vidjo",
-        "liveCaptionsEnabledHelp": "Il-vuċi ta' min ikun qed jitkellem tiġi traskritta f'ħin reali minn servizz li jaħdem fl-infrastruttura tal-pjattaforma stess, mingħajr servizzi esterni, u t-test ma jinżammx. Is-sottotitoli huma attivi b'mod awtomatiku f'kull avveniment: jistgħu jintfew għal avveniment wieħed fis-settings tiegħu, u l-moderaturi jistgħu jitfuhom ukoll waqt l-avveniment dirett. Mingħajr is-servizz installat, din l-għażla m'għandha l-ebda effett. Il-mudell għadu ma jittraskrivix il-Malti b'mod affidabbli."
+        "liveCaptionsEnabledHelp": "Il-vuċi ta' min ikun qed jitkellem tiġi traskritta f'ħin reali minn servizz li jaħdem fl-infrastruttura tal-pjattaforma stess, mingħajr servizzi esterni, u t-test ma jinżammx. Is-sottotitoli huma attivi b'mod awtomatiku f'kull avveniment: jistgħu jintfew għal avveniment wieħed fis-settings tiegħu, u l-moderaturi jistgħu jitfuhom ukoll waqt l-avveniment dirett. Mingħajr is-servizz installat, din l-għażla m'għandha l-ebda effett. Il-mudell għadu ma jittraskrivix il-Malti b'mod affidabbli.",
+        "recordingKeepForeverAllowed": "Reġistrazzjonijiet mingħajr data ta’ tħassir",
+        "recordingKeepForeverAllowedHelp": "Mixgħul: min jorganizza jista’ jagħżel «L-ebda tħassir awtomatiku» għal reġistrazzjoni. Mitfi: l-għażla ma tidhirx; l-avvenimenti l-ġodda jibdew minn 365 jum, u dawk li diġà m’għandhomx data jżommuha sakemm jintuża l-buttuna hawn taħt.",
+        "applyRetention": "Applika {days} jum għar-reġistrazzjonijiet mingħajr data",
+        "applyRetentionHelp": "Jagħti lil kull avveniment li r-reġistrazzjoni tiegħu m’għandhiex data ta’ tħassir {days} jum magħduda mil-lum. Dawk li jmexxu kull avveniment jirċievu avviż 30 jum qabel it-tħassir.",
+        "applyRetentionConfirmTitle": "Agħti data ta’ tħassir",
+        "applyRetentionConfirm": "Kull avveniment li r-reġistrazzjoni tiegħu m’għandhiex data ta’ tħassir jieħu {days} jum, magħduda mil-lum. Ma jitneħħiex f’daqqa: wara, il-perjodu jinbidel avveniment b’avveniment.",
+        "applyRetentionDone": "Avvenimenti aġġornati: {count}",
+        "applyRetentionFailed": "Il-perjodu ma setax jiġi applikat. Erġa’ pprova."
       },
       "errors": {
         "invalid": "L-issettjar ma ġewx issejvjati: valur mhux validu. Iċċekkja l-oqsma li biddilt u erġa' pprova.",
@@ -3390,7 +3435,22 @@
         "chars": "karattri",
         "model": "Mudell",
         "notAvailable": "m/d",
-        "contentHidden": "Disponibbli biss għall-organizzaturi tal-avveniment."
+        "contentHidden": "Disponibbli biss għall-organizzaturi tal-avveniment.",
+        "approvalTitle": "Approvazzjoni qabel il-pubbliku",
+        "approvalIntro": "Meta l-istanza titlobha, ir-riżultati tal-IA jaslu għand il-pubbliku biss wara li persuna tkun approvathom. Ipproċessar ġdid ineħħi l-approvazzjoni ta' dak li jerġa' jiġġenera.",
+        "approvalPending": "Biex jiġu approvati: {n}",
+        "approveAll": "Approva kollox",
+        "colOutput": "Riżultat",
+        "colStatus": "Status",
+        "colAction": "Azzjoni",
+        "approved": "Approvat",
+        "notApproved": "Biex jiġi approvat",
+        "approve": "Approva",
+        "withdrawApproval": "Irtira l-approvazzjoni",
+        "approvalDone": "Approvazzjoni rreġistrata.",
+        "approvalWithdrawn": "Approvazzjoni rtirata.",
+        "approvalFailed": "Ma kienx possibbli li tiġi aġġornata l-approvazzjoni.",
+        "approvalStale": "Ir-riżultat inbidel minn meta ftaħt il-paġna: erġa' iċċekkjah u erġa' approvah."
       },
       "rel": {
         "title": "Affidabbiltà tal-AI",
@@ -3917,6 +3977,7 @@
       "trascrizione": {
         "title": "Traskrizzjoni",
         "pubblicata": "Ippubblikata.",
+        "daApprovare": "Ippubblikata, iżda riżultati tal-IA qed jistennew approvazzjoni: {n}. Il-pubbliku ma jarahomx sakemm tapprovahom.",
         "prontaAi": "Lesta mill-post-produzzjoni: irrevediha; tiġi ppubblikata flimkien mal-vidjo.",
         "prontaSottotitoli": "Lesta mis-sottotitoli: iċċekkja l-ismijiet u ppubblikaha.",
         "daConfermare": "Biex jinbeda: il-vidjo jiġi traskritt biss bil-konferma li l-ilħna kollha taw il-kunsens.",
@@ -4124,7 +4185,8 @@
       "none": "L-ebda kunsens għar-reġistrazzjoni jew għat-traskrizzjoni għal dan l-avveniment.",
       "kinds": {
         "recording": "Reġistrazzjoni",
-        "transcription": "Traskrizzjoni ta' dak li jingħad"
+        "transcription": "Traskrizzjoni ta' dak li jingħad",
+        "publication": "Pubblikazzjoni"
       },
       "counts": "jagħtu l-kunsens {given} · irtiraw {withdrawn}",
       "download": "Niżżel il-lista (CSV)",
@@ -4149,7 +4211,8 @@
         },
         "kinds": {
           "recording": "Reġistrazzjoni",
-          "transcription": "Traskrizzjoni ta' dak li jingħad"
+          "transcription": "Traskrizzjoni ta' dak li jingħad",
+          "publication": "Pubblikazzjoni"
         },
         "sources": {
           "registration": "reġistrazzjoni",
@@ -4282,6 +4345,66 @@
         "LEGACY": "Pubblikazzjoni importata",
         "UNCATALOGED": "Mhux ikkatalogat"
       }
+    },
+    "mfa": {
+      "codeTitle": "Kodiċi ta’ verifika",
+      "codeIntro": "Daħħal il-kodiċi ta’ 6 ċifri li turi l-app tal-awtentikazzjoni tiegħek.",
+      "codeLabel": "Kodiċi",
+      "recoveryLabel": "Kodiċi ta’ rkupru",
+      "recoveryIntro": "Daħħal wieħed mill-kodiċijiet ta’ rkupru li ssejvjajt meta xgħelt it-tieni pass. Kull kodiċi jaħdem darba.",
+      "useRecovery": "Uża kodiċi ta’ rkupru",
+      "useApp": "Uża l-app tal-awtentikazzjoni",
+      "verify": "Ivverifika",
+      "verifying": "Qed jiċċekkja…",
+      "invalidCode": "Il-kodiċi mhuwiex validu. Iċċekkja l-ħin fuq it-telefon tiegħek u erġa’ pprova.",
+      "tooMany": "Wisq tentattivi. Stenna minuta u erġa’ pprova.",
+      "expired": "Id-dħul skada. Itlob link ġdid.",
+      "actionError": "L-azzjoni ma rnexxietx. Erġa’ pprova.",
+      "loadError": "L-istat tal-kont ma setax jitgħabba.",
+      "setupTitle": "Ixgħel it-tieni pass",
+      "setupIntro": "L-amministraturi jikkonfermaw kull dħul b’kodiċi minn app tal-awtentikazzjoni fuq it-telefon tagħhom (kwalunkwe app li toħloq kodiċijiet TOTP tajba).",
+      "setupStep1": "Żid il-kont mal-app: iftaħ il-link fuq it-telefon, jew ikteb iċ-ċavetta bl-idejn.",
+      "openInApp": "Iftaħ fl-app tal-awtentikazzjoni",
+      "secretLabel": "Ċavetta biex tiktibha bl-idejn",
+      "setupStep2": "Daħħal il-kodiċi li turi l-app, biex tikkonferma.",
+      "confirm": "Ikkonferma",
+      "setupFailed": "Is-setup ma setax jibda. Erġa’ tella’ l-paġna u erġa’ pprova.",
+      "codesTitle": "Kodiċijiet ta’ rkupru",
+      "codesIntro": "Żomm dawn il-kodiċijiet f’post sigur, ’il bogħod mit-telefon. Jekk titlef l-app, kull wieħed jiftaħ iż-żona darba. Jintwerew biss issa.",
+      "copy": "Ikkopja l-kodiċijiet",
+      "copied": "Il-kodiċijiet ġew ikkupjati",
+      "codesSaved": "Issejvjajthom, kompli",
+      "accountTitle": "Sigurtà tal-kont",
+      "accountIntro": "It-tieni pass jipproteġi l-kont jekk xi ħadd jikseb link tad-dħul.",
+      "statusOn": "It-tieni pass mixgħul",
+      "statusOff": "It-tieni pass mitfi",
+      "requiredForAdmins": "Obbligatorju għall-amministraturi. Jekk titlef l-app u l-kodiċijiet ta’ rkupru, amministratur ieħor jista’ jerġa’ jissettjah.",
+      "optionalForOrganizers": "Fakultattiv għall-organizzaturi.",
+      "recoveryLeft": "Kodiċijiet ta’ rkupru li fadal: {n}",
+      "turnOn": "Ixgħel",
+      "turnOff": "Itfi",
+      "turnOffIntro": "Daħħal kodiċi attwali mill-app biex titfi t-tieni pass. Is-sessjonijiet miftuħa l-oħra tal-kont tiegħek jingħalqu.",
+      "turnedOff": "It-tieni pass intefa",
+      "newCodes": "Kodiċijiet ġodda ta’ rkupru",
+      "newCodesIntro": "Daħħal kodiċi attwali mill-app. Il-kodiċijiet ta’ rkupru ta’ qabel ma jibqgħux jaħdmu.",
+      "instanceKey": "Dħalt biċ-ċavetta tal-istanza: m’hemm l-ebda kont x’tipproteġi. Sessjoni miftuħa biċ-ċavetta ddum 8 sigħat u ma tiġġeddidx.",
+      "cancel": "Ikkanċella"
+    },
+    "aiQuality": {
+      "subtitle": "Kemm in-nies jikkoreġu u japprovaw ir-riżultati tal-post-produzzjoni awtomatika. Numri biss, għall-installazzjoni kollha.",
+      "periodLabel": "Perjodu",
+      "periodDays": "L-aħħar {days} jum",
+      "colIndicator": "Indikatur",
+      "colValue": "Valur",
+      "colBasis": "Riveduti minn prodotti",
+      "basisOf": "{part} minn {total}",
+      "noData": "L-ebda data",
+      "transcriptsWer": "Kliem ħażin fit-traskrizzjonijiet ikkoreġuti (WER)",
+      "speakerReassigned": "Segmenti assenjati lil vuċi oħra fit-traskrizzjonijiet ikkoreġuti",
+      "summariesChanged": "Kliem mibdul fis-sommarji kkoreġuti",
+      "approved": "Riżultati pubbliċi approvati minn persuna",
+      "medianApproval": "Ħin medjan sal-approvazzjoni",
+      "note": "L-ebda limitu: huma bażi biex tinqara maż-żmien. Traskrizzjoni jew sommarju li ħadd ma kkoreġa jgħodd bħala prodott, mhux bħala korrett. It-testi jinqraw biss biex jingħaddu d-differenzi."
     }
   },
   "email": {
@@ -4313,6 +4436,38 @@
       "codeLabel": "Il-kodiċi huwa:",
       "instructions": "Iktbu fil-paġna Id-dejta tiegħi minn fejn għamilt it-talba. Jibqa' validu għal {minutes, plural, one {# minuta} few {# minuti} other {# minuta}}.",
       "ignore": "Jekk ma għamiltx int it-talba, injora din l-email: mingħajr il-kodiċi ma jinbidel xejn. Tagħti l-kodiċi lil ħadd."
+    },
+    "consentReceipt": {
+      "subject": "Il-kunsensi tiegħek għal “{event}”",
+      "heading": "Il-kunsensi tiegħek inbidlu",
+      "intro": "Għall-avveniment “{event}”, {date} fil-{time}:",
+      "given": "mogħti: {consent}",
+      "withdrawn": "irtirat: {consent}",
+      "kinds": {
+        "recording": "ir-reġistrazzjoni tal-avveniment",
+        "transcription": "it-traskrizzjoni tal-interventi tiegħek",
+        "publication": "il-pubblikazzjoni tal-vidjo u tat-testi",
+        "futureCommunications": "aħbarijiet dwar avvenimenti li ġejjin"
+      },
+      "myData": "Tista' tara l-kunsensi tiegħek u tirtirahom meta trid mill-paġna “Id-data tiegħi”, b'dan l-indirizz tal-email.",
+      "notYou": "Jekk ma tajtx int dan il-kunsens, tista' tirtirah mill-istess paġna."
+    },
+    "staffDeactivationNotice": {
+      "subject": "Il-kont tiegħek fuq {site} se jiġi diżattivat",
+      "heading": "Il-kont tiegħek se jiġi diżattivat",
+      "intro": "Bongu {name}, ilu żmien twil li ħadd ma daħal bil-kont tiegħek fiż-żona tal-amministrazzjoni ta’ {site}. Jekk ma tidħolx, se jiġi diżattivat {date}.",
+      "keep": "Biex iżżommu attiv, biżżejjed tidħol qabel dik id-data: itlob link tad-dħul mill-paġna hawn taħt.",
+      "contents": "Id-diżattivazzjoni ma tħassar xejn: l-avvenimenti tiegħek u l-kontenut tagħhom jibqgħu kif inhuma, u amministratur jista’ jerġa’ jattiva l-kont.",
+      "contact": "Biex tirċievi l-kontenut tiegħek, pereżempju meta tibdel il-fornitur, ikteb lil {email}.",
+      "cta": "Idħol"
+    },
+    "recordingDeletionNotice": {
+      "subject": "Ir-reġistrazzjoni ta’ «{event}» se titħassar",
+      "heading": "Ir-reġistrazzjoni se titħassar",
+      "intro": "Bongu {name}, ir-reġistrazzjoni tal-avveniment «{event}» se titħassar {date}, fi tmiem il-perjodu magħżul għaliha.",
+      "contents": "Jitħassru flimkien il-vidjo u s-sessjonijiet tiegħu, it-traskrizzjonijiet u t-testi magħmula minnhom.",
+      "copies": "Jekk ippubblikajt kopji x’imkien ieħor, pereżempju fuq pjattaforma tal-vidjo jew fuq is-sit tal-entità tiegħek, neħħihom sa dik id-data: il-pjattaforma tħassar biss dak li żżomm hi.",
+      "change": "Biex tinżamm aktar, min jorganizza l-avveniment jista’ jibdel il-perjodu fis-settings tar-reġistrazzjoni qabel dik id-data."
     }
   },
   "home": {
@@ -4687,6 +4842,16 @@
       "recordingVisible": "Nagħti l-kunsens tiegħi għar-reġistrazzjoni tal-awdjo/vidjo ta' dan l-avveniment.",
       "recordingVisibleReserved": "Nagħti l-kunsens tiegħi għar-rekording bil-vidjo tal-avveniment (awdjo u vidjo). Il-vidjo jibqa' riservat għal min jorganizza u għal min irreġistra: ma jiġix ippubblikat. Min irreġistra jista' jarah sakemm id-dejta tar-reġistrazzjoni tiegħu tkun miżmuma.",
       "recordingVisiblePublic": "Nagħti l-kunsens tiegħi għar-rekording bil-vidjo tal-avveniment (awdjo u vidjo) u għall-pubblikazzjoni tiegħu: kulħadd jista' jara l-vidjo fil-paġna tal-avveniment u fil-librerija tal-vidjos.",
+      "recordingAndTranscription": "Nagħti l-kunsens tiegħi għar-reġistrazzjoni u t-traskrizzjoni tal-interventi tiegħi: leħni, meta nitkellem, jidħol fir-reġistrazzjoni tal-avveniment, u dak li ngħid jidħol b'ismi fit-traskrizzjoni għar-rapport. Wiċċi u ismi qatt ma jidhru fil-vidjo.",
+      "recordingAndTranscriptionVisible": "Nagħti l-kunsens tiegħi għar-reġistrazzjoni tal-awdjo/vidjo ta' dan l-avveniment u għat-traskrizzjoni tal-interventi tiegħi, b'ismi, għar-rapport tal-avveniment.",
+      "recordingAndTranscriptionNoVideo": "Nagħti l-kunsens tiegħi għar-reġistrazzjoni u t-traskrizzjoni tal-interventi tiegħi, b'ismi, għar-rapport tal-avveniment. Il-vidjo tas-sala ma jiġix irreġistrat.",
+      "tracksNote": "Jekk l-avveniment jirreġistra korsa tal-awdjo separata għal kull persuna, leħni jiġi rreġistrat hemm ukoll, għat-traskrizzjoni biss, u l-korsa titħassar wara t-traskrizzjoni; ma tintużax biex tidentifika jew tirriproduċi leħni.",
+      "tracksNoteRetained": "Jekk l-avveniment jirreġistra korsa tal-awdjo separata għal kull persuna, leħni jiġi rreġistrat hemm ukoll, għat-traskrizzjoni biss, u l-korsa tinżamm mad-dejta tal-avveniment; ma tintużax biex tidentifika jew tirriproduċi leħni.",
+      "reservedNote": "Il-vidjo jibqa' riservat għal min jorganizza u għal min irreġistra: ma jiġix ippubblikat. Min irreġistra jista' jarah sakemm id-dejta tar-reġistrazzjoni tiegħu tkun miżmuma.",
+      "publication": "Nagħti l-kunsens tiegħi għall-pubblikazzjoni: leħni u dak li ngħid jistgħu jidhru fil-vidjo u fit-testi li joħorġu minnu, bħat-traskrizzjoni u s-sommarju, li kulħadd jista' jara fil-paġna tal-avveniment u fil-librerija tal-vidjos.",
+      "publicationOptional": "Huwa fakultattiv: mingħajru, leħnek u l-interventi tiegħek jibqgħu barra mill-vidjo ppubblikat u mit-testi ppubblikati.",
+      "publicationOptionalListenOnly": "Hija fakultattiva, iżda hawn il-vuċi ta’ min jitkellem ma tistax titneħħa mill-video: mingħajrha tipparteċipa billi tisma’ biss. Issegwi u tikteb fiċ-chat, iżda l-mikrofonu, il-kamera u l-iskrin jibqgħu magħluqa.",
+      "publicationNeedsConsent": "Jingħata flimkien mal-kunsens għar-reġistrazzjoni u t-traskrizzjoni.",
       "recordingNoVideo": "Nagħti l-kunsens tiegħi għar-rekording tal-avveniment. Il-vidjo tas-sala ma jiġix irrekordjat: jibqgħu biss il-korsi tal-awdjo ta' min jagħti l-kunsens għat-traskrizzjoni, jekk l-avveniment jipprevedihom.",
       "multitrack": "Nagħti l-kunsens li l-interventi tiegħi jiġu traskritti, b'ismi, għar-rapport tal-avveniment. Jekk l-avveniment jirreġistra korsa tal-awdjo separata għal kull persuna, leħni jiġi rreġistrat għal dan l-iskop biss u l-korsa titħassar wara t-traskrizzjoni; ma tintużax biex tidentifika jew tirriproduċi leħni.",
       "multitrackRetained": "Nagħti l-kunsens li l-interventi tiegħi jiġu traskritti, b'ismi, għar-rapport tal-avveniment. Jekk l-avveniment jirrekordja korsa tal-awdjo għal kull persuna, leħni jiġi rrekordjat għal dan l-iskop biss u l-korsa tinżamm mad-dejta tal-avveniment; ma tintużax biex tidentifika jew tirriproduċi leħni.",
@@ -4828,11 +4993,13 @@
       "proofSuperseded": "Sostitwit b'kunsens sussegwenti",
       "proofWithdrawEffect": {
         "recording": "Tirtira wkoll il-kunsens għat-traskrizzjoni: is-sentenzi tiegħek u ismek joħorġu mit-traskrizzjoni mis-sottotitoli. Dak li diġà jinsab fil-vidjo jibqa', kif ukoll traskrizzjoni magħmula mill-vidjo jew mill-korsi tal-awdjo: biex jitneħħew, ikteb lill-kontrollur tad-dejta. Minn din il-paġna l-irtirar ma jistax jiġi annullat.",
-        "transcription": "Is-sentenzi tiegħek u ismek joħorġu mit-traskrizzjoni mis-sottotitoli. Traskrizzjoni magħmula mill-vidjo jew mill-korsi tal-awdjo tibqa': biex titneħħa, ikteb lill-kontrollur tad-dejta. Minn din il-paġna l-irtirar ma jistax jiġi annullat."
+        "transcription": "Is-sentenzi tiegħek u ismek joħorġu mit-traskrizzjoni mis-sottotitoli. Traskrizzjoni magħmula mill-vidjo jew mill-korsi tal-awdjo tibqa': biex titneħħa, ikteb lill-kontrollur tad-dejta. Minn din il-paġna l-irtirar ma jistax jiġi annullat.",
+        "publication": "L-irtirar jibqa' mal-prova. Dak li diġà ġie ppubblikat, il-video jew it-testi, jibqa': biex jitneħħa, ikteb lill-kontrollur tad-data. L-irtirar ma jistax jitħassar minn din il-paġna."
       },
+      "proofWithdrawEndsPublication": "Tispiċċa wkoll il-pubblikazzjoni ta' dan l-avveniment, jekk tistrieħ fuq dan il-kunsens.",
       "proofWithdrawHost": "It-traskrizzjonijiet mis-sottotitoli l-aktar qodma ma jagħrfux lil min imexxi: hemmhekk is-sentenzi tiegħek u ismek jibqgħu, u biex jitneħħew trid tikteb lill-kontrollur tad-dejta.",
-      "roomProofsTitle": "Kunsensi mogħtija waqt li tmexxi avveniment",
-      "roomProofsIntro": "Il-kunsensi għar-rekording u għat-traskrizzjoni li tajt meta dħalt fis-sala b'rwol fl-avveniment. Mit-tieqa “Kunsensi” tas-sala tirtira dawk tad-dħul li għaddej u, bil-kont tal-persunal tiegħek, ukoll dawk tad-dħul ta' qabel; għall-oħrajn, u meta l-avveniment ikun intemm, jibqa' t-tħassir tad-dejta tiegħek.",
+      "roomProofsTitle": "Kunsensi mogħtija fis-sala mingħajr reġistrazzjoni",
+      "roomProofsIntro": "Il-kunsensi li tajt meta dħalt fis-sala mingħajr reġistrazzjoni: tmexxi l-avveniment, jew bħala mistieden b'dan l-indirizz tal-email. Dawk li għadhom fis-seħħ tirtirahom minn hawn, bħalma tagħmel mit-tieqa “Kunsensi” tas-sala.",
       "addressBookTitle": "Direttorju tal-avvenimenti",
       "addressBookIntro": "Għażilt li tibqa' fid-direttorju biex tiġi mistieden għal avvenimenti simili. Inżommu din id-dejta sa {date}, sakemm ma tirtirax il-kunsens jew ma tagħtix kunsens ġdid.",
       "addressBookOptOut": "Neħħi d-dejta tiegħi mid-direttorju",
@@ -4997,6 +5164,10 @@
           "body": "Filwaqt li jiġu adottati miżuri tekniċi u organizzattivi xierqa, sid il-pjattaforma ma jistax jiggarantixxi n-nuqqas assolut ta' interruzzjonijiet jew malfunzjonamenti dovuti għal kawżi mhux prevedibbli, attivitajiet ta' manutenzjoni jew fatturi esterni. Ir-responsabbiltajiet legali jibqgħu regolati mil-liġi applikabbli."
         }
       }
+    },
+    "terms": {
+      "metaTitle": "Termini u kundizzjonijiet",
+      "title": "Termini u kundizzjonijiet"
     },
     "security": {
       "metaTitle": "Sigurtà u trasparenza",
@@ -5504,6 +5675,7 @@
     "privacy": "Avviż dwar il-privatezza",
     "accessibility": "Dikjarazzjoni ta' aċċessibbiltà",
     "legalNotes": "Noti legali",
+    "terms": "Termini u kundizzjonijiet",
     "systemStatus": "Status tas-sistema",
     "transparency": "Sigurtà u trasparenza",
     "serviceInventory": "Inventario servizi",
@@ -5661,7 +5833,7 @@
         "title": "Doppjaġġ",
         "hint": "Sinteżi tal-vuċi biex jiġi ġġenerat l-awdjo fil-lingwi mmirati.",
         "engine": "Magna",
-        "license": "Liċenzja",
+        "license": "Liċenzja tal-magna",
         "policy": "Regola tal-assenjazzjoni tal-vuċijiet"
       },
       "languages": {
@@ -5732,6 +5904,12 @@
     "nameHelp": "Apparirà lill-altri parteċipanti",
     "nameRequiredToEnter": "Biex tidħol, daħħal ismek (mill-inqas 2 karattri).",
     "roomOpenNameMissing": "Is-sala hija miftuħa: daħħal ismek biex tidħol.",
+    "entryAcknowledgement": "Qrajt l-<privacy>avviż dwar il-privatezza</privacy>.",
+    "entryAcknowledgementWithTerms": "Qrajt l-<privacy>avviż dwar il-privatezza</privacy> u naċċetta t-<terms>termini u l-kundizzjonijiet</terms>.",
+    "entryAcknowledgementRequired": "Biex tidħol, immarka l-kaxxa dwar l-avviż dwar il-privatezza.",
+    "entryAcknowledgementChanged": "L-avviż dwar il-privatezza jew it-termini nbidlu minn meta ftaħt din il-paġna: erġa' aqrahom u erġa' mmarka l-kaxxa biex tidħol.",
+    "entryAcknowledgementHostImage": "Qed tmexxi jew titkellem f'dan l-avveniment: it-termini jinkludu wkoll il-permess għall-użu tal-immaġni u tal-vuċi tiegħek.",
+    "roomOpenAcknowledgementMissing": "Il-kamra hija miftuħa: immarka l-kaxxa dwar l-avviż dwar il-privatezza biex tidħol.",
     "joinNowBtn": "Entra ora",
     "roomOpen": "Is-sala hija miftuħa",
     "whileYouWait": "Waqt li tistenna",
@@ -5990,7 +6168,9 @@
     "startEarlyYes": "Ibda issa",
     "startEarlyNo": "Stenna l-ħin ippjanat",
     "anonymousNameHelp": "F’dan l-avveniment l-udjenza hija anonima: l-oħrajn ma jarawx ismek, iżda psewdonimu b’kodiċi.",
-    "registeredNameHelp": "Dan hu l-isem li rreġistrajt bih: hekk se tidher fil-kamra."
+    "registeredNameHelp": "Dan hu l-isem li rreġistrajt bih: hekk se tidher fil-kamra.",
+    "consentEmailRequired": "Biex tagħti l-kunsens ikteb l-email tiegħek, jew neħħi l-marka.",
+    "roomOpenConsentEmailMissing": "Is-sala hija miftuħa: biex tagħti l-kunsens ikteb l-email tiegħek, jew neħħi l-marka."
   },
   "recording": {
     "management": "Reġistrazzjoni bil-vidjo",
@@ -6295,7 +6475,8 @@
     "recordingDestinationNotCovered": "Il-kunsensi ta' dan l-avveniment jgħoddu għal rekording riservat għar-reġistrati: ma tistax tagħmlu viżibbli għal kulħadd u lanqas torbot vidjo estern.",
     "mtUnavailable": "It-traduzzjoni awtomatika mhijiex installata f'din l-istanza.",
     "recordingContentOrganizerOnly": "L-organizzaturi ta’ dan l-avveniment biss jistgħu jiftħu, ibiddlu jew jippubblikaw il-kontenut tar-reġistrazzjonijiet tiegħu.",
-    "recordingRetentionLegacy": "Lil min irreġistra għal dan l-avveniment intqallu li rekording mhux ippubblikat jitħassar flimkien mad-dejta tagħhom: sakemm il-vidjo ma jkunx ippubblikat, il-perjodu tiegħu jista' jitqassar, iżda mhux jitneħħa jew jittawwal."
+    "recordingRetentionLegacy": "Lil min irreġistra għal dan l-avveniment intqallu li rekording mhux ippubblikat jitħassar flimkien mad-dejta tagħhom: sakemm il-vidjo ma jkunx ippubblikat, il-perjodu tiegħu jista' jitqassar, iżda mhux jitneħħa jew jittawwal.",
+    "recordingKeepForeverNotAllowed": "Din il-pjattaforma ma żżommx reġistrazzjonijiet mingħajr data ta’ tħassir: agħżel perjodu."
   },
   "recordingRemoval": {
     "cardTitle": "Kontenut imneħħi fuq talba",

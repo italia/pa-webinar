@@ -19,6 +19,7 @@ import {
 import { Icon } from '@/components/ui/icon';
 import { useDurataTesto } from '@/hooks/use-durata-testo';
 import { Link, percorso } from '@/i18n/navigation';
+import type { DocumentVersions } from '@/lib/settings/document-versions';
 import { resolveWaitingRoomMode } from '@/lib/waiting-room/resolve-engine';
 import { canStartManually } from '@/lib/events/lifecycle';
 import { nomiOrganizzatori } from '@/lib/events/organizer-names';
@@ -27,6 +28,8 @@ import {
   statoIngresso,
   type BloccoModulo,
 } from '@/lib/waiting-room/entry-state';
+import { indirizzoValido } from '@/lib/live/consent-email';
+import ConsentEmailField from '@/components/live/consent-email-field';
 import ProfilePhotoField from '@/components/live/profile-photo-field';
 import AudioPlayer from '@/components/live/audio-player';
 import ChatPanel from '@/components/live/chat-panel';
@@ -48,7 +51,7 @@ import { PonteChatPiazza } from '@/lib/lobby/chat-bridge';
 import {
   chiaveAvvisoConduce,
   chiaveAvvisoRegistrazione,
-  chiaveConsenso,
+  chiaviCasellaConsensi,
   type Destinazione,
 } from '@/lib/recording/destination';
 import { chiaveConsensoTrascrizione } from '@/lib/registration/consents';
@@ -187,8 +190,35 @@ export interface WaitingRoomJoinPrefs {
   /** Consenso alla registrazione per partecipante dato qui: il server lo
    *  registra come prova quando rilascia il JWT. */
   multitrackConsent?: boolean;
+  /** The publication box, given or left empty, where the video is public
+   *  (lib/live/consent-rule). Absent where it was not shown. */
+  publicationConsent?: boolean;
+  /** Recording and transcription given with the joined box: the proofs record
+   *  its texts (lib/recording/destination `versioneDellaProva`). */
+  joinedConsent?: boolean;
   /** Il nickname confermato (null: nessuno), dove l'evento lo consente. */
   nickname?: string | null;
+  /** The versions of the privacy notice and terms accepted with the entry
+   *  box, sent with every token request of the visit. Absent where the box
+   *  is not asked (a registrant on their own link). */
+  entryAcknowledgement?: DocumentVersions;
+  /** The address given with a consent by whoever has no registration, grant
+   *  or account (lib/live/consent-email), kept for the visit. */
+  consentEmail?: string;
+}
+
+/** The entry box on the privacy notice and the terms, for whoever enters
+ *  without a registration of their own (lib/live/entry-acknowledgement). */
+export interface EntryAcknowledgementBox {
+  /** The versions the box accepts: those in force when the page read them. */
+  versions: DocumentVersions;
+  /** The installation publishes terms: the box cites them too. */
+  withTerms: boolean;
+  /** Who leads or speaks: the terms include the release for their image. */
+  host: boolean;
+  /** The server refused older versions: the texts changed since the page read
+   *  them, and the box is asked again on the new ones. */
+  changed: boolean;
 }
 
 /** Telemetria warm-up dal poll /lifecycle: alimenta il pannello di attesa
@@ -281,6 +311,11 @@ interface WaitingRoomProps {
   recordingAskedInRoom?: boolean;
   /** Il testo sulla registrazione scelto per l'evento; null = quello predefinito. */
   recordingConsentText?: string | null;
+  /** Where the video is public and the person does not lead: the publication
+   *  box. `held`: already given. `rides`: the consent already given that it
+   *  would publish, sent again with it; null when it opens with the boxes
+   *  ticked here. */
+  publication?: { held: boolean; rides: 'recording' | 'transcription' | null };
   /** L'informativa privacy dell'evento, accanto alla scheda. */
   privacy?: { url: string; testo?: string };
   /** La scheda privacy dell'evento (lib/events/privacy-sheet). Assorbe l'avviso
@@ -296,6 +331,11 @@ interface WaitingRoomProps {
   /** Il nickname, dove l'evento lo consente a questa persona (lib/live/nickname):
    *  quello gia' scelto, e il rifiuto della sala a un ingresso appena tentato. */
   nickname?: { eventId: string; iniziale: string | null; errore?: ErroreNickname | null };
+  /** The entry box; null where it is not asked. */
+  entryAcknowledgement?: EntryAcknowledgementBox | null;
+  /** Whoever has no registration, grant or account of their own gives a
+   *  consent with an address (lib/live/consent-email). */
+  consentEmailRequired?: boolean;
 }
 
 const PARTICIPANT_NAME_KEY = 'pawebinar.participant.name';
@@ -311,6 +351,8 @@ const ARCADE_CLASSIC_KEY = 'pawebinar.arcade.classic';
 /** Il campo su cui portare il fuoco per ciascun blocco. */
 const CAMPO_DEL_BLOCCO: Record<BloccoModulo, string> = {
   name: 'waiting-name',
+  consentEmail: 'waiting-consent-email',
+  acknowledgement: 'waiting-entry-acknowledgement',
 };
 /** Il nickname: facoltativo, si controlla prima di entrare. */
 const CAMPO_NICKNAME = 'waiting-nickname';
@@ -319,12 +361,16 @@ const CAMPO_REGISTRAZIONE = 'waiting-recording-consent';
 const NOTA_REGISTRAZIONE = 'waiting-recording-consent-required';
 /** La casella della trascrizione dei propri interventi: facoltativa, non blocca. */
 const CAMPO_TRASCRIZIONE = 'waiting-multitrack-consent';
+// The publication box, where the video is public.
+const CAMPO_PUBBLICAZIONE = 'waiting-publication-consent';
 // Oltre questo tempo l'accensione e' piu' lunga del solito (3-5 minuti alla
 // prima accensione): lo si dice.
 const LUNGA_ACCENSIONE_S = 6 * 60;
 /** Il messaggio che spiega ciascun blocco: descrive il campo e il pulsante. */
 const MESSAGGIO_DEL_BLOCCO: Record<BloccoModulo, string> = {
   name: 'waiting-name-required',
+  consentEmail: 'waiting-consent-email-required',
+  acknowledgement: 'waiting-entry-acknowledgement-required',
 };
 
 /** Le due colonne della sala d'attesa: nella piazza quella con la chat viene
@@ -357,11 +403,14 @@ export default function WaitingRoom({
   recordingHostAlways = false,
   recordingAskedInRoom = false,
   recordingConsentText = null,
+  publication,
   privacy,
   schedaPrivacy = null,
   chatToken = '',
   eventType = 'SCHEDULED',
   nickname: nicknameSala,
+  entryAcknowledgement = null,
+  consentEmailRequired = false,
 }: WaitingRoomProps) {
   const t = useTranslations('waiting');
   const te = useTranslations('events');
@@ -431,11 +480,21 @@ export default function WaitingRoom({
   // Consenso alla registrazione dell'evento, per chi non l'ha dato
   // all'iscrizione.
   const [recordingConsent, setRecordingConsent] = useState(false);
+  // The entry box. Never ticked in advance, and unticked again when the server
+  // answers with newer versions of the texts.
+  const [accettato, setAccettato] = useState(false);
+  const versioniDaAccettare = entryAcknowledgement
+    ? `${entryAcknowledgement.versions.privacyPolicyVersion}.${entryAcknowledgement.versions.termsVersion}`
+    : null;
+  useEffect(() => {
+    setAccettato(false);
+  }, [versioniDaAccettare]);
   // Il testo su cui si e' spuntata la casella: e' quello che il server valuta.
   const [testoSpuntato, setTestoSpuntato] = useState<Destinazione>(null);
   const [informativaAperta, setInformativaAperta] = useState(false);
   // Consenso esplicito alla registrazione per-partecipante (multitrack).
   const [multitrackConsent, setMultitrackConsent] = useState(false);
+  const [publicationConsent, setPublicationConsent] = useState(false);
   // "La sala è aperta" cue: a short 3→2→1 countdown shown to a waiting
   // participant the moment the event flips to LIVE, so the now-active
   // "Entra ora" CTA can't slip by unnoticed (the old behaviour silently
@@ -581,8 +640,36 @@ export default function WaitingRoom({
   // la ignora senza), quindi la casella si apre dopo quella: senza, la voce non
   // viene registrata e non si tiene neanche il testo.
   const voceSoloConConsenso = partecipanti === 'solo-voce';
+  // One box for recording and transcription where both are asked of a person
+  // who does not lead (lib/recording/destination `chiaviCasellaConsensi`).
+  const casellaUnica = recordingRequired && trascrizioneChiesta && !conduce;
   const trascrizioneSospesa =
-    (conduceDaIncarico || voceSoloConConsenso) && recordingRequired && !recordingConsent;
+    !casellaUnica &&
+    (conduceDaIncarico || voceSoloConConsenso) &&
+    recordingRequired &&
+    !recordingConsent;
+  // The publication, where the video is public: open with what it publishes,
+  // ticked here or already given.
+  const pubblicazioneMostrata =
+    !!publication &&
+    !publication.held &&
+    !isEnded &&
+    (recordingRequired || trascrizioneChiesta || publication.rides !== null);
+  const pubblicazioneAperta =
+    publication?.rides != null ||
+    (recordingRequired ? recordingConsent : trascrizioneChiesta && multitrackConsent);
+  const pubblicazioneData = pubblicazioneMostrata && pubblicazioneAperta && publicationConsent;
+  // The consents the entry gives with a click, as `entraCon` sends them: for
+  // whoever has no registration, grant or account they go with an address.
+  const consensoSpuntato =
+    (recordingRequired && recordingConsent) ||
+    (trascrizioneChiesta &&
+      (casellaUnica ? recordingConsent : multitrackConsent && !trascrizioneSospesa)) ||
+    (pubblicazioneData &&
+      ((publication?.rides === 'recording' && !recordingRequired) ||
+        (publication?.rides === 'transcription' && !trascrizioneChiesta)));
+  const [consentEmail, setConsentEmail] = useState('');
+  const chiedeIndirizzo = consentEmailRequired && consensoSpuntato;
   // Dove chi partecipa puo' comparire nel video, la sala lo dice: anche senza
   // intervenire il suo nome puo' finirci.
   const nomiVisibili = partecipanti === 'visibili' && !conduce;
@@ -659,14 +746,23 @@ export default function WaitingRoom({
   } | null>(null);
   // Sala non pronta e modulo incompleto sono due ragioni diverse per non
   // entrare, con due risposte diverse: vedi lib/waiting-room/entry-state.
-  const { canEnter, bloccoModulo, nomeDaChiedere, nomeSegnalato, bloccoSpiegato } =
-    statoIngresso({
-      canEnterLive,
-      ingressoConsentito,
-      nameValid,
-      ingressoTentato,
-      nomeNoto,
-    });
+  const {
+    canEnter,
+    bloccoModulo,
+    nomeDaChiedere,
+    nomeSegnalato,
+    accettazioneSegnalata,
+    indirizzoSegnalato,
+    bloccoSpiegato,
+  } = statoIngresso({
+    canEnterLive,
+    ingressoConsentito,
+    nameValid,
+    ingressoTentato,
+    nomeNoto,
+    accettazioneMancante: !!entryAcknowledgement && !accettato,
+    indirizzoMancante: chiedeIndirizzo && !indirizzoValido(consentEmail),
+  });
 
   useEffect(() => {
     if (!salaAperta) {
@@ -869,15 +965,34 @@ export default function WaitingRoom({
       onEnterLive(trimmedName, {
         ...devicePrefs,
         ...(recordingRequired && recordingConsent
-          ? { recordingConsent: true, recordingConsentDestination: testoSpuntato }
+          ? {
+              recordingConsent: true,
+              recordingConsentDestination: testoSpuntato,
+              ...(casellaUnica ? { joinedConsent: true } : {}),
+            }
           : {}),
-        ...(trascrizioneChiesta && multitrackConsent && !trascrizioneSospesa
+        ...(trascrizioneChiesta &&
+        (casellaUnica ? recordingConsent : multitrackConsent && !trascrizioneSospesa)
           ? { multitrackConsent: true }
           : {}),
+        // The publication rides on a consent: one already given goes again with it.
+        ...(pubblicazioneData && publication?.rides === 'recording' && !recordingRequired
+          ? { recordingConsent: true, recordingConsentDestination: recordingDestination }
+          : {}),
+        ...(pubblicazioneData && publication?.rides === 'transcription' && !trascrizioneChiesta
+          ? { multitrackConsent: true }
+          : {}),
+        ...(pubblicazioneMostrata ? { publicationConsent: pubblicazioneData } : {}),
+        ...(chiedeIndirizzo ? { consentEmail: consentEmail.trim() } : {}),
         ...(nickname !== undefined ? { nickname } : {}),
+        ...(entryAcknowledgement && accettato
+          ? { entryAcknowledgement: entryAcknowledgement.versions }
+          : {}),
       });
     },
     [
+      entryAcknowledgement,
+      accettato,
       onEnterLive,
       trimmedName,
       devicePrefs,
@@ -887,6 +1002,13 @@ export default function WaitingRoom({
       trascrizioneChiesta,
       multitrackConsent,
       trascrizioneSospesa,
+      casellaUnica,
+      pubblicazioneData,
+      pubblicazioneMostrata,
+      publication?.rides,
+      recordingDestination,
+      chiedeIndirizzo,
+      consentEmail,
     ],
   );
   const { daConfermare: nicknameDaConfermare, conferma: confermaNickname, confermato: nicknameConfermato } = nick;
@@ -1316,7 +1438,14 @@ export default function WaitingRoom({
   // sulla casella. Non è un <Alert>: serve un input, e l'icona ::before
   // finirebbe sopra il testo.
   const testoEvento = testoConsensoEvento(recordingConsentText, partecipanti);
-  const consensiBlock = recordingRequired || trascrizioneChiesta ? (
+  const testoCasella = chiaviCasellaConsensi({
+    registrazione: true,
+    tracce: casellaUnica,
+    destinazione: recordingDestination,
+    partecipanti,
+    tracceConservate: event.tracceConservate,
+  });
+  const consensiBlock = recordingRequired || trascrizioneChiesta || pubblicazioneMostrata ? (
     <section className="wr-consensi" aria-labelledby="wr-consensi-title">
       <h2 className="wr-consensi__title" id="wr-consensi-title">
         {recordingRequired
@@ -1350,16 +1479,20 @@ export default function WaitingRoom({
               onChange={(e) => {
                 setRecordingConsent(e.target.checked);
                 setTestoSpuntato(recordingDestination);
+                // The joined box gives the transcription with the recording.
+                if (casellaUnica) setMultitrackConsent(e.target.checked);
                 // Chi conduce: senza registrazione la trascrizione non vale, e
-                // non deve ritrovarsi spuntata se la rimette.
+                // non deve ritrovarsi spuntata se la rimette. The publication
+                // goes with what it publishes.
                 if (!e.target.checked && (conduceDaIncarico || voceSoloConConsenso)) {
                   setMultitrackConsent(false);
                 }
+                if (!e.target.checked) setPublicationConsent(false);
               }}
               aria-describedby={!recordingConsent && partecipanti !== 'assente' ? NOTA_REGISTRAZIONE : undefined}
             />
             <label className="form-check-label" htmlFor={CAMPO_REGISTRAZIONE}>
-              {tGdpr(chiaveConsenso(recordingDestination, partecipanti))}
+              {testoCasella.map((k) => tGdpr(k)).join(' ')}
             </label>
           </div>
           {!recordingConsent && partecipanti !== 'assente' && (
@@ -1373,7 +1506,7 @@ export default function WaitingRoom({
           )}
         </>
       )}
-      {trascrizioneChiesta && (
+      {trascrizioneChiesta && !casellaUnica && (
         <div className={recordingRequired ? 'mt-3' : undefined}>
           {/* Con entrambi i consensi, quello alla traccia audio ha il suo
               titolo: e' un consenso a parte, non un dettaglio dell'altro. */}
@@ -1387,7 +1520,10 @@ export default function WaitingRoom({
               id={CAMPO_TRASCRIZIONE}
               checked={multitrackConsent && !trascrizioneSospesa}
               disabled={trascrizioneSospesa}
-              onChange={(e) => setMultitrackConsent(e.target.checked)}
+              onChange={(e) => {
+                setMultitrackConsent(e.target.checked);
+                if (!e.target.checked && !recordingRequired) setPublicationConsent(false);
+              }}
               aria-describedby={
                 trascrizioneSospesa
                   ? `${partecipanti !== 'assente' ? `${NOTA_REGISTRAZIONE} ` : ''}${CAMPO_TRASCRIZIONE}-nota`
@@ -1406,12 +1542,131 @@ export default function WaitingRoom({
           </div>
         </div>
       )}
+      {pubblicazioneMostrata && (
+        <div className={recordingRequired || trascrizioneChiesta ? 'mt-3' : undefined}>
+          <div className="form-check mb-0">
+            <input
+              className="form-check-input"
+              type="checkbox"
+              id={CAMPO_PUBBLICAZIONE}
+              checked={publicationConsent && pubblicazioneAperta}
+              disabled={!pubblicazioneAperta}
+              onChange={(e) => setPublicationConsent(e.target.checked)}
+              aria-describedby={`${CAMPO_PUBBLICAZIONE}-nota`}
+            />
+            <label className="form-check-label" htmlFor={CAMPO_PUBBLICAZIONE}>
+              {tGdpr('publication')}
+            </label>
+          </div>
+          <div id={`${CAMPO_PUBBLICAZIONE}-nota`} className="wr-consensi__nota">
+            {/* Where a voice cannot be taken out of the video, a public one
+                takes it only with the publication: without it, listen only. */}
+            {tGdpr(
+              partecipanti === 'visibili' ? 'publicationOptionalListenOnly' : 'publicationOptional',
+            )}
+            {!pubblicazioneAperta && <> {tGdpr('publicationNeedsConsent')}</>}
+          </div>
+        </div>
+      )}
+      {chiedeIndirizzo && (
+        <div className="mt-3">
+          <ConsentEmailField
+            id={CAMPO_DEL_BLOCCO.consentEmail}
+            className="mb-0"
+            value={consentEmail}
+            onChange={setConsentEmail}
+            segnalato={false}
+            invalido={indirizzoSegnalato}
+            descrittoDa={
+              bloccoSpiegato === 'consentEmail' ? MESSAGGIO_DEL_BLOCCO.consentEmail : undefined
+            }
+          />
+          {bloccoSpiegato === 'consentEmail' && (
+            <div
+              id={MESSAGGIO_DEL_BLOCCO.consentEmail}
+              className={`wr-name-hint${indirizzoSegnalato ? ' wr-name-hint--insist' : ''}`}
+            >
+              {indirizzoSegnalato && (
+                <Icon icon="it-error" size="xs" className="flex-shrink-0" style={{ fill: 'currentColor' }} />
+              )}
+              <span>{t('consentEmailRequired')}</span>
+            </div>
+          )}
+        </div>
+      )}
     </section>
+  ) : null;
+
+  // The entry box, right before «Entra ora»: required, unlike the consents.
+  // It cites the event's privacy notice, the one the registration form shows:
+  // a text of the event opens just above the box, a link opens in a new tab,
+  // so the waiting room keeps its state. The terms are the installation's.
+  const linkDocumento = (href: string) => {
+    const DocumentLink = (chunks: ReactNode) => (
+      <Link href={percorso(href)} target="_blank" rel="noopener">
+        {chunks}
+      </Link>
+    );
+    return DocumentLink;
+  };
+  const linkInformativa = privacy?.testo
+    ? (chunks: ReactNode) => <>{chunks}</>
+    : privacy
+      ? (chunks: ReactNode) => (
+          <a href={privacy.url} target="_blank" rel="noopener noreferrer">
+            {chunks}
+          </a>
+        )
+      : linkDocumento('/privacy');
+  const accettazioneBlock = entryAcknowledgement ? (
+    <div className="wr-consensi wr-accettazione mb-3">
+      {entryAcknowledgement.changed && (
+        <p className="wr-consensi__nota mt-0" role="status">
+          {t('entryAcknowledgementChanged')}
+        </p>
+      )}
+      <div className="form-check mb-0">
+        <input
+          className={`form-check-input${accettazioneSegnalata ? ' is-invalid' : ''}`}
+          type="checkbox"
+          id={CAMPO_DEL_BLOCCO.acknowledgement}
+          checked={accettato}
+          required
+          onChange={(e) => setAccettato(e.target.checked)}
+          aria-invalid={accettazioneSegnalata || undefined}
+          aria-describedby={
+            bloccoSpiegato === 'acknowledgement' ? MESSAGGIO_DEL_BLOCCO.acknowledgement : undefined
+          }
+        />
+        <label className="form-check-label" htmlFor={CAMPO_DEL_BLOCCO.acknowledgement}>
+          {entryAcknowledgement.withTerms
+            ? t.rich('entryAcknowledgementWithTerms', {
+                privacy: linkInformativa,
+                terms: linkDocumento('/terms'),
+              })
+            : t.rich('entryAcknowledgement', { privacy: linkInformativa })}
+        </label>
+      </div>
+      {entryAcknowledgement.host && entryAcknowledgement.withTerms && (
+        <p className="wr-consensi__nota mb-0">{t('entryAcknowledgementHostImage')}</p>
+      )}
+      {bloccoSpiegato === 'acknowledgement' && (
+        <div
+          id={MESSAGGIO_DEL_BLOCCO.acknowledgement}
+          className={`wr-name-hint${accettazioneSegnalata ? ' wr-name-hint--insist' : ''}`}
+        >
+          {accettazioneSegnalata && (
+            <Icon icon="it-error" size="xs" className="flex-shrink-0" style={{ fill: 'currentColor' }} />
+          )}
+          <span>{t('entryAcknowledgementRequired')}</span>
+        </div>
+      )}
+    </div>
   ) : null;
 
   // Prima di «Entra ora», accanto ai consensi: chi entra deve poterla leggere.
   const schedaBlock =
-    schedaPrivacy || (consensiBlock && informativa) ? (
+    schedaPrivacy || ((consensiBlock || accettazioneBlock) && informativa) ? (
       <div className="mb-3">
         {schedaPrivacy && (
           <PrivacySheet scheda={schedaPrivacy} testoIa={event.aiConsentDisclosure} />
@@ -1867,7 +2122,13 @@ export default function WaitingRoom({
               dice cosa manca. */}
           {isLive && salaPronta && (
             <p className="wr-piazza-hint mb-0">
-              {bloccoSpiegato === 'name' ? t('nameRequiredToEnter') : t('gardenGateHint')}
+              {bloccoSpiegato === 'name'
+                ? t('nameRequiredToEnter')
+                : bloccoSpiegato === 'consentEmail'
+                  ? t('consentEmailRequired')
+                  : bloccoSpiegato === 'acknowledgement'
+                    ? t('entryAcknowledgementRequired')
+                    : t('gardenGateHint')}
             </p>
           )}
         </div>
@@ -2237,6 +2498,7 @@ export default function WaitingRoom({
                   <>
                     {consensiBlock && <div className="mb-3">{consensiBlock}</div>}
                     {schedaBlock}
+                    {accettazioneBlock}
                     {primaryCta}
                     {riepilogoInFondo && (
                       <div className="mb-4 wr-summary-wrap">{riepilogoBlock}</div>

@@ -35,6 +35,8 @@ import { getLocalized, type LocalizedField } from '@/lib/utils/locale';
 import { resolveLocale } from '@/lib/utils/locale';
 import { createLegacyEventSchema } from '@/lib/validation/schemas';
 import { generateUniqueSlug } from '@/lib/utils/slug';
+import { DEFAULT_RECORDING_RETENTION_DAYS } from '@/lib/recording/retention-options';
+import { getSettings } from '@/lib/settings';
 
 export const dynamic = 'force-dynamic';
 
@@ -236,6 +238,11 @@ export const POST = withErrorHandling(async (request) => {
       recordingUrl: data.recordingUrl,
       recordingPublished: true,
       recordingPublishedAt: new Date(),
+      // A video for the library: no deletion date where the instance allows
+      // recordings without one, the default period otherwise.
+      recordingDeleteAfterDays: (await getSettings()).recordingKeepForeverAllowed
+        ? null
+        : DEFAULT_RECORDING_RETENTION_DAYS,
       recordingFileSize: data.recordingFileSize ? BigInt(data.recordingFileSize) : null,
       recordingDuration: data.recordingDuration ?? null,
       youtubeUrl: data.youtubeUrl ?? null,

@@ -44,7 +44,7 @@ import type { RecordingAudience } from '@prisma/client';
 import { cookies } from 'next/headers';
 import { z } from 'zod';
 
-import { withErrorHandling } from '@/lib/api-handler';
+import { declaresJson, withErrorHandling } from '@/lib/api-handler';
 import { requireEventManager } from '@/lib/auth/staff-session';
 import { logAdminAction } from '@/lib/audit/admin-audit';
 import { prisma } from '@/lib/db';
@@ -63,6 +63,8 @@ import { nextOccurrenceAfter } from '@/lib/utils/recurrence';
 import { generateUniqueSlug } from '@/lib/utils/slug';
 import type { LocalizedField } from '@/lib/utils/locale';
 import { isUuid } from '@/lib/events/event-param';
+import { startingRetention } from '@/lib/recording/retention-options';
+import { getSettings } from '@/lib/settings';
 
 export const dynamic = 'force-dynamic';
 
@@ -121,6 +123,9 @@ type DuplicateOptions = z.infer<typeof duplicateOptionsSchema>;
 async function readOptions(request: Request): Promise<DuplicateOptions> {
   const raw = await request.text();
   if (raw.trim().length === 0) return {};
+  if (!declaresJson(request)) {
+    throw new AppError('Content-Type must be application/json', 415, 'UNSUPPORTED_MEDIA_TYPE');
+  }
 
   let parsed: unknown;
   try {
@@ -278,6 +283,7 @@ export const POST = withErrorHandling(async (request, context) => {
       ? source.createdById
       : session.accountId;
   const { nested, agendaItems } = duplicatedRelations(source);
+  const { recordingKeepForeverAllowed: keepForeverAllowed } = await getSettings();
   const duplicate = await prisma.$transaction(async (tx) => {
     const copia = await tx.event.create({
       data: {
@@ -286,6 +292,11 @@ export const POST = withErrorHandling(async (request, context) => {
         // lib/events/duplicate-fields.ts for why this is not spelled out inline.
         ...duplicatedConfig(source),
         ...destinazioneDellaCopia(source),
+        // A new event: "no deletion" only where the instance allows it.
+        recordingDeleteAfterDays: startingRetention(
+          keepForeverAllowed,
+          source.recordingDeleteAfterDays
+        ),
 
         // …and the handful of values a copy must NOT inherit.
         slug: newSlug,

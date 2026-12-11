@@ -36,7 +36,7 @@ function chiedi(
 ) {
   const request = new Request('http://localhost:3000/api/internal/recording-upload-url', {
     method: 'POST',
-    headers,
+    headers: { 'content-type': 'application/json', ...headers },
     body: typeof corpo === 'string' ? corpo : JSON.stringify(corpo),
   });
   return POST(request as unknown as NextRequest, { params: Promise.resolve({}) });

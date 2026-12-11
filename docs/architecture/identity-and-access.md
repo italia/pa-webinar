@@ -42,7 +42,7 @@ flowchart LR
         direction TB
         KEY["Instance API key<br/>ADMIN_API_KEY<br/>durable, shared"]:::durable
         LINK["One-time sign-in link<br/>20 min, single use"]:::short
-        SESS["admin_session cookie<br/>6 h JWT, sliding"]:::short
+        SESS["admin_session cookie<br/>6 h JWT, sliding<br/>(key: 8 h, fixed)"]:::short
         MODL["Primary moderator link<br/>durable UUID, rotatable"]:::durable
         GRANT["Named grant<br/>MODERATOR or SPEAKER<br/>durable, revocable"]:::revocable
         ACC["Access token<br/>+ event_access cookie<br/>ends with the registration"]:::revocable
@@ -93,10 +93,11 @@ The dotted edge from the session matters. Core edits to an event made from the a
 
 | Credential | Obtained | Carried as | Lifetime | Ended by |
 |---|---|---|---|---|
-| Instance API key (`ADMIN_API_KEY`) | Set by the operator in the environment or the chart's secret | JSON body of `POST /api/admin/login`, once, to obtain a session. No route accepts it as a bearer | Until the operator changes it | Changing the secret. Sessions already opened with it survive: see [Sessions](#sessions) |
+| Instance API key (`ADMIN_API_KEY`) | Set by the operator in the environment or the chart's secret | JSON body of `POST /api/admin/login`, once, to obtain a session. No route accepts it as a bearer | Until the operator changes it | Changing the secret, which also closes the sessions opened with it: see [Sessions](#sessions) |
 | Staff account, role `ADMIN` or `ORGANIZER` (`StaffAccount`) | Created by an administrator on **Staff accounts** | Never carried directly. It is the identity behind the one-time link and the session | Until deleted | **Deactivate** or **Delete**, effective on the next request |
 | One-time sign-in link (`StaffLoginToken`) | Emailed on request, on account creation, or by an administrator | `?t=` on `/admin/access`, then JSON body of `POST /api/staff/login-link/verify` | 20 minutes, single use | Use, expiry, or deactivation of the account (unused links are deleted) |
-| Staff session (`admin_session` cookie) | Minted at sign-in | HttpOnly cookie | 6-hour JWT, slid while in use. The cookie itself lasts 24 hours | Logout, expiry, account deactivation, `APP_SECRET` change |
+| Pending second step (`staff_mfa_pending` cookie) | Set by the sign-in link when the account needs the second step | HttpOnly cookie | 10 minutes | A code or the setup, which replace it with the session; any other sign-in or a logout in the same browser; expiry; any change of the account's session version |
+| Staff session (`admin_session` cookie) | Minted at sign-in | HttpOnly cookie | 6-hour JWT, slid while in use. The cookie itself lasts 24 hours. A session of the instance key lasts 8 hours and is not slid | Logout, expiry, account deactivation, a change of role, turning the second step off or a reset of it, `APP_SECRET` change; for the instance key, a change of `ADMIN_API_KEY` |
 | Primary moderator link (`Event.moderatorToken`) | Generated with the event (a duplicate gets a fresh one). Emailed once to the event's contact address, when there is one ([Email and calendar](email.md#moderator-and-speaker-links)) | `?token=` on landing pages, then `Authorization: Bearer` | No expiry. It lives as long as the event row | **Regenerate** on **Moderator links** (administrators; the new link comes back only to an organizer of the event), or automatic rotation when the owning staff account is deactivated or deleted |
 | Named grant (`EventModerator`, role `MODERATOR` or `SPEAKER`) | Created by the holder of the primary link, in the wizard or under **Organizers, moderators and speakers**. Emailed once to the grant's address, when there is one | Same as the primary link | No expiry | Individual revocation (`revokedAt`), and row deletion by the GDPR cleanup |
 | Registrant access token (`Registration.accessToken`) | Issued at registration and sent in the confirmation email. **Resend my access link** sends it again | `?token=` on `/events/{slug}/live`, or with a signature on the entry link of the registration emails ([Registrants](#registrants)); `Authorization: Bearer` on chat requests and panel reads; `accessToken` in the JSON body of the Jitsi token, poll-vote, question, upvote and feedback requests; a path segment in `GET /api/events/{slug}/registrations/{accessToken}` | As long as the registration exists | Deletion of the registration by the GDPR cleanup or an erasure request, or deletion of the event |
@@ -135,7 +136,7 @@ On `/admin/login`, the **Sign in with the instance key** section posts `{ "key":
 
 - compares the key with `ADMIN_API_KEY` in constant time and answers 401 `invalid_key` on a mismatch;
 - is rate-limited per IP address (limits are listed in [Security architecture](security.md));
-- signs a JWT with `{ "role": "admin" }` and **no subject**, because the key has no owner;
+- signs a JWT with `{ "role": "admin", "kf": … }` and **no subject**, because the key has no owner. `kf` is a fingerprint of the key (an HMAC keyed with `APP_SECRET`, `app/src/lib/auth/instance-key.ts`): the session holds only while the configured key is the one it was opened with. It lasts 8 hours and is never renewed;
 - writes an `ADMIN_LOGIN` row to the audit log and sets the cookie.
 
 Automation signs in the same way and then uses the cookie. No route accepts the key as a bearer. The key's intended uses are the first sign-in of a new installation (to create the first named administrators), emergencies, and scripts. After named administrators exist, the key can stay in a safe.
@@ -168,8 +169,13 @@ sequenceDiagram
     S->>API: Open the link: the page renders,<br/>nothing is consumed
     S->>API: Click Sign in: POST /api/staff/login-link/verify
     API->>DB: Atomic update where usedAt is null<br/>and expiresAt is in the future
+    alt Administrator, or organizer with the second step on
+        API-->>S: next code or setup, Set-Cookie staff_mfa_pending (10 min)
+        S->>API: POST /api/staff/mfa/verify {code}, or the setup
+        API->>DB: Store the step the code matched
+    end
     API->>DB: Audit row STAFF_LOGIN, actor admin:id or organizer:id
-    API-->>S: Set-Cookie admin_session (role and sub, 6 h)
+    API-->>S: Set-Cookie admin_session (role, sub, sv, mfa; 6 h)
     loop Every later request
         S->>API: Request with admin_session
         API->>DB: Re-read the account: active? which role?
@@ -186,19 +192,40 @@ The details that make this safe:
 - **Delivery through the outbox.** The email goes through `enqueueEmail()` and the email-outbox job, in the language of the page that asked for it (or of the administrator who sent it). Languages and fallbacks are in [Email and calendar](email.md).
 - **Housekeeping.** Requesting a new link does not invalidate an earlier unused one, which stays valid until it expires. The daily GDPR cleanup deletes link rows one day after they were used or expired ([Scheduled and background jobs](background-jobs.md)).
 
+### The second step
+
+After the link, every administrator, and an organizer who turned it on, gives a six-digit code from an authenticator app (TOTP) or one of their recovery codes ([ADR-024](../adr/024-staff-second-step-and-revocable-sessions.md)). The link then answers `next: "code"` (or `next: "setup"` for an administrator who has no app yet) and sets only a pending cookie, `staff_mfa_pending`: a 10-minute JWT with the account and its session version, which opens nothing. `POST /api/staff/mfa/verify` with a valid code turns it into the session. The setup says whose it is: the sign-in page sends `via: "sign-in"` and sets up the account of the pending step, **Account security** sends `via: "account"` and sets up the signed-in account, and neither falls back on the other. A session and a pending step of two accounts in one browser never mix: the instance key still signed in during the first install does not stop the administrator's setup, and an organizer who turns the step on never sets up the account of a link left half done there. Any other sign-in and the logout clear the pending step. The pending step is a credential of that browser for its 10 minutes: whoever uses the browser in that time can finish the sign-in, as with a sign-in link opened and left there.
+
+- **Setup.** `POST /api/staff/mfa/setup` creates a secret, stored encrypted, and returns it with an `otpauth://` link; `PUT` confirms it with a first code from the app and returns ten recovery codes, shown once and stored as SHA-256. An administrator does this at the first sign-in; an organizer from **Account security** (`/admin/account`, in the user menu), where they can also turn it off with a current code (`DELETE /api/staff/mfa`). Administrators cannot turn it off.
+- **One use per code.** The step a code matched is stored with a conditional update: the same code, or one of an earlier step, is refused even when two requests race. A recovery code is removed by the statement that checks it. New recovery codes replace the old ones (`POST /api/staff/mfa/recovery-codes`, with a current code).
+- **Limits.** Five codes a minute per account, from any address, and ten per address. Twenty wrong codes in a day lock the second step of that account until the day is over: a correct code does not count, and the instance key still signs in. The failure that reaches the limit is recorded as `STAFF_MFA_FAILED` with `dailyLimitReached` ([Security architecture](security.md)).
+- **Lost app.** On **Staff accounts**, **Reset second step** (`POST /api/admin/organizers/{id}/mfa-reset`) clears it and closes the account's sessions. An administrator cannot reset their own.
+
 ### Managing staff accounts
 
-The **Staff accounts** page (`/admin/organizers`), a top-level entry of the admin menu under **Staff and access**, is for administrators only. It lists every account with its role, state, last sign-in and number of owned events. From there an administrator can:
+The **Staff accounts** page (`/admin/organizers`), a top-level entry of the admin menu under **Staff and access**, is for administrators only. It lists every account with its role, the code of its administration, state, last sign-in and number of owned events. From there an administrator can:
 
-- **Add an account**: name, email address and role (`ORGANIZER` by default, or `ADMIN`), then **Add**. **Send the sign-in link now** is on by default, so a sign-in link goes out right away unless the administrator clears it. The account exists even if sending fails, and the link can be sent again from its row.
-- **Make administrator**, after a confirmation step, or demote an administrator with **Change to organiser**. The change applies on the account's next request and is logged as `STAFF_ROLE_CHANGE`.
-- **Deactivate** an account. On its next request the session stops working. Unused sign-in links are deleted, and the primary moderator link of every event the account owns is rotated. **Reactivate** lets the account sign in again with a new link; the rotated moderator links stay rotated.
+- **Add an account**: name, email address, role (`ORGANIZER` by default, or `ADMIN`) and, optionally, the **IPA code of the administration** the person belongs to, then **Add**. **Send the sign-in link now** is on by default, so a sign-in link goes out right away unless the administrator clears it. The account exists even if sending fails, and the link can be sent again from its row.
+- **Make administrator**, after a confirmation step, or demote an administrator with **Change to organiser**. The change closes the account's open sessions and is logged as `STAFF_ROLE_CHANGE`: a promoted organizer signs in again, with the second step.
+- **Deactivate** an account. Its open sessions close on their next request. Unused sign-in links are deleted, and the primary moderator link of every event the account owns is rotated. **Reactivate** lets the account sign in again with a new link; the rotated moderator links stay rotated.
 - **Delete** an account. The same rotation happens. The account's events are not deleted: `createdById` becomes null, so they return to the administration.
 - Send a new sign-in link with the row's **Send link** button (`POST /api/admin/organizers/{id}/invite`).
+- Change or clear the **IPA code** in the row: the code is saved when the field is left (`PATCH /api/admin/organizers/{id}` with `ipaCode`, logged as `ORGANIZER_UPDATE`). It is the administration's code in the index of public administrations (IPA), `StaffAccount.ipaCode`: letters, digits and underscores, at most 20 (`app/src/lib/validation/ipa-code.ts`). Only the format is checked; the platform does not look it up in the index.
 
 Nobody acts on themselves. An administrator's account cannot demote, deactivate or delete itself (403 `not_on_self`). Otherwise a single mistake could leave the instance with the key as its only way in.
 
 Rotation covers only the events that the account owns. An administrator who leaves may also know the links of other events. Treat that situation like a leaked key: regenerate the links of the events that matter from **Moderator links**.
+
+### Inactive accounts
+
+The GDPR cleanup deactivates an account nobody has signed in with for `STAFF_INACTIVE_DEACTIVATE_DAYS` days (default 365), counted from the latest of its creation, its last sign-in and its last reactivation. A sign-in counts when the session is issued: opening the link alone, without the second step the account needs, is not one. Its owner is told first (`app/src/lib/auth/staff-inactivity.ts`):
+
+- Once the inactivity reaches the deactivation period minus `STAFF_INACTIVE_NOTICE_DAYS` (default 45), the account gets one email: the date of the deactivation, that signing in before it keeps the account, that deactivation deletes nothing, the instance's support address (**Support email** in the site settings) for getting the contents, when it is set, and a link to the sign-in page. The account records when it was sent (`deactivationNoticeAt`).
+- The account is deactivated only once its notice is `STAFF_INACTIVE_NOTICE_DAYS` old. An account past the threshold with no notice is told first, and deactivated once the notice is old enough.
+- A notice counts only for the window it was sent in. A sign-in or a reactivation empties the record, and a notice sent before the current window opened, for example under a shorter `STAFF_INACTIVE_DEACTIVATE_DAYS`, is replaced by a new one with the new date before any deactivation.
+- `STAFF_INACTIVE_NOTICE_DAYS=0` deactivates at the threshold with no notice. A notice not shorter than the deactivation period is lowered to half of it. `STAFF_INACTIVE_DEACTIVATE_DAYS=0` turns off both.
+
+Unlike **Deactivate** on the **Staff accounts** page, this deactivation does not rotate the moderator links of the account's events, which others may be using. The email is queued once per notice window, even if the run that queued it fails before recording it. A notice that fails to reach the mailbox still counts as sent.
 
 ## Sessions
 
@@ -207,18 +234,19 @@ Every staff member uses the same cookie, `admin_session`.
 | Property | Value | Source |
 |---|---|---|
 | Format | HS256 JWT signed with `APP_SECRET` | `app/src/lib/auth/staff-session.ts`, `app/src/app/api/admin/login/route.ts` |
-| Payload | `role` (`admin` or `organizer`). Account sessions also carry `sub` = the account id. Key sessions have no `sub` | same |
-| Token lifetime | 6 hours (`ADMIN_SESSION_TTL_SECONDS`) | `app/src/lib/auth/admin-session.ts` |
+| Payload | `role` (`admin` or `organizer`). Account sessions also carry `sub` = the account id, `sv` = the account's session version and `mfa` = whether the sign-in passed the second step. Key sessions have no `sub` and carry `kf`, the fingerprint of the key | same, `app/src/lib/auth/instance-key.ts` |
+| Token lifetime | 6 hours (`ADMIN_SESSION_TTL_SECONDS`) for an account, sliding; 8 hours from sign-in for the key (`INSTANCE_KEY_SESSION_SECONDS`), never renewed | `app/src/lib/auth/admin-session.ts`, `app/src/lib/auth/instance-key.ts` |
 | Cookie | `HttpOnly`, `SameSite=Lax`, `Path=/`, `Secure` when `NODE_ENV=production`, `Max-Age` 24 hours (`ADMIN_COOKIE_MAX_AGE_SECONDS`) | same |
 
-**Sliding while in use.** `AdminSessionKeepAlive` calls `POST /api/admin/refresh` every 10 minutes, but only while the tab is visible and there was activity in the previous 30 minutes. The intervals are set in `app/src/components/admin/admin-session-keepalive.tsx`. The refresh re-mints the token with the account's current role, so the role in the token catches up after a promotion or a demotion. It writes no audit row. A workstation left unattended stops refreshing and decays to the 6-hour ceiling. The cookie outlives the token only so that an expired session remains recognizable as expired. A cookie that holds an expired token grants nothing.
+**Sliding while in use.** `AdminSessionKeepAlive` calls `POST /api/admin/refresh` every 10 minutes, but only while the tab is visible and there was activity in the previous 30 minutes. The intervals are set in `app/src/components/admin/admin-session-keepalive.tsx`. The refresh re-mints the token with what it has just verified: the account's role, its session version and whether the second step was passed. It reads nothing again, so a promotion, a demotion or a deactivation that lands during the refresh raises the version past the new token, which closes at its next request. A key session is not renewed: the refresh answers `renewed: false` and sets nothing. It writes no audit row. A workstation left unattended stops refreshing and decays to the 6-hour ceiling. The cookie outlives the token only so that an expired session remains recognizable as expired. A cookie that holds an expired token grants nothing.
 
-**The role comes from the account.** `getStaffSession` verifies the signature. For an account session it then reads the `StaffAccount` row on every request, once per request because the call is memoized, and uses that row's `active` flag and `role`. For account sessions, the role inside the token is used by only one component: the middleware, which cannot read the database and only decides whether a page under `/admin` may render at all. A key session has no account to re-read, so its token's `role: "admin"` is its whole identity.
+**The role comes from the account.** `getStaffSession` verifies the signature. For an account session it then reads the `StaffAccount` row on every request, once per request because the call is memoized, and uses that row's `active` flag and `role`. It refuses the session when `sv` is not the account's `sessionVersion`, and when the account needs a second step (every administrator, an organizer who turned it on) and `mfa` is not set. For account sessions, the role inside the token is used by only one component: the middleware, which cannot read the database and only decides whether a page under `/admin` may render at all. A key session has no account to re-read: it holds while its `kf` matches the configured key.
 
 **Ending a session.** `POST /api/admin/logout` always clears the cookie in that browser, and writes `ADMIN_LOGOUT` only for a valid session. The token is not blocklisted, so a copy of it stays valid until it expires. What cuts a session short depends on its kind:
 
-- An **account session** ends as soon as the account is deactivated or deleted, and loses administrator rights as soon as it is demoted, because the role and state are re-read on every request.
-- A **key session** survives a change of `ADMIN_API_KEY`: the key is checked only at sign-in, and the refresh keeps extending the session while it is in use. Only a change of `APP_SECRET` ends every session at once.
+- An **account session** ends on its next request when the account is deactivated, deleted or changes role, when an administrator resets its second step and when an organizer turns the second step off: each raises the account's `sessionVersion`. Turning the second step on ends the account's sessions opened without it.
+- A **key session** ends when `ADMIN_API_KEY` changes or is removed, and 8 hours after sign-in in any case.
+- A change of `APP_SECRET` ends every session at once.
 
 ## Where authorization is enforced
 
@@ -467,6 +495,8 @@ An event can carry a join password. The password is stored only as a scrypt hash
 
 The Jitsi token endpoint issues tokens only in the statuses listed in [Event lifecycle](event-lifecycle.md#which-joins-each-status-admits) and answers 409 with the current status otherwise, so the waiting room keeps waiting.
 
+A seat without a registration of its own also needs the entry box on the privacy notice and the terms ([ADR-023](../adr/023-entry-acknowledgement.md)): guests, whoever opens someone else's registration link, and every seat of a moderator or speaker link, the primary one included. The request carries `entryAcknowledgement`, the versions of the two texts that the waiting room showed (`SiteSetting.privacyPolicyVersion`, `termsVersion`), on every token request of the visit. Without the versions in force the endpoint answers `428` `ENTRY_ACKNOWLEDGEMENT_REQUIRED` with those versions, after its other refusals. Because the settings are cached per process, a mismatch is checked again on the settings row before the refusal. A registrant who opens their own link from the browser that registered is not asked: they accepted on the registration form. The box is a condition of entry for the seat, like the typed name: it is not an identity, and a forwarded link keeps asking it of whoever opens it. Each accepted seat leaves an `EntryAcknowledgement` row ([Privacy and data protection](../GDPR.md#on-entry-without-a-registration)).
+
 ## The Jitsi JWT
 
 The portal signs every conference token. Prosody verifies it and derives the participant's role from it. The join sequence is drawn in [How PA Webinar extends Jitsi Meet](jitsi-integration.md), and the Prosody side of authentication is described there too.
@@ -502,7 +532,7 @@ The portal signs every conference token. Prosody verifies it and derives the par
 |---|---|
 | `context.user.name`, `displayName` | The display name. `name` is the canonical field. `displayName` covers modules that read the other one |
 | `context.user.id` | A per-join session identifier (prefixes below), unique for each entry. Prosody's `mod_pa_occupants` reports it to the portal with the person's bridge endpoint, so that the multitrack recorder and the transcript from captions can follow each person's consent ([Who is in the room](jitsi-integration.md#who-is-in-the-room)) |
-| `context.user.avatar` | A data-URI SVG with initials, generated locally, or a link to the portal: the person's uploaded photo (`/api/avatar/photo/{id}`) or the `/api/avatar` Gravatar proxy (see [Avatars](#avatars)) |
+| `context.user.avatar` | A data-URI SVG with initials, generated locally, or a link to the person's uploaded photo on the portal (`/api/avatar/photo/{id}`, see [Avatars](#avatars)) |
 | `context.user.affiliation`, `moderator` and the top-level copies | `owner`/`true` for moderators, `member`/`false` for everyone else |
 | `context.features` | `recording` is true for moderators only. `screen-sharing` is true for everyone. `livestreaming` and `outbound-call` are false for everyone (`app/src/lib/jitsi/config.ts`) |
 | `room` | The event's `jitsiRoomName`, a UUID |
@@ -519,9 +549,9 @@ The token is signed with HS256 using `JITSI_JWT_SECRET`, which must equal Prosod
 
 | Who | `context.user.id` | Role | Lifetime | Avatar |
 |---|---|---|---|---|
-| Primary moderator link, `MODERATOR` grant | `mod-<eventId>-<8 hex>` | `owner` | 2 hours | Initials. A named grant that has an email address shows its Gravatar when enabled. Never an uploaded photo |
+| Primary moderator link, `MODERATOR` grant | `mod-<eventId>-<8 hex>` | `owner` | 2 hours | Initials. Never an uploaded photo |
 | `SPEAKER` grant | `mod-<eventId>-<8 hex>` | `member` | 90 minutes | As above |
-| Registrant, in the browser that registered | `reg-<registrationId>-<8 hex>` | `member` | 90 minutes | An uploaded photo once that browser has opened the signed entry link from an email (`ev` in its cookie), otherwise Gravatar when enabled, otherwise initials |
+| Registrant, in the browser that registered | `reg-<registrationId>-<8 hex>` | `member` | 90 minutes | An uploaded photo once that browser has opened the signed entry link from an email (`ev` in its cookie), otherwise initials |
 | Guest, or a forwarded personal link | `guest-<uuid>` | `member` | 2 hours | Initials |
 | Recorder bot, JWT path only (see [Machine credentials](#machine-credentials)) | `rec-bot-<recordingId>`, stable per recording | `member` | Time left until the event ends plus 30 minutes, clamped between 10 minutes and 6 hours | Initials |
 
@@ -529,9 +559,9 @@ A random suffix gives every entry, including a second tab, its own conference id
 
 ### Avatars
 
-The token route picks the avatar in this order: the person's uploaded photo, then Gravatar when it is enabled, then initials. A seat has a Gravatar only when an email address stands behind it: a registration, in the browser that registered, or a named grant created with an email address, whose Gravatar reference the route derives from the address staff entered. Only a registration can have a photo: the route finds it through the registration's stored `emailHash`, and only when the browser's `event_access_<eventId>` cookie carries the same token and the proof of the address (`ev`, see [Registrants](#registrants)). Named grants and the shared moderator link never carry a photo, because staff choose a grant's address and holding its link does not prove that the address belongs to whoever opens it. The photo that staff upload for an event's people in the wizard (`EventPersonPhoto`, [event journey](event-journey.md#invitations-and-named-grants)) is shown only on the public event page: the token never carries it. A link to the portal needs the absolute public URL (`NEXT_PUBLIC_APP_URL`); without it the avatar stays the initials.
+The token route picks the person's uploaded photo, otherwise initials. No avatar is looked up on an external service. Only a registration can have a photo: the route finds it through the registration's stored `emailHash`, and only when the browser's `event_access_<eventId>` cookie carries the same token and the proof of the address (`ev`, see [Registrants](#registrants)). Named grants and the shared moderator link never carry a photo, because staff choose a grant's address and holding its link does not prove that the address belongs to whoever opens it. The photo that staff upload for an event's people in the wizard (`EventPersonPhoto`, [event journey](event-journey.md#invitations-and-named-grants)) is shown only on the public event page: the token never carries it. A link to the photo needs the absolute public URL (`NEXT_PUBLIC_APP_URL`); without it the avatar stays the initials.
 
-By default the avatar is an SVG with initials, inlined as a data URI. It triggers no request and passes any restriction of the Jitsi web app.
+Without a photo the avatar is an SVG with initials, inlined as a data URI. It triggers no request and passes any restriction of the Jitsi web app. `GET /api/avatar?name=…` draws the same initials as an image, for links from older releases; it reads nothing else and calls no one.
 
 **Uploaded photo.** A registrant can upload a photo in the waiting room (`app/src/components/live/profile-photo-field.tsx`) through `GET`, `POST` and `DELETE /api/events/{slug}/profile-photo`, with the room token as `Authorization: Bearer` (`app/src/lib/profile-photo.ts`):
 
@@ -541,12 +571,7 @@ By default the avatar is an SVG with initials, inlined as a data URI. It trigger
 - **Serving.** The token carries `https://webinar.example.com/api/avatar/photo/<id>`. The id is a random UUID that reveals nothing about the address, and every upload gets a new one. The route needs no credential, because the conference runs on another origin: it answers with the stored type, `X-Content-Type-Options: nosniff`, `Content-Security-Policy: default-src 'none'; sandbox`, `Access-Control-Allow-Origin: *`, `Cross-Origin-Resource-Policy: cross-origin` and `Cache-Control: private, max-age=3600`, so only the viewer's browser keeps a copy, never a shared cache. A removed or replaced photo answers `404` with `Cache-Control: private, max-age=60`, and the room falls back to initials; a browser that has already loaded the image can keep showing it for up to an hour.
 - **Where it shows.** In the video tiles and in the participants panel, which takes the avatar from Jitsi. The chat keeps the initials: a chat seat is shared by whoever opens a forwarded registration link, so a photo there could show the registrant next to a name someone else typed ([Seats and people](#seats-and-people)).
 
-When an administrator enables Gravatar in the site settings (`gravatarEnabled`, see [Runtime settings](../configuration/runtime-settings.md)) and the seat has an email address, the avatar becomes `https://webinar.example.com/api/avatar?name=…&g=<ref>&size=200`, where:
-
-- `<ref>` is the Gravatar MD5 of the address, **encrypted** with `PII_ENCRYPTION_KEY` (`app/src/lib/gravatar-ref.ts`). Jitsi broadcasts avatar URLs to the whole room, and a bare MD5 of an address could be tested against guessed addresses. Only the portal can decrypt the reference.
-- the proxy, and never the participant's browser, calls gravatar.com. It asks with `d=404`, so a person without a Gravatar keeps their initials. It does this only while the setting is on.
-
-The shared primary link and guests have no email address, so they always show initials. A named grant with an email address shows its Gravatar or its initials.
+The shared primary link, named grants and guests always show initials.
 
 ## Machine credentials
 
@@ -554,7 +579,8 @@ The shared primary link and guests have no email address, so they always show in
 |---|---|---|---|
 | `CRON_API_KEY` | `x-api-key` header | `/api/cron/*` and `/api/internal/*`, through `assertCronApiKey` in `app/src/lib/auth/cron.ts` | The chart's CronJobs or the Compose `cron` service, the JVB scaler, the recorder controller, the recorder bot, the AI post-production worker, the Jibri finalize script, the live captions gateway (`CAPTIONS_CONTEXT_TOKEN`) |
 | A signature derived from `JITSI_JWT_SECRET` (Prosody's `JWT_APP_SECRET`) | `x-pa-signature` header: the hex HMAC-SHA256 of the body, keyed with the HMAC-SHA256 of the secret over the label `pa-occupants`; the body carries its send time (`ts`) | `POST /api/internal/jitsi/occupants`, through `verificaFirmaProsody` in `app/src/lib/auth/prosody-signature.ts`, which refuses a send time more than 300 seconds off. Without the header, the route takes `CRON_API_KEY` like the other internal routes | Prosody's occupants module (`mod_pa_occupants`), see [Who is in the room](jitsi-integration.md#who-is-in-the-room) |
-| `CRON_API_KEY` | `Authorization: Bearer` | `GET /api/metrics` ([Monitoring and health](../operations/monitoring.md)) and `POST /api/webhooks/recording` | Prometheus scraping, the Jibri finalize script |
+| `METRICS_API_KEY`, or `CRON_API_KEY` when it is unset | `Authorization: Bearer` | `GET /api/metrics` ([Monitoring and health](../operations/monitoring.md)), through `assertMetricsApiKey` in `app/src/lib/auth/cron.ts` | Prometheus scraping |
+| `CRON_API_KEY` | `Authorization: Bearer` | `POST /api/webhooks/recording` | The Jibri finalize script |
 | `RECORDING_WEBHOOK_SECRET` | `X-Webhook-Signature: sha256=<hex>`, an HMAC-SHA256 of the raw body | `POST /api/webhooks/recording`, in addition to the bearer | The Jibri finalize script |
 | Hidden-domain recorder account (XMPP user and password from the Secret named in `recorder.xmppSecretName`, keys `recorder.xmppSecretUserKey` and `recorder.xmppSecretPasswordKey`) | SASL sign-in to Prosody on `recorder.hiddenDomain` | Prosody, not the portal | The recorder bot, only when `recorder.hiddenDomain` is set. See [Recording](recording.md#the-invisible-bot-hidden-prosody-domain) and [Setting up recording](../operations/recording-setup.md#make-the-bot-invisible) |
 
@@ -567,7 +593,7 @@ All comparisons run in constant time. When `RECORDING_WEBHOOK_SECRET` is unset, 
 
 The mechanism is in [Recording](recording.md#the-claim-model), the values in [Setting up recording](../operations/recording-setup.md).
 
-**One key, many doors.** A single `CRON_API_KEY` opens every internal and cron route and the metrics endpoint. Keep it out of anything public-facing. Rotate it by changing the secret for the app and all its consumers in the same rollout.
+**One key, many doors.** A single `CRON_API_KEY` opens every internal and cron route, and the metrics endpoint while `METRICS_API_KEY` is unset: set it, so that Prometheus holds a key that reads only the metrics. Every one of these routes answers only on an internal address and gives `404` through the ingress ([Machine routes](api.md)). Keep the key out of anything public-facing. Rotate it by changing the secret for the app and all its consumers in the same rollout.
 
 ## Keys behind the credentials
 
@@ -577,10 +603,11 @@ The secrets that sign or check these credentials are listed below. The complete 
 |---|---|---|
 | `APP_SECRET`, at least 32 characters; verification fails closed otherwise | `admin_session`, `event_access_*`, `join_granted_*`. It also signs data-subject request links, address-book opt-out tokens, registration entry links and chat attachment tokens ([Other signed links](#other-signed-links)), and it is the HMAC key of every stored email hash | Signs every staff member out, voids every event cookie and voids any outstanding signed link, including the entry links already emailed for invitation-only registration. Email hashes computed afterwards no longer match the stored ones, so staff accounts, registrations and address-book entries stop being found by email address |
 | `JITSI_JWT_SECRET` | Jitsi JWTs (Prosody verifies them with the same value) | Tokens already issued stop verifying. Change it together with Prosody's `JWT_APP_SECRET` |
-| `ADMIN_API_KEY` | The instance key exchange | New key sign-ins need the new value. Existing sessions continue |
+| `ADMIN_API_KEY` | The instance key exchange | New key sign-ins need the new value. Sessions opened with the old key close, because they are bound to it; staff account sessions continue |
 | `CRON_API_KEY` | Machine calls | Every consumer must change at the same time |
+| `METRICS_API_KEY` | Metrics scrapes | Change it in the app and in the Secret the ServiceMonitor reads (`metrics.bearerTokenSecret`) together |
 | `RECORDING_WEBHOOK_SECRET` | Recording webhook signatures | The finalize script must use the same value |
-| `PII_ENCRYPTION_KEY` | Encrypts the Gravatar reference (and personal data at rest, see [Security architecture](security.md)) | Covered in [Security architecture](security.md) |
+| `PII_ENCRYPTION_KEY` | Encrypts personal data at rest (see [Security architecture](security.md)) | Covered in [Security architecture](security.md) |
 
 ## Audit actor format
 
@@ -591,15 +618,22 @@ Staff actions that change something are written to `admin_audit_log` (model `Adm
 | `admin:<accountId>` | A named administrator |
 | `organizer:<accountId>` | An organizer |
 | 16 hex characters | The first 16 hex digits of the SHA-256 of the session cookie. This is how instance key sessions appear, and so does a cookie that no longer resolves to an account. The value stays stable within one session and changes when the session is refreshed |
-| `unknown` | The request carried no `admin_session` cookie. This is the case, for example, when a moderator link edits an event outside the administration area |
+| `moderator:primary` | A change made through the primary moderator link of the event, with no staff session. The link is shared, so the row names the seat, not a person. When a staff session comes with the link, the account stays the actor and the seat is recorded in the detail as `seat` |
+| `moderator:grant:<grantId>` | The same for a nominal moderator or speaker link (`EventModerator`) |
+| `instance-key` | A failed sign-in with the instance key. The key that was tried is never recorded |
+| `system:cleanup` | A retention run of the cleanup jobs |
+| `system:postprod-worker` | The life of an AI post-production job, reported by the worker |
+| `system:pii-key-rotation` | A pass of `POST /api/internal/pii-reencrypt` during a rotation of the personal-data key |
+| `unknown` | The request carried no `admin_session` cookie and the route names no other actor |
 
-The role prefix comes from the account **at the time of the action**, not from the token. A sign-in (`STAFF_LOGIN`) records its actor explicitly, because the new cookie does not exist yet. Each row also stores the action, the target id, the client IP address as reported by the proxy headers, the user agent and a small JSON detail, usually changed field names and ids. The speaker-mapping action (`POSTPROD_SPEAKER_MAP`) also records the name assigned to a transcript speaker label and the linked person id. PA Webinar has no screen for this table and no scheduled job deletes its rows. Read it from the database. The privacy implications are covered in [Privacy and data protection](../GDPR.md).
+The role prefix comes from the account **at the time of the action**, not from the token. A sign-in (`STAFF_LOGIN`) records its actor explicitly, because the new cookie does not exist yet. Each row also stores the action, the target id, the client IP address as reported by the proxy headers, the user agent and a small JSON detail, usually changed field names and ids. The speaker-mapping action (`POSTPROD_SPEAKER_MAP`) also records the name assigned to a transcript speaker label and the linked person id. PA Webinar has no screen for this table. Read it from the database. The GDPR cleanup deletes rows older than `AUDIT_LOG_RETENTION_DAYS` (default 365, `0` keeps them) and empties their personal fields after `AUDIT_LOG_PERSONAL_DATA_RETENTION_DAYS` (default 90). The privacy implications are covered in [Privacy and data protection](../GDPR.md).
 
 ## Cookie inventory
 
 | Cookie | Set by | Contents | Lifetime | Flags |
 |---|---|---|---|---|
-| `admin_session` | `POST /api/admin/login`, `POST /api/staff/login-link/verify`, `POST /api/admin/refresh` | HS256 JWT: `role`, plus `sub` for accounts | 24-hour cookie, 6-hour token | `HttpOnly`, `SameSite=Lax`, `Secure` when `NODE_ENV=production`, `Path=/` |
+| `admin_session` | `POST /api/admin/login`, `POST /api/staff/login-link/verify` (an account with no second step), `POST /api/staff/mfa/verify`, `PUT /api/staff/mfa/setup`, `DELETE /api/staff/mfa`, `POST /api/admin/refresh` | HS256 JWT: `role`; for accounts `sub`, the session version `sv` and `mfa` (second step passed); for the instance key `kf`, a fingerprint of the key | 24-hour cookie, 6-hour token; 8 hours, not renewed, for the instance key | `HttpOnly`, `SameSite=Lax`, `Secure` when `NODE_ENV=production`, `Path=/` |
+| `staff_mfa_pending` | `POST /api/staff/login-link/verify`, for an account that needs the second step | HS256 JWT: `sub` (the account), `sv`, `purpose`. It opens nothing but the second-step routes | 10 minutes | `HttpOnly`, `SameSite=Lax`, `Secure` when `NODE_ENV=production`, `Path=/` |
 | `event_access_<eventId>` | `POST /api/events/{slug}/registrations`, or `GET /api/events/{slug}/registrations/enter` with a valid signature ([Registrants](#registrants)) | HS256 JWT: `eventId`, the access token, and `ev: true` when the cookie comes from the entry link | Until 6 hours after the event ends, clamped between 1 hour and 30 days | `HttpOnly`, `SameSite=Lax`, `Secure` when `NODE_ENV=production`, `Path=/` |
 | `recording_access_<eventId>` | `GET /api/events/{slug}/recording/access` with a valid viewing token (`lib/recording/viewing.ts`) | The viewing token: base64url `<eventId>:<registrationId>` signed with HMAC-SHA256 for the viewing scope; valid while the registration exists | 180 days | `HttpOnly`, `SameSite=Lax`, `Secure` when `NODE_ENV=production`, `Path=/` |
 | `rec_pass_<eventId>` | `POST /api/events/{slug}/recording/presence` from the room of an instant call while it is recorded, with a room token of the call (`lib/recording/presence-pass.ts`) | The presence pass: `<expiry>.<signature>`, the signature being HMAC-SHA256 of the presence scope, the event and the expiry, truncated to 128 bits | Until the call's data retention ends: `dataRetentionDays` after the later of its planned end and the request. The recording stays for the organizers after that | `HttpOnly`, `SameSite=Lax`, `Secure` when `NODE_ENV=production`, `Path=/` |

@@ -20,6 +20,7 @@ const { prisma } = vi.hoisted(() => ({
     person: { findUnique: vi.fn() },
     retainedConsentProof: { findMany: vi.fn() },
     staffAccount: { findUnique: vi.fn() },
+    entryAcknowledgement: { findMany: vi.fn(async () => []) },
     event: { findMany: vi.fn() },
     recordingConsent: { findMany: vi.fn() },
     multitrackConsent: { findMany: vi.fn() },
@@ -400,13 +401,66 @@ describe('testo letto', () => {
         // video pubblico, e va dato di nuovo.
         inForce: false,
       },
+      // The video is public: the publication is a box of its own, and it
+      // publishes a recording that is not given yet.
+      publication: { inForce: false, needsConsent: true },
       transcription: null,
       futureCommunications: true,
     });
     expect(corpo.data[1]!.registration.consentOffer).toMatchObject({
       recording: null,
+      publication: null,
       transcription: null,
     });
+  });
+
+  it('offers the publication on its own where the recording was given without it', async () => {
+    vi.stubEnv('RECORDING_VOICE_EXCLUSION', 'true');
+    vi.stubEnv('RECORDING_PARTICIPANT_VOICE', 'true');
+    const evento = {
+      ...iscrizione('x', 'x').event,
+      status: 'PUBLISHED',
+      endsAt: new Date(Date.now() + 3_600_000),
+      eventType: 'SCHEDULED',
+      recordingEnabled: true,
+      participantsCanUnmute: true,
+      recordingDestination: 'PUBLIC',
+      recordingConsentText: null,
+    };
+    const dato = {
+      consentRecording: true,
+      consentRecordingDestination: 'REGISTRANTS',
+      consentRecordingVersion: 4,
+      consentPublication: false,
+      consentPublicationWithdrawnAt: null,
+    };
+    prisma.registration.findMany.mockResolvedValue([
+      iscrizione('r1', 'e1', { ...dato, event: evento }),
+      iscrizione('r2', 'e2', {
+        ...dato,
+        consentRecordingDestination: 'PUBLIC',
+        consentPublication: true,
+        event: evento,
+      }),
+    ]);
+    const corpo = (await (await conToken()).json()) as {
+      data: Array<{
+        registration: {
+          consentOffer: Record<string, { inForce: boolean; needsConsent?: boolean } | null>;
+          consents: Record<string, unknown>;
+        };
+      }>;
+    };
+    vi.unstubAllEnvs();
+    const [senza, con] = corpo.data.map((d) => d.registration);
+    // Given without the publication: the recording stands, the publication is
+    // offered on what it would publish.
+    expect(senza!.consentOffer.recording?.inForce).toBe(true);
+    expect(senza!.consentOffer.publication).toEqual({ inForce: false, needsConsent: false });
+    expect(senza!.consents.publication).toEqual({ dato: false, ritiratoIl: null });
+    expect(con!.consentOffer.recording?.inForce).toBe(true);
+    expect(con!.consentOffer.publication).toEqual({ inForce: true, needsConsent: false });
+    expect(con!.consents.publication).toEqual({ dato: true, ritiratoIl: null });
   });
 
   it('riporta la destinazione e la versione del consenso alla registrazione', async () => {
@@ -432,6 +486,38 @@ describe('testo letto', () => {
       consentRecordingDestination: 'REGISTRANTS',
       consentRecordingVersion: 1,
       recordingConsentsInRoom: [{ destination: 'PUBLIC', textVersion: 1 }],
+    });
+  });
+  it('reports the publication consent and its withdrawal', async () => {
+    prisma.registration.findMany.mockResolvedValue([
+      iscrizione('r1', 'e1', {
+        consentPublication: true,
+        consentPublicationWithdrawnAt: new Date('2026-12-01T09:00:00Z'),
+        recordingConsents: [
+          {
+            consentedAt: new Date('2026-10-02T08:00:00Z'),
+            locale: 'it',
+            withdrawnAt: null,
+            destination: 'PUBLIC',
+            textVersion: 2,
+            publicationConsentedAt: new Date('2026-10-02T08:00:00Z'),
+            publicationWithdrawnAt: new Date('2026-11-02T08:00:00Z'),
+          },
+        ],
+      }),
+    ]);
+    const corpo = (await (await conToken()).json()) as {
+      data: Array<{ registration: Record<string, unknown> }>;
+    };
+    expect(corpo.data[0]!.registration).toMatchObject({
+      consentPublication: true,
+      consentPublicationWithdrawnAt: '2026-12-01T09:00:00.000Z',
+      recordingConsentsInRoom: [
+        {
+          publicationConsentedAt: '2026-10-02T08:00:00.000Z',
+          publicationWithdrawnAt: '2026-11-02T08:00:00.000Z',
+        },
+      ],
     });
   });
 });
@@ -555,6 +641,8 @@ describe('prove dei consensi conservate', () => {
       addressBook: null,
       retainedConsentProofs: [],
       roomConsentProofs: [],
+      roomRecordingRemoval: [],
+      entryAcknowledgements: [],
     });
   });
 });
@@ -635,6 +723,7 @@ describe('rubrica', () => {
 
 describe('le prove di sala di chi conduce', () => {
   const prova = (altri: Record<string, unknown>) => ({
+    id: '44444444-4444-4444-8444-444444444444',
     eventId: 'ev-sala',
     jitsiUserId: 'mod-ev-sala-aa',
     displayName: encryptPII('Ada Rossi'),
@@ -678,7 +767,7 @@ describe('le prove di sala di chi conduce', () => {
       },
     ]);
     prisma.multitrackConsent.findMany.mockResolvedValue([
-      prova({ eventModeratorId: 'grant-1' }),
+      prova({ eventModeratorId: 'grant-1', emailHash: HASH }),
     ]);
 
     const { roomConsentProofs } = await leggi();
@@ -695,6 +784,9 @@ describe('le prove di sala di chi conduce', () => {
       {
         eventId: 'ev-sala',
         kind: 'transcription',
+        role: 'host',
+        // In force: withdrawn with it from one's own data.
+        roomProofId: 'transcription:44444444-4444-4444-8444-444444444444',
         name: 'Ada Rossi',
         locale: 'it',
         textVersion: 2,
@@ -705,6 +797,41 @@ describe('le prove di sala di chi conduce', () => {
         event: { title: { it: 'Riunione' }, startsAt: '2026-10-02T08:00:00.000Z' },
       },
     ]);
+
+    // Reached through the grant with another fingerprint: listed, withdrawn
+    // from the room, since My data finds a proof by this address only.
+    prisma.multitrackConsent.findMany.mockResolvedValue([
+      prova({ eventModeratorId: 'grant-1', emailHash: null }),
+    ]);
+    const altra = await leggi();
+    expect(altra.roomConsentProofs[0]).not.toHaveProperty('roomProofId');
+  });
+
+  it('a guest finds the proofs given with their address, with the removal of the event', async () => {
+    prisma.recordingConsent.findMany.mockResolvedValue([
+      prova({ jitsiUserId: 'guest-ev-sala-1', emailHash: HASH, destination: null, earlierPeriods: null }),
+    ]);
+    prisma.recording.findMany.mockResolvedValue([
+      { eventId: 'ev-sala', blobKey: 'rec/ev-sala.mp4', mediaStartedAt: new Date('2026-10-02T08:00:00Z') },
+    ]);
+    prisma.recordingRedactionRequest.findMany.mockResolvedValue([]);
+    const corpo = (await (await conToken()).json()) as {
+      roomConsentProofs: Array<Record<string, unknown>>;
+      roomRecordingRemoval: unknown;
+      consentsToken?: string;
+    };
+    expect(corpo.roomConsentProofs).toEqual([
+      expect.objectContaining({
+        role: 'guest',
+        kind: 'recording',
+        roomProofId: 'recording:44444444-4444-4444-8444-444444444444',
+      }),
+    ]);
+    expect(corpo.roomRecordingRemoval).toEqual([
+      { eventId: 'ev-sala', available: true, requests: [] },
+    ]);
+    // Without a registration the page still gets the token to withdraw.
+    expect(typeof corpo.consentsToken).toBe('string');
   });
 
   it('trova le prove di un account dello staff, e l’evento finisce nel registro', async () => {
@@ -718,7 +845,11 @@ describe('le prove di sala di chi conduce', () => {
     expect(prisma.recordingConsent.findMany.mock.calls[0]![0].where.OR).toContainEqual({
       staffAccountId: { in: ['acc-1'] },
     });
-    expect(roomConsentProofs).toMatchObject([{ kind: 'recording', destination: 'PUBLIC' }]);
+    // The public text, written before the publication had a box, carried it.
+    expect(roomConsentProofs).toMatchObject([
+      { kind: 'recording', destination: 'PUBLIC' },
+      { kind: 'publication', destination: 'PUBLIC', textVersion: null },
+    ]);
     expect(prisma.gdprAuditLog.create).toHaveBeenCalledWith({
       data: expect.objectContaining({ eventId: 'ev-sala', action: 'DATA_EXPORTED' }),
     });
@@ -746,5 +877,40 @@ describe('le prove di sala di chi conduce', () => {
     const { roomConsentProofs } = await leggi();
 
     expect(roomConsentProofs).toHaveLength(1);
+  });
+});
+
+describe('entry acknowledgements', () => {
+  it('lists the entry boxes ticked by the person, with the versions, and looks them up by address, grant and account', async () => {
+    const db = prisma as unknown as {
+      entryAcknowledgement: { findMany: ReturnType<typeof vi.fn> };
+      staffAccount: { findUnique: ReturnType<typeof vi.fn> };
+    };
+    db.staffAccount.findUnique.mockResolvedValueOnce({ id: 'account-1' });
+    db.entryAcknowledgement.findMany.mockResolvedValueOnce([
+      {
+        eventId: 'evt-1',
+        acknowledgedAt: new Date('2026-12-01T10:00:00Z'),
+        privacyPolicyVersion: 2,
+        termsVersion: 1,
+        event: { title: { it: 'Evento' }, startsAt: new Date('2026-12-01T09:00:00Z') },
+      },
+    ]);
+    const corpo = (await (await conToken()).json()) as { entryAcknowledgements: unknown[] };
+    expect(corpo.entryAcknowledgements).toEqual([
+      {
+        acknowledgedAt: '2026-12-01T10:00:00.000Z',
+        privacyPolicyVersion: 2,
+        termsVersion: 1,
+        event: { title: { it: 'Evento' }, startsAt: '2026-12-01T09:00:00.000Z' },
+      },
+    ]);
+    const where = db.entryAcknowledgement.findMany.mock.calls[0]![0].where as { OR: unknown[] };
+    expect(where.OR).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ emailHash: expect.any(String) }),
+        { staffAccountId: 'account-1' },
+      ]),
+    );
   });
 });

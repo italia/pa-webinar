@@ -89,10 +89,18 @@ export async function consumaLinkAccesso(token: string): Promise<string | null> 
     data: { usedAt: new Date() },
   });
   if (consumato.count !== 1) return null;
-
-  await prisma.staffAccount.update({
-    where: { id: riga.accountId },
-    data: { lastLoginAt: new Date() },
-  });
   return riga.accountId;
+}
+
+/**
+ * Records a completed sign-in: called when the session is issued, after the
+ * second step for those who need one, never on the link alone. A sign-in
+ * starts a new period of inactivity, so a deactivation notice no longer
+ * applies (lib/auth/staff-inactivity).
+ */
+export async function recordSignIn(accountId: string): Promise<void> {
+  await prisma.staffAccount.update({
+    where: { id: accountId },
+    data: { lastLoginAt: new Date(), deactivationNoticeAt: null },
+  });
 }

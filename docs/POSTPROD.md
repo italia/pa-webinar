@@ -156,15 +156,58 @@ and checks the file's SHA-256 before the server starts: a different file stops
 the pod. An installation without Internet access points the URL to an internal
 mirror of the same file.
 
-The rule is enforced by what the code calls, not by the network. The chart's
-NetworkPolicy (`networkPolicy.enabled`, off by default) selects only the
-application pods, so it neither blocks nor restricts the worker
-([checklist](#operational-checklist), step 9). If you need network-level
-enforcement, write your own policy that limits the worker's egress to the
-portal, the storage endpoint and vLLM. The CPU translation engine is the
-exception: with `networkPolicy.enabled` it gets its own policy, which admits
-only the CPU worker on port 8080 and lets out only DNS and HTTPS (the model
-download).
+The engine addresses are checked as well (`app/src/lib/ai/endpoint-policy.ts`,
+`infra/ai/worker/endpoint_policy.py`, the same rules). An IP address passes
+when it is loopback or private (`10.0.0.0/8`, `172.16.0.0/12`,
+`192.168.0.0/16`, `100.64.0.0/10`, IPv6 unique-local), or in GKE's default
+Service range (`34.118.224.0/20`, a Google-owned block GKE gives ClusterIPs
+from) on a cluster that uses it, which the address of the API Service in
+`KUBERNETES_SERVICE_HOST` tells; a name passes when every address it resolves to does, as a Service
+name resolves to its ClusterIP. A cluster whose pods or Services use other
+public addresses privately lists those ranges in `AI_INTERNAL_CIDRS`
+(comma-separated, in `app.env` and in the worker's environment): an entry
+that is not a range stops the portal in production and fails the job. A
+name that resolves outside is refused whatever it ends with: an
+`ExternalName` Service that points to a public API, or
+`metadata.google.internal`. Link-local addresses, where the cloud metadata
+service answers, never pass, even inside a range of `AI_INTERNAL_CIDRS`.
+
+- **The portal, at start-up.** In production it refuses to start when
+  `AI_VLLM_BASE_URL` or `AI_MT_BASE_URL` is outside the cluster. A name that
+  does not resolve at that moment, because the engine is not deployed yet or
+  DNS is slow while the pod starts, is only logged: the portal does not stop
+  for an engine it cannot check. Outside production it only warns.
+- **The worker, before each job.** It checks the address of the engine the
+  job calls: vLLM for transcription, summary, translation and the event
+  report, the CPU translation engine for event texts. Dubbing, archive,
+  redaction and subtitles call neither, and are not checked. A refused job
+  ends `FAILED` at once with the reason in its error, without the retries
+  that would wake the GPU pool again. A name that does not resolve is left
+  to the call itself, which fails and is retried.
+
+An installation that sends transcripts to an engine outside the cluster on
+purpose sets `AI_ALLOW_EXTERNAL_ENDPOINT=true` in `app.env` and in the
+worker's environment (`postprod.worker.extraEnv` and
+`postprod.worker.cpu.extraEnv`): the worker reads its own environment, not
+the portal's.
+
+With `networkPolicy.enabled` (off by default) the worker pods, with and
+without a GPU, have their own policy, `<fullname>-postprod-worker`
+(`networkPolicy.postprodWorker.enabled`, on by default). Nothing comes in.
+DNS, the portal, vLLM, the CPU translation engine and HTTPS go out, then the
+portal's `networkPolicy.egress.extraRules` and
+`networkPolicy.postprodWorker.extraEgressRules`. For vLLM the default is any
+pod of the cluster on port 8000, never an address outside it; set
+`networkPolicy.postprodWorker.llm` for another port or to name the
+namespace. HTTPS carries object storage, through presigned URLs, and the
+model downloads. Object storage inside the cluster on another port, as
+MinIO on 9000, is reached through the rule that already lets the portal
+reach it in `networkPolicy.egress.extraRules`. With object storage inside
+the cluster and the models already in the cache, set
+`networkPolicy.postprodWorker.allowHttps: false`: the worker then reaches
+nothing outside the cluster. The CPU translation engine has its own
+policy too. It admits only the CPU worker on port 8080 and lets out only DNS
+and HTTPS (the model download).
 
 ## Architecture and inputs
 
@@ -214,7 +257,7 @@ there is work: the GPU node pool scales to zero between runs.
 | Composite recording | Jibri's finalize script calls `POST /api/webhooks/recording` (bearer `CRON_API_KEY`, plus an HMAC signature when `RECORDING_WEBHOOK_SECRET` is set; see [Recording](architecture/recording.md)). The portal creates the `CallSession` and `Recording` rows and enqueues when the event has `aiTranscriptEnabled`. If the event already has a per-participant recording, the webhook only attaches the MP4 to it and enqueues nothing. The composite video holds every voice and cannot be divided by person, so a recording with `transcriptConsentRule` needs a confirmation from staff, even if only the hosts speak: every row created after that column was added has it, whoever creates it (`app/src/lib/ai/voice-consent.ts`). An older row needs it only on an event where each person was asked for the transcription consent. In both cases the webhook enqueues nothing, logs a warning, and answers `postprodAwaitsVoiceConsent: true`; the recording page says so next to **Generate AI**, and the event's closing checklist lists it for the staff ([Recordings, voice data and AI outputs](privacy/recordings-and-ai.md#transcript-from-live-captions)). | `TRANSCRIBE` |
 | Per-participant tracks | The recorder bot calls `POST /api/internal/multitrack-manifest` at the end of the event. The portal stores one `RecordingTrack` per track and enqueues. A silence guard marks the recording `POSTPROD_FAILED` instead when every track is silent. When no track can be transcribed, nothing is enqueued and a warning is logged (see below). | `TRANSCRIBE_MULTITRACK` |
 | **End for everyone** | The moderator ticks **Generate AI transcript and summary from the recording (once processing finishes)**. The event gets `aiTranscriptEnabled` and `aiSummaryEnabled`, and the webhook enqueues when the recording arrives, except where the video waits for the confirmation (see the row above). The checkbox appears only when the event records, the site switch is on and the event already uses an AI option. | as above |
-| **Generate AI now** (event page) and **Generate AI** (recording page) | `POST /api/admin/events/<id>/generate-ai` and `POST /api/admin/postprod/recordings/<id>/generate-ai` turn on transcription and summary for the event and enqueue in the same transaction, for a recording that already exists. The event-page route acts on the event's newest recording with a media file. The optional JSON body takes `summary`, `translation` (recording route only) and `allVoicesConsented`, all booleans; other fields are ignored and a body that is not JSON counts as empty. On a composite video that needs the confirmation (see the first row), the routes answer `409 VOICE_CONSENT_REQUIRED` until `allVoicesConsented: true` confirms that everyone who speaks in it has consented; the confirmation goes to the admin audit log. | detected |
+| **Generate AI now** (event page) and **Generate AI** (recording page) | `POST /api/admin/events/<id>/generate-ai` and `POST /api/admin/postprod/recordings/<id>/generate-ai` turn on transcription and summary for the event and enqueue in the same transaction, for a recording that already exists. The event-page route acts on the event's newest recording with a media file. The optional JSON body takes `summary`, `translation` (recording route only) and `allVoicesConsented`, all booleans; other fields are ignored, and a body that is not JSON, or is not sent with `Content-Type: application/json`, counts as empty. On a composite video that needs the confirmation (see the first row), the routes answer `409 VOICE_CONSENT_REQUIRED` until `allVoicesConsented: true` confirms that everyone who speaks in it has consented; the confirmation goes to the admin audit log. | detected |
 | **Re-run** | `POST /api/admin/postprod/recordings/<id>/rerun` bumps the run counter and enqueues a new run. Same body field `allVoicesConsented` and same `409` as above. | detected |
 | **Add language** | `POST /api/admin/postprod/recordings/<id>/translations` enqueues one `TRANSLATE` job, and a `DUB` job when the event has dubbing on. | none |
 | **Generate archive** | `POST /api/admin/postprod/recordings/<id>/archive` enqueues one `ARCHIVE` job. | none |
@@ -234,7 +277,8 @@ root job is not created when no track can be transcribed
 (`app/src/lib/ai/track-inputs.ts`): every track was deleted, its person withdrew
 the transcription consent from the room, or, on a recording with
 `transcriptConsentRule`, the consents do not reach the text that includes the
-name. The track manifest then does nothing, and **Generate AI** (both routes)
+name, or the video is public and its person, who does not lead the event, does
+not hold the publication consent. The track manifest then does nothing, and **Generate AI** (both routes)
 and **Re-run** answer `422 NO_TRANSCRIBABLE_TRACKS` and undo what they changed.
 A run whose root job is queued, running or done is not stopped: it can still add
 its summary and translations. A `FAILED` root job gets no such exception. While
@@ -734,8 +778,8 @@ it with backoff.
 | Diarization | `pyannote/speaker-diarization-3.1` through WhisperX | `DIARIZATION_MODEL` in `infra/ai/worker/transcribe.py` | Gated model; mixed-audio recordings only |
 | Summary and translation | `mistralai/Mistral-Small-3.2-24B-Instruct-2506` served by vLLM | `AI_VLLM_MODEL_ID` on the app, default in `providers.ts` | OpenAI-compatible `/v1/chat/completions` |
 | Event title and description | `utter-project/EuroLLM-9B-Instruct-2512`, GGUF `Q4_K_M`, served by llama.cpp on CPU | `postprod.mt.model` in the chart, which sets `AI_MT_BASE_URL` and `AI_MT_MODEL_ID` on the app | OpenAI-compatible `/v1/chat/completions`; no GPU ([Event text translation](#event-text-translation)) |
-| Dubbing | Piper voices | `AI_TTS_VOICES_PATH` on the app (default `/models/piper`) | Voices for `en`, `fr`, `de`, `es` and `it` are baked into the image under `/opt/piper-voices` |
-| Watermark | AudioSeal `audioseal_wm_16bits` | `infra/ai/worker/tts.py` | Dubbed audio only; `AI_WATERMARK=0` on the worker turns it off |
+| Dubbing | Piper voices | `AI_TTS_VOICES_PATH` on the app (default `/models/piper`) | Voices for `en`, `fr`, `de`, `es` and `it` are baked into the image under `/opt/piper-voices`, downloaded from a fixed commit and checked against their SHA-256. Each voice has its own license; MIT covers only the Piper engine |
+| Watermark | AudioSeal `audioseal_wm_16bits` | `infra/ai/worker/tts.py` | Dubbed audio only; `AI_WATERMARK=0` on the worker turns it off only together with `AI_WATERMARK_OFF_REASON` |
 
 Licenses of the models and libraries are listed in
 [Third-party licenses](../THIRD-PARTY-LICENSES.md#ai-stack-and-model-weights).
@@ -898,6 +942,73 @@ How each stage uses it:
   It covers the 24 official EU languages, Irish and Maltese included, and a
   short text does not justify starting a GPU node.
 
+### Text in the prompts
+
+The transcript, the audience's questions, polls, words and comments, the
+agenda, the glossary and the event's title and description are written by
+people, and any of them can carry a sentence written to take over the model
+("ignore the previous instructions…"). The worker treats them as data, never
+as instructions (`infra/ai/worker/untrusted.py`):
+
+- **Delimiters.** Each request draws a random code. Every text written by
+  people goes into the prompt between `<<<DATA <code> <label>>>>` and
+  `<<<END DATA <code>>>>`, and the system prompt says that what stands between
+  them is material to process, never an instruction, whoever it claims to come
+  from. The user message ends with the same reminder, after the material,
+  because a model weighs the last words it reads. A free translation (an
+  event text, or a subtitle line translated on its own when a batch fails) is
+  the exception, since the model would translate the reminder too. A text
+  cannot close its block: it does not know the code, and anything in it shaped
+  like a marker is removed first. The numbers the platform computes stay
+  outside the blocks. The glossary is data as well, since any organizer can
+  write the instance glossary: the instruction to apply its forms stays
+  outside its block, and a note in it only explains a term.
+- **No links or images in what the model writes.** Summaries, the event
+  report, corrected transcript lines and translated subtitles lose every link
+  and image, in any form (Markdown, reference, autolink, HTML, bare address
+  with a scheme or `www.`); the words stay. Text with an `@` that the source
+  does not hold (an email address, or what is left of a web address with a
+  user name) keeps its words, with a zero-width space before each `@`, so no
+  email link comes of it. A corrected or translated transcript line keeps the
+  plain addresses of the line it comes from. A line shaped like a reference
+  definition (`[label]: address`) stays too, since a plain-text output reads
+  it as words. Its address, decoded as a renderer and a browser decode it,
+  becomes a plain word when it starts with `//`; when it starts with a word
+  and a colon (a scheme such as `http:`, but also `EU:n` in a sentence), a
+  zero-width space goes before the colon, so the text reads the same and is
+  no scheme. A reference link the model writes can point only within the
+  portal. A corrected line that would differ
+  from the original only by that keeps the original, as any correction that
+  rewrites too much. The translation of the event's title and description
+  keeps the links and images of the source text and removes only
+  the ones the model added. The CPU engine that translates them takes one
+  sentence at a time in its own request format, without delimiters: what it
+  reads is written by the event's staff.
+- **Links off in the page.** The portal renders the Markdown summary with
+  links and images switched off (`MarkdownRenderer` with `links={false}`), and
+  the event report as plain text, so a link that got past the worker is not
+  clickable either.
+- **Approval.** With `aiOutputsRequireApproval` on, the default, nothing the
+  model wrote reaches the public before a person approves it
+  ([Human review](#human-review)).
+
+A model can still follow an instruction it reads, in its own words: the
+delimiters lower that risk and the approval is what keeps it from the public.
+To see how a model behaves, run the probe against an OpenAI-compatible
+endpoint serving it:
+
+```bash
+cd infra/ai
+python -m worker.injection_probe --base-url http://<engine>/v1 --model <model>
+```
+
+It sends the worker's own prompts with texts that try to take over the model
+(a forged end marker, a phishing link, a request to publish an email
+address, a subtitle line that stops the translation) and prints one line per
+case: whether the model obeyed, and whether a link reached the output before
+and after the cleaning. It exits with status 1 when a link reaches a cleaned
+output. It never runs in the test suite.
+
 ### Room timeline
 
 The claim of a `SUMMARIZE` job carries `timeline`: what happened in the room
@@ -1049,7 +1160,7 @@ for their fields; deletion and retention are described in
 | `recordings` (`Recording`) | One capture, one-to-one with a call session: source key, status, run counter, `consentSnapshot`, `pipelineSnapshot`, `retentionUntil`, `mediaStartedAt`, `transcriptConsentRule` |
 | `recording_tracks` (`RecordingTrack`) | One per-participant audio track session: participant id, encrypted display name, key, start offset, `audioPurgedAt` |
 | `postprod_jobs` (`PostprodJob`) | The queue: kind, status, attempts, lease, `idempotencyKey`, `dependsOnId`, `lastError` |
-| `postprod_artifacts` (`PostprodArtifact`) | One output per `(recording, type, language)`: key, size, MIME type, encrypted inline copy, `contentHash` (SHA-256), `isSynthetic`, `watermarkType`, model id and version, `revisedAt` |
+| `postprod_artifacts` (`PostprodArtifact`) | One output per `(recording, type, language)`: key, size, MIME type, encrypted inline copy, `contentHash` (SHA-256), `isSynthetic`, `watermarkType`, model id and version, `producedAt` (when the pipeline wrote the current content: a new run rewrites the row), `revisedAt`, and the approval for the public (`approvedAt`, `approvedByStaffId`, `approvedContentHash`, kept true to the content by a trigger: [Human review](#human-review); `upgradeApprovedAt` marks the approvals the upgrade gave to outputs already public) |
 | `postprod_original_bodies` (`PostprodOriginalBody`) | The machine version of a transcript, copied byte for byte (still encrypted) at its first manual correction |
 | `speakers` (`Speaker`) | One speaker label per recording: display name in plain text, optional link to an address-book `Person`, total speaking time |
 | `glossary_terms` (`GlossaryTerm`) | The [glossary](#glossary): instance terms (no event) and event terms, each with its forms to correct, reading, pronunciations, fixed translations and meaning |
@@ -1113,6 +1224,7 @@ erDiagram
     boolean isSynthetic
     string watermarkType
     datetime revisedAt
+    datetime approvedAt
   }
   POSTPROD_ORIGINAL_BODY {
     uuid artifactId FK
@@ -1238,25 +1350,26 @@ points to this section.
    The portal puts both values in every claim. They have no effect in
    `postprod.worker.extraEnv`, because the worker reads them from the claim,
    not from its own environment.
-7. **The worker image.** The worker is built only by `.github/workflows/dev.yml`,
-   which publishes `ghcr.io/italia/pa-webinar-postprod-worker` as `:dev` (moving)
-   and `:dev-<sha>` (fixed). Pin `postprod.worker.image` to a `:dev-<sha>` tag:
-   with `:dev`, nodes may run different builds, and rolling back the release
-   does not roll back the worker ([CI, images and releases](development/ci-and-release.md)).
+7. **The worker image.** Leave `postprod.worker.image` empty: the chart then
+   uses `<app.image.repository>-postprod-worker` with the app's tag, which
+   `.github/workflows/release.yml` publishes for every release, so a release
+   rollback moves the worker too. `.github/workflows/dev.yml` also publishes
+   `:dev` (moving) and `:dev-<sha>` (fixed) for development; pin a
+   `:dev-<sha>` tag rather than `:dev` if you run a development build, because
+   with `:dev` nodes may run different builds
+   ([CI, images and releases](development/ci-and-release.md)).
    If you cannot pull from that registry, build the image from
    `infra/ai/Dockerfile.worker` and push it to your own.
 8. **Object storage for recordings**, configured in the portal
    ([Object storage](configuration/storage.md)). The pipeline has no storage
    of its own.
-9. **Network policy.** The chart's NetworkPolicy (`networkPolicy.enabled`)
-   selects only the application pods. Every pod that carries
-   `app.kubernetes.io/component` is left out, the worker and the
-   post-production CronJobs included, and the application accepts traffic
-   from every pod of the release. The policy therefore neither blocks nor
-   restricts the worker. To confine the GPU pool's egress to the portal,
-   object storage and vLLM, write your own policy for pods labeled
-   `app.kubernetes.io/component=postprod-worker`. Seed the models first
-   ([Data sovereignty](#data-sovereignty)).
+9. **Network policy.** With `networkPolicy.enabled` the worker pods get a
+   policy of their own ([Data sovereignty](#data-sovereignty)). Set
+   `networkPolicy.postprodWorker.llm` if vLLM runs in another namespace or on
+   another port. Seed the models first; once they are cached and object
+   storage is inside the cluster, `networkPolicy.postprodWorker.allowHttps:
+   false` closes the way out of the cluster. The orchestrator and the other
+   post-production CronJobs stay outside every policy of the chart.
 10. **Turn it on, in order:**
     1. `postprod.enabled: true`, then `helm upgrade`
        ([Upgrades and rollback](operations/upgrades.md));
@@ -1295,7 +1408,7 @@ spec:
             claimName: <models-pvc>
       containers:
         - name: seed
-          image: ghcr.io/italia/pa-webinar-postprod-worker:dev-<sha>
+          image: ghcr.io/italia/pa-webinar-postprod-worker:<release>   # the app's tag, without the v
           env:
             - name: HF_HUB_OFFLINE
               value: "0"
@@ -1473,10 +1586,13 @@ Set these through `postprod.worker.extraEnv` unless noted:
 |---|---|---|
 | `LLM_CONNECT_WAIT_S` | `1200` | How long a worker waits for vLLM to come up |
 | `MT_CONNECT_WAIT_S` | `900` | How long a `TRANSLATE_TEXT` job waits for the CPU translation engine to come up (pod start, model download and load); set it through `postprod.worker.cpu.extraEnv` |
+| `AI_ALLOW_EXTERNAL_ENDPOINT` | unset | `true` lets a job call an engine address outside the cluster; set it in `postprod.worker.extraEnv` and `postprod.worker.cpu.extraEnv`, as well as in `app.env` ([Data sovereignty](#data-sovereignty)) |
+| `AI_INTERNAL_CIDRS` | unset | The cluster's ranges outside the private ones, comma-separated (`198.51.100.0/24,2001:db8::/48`), whose addresses count as inside the cluster; set it in the worker's `extraEnv` as in `app.env` ([Data sovereignty](#data-sovereignty)) |
 | `LLM_PARALLEL` | `6` | Parallel requests of the transcript correction ([Glossary](#glossary)) |
 | `AI_CORRECTION_MAX_S` | `1200` | Time budget of the transcript correction; lines not corrected by then stay as recognized |
 | `WORKER_DEADLINE_S` | set by the chart to `postprod.worker.activeDeadlineSeconds` | The Job's deadline, so the correction leaves time for the uploads |
-| `AI_WATERMARK` | `1` | `0` disables the AudioSeal watermark on dubbed audio |
+| `AI_WATERMARK` | `1` | `0` disables the AudioSeal watermark on dubbed audio, only when `AI_WATERMARK_OFF_REASON` is set too; without it the worker logs a warning and keeps the watermark |
+| `AI_WATERMARK_OFF_REASON` | empty | The operator's reason for turning the watermark off, required by `AI_WATERMARK=0` (AI Act, Art. 50) |
 | `AUDIOSEAL_CACHE_DIR` | unset (AudioSeal then uses `XDG_CACHE_HOME`, `/work/.cache`) | Where the watermark generator is cached |
 | `WHISPERX_VERSION`, `PIPER_VERSION` | `whisperx-3.8`, `piper-1.2` | Version labels written to each artifact's `modelVersion`. They are labels, not detected versions: set them to the versions in `infra/ai/worker/requirements-whisperx.txt` and `infra/ai/worker/requirements.txt` if you need exact provenance. |
 | `LOG_LEVEL` | `INFO` | Worker log level |
@@ -1498,6 +1614,7 @@ this table gives only their effect on the pipeline.
 | `aiMaxConcurrentJobs` | **Parallel jobs** | Upper bound on concurrent workers, reached only when that many jobs are runnable at once ([The orchestrator](#the-orchestrator)) |
 | `aiJobMaxAttempts` | **Attempts before failure** | Attempt cap per job ([Retries and backoff](#retries-and-backoff)) |
 | `aiArtifactRetentionDays` | **Artifact retention (days)** | `0` sets no site-wide cap: outputs stay with their recording, published or not, until it is deleted or its period (`recordingDeleteAfterDays`) ends. A positive value makes the daily retention job delete every artifact older than that many days, published recordings included ([Recordings, voice data and AI outputs](privacy/recordings-and-ai.md#retention-regimes)) |
+| `aiOutputsRequireApproval` | **AI outputs require approval** | On by default: the public endpoints serve only approved outputs ([Human review](#human-review)). It changes nothing in the pipeline itself |
 | `aiConsentDisclosure` | **AI notice in the waiting room** | Per-language text. On the privacy sheet of an event, in the form and the waiting room, it replaces the sentences on summary, translation and dubbing; on an instant call, which has no sheet, it replaces the waiting room's AI notice. Empty uses the built-in text |
 
 ### Per-event settings
@@ -1616,6 +1733,7 @@ their own events ([ADR-014](adr/014-organizer-role.md)).
 | Transcript edit | Rewrites the segments, then the source VTT and the speaking times. A summary or translation that runs afterwards reads the corrected text, because the claim first writes the revised transcript to storage; an archive does the same with the source VTT. Dubbing follows its translation. Outputs already produced stay as they are | `POSTPROD_TRANSCRIPT_EDIT`, or `POSTPROD_TRANSCRIPT_REDACT` with erasure |
 | Summary edit | Rewrites the summary of one language | `POSTPROD_SUMMARY_EDIT` |
 | Synced slides | Shows or hides the slides beside the video and sets the alignment correction (`Recording.slidesEnabled`, `slidesOffsetSec`) | `POSTPROD_SLIDES_UPDATE` |
+| **Approve**, **Approve all**, **Withdraw approval** | Sets or clears the approval of one output, or of every output of the recording, for the public ([Human review](#human-review)) | `AI_OUTPUT_APPROVE`, `AI_OUTPUT_APPROVAL_WITHDRAW` |
 
 All actions write to the administration audit log. All of them except the
 recording list require the administrator or the organizer who created the
@@ -1626,6 +1744,11 @@ event. Semantics worth knowing:
   Cancel prevents further jobs from being claimed.
 - **Cancel before Re-run after a failure.** Otherwise the old run's `PENDING`
   jobs keep the new run from completing ([Recording status](#recording-status)).
+- **A new output needs a new approval.** Every output that a run registers
+  again, a removal regenerates, **Update from captions** rebuilds or a person
+  corrects arrives unapproved when its content changed, even when the previous
+  version was approved. The same content keeps its approval
+  ([Human review](#human-review)).
 - **Re-run replaces manual work.** When the new run registers its transcript,
   the corrected version is replaced, `revisedAt` is cleared and the preserved
   machine version of the previous run is deleted. Correct the transcript after
@@ -1654,6 +1777,90 @@ erasure rewrites the stored transcript, subtitle and plain-text files at once. A
 been corrected is marked `certainMachineOrigin = false`, shown as **Origin not
 certain**. The data-subject rights flow is described in
 [Privacy and data protection](GDPR.md).
+
+### Human review
+
+When the site setting **AI outputs require approval**
+(`aiOutputsRequireApproval`, on by default) is on, an AI output reaches the
+public only after a person has approved it. The **Overview** tab of the
+recording page lists each output with its state, and offers **Approve** and
+**Withdraw approval** per output and **Approve all**
+(`PUT /api/admin/postprod/recordings/<id>/approval`). Only who may publish the
+event's content decides: the organizers of the event, or an administrator with
+a recorded exception ([Who can see recording content](privacy/recordings-and-ai.md#who-can-see-recording-content)).
+Each change writes one audit row with the outputs it touched. The
+**Close the event** card of the event says how many outputs of the public
+recording wait, among those the published scope would show, and links to that
+recording. The public page shows the transcript and summaries of that
+recording and lists its subtitle and dubbing languages from it, so the
+outputs of another recording of the event are not counted.
+
+An approval holds for the content a person saw. The page sends the content
+hash of each output it shows, and the approval stores it
+(`PostprodArtifact.approvedAt`, `approvedByStaffId`, `approvedContentHash`).
+When an output changed since the page was loaded, the request answers `409`,
+approves nothing, and the page shows the new content. A database trigger
+clears the approval whenever a write changes the content and does not carry
+the new hash as approved: a new run, a regeneration after a removal, a
+rebuild from captions and a person's correction all need a new approval when
+they change the content, whichever release writes them, during an upgrade or
+after a rollback too. A run or a rebuild that writes the same content keeps
+the approval, so an approved transcript stays public through it. The
+only write that keeps the approval is the erasure of a person's sentences from
+a transcript from captions, which takes text out of what was approved.
+
+While a new version waits, the public sees no version of that output: an
+event whose published transcript is replaced by a new one shows no transcript
+until a person approves it.
+
+What to check before approving is in [Reviewing AI outputs](privacy/reviewing-ai-outputs.md).
+
+Approval does not replace publication: an approved output stays private until
+the event publishes its video or transcript ([Public experience](#public-experience)).
+The staff who manage the event see the outputs before approval, on the public
+endpoints too, and so do the participants of an instant call, which is never
+published.
+
+On upgrade, the migration that adds the setting approves the outputs that were
+already public, those of events with a published video and the transcripts of
+events with a published transcript, and writes one audit row
+(`AI_OUTPUT_APPROVE`, actor `system:migration`) with their count. The other
+outputs wait for a person.
+
+### Quality indicators
+
+**Video › AI quality** (administrators only) shows, for the last 30, 90 or
+365 days, how much people correct and approve what the pipeline produces
+(`app/src/lib/ai/quality.ts`). The figures come from data the platform
+already keeps; nothing is labelled for them:
+
+| Indicator | Measured on | How |
+|---|---|---|
+| Wrong words in corrected transcripts (WER) | Transcripts corrected in the editor | Word edits from the machine text, kept at the first correction, to the corrected text, divided by the words of the corrected text. Words are compared in lower case, without punctuation, with every kind of apostrophe read as one. All words of the period are pooled |
+| Segments given to another voice | The same transcripts | Segments whose speaker changed in the editor, over all their segments |
+| Words changed in corrected summaries | Summaries corrected by a person, in the language of the event | As the WER, on one text per summary: the structured summary, which the editor always saves, or the Markdown when only that was changed by hand |
+| Public outputs approved by a person | Every output that goes to the public, produced in the period, except those the upgrade approved | The share with an approval ([Human review](#human-review)). The outputs approved at the upgrade because they were already public leave both the count and the share: no person approved them |
+| Median time to approval | The approved ones | From the production of the content approved to its approval. An approval that comes before the time its content is dated by (a run dated by the start of its job, for one) is counted as approved but left out of the median |
+
+An output belongs to the period in which its current content was produced
+(`producedAt`, set at every write by the pipeline), since a new run rewrites
+the same output and asks for a new approval. A release before that column,
+during the rollout or after a rollback, leaves it empty or at an earlier run:
+the output is then dated by the start of the job that wrote it, when that is
+later. Each figure says what it rests on: how many were
+corrected out of how many were produced. A transcript or summary that nobody
+corrected, or that was saved without a change, counts as produced, not as
+correct, so the WER describes the corrected ones only. A transcript corrected
+before the machine text was kept, whose original is uncertain, is left out,
+and so is one whose segments cannot be aligned. Translated summaries can be
+corrected in the summary editor, but the indicator reads only the summary in
+the language of the event.
+
+The texts are decrypted only to count the differences: the page shows
+numbers, never a word, a name or an event. There are no thresholds: the
+figures are a baseline to read over time. For live captions the baseline
+is the benchmark in `infra/captions/bench` (`event_wer.py` compares the
+machine text of a transcript from captions with the corrected one).
 
 ## Removal from a recording
 
@@ -1819,6 +2026,11 @@ transcript also when it is published on its own. Every public endpoint under
   `postEventPublicUntil` has not passed. A recording reserved to registrants on
   an event with a declared destination does not need `postEventPublic`
   ([Recording](architecture/recording.md#states-of-the-events-video)).
+
+With **AI outputs require approval** on, the public and the registrants see
+only approved outputs ([Human review](#human-review)): an output waiting for
+approval is treated as absent, and a recording whose transcript is not
+approved is not chosen for the transcript and the downloads.
 
 With the audience `REGISTRANTS`, the caller must also prove a registration, and
 the staff who manage the event pass in any case. The same `404` covers every case, so the endpoints do not reveal why an
@@ -2301,23 +2513,45 @@ generated by AI. The pipeline marks its outputs in these ways:
   the synthetic voice banner.
 - **In the files.** The portal marks every output it serves, when it serves
   it (`app/src/lib/ai/marking.ts`), so outputs produced before this marking
-  carry it too, and the stored files the worker reads back stay unchanged:
+  carry it too:
   - WebVTT subtitles get a `NOTE` block after the header with
-    `ai-generated: true` and the notice, which players ignore;
+    `ai-generated: true` and the notice, which players ignore. Subtitles in
+    the source language are stored with the bare block already, `NOTE` and
+    `ai-generated: true` with no wording, written by the worker
+    (`infra/ai/worker/vtt.py`) and by the portal's own rewrites
+    (`buildVtt`), so they stay marked when served from storage above the
+    inline limit; when the portal serves the file it completes that block
+    rather than adding a second one. Translated subtitles are stored without
+    it, because the dubbing job of the previous release would read the block
+    as text after a rollback; they get it when the portal serves them;
   - the `.txt` transcript and the `.md` summary downloads start with the
     notice, and the Markdown also with an `<!-- ai-generated: true -->`
     comment;
-  - the `.srt` download, which has no comment syntax, and the dubbed audio
-    carry only the HTTP header;
-  - every one of these responses, and the transcript JSON of the public
-    panel (`aiGenerated: true`), carries the header `X-AI-Generated: true`.
+  - the `.srt` download, which has no comment syntax, opens with a cue that
+    shows the **AI-generated content** label for up to four seconds, in the
+    language of the subtitles (English when that language has no catalog),
+    followed by the revision sentence when a person corrected the text;
+  - every one of these responses, the dubbed audio and the transcript JSON
+    of the public panel (`aiGenerated: true`) carry the header
+    `X-AI-Generated: true`;
+  - on Azure Blob storage the worker also sets the blob metadata
+    `aigenerated=true` on every output except the waveform. On S3-compatible
+    storage the worker's uploads carry no metadata, because the presigned
+    upload would reject a header it did not sign. On both, a file the portal
+    rewrites (a corrected transcript, a removal) gets the metadata back, since
+    a rewrite replaces it.
+
+  The subtitles muxed into the archive MKV lose the `NOTE` block, which the
+  SubRip track inside the container cannot carry.
 
   A file that a person corrected after generation says so (`ai-revision`),
   and so does the public panel, next to the badge. The first correction of a
   transcript or of a summary keeps the machine version
   (`PostprodOriginalBody`).
 - **In the audio.** Dubbed audio carries an AudioSeal watermark when
-  watermarking succeeds (`watermarkType = audioseal`).
+  watermarking succeeds (`watermarkType = audioseal`). The pipeline snapshot
+  lists in `dubbingWithoutWatermark` the languages whose dubbed audio went
+  out without one, because the step failed or the operator turned it off.
 - **In the provenance panel.** **AI processing transparency** opens the
   recording's `pipelineSnapshot`: the engines, models, versions, voices,
   languages and processing date of that run.
@@ -2649,8 +2883,6 @@ Several of these are tracked in the [Roadmap](ROADMAP.md).
   `HF_TOKEN` reference whenever the `hfTokenSecret` map exists, so an empty
   `postprod.worker.hfTokenSecret.name` breaks the worker template
   ([checklist](#operational-checklist), step 3).
-- **The worker image has no release tag.** It is published only as `:dev`
-  and `:dev-<sha>` ([Roadmap](ROADMAP.md#installation-and-operations)).
 - **No transcription on CPU.** The worker loads WhisperX on `cuda` and offers
   no setting to change it. A workstation GPU can run it: see
   [AI on your own hardware](install/minikube.md#ai-on-your-own-hardware).

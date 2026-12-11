@@ -41,7 +41,7 @@ import {
   restituisciEmissione,
 } from '@/lib/gdpr/confirmation-store';
 import { verifyGdprToken } from '@/lib/gdpr/request-token';
-import { getClientIp, rateLimit } from '@/lib/rate-limit';
+import { getClientIp, sharedRateLimit } from '@/lib/rate-limit';
 import { getSettings } from '@/lib/settings';
 import { getLocalized, type LocalizedField } from '@/lib/utils/locale';
 import { defaultLocale } from '@/i18n/config';
@@ -55,14 +55,14 @@ const nonDisponibile = () =>
     'SERVICE_UNAVAILABLE'
   );
 
-function limita(chiave: string, limit: number): void {
-  const rl = rateLimit(chiave, { limit, windowMs: ORA_MS });
+async function limita(chiave: string, limit: number): Promise<void> {
+  const rl = await sharedRateLimit(chiave, { limit, windowMs: ORA_MS });
   if (!rl.allowed) throw new RateLimitError((rl.resetAt - Date.now()) / 1000);
 }
 
 /** Il limite per IP, prima di leggere il corpo. */
-export function limitePerIp(request: Request): void {
-  limita(`gdpr-registration:${getClientIp(request)}`, 30);
+export async function limitePerIp(request: Request): Promise<void> {
+  await limita(`gdpr-registration:${getClientIp(request)}`, 30);
 }
 
 /**
@@ -149,7 +149,7 @@ export async function conCodice<T>(
   code: string,
   modifica: () => Promise<T>
 ): Promise<T> {
-  limita(`gdpr-registration-verify:${richiesta.emailHash}`, 10);
+  await limita(`gdpr-registration-verify:${richiesta.emailHash}`, 10);
   const { esito, tentativi } = await contaTentativo(richiesta, issuedAt);
   if (esito === 'nonDisponibile') throw nonDisponibile();
   const sbagliato = () =>

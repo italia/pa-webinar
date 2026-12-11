@@ -28,6 +28,8 @@ vi.mock('next/headers', () => ({
   }),
 }));
 
+import { withSessionFactors } from '@/test/staff-session';
+
 import { POST } from './route';
 
 const SEGRETO = 'segreto-di-prova-della-sessione-abbastanza-lungo';
@@ -38,7 +40,7 @@ function firma(
   claims: Record<string, unknown>,
   opzioni: { segreto?: string; soggetto?: string; scade?: string | number } = {}
 ) {
-  const jwt = new SignJWT(claims)
+  const jwt = new SignJWT(withSessionFactors(claims, opzioni.soggetto))
     .setProtectedHeader({ alg: 'HS256' })
     .setIssuedAt()
     .setExpirationTime(opzioni.scade ?? '1h');
@@ -96,6 +98,11 @@ describe('il cookie', () => {
     expect(cookie).toMatch(/;\s*HttpOnly/i);
     expect(cookie).toMatch(/;\s*SameSite=lax/i);
     expect(cookie).toMatch(/;\s*Path=\/\s*(;|$)/i);
+  });
+
+  it('a sign-in left halfway at the second step ends too', async () => {
+    const r = await esci(await firma({ role: 'admin' }));
+    expect(r.headers.getSetCookie().some((c) => /^staff_mfa_pending=;.*Max-Age=0/i.test(c))).toBe(true);
   });
 
   it('in produzione e’ anche Secure, altrimenti il browser non lo sostituisce', async () => {

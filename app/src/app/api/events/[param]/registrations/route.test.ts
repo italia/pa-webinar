@@ -20,6 +20,8 @@ const { siteSettings, tx } = vi.hoisted(() => ({
     publicRegistrationEnabled: true,
     addressBookEnabled: true,
     aiPipelineEnabled: false,
+    privacyPolicyVersion: 4,
+    termsVersion: 2,
   },
   tx: {
     registration: { findUnique: vi.fn(), create: vi.fn() },
@@ -35,12 +37,17 @@ vi.mock('@/lib/db', () => ({
     $transaction: vi.fn(async (fn: (t: typeof tx) => unknown) => fn(tx)),
   },
 }));
-vi.mock('@/lib/settings', () => ({ getSettings: async () => siteSettings }));
+vi.mock('@/lib/settings', () => ({
+  getSettings: async () => siteSettings,
+  // The row itself, read again on a mismatch of the document versions.
+  leggiOCrea: async () => siteSettings,
+}));
 vi.mock('@/lib/persons', () => ({ upsertPersonOnRegistration: vi.fn(async () => null) }));
 vi.mock('@/lib/persons/inviti-fermati', () => ({
   indirizzoFermato: vi.fn(async () => false),
 }));
 vi.mock('@/lib/email/confirmation', () => ({ sendConfirmationEmail: vi.fn() }));
+vi.mock('@/lib/email/consent-receipt', () => ({ ricevutaAlTitolare: vi.fn(async () => true) }));
 vi.mock('@/lib/questionnaires', async (importOriginal) => ({
   ...(await importOriginal<typeof Questionari>()),
   findEventQuestionnaireByPlacement: vi.fn(async () => null),
@@ -50,6 +57,7 @@ vi.mock('@/lib/questionnaires', async (importOriginal) => ({
 import { prisma } from '@/lib/db';
 import { hashEmail } from '@/lib/crypto/pii';
 import { sendConfirmationEmail } from '@/lib/email/confirmation';
+import { ricevutaAlTitolare } from '@/lib/email/consent-receipt';
 import { verifyRegistrationEntry } from '@/lib/events/registration-link';
 import { upsertPersonOnRegistration } from '@/lib/persons';
 import { indirizzoFermato } from '@/lib/persons/inviti-fermati';
@@ -323,6 +331,25 @@ describe('POST registrations — consensi secondo il formato dell\'evento', () =
     expect(audit.recordingConsentRequired).toBe(false);
   });
 
+  it('the receipt lists the consents given, to the address registered', async () => {
+    evento({ participantsCanUnmute: true });
+    await iscrivitiCon({ consentRecording: true, consentMultitrack: true });
+    expect(ricevutaAlTitolare).toHaveBeenCalledWith(
+      expect.objectContaining({ registrationId: 'reg-1' }),
+      expect.objectContaining({
+        event: expect.objectContaining({ id: EVENT_ID }),
+        changes: [
+          { consent: 'recording', given: true },
+          { consent: 'transcription', given: true },
+        ],
+      })
+    );
+    vi.mocked(ricevutaAlTitolare).mockClear();
+    // Nothing given: the receipt says nothing, and is not sent.
+    await iscrivitiCon({});
+    expect(vi.mocked(ricevutaAlTitolare).mock.calls[0]?.[1].changes).toEqual([]);
+  });
+
   it('con il microfono concesso la registrazione si chiede, ma non e\' mai una condizione', async () => {
     evento({ participantsCanUnmute: true });
     expect((await iscrivitiCon({})).status).toBe(201);
@@ -432,6 +459,31 @@ describe('POST registrations — presa visione dell\'informativa', () => {
     expect(iscrizioneScritta().consentGiven).toBe(true);
     expect(iscrizioneScritta().consentTimestamp).toBeInstanceOf(Date);
     expect(auditScritto().consentGiven).toBe(true);
+  });
+
+  it('stores the versions of the privacy notice and terms that the box cited', async () => {
+    const res = await iscriviti('anna@example.com', {
+      documentVersions: { privacyPolicyVersion: 4, termsVersion: 2 },
+    });
+    expect(res.status).toBe(201);
+    expect(iscrizioneScritta()).toMatchObject({ privacyPolicyVersion: 4, termsVersion: 2 });
+  });
+
+  it('texts changed while the form was open: 422 on the required box, nothing stored', async () => {
+    const res = await iscriviti('anna@example.com', {
+      documentVersions: { privacyPolicyVersion: 4, termsVersion: 1 },
+    });
+    expect(res.status).toBe(422);
+    const corpo = (await res.json()) as { details: Array<{ path: string[]; message: string }> };
+    expect(corpo.details).toEqual([
+      { path: ['consentGiven'], message: 'registration.errors.documentsChanged' },
+    ]);
+    expect(tx.registration.create).not.toHaveBeenCalled();
+  });
+
+  it('a page that sent no versions stores none, rather than versions it did not show', async () => {
+    expect((await iscriviti('anna@example.com')).status).toBe(201);
+    expect(iscrizioneScritta()).toMatchObject({ privacyPolicyVersion: null, termsVersion: null });
   });
 });
 
@@ -673,6 +725,144 @@ describe('POST registrations — la destinazione del video nel consenso', () => 
     tx.eventInvitation.findFirst.mockResolvedValue(null);
     expect((await iscriviti('estranea@example.com', corpo)).status).toBe(422);
     expect(tx.eventInvitation.findFirst).not.toHaveBeenCalled();
+  });
+});
+
+describe('POST registrations — the publication box', () => {
+  beforeEach(() => {
+    vi.stubEnv('RECORDING_VOICE_EXCLUSION', 'true');
+    vi.stubEnv('RECORDING_PARTICIPANT_VOICE', 'true');
+  });
+  afterEach(() => vi.unstubAllEnvs());
+
+  const pubblico = (over: Record<string, unknown> = {}) =>
+    eventoCon({
+      recordingEnabled: true,
+      participantsCanUnmute: true,
+      recordingDestination: 'PUBLIC',
+      ...over,
+    });
+  /** The joined recording and transcription box, read on a public video. */
+  const registrazione = {
+    consentRecording: true,
+    consentRecordingDestination: 'PUBLIC',
+    consentRecordingVersion: 4,
+  };
+
+  it('ticked: the consent is stored public, with the publication', async () => {
+    pubblico();
+    const res = await iscriviti('anna@example.com', { ...registrazione, consentPublication: true });
+    expect(res.status).toBe(201);
+    expect(iscrizioneScritta()).toMatchObject({
+      consentRecording: true,
+      consentRecordingDestination: 'PUBLIC',
+      consentRecordingVersion: 4,
+      consentPublication: true,
+    });
+    expect(auditScritto()).toMatchObject({ consentPublication: true });
+  });
+
+  it('left empty: the recording consent is stored for a reserved video', async () => {
+    pubblico();
+    const res = await iscriviti('anna@example.com', { ...registrazione, consentPublication: false });
+    expect(res.status).toBe(201);
+    expect(iscrizioneScritta()).toMatchObject({
+      consentRecording: true,
+      consentRecordingDestination: 'REGISTRANTS',
+      consentRecordingVersion: 4,
+      consentPublication: false,
+    });
+    expect(auditScritto()).toMatchObject({
+      consentRecordingDestination: 'REGISTRANTS',
+      consentPublication: false,
+    });
+  });
+
+  it('a page opened before the box: the public text included it, the column stays empty', async () => {
+    pubblico();
+    const res = await iscriviti('anna@example.com', {
+      ...registrazione,
+      consentRecordingVersion: 2,
+    });
+    expect(res.status).toBe(201);
+    expect(iscrizioneScritta()).toMatchObject({
+      consentRecordingDestination: 'PUBLIC',
+      consentPublication: null,
+    });
+  });
+
+  it('not asked on a reserved video', async () => {
+    pubblico({ recordingDestination: 'REGISTRANTS' });
+    const res = await iscriviti('anna@example.com', {
+      ...registrazione,
+      consentRecordingDestination: 'REGISTRANTS',
+      consentPublication: true,
+    });
+    expect(res.status).toBe(201);
+    expect(iscrizioneScritta()).toMatchObject({
+      consentRecordingDestination: 'REGISTRANTS',
+      consentPublication: null,
+    });
+  });
+
+  it('never given alone: without a recording or a transcription it is false', async () => {
+    pubblico();
+    const res = await iscriviti('anna@example.com', {
+      consentRecording: false,
+      consentPublication: true,
+    });
+    expect(res.status).toBe(201);
+    expect(iscrizioneScritta()).toMatchObject({
+      consentRecording: false,
+      consentRecordingDestination: null,
+      consentPublication: false,
+    });
+  });
+
+  it('where only the transcription is asked, it goes with the transcription', async () => {
+    // Participants never enter the video: no recording consent, the
+    // transcription is asked and stands alone.
+    vi.stubEnv('RECORDING_PARTICIPANT_VOICE', '');
+    pubblico({ multitrackRecordingEnabled: true });
+    const res = await iscriviti('anna@example.com', {
+      consentMultitrack: true,
+      consentPublication: true,
+    });
+    expect(res.status).toBe(201);
+    expect(iscrizioneScritta()).toMatchObject({
+      consentRecording: null,
+      consentMultitrack: true,
+      consentPublication: true,
+    });
+  });
+
+  it('the joined box stores the transcription text of its own', async () => {
+    pubblico({ multitrackRecordingEnabled: true });
+    await iscriviti('anna@example.com', {
+      ...registrazione,
+      consentMultitrack: true,
+      consentPublication: true,
+    });
+    expect(iscrizioneScritta()).toMatchObject({
+      consentMultitrack: true,
+      consentMultitrackVersion: 3,
+      consentPublication: true,
+    });
+    expect(auditScritto()).toMatchObject({ consentMultitrackVersion: 3 });
+    // The separate boxes keep text 2.
+    await iscriviti('bruno@example.com', {
+      ...registrazione,
+      consentRecordingVersion: 2,
+      consentMultitrack: true,
+    });
+    expect(iscrizioneScritta()).toMatchObject({ consentMultitrackVersion: 2 });
+  });
+
+  it('the box is a boolean', async () => {
+    pubblico();
+    const res = await iscriviti('anna@example.com', { ...registrazione, consentPublication: 'yes' });
+    expect(res.status).toBe(422);
+    expect(tx.registration.create).not.toHaveBeenCalled();
   });
 });
 

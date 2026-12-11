@@ -16,9 +16,10 @@ export default function PagesTab({ settings, updateField }: TabProps) {
 
   const privacyPolicy = (settings.privacyPolicy ?? {}) as Record<string, string>;
   const accessibility = (settings.accessibility ?? {}) as Record<string, string>;
+  const terms = (settings.termsAndConditions ?? {}) as Record<string, string>;
 
   const updateJsonLocale = (
-    field: 'privacyPolicy' | 'accessibility',
+    field: 'privacyPolicy' | 'accessibility' | 'termsAndConditions',
     current: Record<string, string>,
     locale: string,
     value: string
@@ -98,6 +99,48 @@ export default function PagesTab({ settings, updateField }: TabProps) {
             )}
           </FormGroup>
         </Col>
+      </Row>
+
+      <hr className="my-4" />
+
+      {/* Empty in every language = the instance publishes no terms: no page
+          and no footer link. A change of text raises termsVersion. */}
+      <h6 className="fw-semibold mb-1">{t('termsTitle')}</h6>
+      <p className="small text-muted mb-3">{t('termsHelp')}</p>
+      <Row>
+        {(['it', 'en'] as const).map((lingua) => {
+          const id = lingua === 'it' ? 'termsIt' : 'termsEn';
+          return (
+            <Col md={6} key={lingua}>
+              <FormGroup>
+                <Label htmlFor={id}>{t(id)}</Label>
+                <Input
+                  type="textarea"
+                  id={id}
+                  value={terms[lingua] ?? ''}
+                  onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+                    updateJsonLocale('termsAndConditions', terms, lingua, e.target.value)
+                  }
+                  style={{ fontFamily: 'monospace', fontSize: '0.85rem', minHeight: 200 }}
+                />
+                <Button
+                  size="sm"
+                  color="link"
+                  className="mt-1 p-0"
+                  onClick={() => setPreviewKey(previewKey === id ? null : id)}
+                >
+                  {t('preview')}
+                </Button>
+                {previewKey === id && terms[lingua] && (
+                  <div
+                    className="mt-2 p-3 border rounded bg-white"
+                    dangerouslySetInnerHTML={{ __html: terms[lingua] }}
+                  />
+                )}
+              </FormGroup>
+            </Col>
+          );
+        })}
       </Row>
 
       <hr className="my-4" />

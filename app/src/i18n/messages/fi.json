@@ -110,7 +110,8 @@
     "roleAdmin": "Ylläpitäjä",
     "roleOrganizer": "Järjestäjä",
     "instanceKey": "Instanssin avain",
-    "signOutFailed": "Uloskirjautuminen epäonnistui: yritä uudelleen."
+    "signOutFailed": "Uloskirjautuminen epäonnistui: yritä uudelleen.",
+    "accountSecurity": "Tilin suojaus"
   },
   "header": {
     "followUs": "Seuraa meitä"
@@ -244,6 +245,7 @@
     "email": "Sähköposti",
     "emailPlaceholder": "Saat linkin tapahtumaan osallistumista varten",
     "gdprConsent": "Olen lukenut tietosuojaselosteen henkilötietojen (nimi, sähköposti) käsittelystä tähän tapahtumaan osallistumista varten.",
+    "gdprConsentWithTerms": "Olen lukenut tietosuojaselosteen henkilötietojen (nimi, sähköposti) käsittelystä tähän tapahtumaan osallistumista varten ja hyväksyn <terms>käyttöehdot</terms>.",
     "consentsLegend": "Tietosuojaseloste ja suostumukset",
     "requiredMark": "pakollinen",
     "optionalMark": "vapaaehtoinen",
@@ -299,6 +301,7 @@
       "questionnaireRequired": "Vastaa kyselyn kysymyksiin ilmoittautuaksesi.",
       "questionnaireIncomplete": "Vastaa kaikkiin kyselyn pakollisiin kysymyksiin.",
       "recordingDestinationChanged": "Tallennusta koskeva teksti muuttui lomakkeen täyttämisen aikana: lataa sivu uudelleen ja lue teksti uudestaan.",
+      "documentsChanged": "Tietosuojaseloste tai ehdot muuttuivat lomakkeen ollessa auki: lataa sivu uudelleen, lue ne uudelleen ja rastita ruutu uudelleen.",
       "questionnaireChanged": "Kysely muuttui, kun täytit lomaketta: lataa sivu uudelleen ja vastaa uudelleen."
     }
   },
@@ -668,6 +671,7 @@
     "listenOnly": {
       "title": "Olet vain kuuntelija.",
       "body": "Et antanut suostumusta tallennukseen: seuraat ja kirjoitat chattiin, mutta mikrofoni, kamera ja näyttö pysyvät pois päältä, vaikka juontaja antaisi sinulle puheenvuoron. Anna suostumus puhuaksesi.",
+      "bodyPublication": "Annoit suostumuksen tallentamiseen, et julkaisemiseen: video on julkinen, eikä ääntä voi tässä poistaa siitä. Voit seurata ja kirjoittaa keskusteluun, mutta mikrofoni, kamera ja näyttö pysyvät pois päältä. Jos haluat puhua, anna suostumus julkaisemiseen.",
       "consent": "Suostun tallennukseen ja osallistun",
       "joining": "Palataan huoneeseen…",
       "error": "Palaaminen epäonnistui: yritä uudelleen."
@@ -714,6 +718,14 @@
         "giveEffect": "Puheenvuorosi tulevat tapahtuman litterointiin nimelläsi. Ilman suostumusta osallistut silti.",
         "withdrawEffect": "Jos peruutat sen, tekstityksestä jo litteroidut lauseesi menettävät tekstinsä ja nimesi, eikä ääntäsi tästä lähtien tallenneta omalle raidalleen eikä litteroida. Jo tuotetun videon litteroinnin osalta ota yhteyttä järjestäjiin.",
         "needsRecording": "Voit antaa sen suostuttuasi tallennukseen."
+      },
+      "publication": {
+        "title": "Julkaiseminen",
+        "give": "Suostun julkaisemiseen",
+        "giveEffect": "Äänesi ja puheenvuorosi voivat tulla mukaan julkaistuun videoon ja julkaistuihin teksteihin. Ilman suostumusta ne jäävät pois, ja osallistut silti.",
+        "giveEffectListenOnly": "Äänesi ja puheenvuorosi voivat päätyä julkaistulle videolle ja julkaistuihin teksteihin. Ilman sitä seuraat vain kuuntelijana: tässä ääntä ei voi poistaa videolta.",
+        "withdrawEffect": "Jos peruutat sen, äänesi jää tästä lähtien julkaistun videon ja julkaistujen tekstien ulkopuolelle. Jo julkaistu säilyy: pyydä poistoa järjestäjiltä.",
+        "needsRecording": "Voit antaa sen suostuttuasi tallennukseen ja litterointiin."
       }
     },
     "recordingQuestion": {
@@ -727,7 +739,8 @@
     "voiceExcluded": {
       "title": "Osallistut ilman tallennusta.",
       "consent": "Annan suostumuksen tallennukseen",
-      "body": "Et ole antanut suostumusta tallennukseen: osallistut kuten kaikki, mutta äänesi jää tallenteen ulkopuolelle. Kasvosi ja nimesi eivät muutenkaan koskaan näy videolla."
+      "body": "Et ole antanut suostumusta tallennukseen: osallistut kuten kaikki, mutta äänesi jää tallenteen ulkopuolelle. Kasvosi ja nimesi eivät muutenkaan koskaan näy videolla.",
+      "bodyPublication": "Annoit suostumuksen tallentamiseen, et julkaisemiseen: video on julkinen, joten äänesi jää siitä pois. Osallistut kuten kaikki muutkin. Kasvosi ja nimesi eivät muutenkaan koskaan näy videolla."
     },
     "nickname": {
       "reserved": "Moderaattori,Puhuja,Esiintyjä,Osallistuja,Vieras,Järjestäjä,Ylläpitäjä,Juontaja",
@@ -757,6 +770,11 @@
       "reconnecting": "Yhdistetään uudelleen…",
       "done": "Valmis: näyt nyt nimellä ”{nickname}”.",
       "doneRemoved": "Valmis: nimimerkki on poistettu."
+    },
+    "consentEmail": {
+      "label": "Sähköpostisi suostumuksen antamiseen",
+      "help": "Lähetämme sinulle kuittauksen. Tällä osoitteella perut suostumuksen milloin haluat sivulla ”Omat tietoni”. Suostumuksen yhteydessä säilytämme vain osoitteen sormenjäljen; itse osoitetta käytetään vain kuittauksen lähettämiseen.",
+      "missing": "Anna kelvollinen sähköpostiosoite antaaksesi suostumuksen, tai älä anna sitä."
     }
   },
   "qa": {
@@ -888,7 +906,19 @@
       "demoteMessage": "{name} menettää heti pääsyn asetuksiin ja muiden tapahtumiin ja näkee vain omansa.",
       "demote": "Palauta järjestäjäksi",
       "you": "sinä",
-      "selfLocked": "Tiliäsi hallinnoi toinen ylläpitäjä"
+      "selfLocked": "Tiliäsi hallinnoi toinen ylläpitäjä",
+      "colMfa": "Toinen vaihe",
+      "mfaOn": "Käytössä",
+      "mfaOff": "Ei käytössä",
+      "mfaReset": "Nollaa toinen vaihe",
+      "mfaResetFor": "Nollaa käyttäjän {name} toinen vaihe",
+      "mfaResetTitle": "Nollataanko toinen vaihe?",
+      "mfaResetMessage": "{name} kirjataan ulos kaikkialta, ja hän ottaa todennussovelluksen uudelleen käyttöön seuraavalla kirjautumisella (pakollinen ylläpitäjille). Käytä, kun henkilö on kadottanut sovelluksen ja palautuskoodit.",
+      "mfaResetDone": "Toinen vaihe nollattu",
+      "ipaCode": "Viranomaisen IPA-koodi",
+      "ipaCodeHelp": "Valinnainen. Viranomaisen koodi Italian julkishallinnon rekisterissä (IPA): kirjaimia, numeroita ja alaviivoja. Sitä ei tarkisteta.",
+      "ipaCodeFor": "IPA-koodi: {name}",
+      "ipaCodeInvalid": "Vain kirjaimia, numeroita ja alaviivoja, enintään 20."
     },
     "fileOrUrl": {
       "choose": "Valitse laitteelta",
@@ -1080,7 +1110,7 @@
         "recordingDestinationReserved": "Vain ilmoittautuneille",
         "recordingDestinationReservedDesc": "Sen näkevät järjestäjät ja ilmoittautuneet, viimeksi mainitut niin kauan kuin heidän ilmoittautumistietojaan säilytetään. Sitä ei julkaista. Huoneen avaamisen jälkeen sitä ei voi enää muuttaa julkiseksi.",
         "recordingDestinationPublic": "Julkinen",
-        "recordingDestinationPublicDesc": "Sen voi julkaista tapahtuman sivulla ja videokirjastossa. Osallistujat antavat suostumuksen myös tähän.",
+        "recordingDestinationPublicDesc": "Sen voi julkaista tapahtuman sivulla ja videokirjastossa. Julkaiseminen on erillinen suostumus: joka ei anna sitä, jää julkaistun videon ja julkaistujen tekstien ulkopuolelle.",
         "recordingDestinationNotSet": "Ei ilmoitettu: tapahtuma luotiin ennen tätä valintaa.",
         "recordingDestinationStaffOnly": "Tapahtuman henkilökunta valitsee, mihin tallenne menee: toistaiseksi sitä ei ole ilmoitettu.",
         "recordingDestinationStartsReserved": "Tallenne on aluksi vain ilmoittautuneille: tapahtuman henkilökunta voi muuttaa sen julkiseksi, kunnes huone avataan.",
@@ -1411,6 +1441,7 @@
         "consentRecordingNotice": "tallennuksesta vain ilmoitus (osallistujat eivät puhu eivätkä näy)",
         "consentRecordingHostsOnly": "tallennuksesta vain ilmoitus (videolla näkyvät vain juontajat)",
         "consentTranscription": "omien puheenvuorojen litterointi, vapaaehtoinen",
+        "consentPublication": "julkaiseminen, vapaaehtoinen (ilman sitä ääni ja puheenvuorot jäävät julkaistun videon ja tekstien ulkopuolelle)",
         "consentsNone": "Ei pyydettäviä suostumuksia: ilmoittautuessa riittää tietosuojaselosteeseen tutustuminen.",
         "consentsWithdraw": "Osallistujat voivat peruuttaa ne huoneessa Suostumukset-painikkeella.",
         "participantListShown": "Osallistujaluettelo: näkyy kaikille.",
@@ -1497,6 +1528,8 @@
         "trace": "Jos hän puhuu tallennuksen aikana, videon vieressä oleva huomautus kertoo puheenvuoron puuttuvan, ja litteraatissa on *** kellonaikoineen.",
         "anytime": "Suostumus annetaan ja peruutetaan huoneessa milloin tahansa.",
         "transcription": "Omien puheenvuorojen litterointi on erillinen, vapaaehtoinen suostumus.",
+        "transcriptionJoined": "Omien puheenvuorojen litterointia kysytään yhdessä tallennuksen kanssa, samassa ruudussa; huoneessa ne perutaan yksitellen.",
+        "publication": "Video on julkinen: julkaiseminen on erillinen, vapaaehtoinen suostumus. Joka ei anna sitä, jää julkaistun videon ja julkaistujen tekstien ulkopuolelle.",
         "fixedVoice": "Tämä asennus ei voi poistaa ääntä videolta: ilman suostumusta jäädään kuuntelijaksi, ja huoneen lukot seuraavat suostumusta.",
         "fixedNotice": "Tämä asennus ei voi poistaa ääntä videolta: puheenvuoron saanut tulee tallenteeseen, ja ilmoitus kertoo sen.",
         "questionTranscription": "Onko litterointiin annettu suostumus?",
@@ -1550,7 +1583,8 @@
       "closeMenu": "Sulje valikko",
       "recordingRemovals": "Poistopyynnöt",
       "recordingRemovalDetail": "Poistopyyntö",
-      "newInstantCall": "Uusi pikapuhelu"
+      "newInstantCall": "Uusi pikapuhelu",
+      "aiQuality": "Tekoälyn laatu"
     },
     "publications": {
       "subtitle": "Yhtenäinen toimituksellinen keskus kaikille julkaistuille videoille: aikataulutetut tapahtumat, pikapuhelut, ladatut arkistotallenteet ja istunnot, jotka odottavat julkaisua.",
@@ -2201,6 +2235,8 @@
         "prerequisitesNote": "Jälkituotanto käsittelee koko tallenteen tapahtuman päätyttyä. Erillinen GPU-pooli käynnistyy, kun jonoon saapuu ensimmäinen työ, ja sammuu jonon tyhjennyttyä kustannusten hillitsemiseksi. Ennen putken käyttöönottoa varmista, että klusterissa on GPU-pooli määritettynä, NVIDIA-operaattori asennettuna, HuggingFace-tunnukset saatavilla nimiavaruudessa ja mallien painot esiladattuina erilliselle levylle. Operatiivinen tarkistuslista on tiedostossa docs/POSTPROD.md.",
         "pipelineEnabled": "Tapahtuman jälkeinen putki käytössä",
         "pipelineEnabledHelp": "Pääkytkin. Kun se on pois päältä, uusille tapahtumille ei tuoteta litterointia, yhteenvetoa, käännöstä eikä dubbausta, vaikka yksittäisissä tapahtumissa jälkituotanto olisi käytössä. Jo tuotettuja tuotoksia ei enää näytetä julkisesti, ennen kuin kytket putken takaisin päälle. Kätevä tapa keskeyttää kaikki ilman sovelluksen uudelleenjulkaisua.",
+        "outputsRequireApproval": "Tekoälyn tuotokset vaativat hyväksynnän",
+        "outputsRequireApprovalHelp": "Kun asetus on päällä, tekoälyn tuottamat litteroinnit, tiivistelmät, tekstitykset ja jälkiäänitykset eivät näy yleisölle ennen kuin tapahtumaa hallinnoiva henkilö hyväksyy ne; henkilökunta ja tapahtumaan osallistuneet näkevät ne silti. Poista käytöstä vain, jos henkilö tarkistaa ne muulla tavoin ennen julkaisua.",
         "timingNote": "Putki ei koskaan puutu suoraan lähetykseen. Kaikki tapahtuu tapahtuman päätyttyä, kun tallenne on arkistoitu: tekstitykset ja yhteenveto eivät ole koskaan saatavilla reaaliajassa. Valinta painottaa litteroinnin laatua ja hillitsee GPU:n kulutusta live-tekstitykseen verrattuna.",
         "providersSection": "Tekoälymoottorit",
         "providersIntro": "Litterointiin, yhteenvetoon ja dubbaukseen käytettävät moottorit määritellään käyttöönoton yhteydessä. Uuden lisääminen edellyttää infrastruktuuritoimenpiteitä (moottorin julkaisu klusteriin, rekisteröinti tuettujen tarjoajien luetteloon, skeeman päivitys). Alla olevat valikot näyttävät tässä instanssissa tällä hetkellä saatavilla olevat moottorit.",
@@ -2214,7 +2250,7 @@
         "ttsEngineHelp": "Syntetisoi äänen valituilla kielillä käyttäen julkisia esiopetettuja ääniä. Kun puhujia on useampia, kukin puhuja saa eri äänen käytettävissä olevasta valikoimasta, jotta kuulijan on helpompi seurata keskustelua: valinta on mielivaltainen eikä se toista millään tavalla osallistujien todellista ääntä. Dubbaus tuotetaan vain, jos järjestäjä pyytää sitä yksittäiselle tapahtumalle.",
         "ttsOptionPiper": "Piper TTS · esiopetetut synteettiset äänet",
         "voiceCloningSection": "Toimituksellinen linja äänen käytöstä",
-        "voiceCloningNote": "Järjestelmä käyttää yksinomaan yleisiä synteettisiä ääniä (Piper TTS, julkiset MIT-lisenssin mallit). Se ei analysoi, tallenna eikä toista osallistujien ääntä: kutakin puhujaa edustaa valikoimasta valittu ääni, joka määräytyy deterministisesti puheajan perusteella ilman yhteyttä hänen ääni-identiteettiinsä. Puhujalle valittu ääni vaihtuu kunkin yksittäisen tapahtuman puhujakokoonpanon mukaan, joten sama puhuja voidaan dubata eri tapahtumissa eri äänillä. Tämä valinta sulkee pois yleisen tietosuoja-asetuksen (GDPR) 9 artiklassa tarkoitettujen biometristen tietojen käsittelyn.",
+        "voiceCloningNote": "Järjestelmä käyttää yksinomaan yleisiä synteettisiä ääniä (Piper TTS, julkiset mallit, kullakin oma lisenssinsä). Se ei analysoi, tallenna eikä toista osallistujien ääntä: kutakin puhujaa edustaa valikoimasta valittu ääni, joka määräytyy deterministisesti puheajan perusteella ilman yhteyttä hänen ääni-identiteettiinsä. Puhujalle valittu ääni vaihtuu kunkin yksittäisen tapahtuman puhujakokoonpanon mukaan, joten sama puhuja voidaan dubata eri tapahtumissa eri äänillä. Tämä valinta sulkee pois yleisen tietosuoja-asetuksen (GDPR) 9 artiklassa tarkoitettujen biometristen tietojen käsittelyn.",
         "limitsSection": "Toiminnalliset rajat",
         "maxConcurrentJobs": "Rinnakkaiset työt",
         "maxConcurrentJobsHelp": "Suurin määrä töitä, joita putki ajaa samanaikaisesti GPU-poolissa. Suuremmat arvot purkavat ruuhkan nopeammin, kun useita tapahtumia päättyy peräkkäin, mutta edellyttävät vapaita GPU:ita. Tyypillinen arvo on 2.",
@@ -2375,6 +2411,10 @@
         "privacyIt": "Sisältö (italia)",
         "privacyEn": "Sisältö (englanti)",
         "privacyLabel": "Tietosuojaselosteen sisältö",
+        "termsTitle": "Käyttöehdot",
+        "termsHelp": "Jätä tyhjäksi, jos instanssi ei julkaise käyttöehtoja: sivu ja alatunnisteen linkki näkyvät vain, kun teksti on olemassa.",
+        "termsIt": "Sisältö (italia)",
+        "termsEn": "Sisältö (englanti)",
         "accessibilityTitle": "Saavutettavuusseloste",
         "accessibilityIt": "Sisältö (italia)",
         "accessibilityEn": "Sisältö (englanti)",
@@ -2436,12 +2476,17 @@
         "emailFromNameHelp": "Tyhjä = käytetään käyttöönotossa määritettyä nimeä (SMTP_FROM_NAME). Sähköpostit lähetetään edelleen järjestelmän osoitteesta.",
         "emailReplyTo": "Vastausosoite",
         "emailReplyToHelp": "Sähköpostit lähtevät no-reply-osoitteesta: ilman tätä vastaus ei tavoita ketään.",
-        "avatarTitle": "Osallistujien kuvat",
-        "gravatarEnabled": "Käytä Gravataria, kun se on saatavilla",
-        "gravatarEnabledHelp": "Osallistujat, jotka ilmoittautuivat Gravatariin liitetyllä sähköpostiosoitteella, näkyvät huoneessa kuvallaan; muilla säilyvät alustan luomat nimikirjaimet. Kuva haetaan oman palvelimemme kautta, joten osallistujien selaimet eivät ota yhteyttä gravatar.comiin — mutta alusta ottaa: tämä on mainittava tietosuojaselosteessa.",
         "liveCaptionsTitle": "Reaaliaikainen tekstitys",
         "liveCaptionsEnabled": "Automaattinen tekstitys videopuheluissa",
-        "liveCaptionsEnabledHelp": "Puhujan ääni litteroidaan reaaliaikaisesti palvelulla, joka toimii alustan omassa infrastruktuurissa ilman ulkoisia palveluja, eikä tekstiä tallenneta. Tekstitys on oletuksena käytössä jokaisessa tapahtumassa: yksittäisessä tapahtumassa sen voi poistaa käytöstä tapahtuman asetuksista, ja moderaattorit voivat poistaa sen käytöstä myös suoran lähetyksen aikana. Ilman asennettua palvelua asetuksella ei ole vaikutusta."
+        "liveCaptionsEnabledHelp": "Puhujan ääni litteroidaan reaaliaikaisesti palvelulla, joka toimii alustan omassa infrastruktuurissa ilman ulkoisia palveluja, eikä tekstiä tallenneta. Tekstitys on oletuksena käytössä jokaisessa tapahtumassa: yksittäisessä tapahtumassa sen voi poistaa käytöstä tapahtuman asetuksista, ja moderaattorit voivat poistaa sen käytöstä myös suoran lähetyksen aikana. Ilman asennettua palvelua asetuksella ei ole vaikutusta.",
+        "recordingKeepForeverAllowed": "Tallenteet ilman poistopäivää",
+        "recordingKeepForeverAllowedHelp": "Päällä: järjestäjät voivat valita tallenteelle ”Ei automaattista poistoa”. Pois: valintaa ei tarjota; uudet tapahtumat alkavat 365 päivästä, ja ne, joilla ei jo ole päivää, säilyttävät sen, kunnes alla olevaa painiketta käytetään.",
+        "applyRetention": "Käytä {days} päivää tallenteisiin ilman päivää",
+        "applyRetentionHelp": "Antaa jokaiselle tapahtumalle, jonka tallenteella ei ole poistopäivää, {days} päivää tästä päivästä. Tapahtuman vetäjät saavat ilmoituksen 30 päivää ennen poistoa.",
+        "applyRetentionConfirmTitle": "Aseta poistopäivä",
+        "applyRetentionConfirm": "Jokainen tapahtuma, jonka tallenteella ei ole poistopäivää, saa {days} päivää tästä päivästä. Tätä ei voi perua yhdellä kertaa: sen jälkeen aikaa muutetaan tapahtuma kerrallaan.",
+        "applyRetentionDone": "Päivitetyt tapahtumat: {count}",
+        "applyRetentionFailed": "Aikaa ei voitu käyttää. Yritä uudelleen."
       },
       "errors": {
         "invalid": "Asetuksia ei tallennettu: arvo ei kelpaa. Tarkista muuttamasi kentät ja yritä uudelleen.",
@@ -3390,7 +3435,22 @@
         "chars": "merkkiä",
         "model": "Malli",
         "notAvailable": "ei tietoa",
-        "contentHidden": "Vain tapahtuman järjestäjien käytettävissä."
+        "contentHidden": "Vain tapahtuman järjestäjien käytettävissä.",
+        "approvalTitle": "Hyväksyntä ennen julkaisua",
+        "approvalIntro": "Kun instanssi sitä edellyttää, tekoälyn tuotokset näkyvät yleisölle vasta, kun henkilö on hyväksynyt ne. Uusi käsittely poistaa hyväksynnän siitä, minkä se tuottaa uudelleen.",
+        "approvalPending": "Hyväksyttävänä: {n}",
+        "approveAll": "Hyväksy kaikki",
+        "colOutput": "Tuotos",
+        "colStatus": "Tila",
+        "colAction": "Toiminto",
+        "approved": "Hyväksytty",
+        "notApproved": "Hyväksyttävänä",
+        "approve": "Hyväksy",
+        "withdrawApproval": "Peru hyväksyntä",
+        "approvalDone": "Hyväksyntä tallennettu.",
+        "approvalWithdrawn": "Hyväksyntä peruttu.",
+        "approvalFailed": "Hyväksyntää ei voitu päivittää.",
+        "approvalStale": "Tuotos on muuttunut sivun avaamisen jälkeen: tarkista se uudelleen ja hyväksy se uudelleen."
       },
       "rel": {
         "title": "Tekoälyn luotettavuus",
@@ -3917,6 +3977,7 @@
       "trascrizione": {
         "title": "Litterointi",
         "pubblicata": "Julkaistu.",
+        "daApprovare": "Julkaistu, mutta hyväksyntää odottavia tekoälyn tuotoksia: {n}. Yleisö näkee ne vasta, kun hyväksyt ne.",
         "prontaAi": "Valmis jälkikäsittelystä: tarkista se; se julkaistaan yhdessä videon kanssa.",
         "prontaSottotitoli": "Valmis tekstityksestä: tarkista nimet ja julkaise se.",
         "daConfermare": "Käynnistettävä: video litteroidaan vain, kun on vahvistettu, että kaikki siinä puhuvat ovat suostuneet.",
@@ -4124,7 +4185,8 @@
       "none": "Tähän tapahtumaan ei ole suostumuksia tallennukseen tai litterointiin.",
       "kinds": {
         "recording": "Tallennus",
-        "transcription": "Puheenvuorojen litterointi"
+        "transcription": "Puheenvuorojen litterointi",
+        "publication": "Julkaiseminen"
       },
       "counts": "suostuneita {given} · peruuttaneita {withdrawn}",
       "download": "Lataa luettelo (CSV)",
@@ -4149,7 +4211,8 @@
         },
         "kinds": {
           "recording": "Tallennus",
-          "transcription": "Puheenvuorojen litterointi"
+          "transcription": "Puheenvuorojen litterointi",
+          "publication": "Julkaiseminen"
         },
         "sources": {
           "registration": "ilmoittautuminen",
@@ -4282,6 +4345,66 @@
         "LEGACY": "Tuotu julkaisu",
         "UNCATALOGED": "Luetteloimaton"
       }
+    },
+    "mfa": {
+      "codeTitle": "Vahvistuskoodi",
+      "codeIntro": "Anna todennussovelluksesi näyttämä 6-numeroinen koodi.",
+      "codeLabel": "Koodi",
+      "recoveryLabel": "Palautuskoodi",
+      "recoveryIntro": "Anna jokin palautuskoodeista, jotka tallensit ottaessasi toisen vaiheen käyttöön. Kukin koodi toimii kerran.",
+      "useRecovery": "Käytä palautuskoodia",
+      "useApp": "Käytä todennussovellusta",
+      "verify": "Vahvista",
+      "verifying": "Tarkistetaan…",
+      "invalidCode": "Koodi ei kelpaa. Tarkista puhelimen kellonaika ja yritä uudelleen.",
+      "tooMany": "Liian monta yritystä. Odota minuutti ja yritä uudelleen.",
+      "expired": "Kirjautuminen on vanhentunut. Pyydä uusi linkki.",
+      "actionError": "Toiminto epäonnistui. Yritä uudelleen.",
+      "loadError": "Tilin tilaa ei voitu ladata.",
+      "setupTitle": "Ota toinen vaihe käyttöön",
+      "setupIntro": "Ylläpitäjät vahvistavat jokaisen kirjautumisen puhelimen todennussovelluksen koodilla (mikä tahansa TOTP-koodeja tuottava sovellus käy).",
+      "setupStep1": "Lisää tili sovellukseen: avaa linkki puhelimessa tai kirjoita avain käsin.",
+      "openInApp": "Avaa todennussovelluksessa",
+      "secretLabel": "Käsin kirjoitettava avain",
+      "setupStep2": "Vahvista antamalla sovelluksen näyttämä koodi.",
+      "confirm": "Vahvista",
+      "setupFailed": "Käyttöönottoa ei voitu aloittaa. Lataa sivu uudelleen ja yritä uudelleen.",
+      "codesTitle": "Palautuskoodit",
+      "codesIntro": "Säilytä nämä koodit turvallisessa paikassa erillään puhelimesta. Jos kadotat sovelluksen, kukin koodi avaa alueen kerran. Ne näytetään vain nyt.",
+      "copy": "Kopioi koodit",
+      "copied": "Koodit kopioitu",
+      "codesSaved": "Tallensin ne, jatka",
+      "accountTitle": "Tilin suojaus",
+      "accountIntro": "Toinen vaihe suojaa tiliä, jos joku saa haltuunsa kirjautumislinkin.",
+      "statusOn": "Toinen vaihe käytössä",
+      "statusOff": "Toinen vaihe ei käytössä",
+      "requiredForAdmins": "Pakollinen ylläpitäjille. Jos kadotat sovelluksen ja palautuskoodit, toinen ylläpitäjä voi nollata sen.",
+      "optionalForOrganizers": "Vapaaehtoinen järjestäjille.",
+      "recoveryLeft": "Palautuskoodeja jäljellä: {n}",
+      "turnOn": "Ota käyttöön",
+      "turnOff": "Poista käytöstä",
+      "turnOffIntro": "Poista toinen vaihe käytöstä antamalla sovelluksen nykyinen koodi. Tilisi muut avoimet istunnot suljetaan.",
+      "turnedOff": "Toinen vaihe poistettu käytöstä",
+      "newCodes": "Uudet palautuskoodit",
+      "newCodesIntro": "Anna sovelluksen nykyinen koodi. Aiemmat palautuskoodit lakkaavat toimimasta.",
+      "instanceKey": "Kirjauduit instanssin avaimella: suojattavaa tiliä ei ole. Avaimella avattu istunto kestää 8 tuntia eikä sitä uusita.",
+      "cancel": "Peruuta"
+    },
+    "aiQuality": {
+      "subtitle": "Kuinka paljon ihmiset korjaavat ja hyväksyvät automaattisen jälkituotannon tuloksia. Vain lukuja, koko asennukselle.",
+      "periodLabel": "Ajanjakso",
+      "periodDays": "Viimeiset {days} päivää",
+      "colIndicator": "Mittari",
+      "colValue": "Arvo",
+      "colBasis": "Tarkastettu / tuotettu",
+      "basisOf": "{part} / {total}",
+      "noData": "Ei tietoja",
+      "transcriptsWer": "Väärät sanat korjatuissa litteroinneissa (WER)",
+      "speakerReassigned": "Korjatuissa litteroinneissa toiselle äänelle siirretyt jaksot",
+      "summariesChanged": "Muutetut sanat korjatuissa tiivistelmissä",
+      "approved": "Henkilön hyväksymät julkiset tulokset",
+      "medianApproval": "Hyväksynnän mediaaniaika",
+      "note": "Ei raja-arvoja: luvut ovat perusta, jota seurataan ajan mittaan. Litterointi tai tiivistelmä, jota kukaan ei ole korjannut, lasketaan tuotetuksi, ei oikeaksi. Tekstit luetaan vain erojen laskemiseksi."
     }
   },
   "email": {
@@ -4313,6 +4436,38 @@
       "codeLabel": "Koodi on:",
       "instructions": "Kirjoita se Omat tietoni -sivulle, jolta teit pyynnön. Se on voimassa {minutes, plural, one {# minuutti} other {# minuuttia}}.",
       "ignore": "Jos et tehnyt pyyntöä, voit jättää tämän viestin huomiotta: ilman koodia mikään ei muutu. Älä anna koodia kenellekään."
+    },
+    "consentReceipt": {
+      "subject": "Suostumuksesi: ”{event}”",
+      "heading": "Suostumuksesi ovat muuttuneet",
+      "intro": "Tapahtuma ”{event}”, {date} klo {time}:",
+      "given": "annettu: {consent}",
+      "withdrawn": "peruttu: {consent}",
+      "kinds": {
+        "recording": "tapahtuman tallentaminen",
+        "transcription": "puheenvuorojesi litterointi",
+        "publication": "videon ja tekstien julkaiseminen",
+        "futureCommunications": "tiedot tulevista tapahtumista"
+      },
+      "myData": "Voit katsoa suostumuksiasi ja perua ne milloin tahansa sivulla ”Omat tietoni” tällä sähköpostiosoitteella.",
+      "notYou": "Jos et itse antanut tätä suostumusta, voit perua sen samalla sivulla."
+    },
+    "staffDeactivationNotice": {
+      "subject": "Tilisi palvelussa {site} poistetaan käytöstä",
+      "heading": "Tilisi poistetaan käytöstä",
+      "intro": "Hei {name}, kukaan ei ole kirjautunut tililläsi palvelun {site} ylläpitoalueelle pitkään aikaan. Jos et kirjaudu, tili poistetaan käytöstä {date}.",
+      "keep": "Jotta tili pysyy käytössä, riittää että kirjaudut ennen tätä päivää: pyydä kirjautumislinkki alla olevalta sivulta.",
+      "contents": "Käytöstä poistaminen ei poista mitään: tapahtumasi ja niiden sisältö säilyvät ennallaan, ja ylläpitäjä voi ottaa tilin uudelleen käyttöön.",
+      "contact": "Jos haluat saada sisältösi, esimerkiksi palveluntarjoajan vaihtuessa, kirjoita osoitteeseen {email}.",
+      "cta": "Kirjaudu"
+    },
+    "recordingDeletionNotice": {
+      "subject": "Tapahtuman ”{event}” tallenne poistetaan",
+      "heading": "Tallenne poistetaan",
+      "intro": "Hei {name}, tapahtuman ”{event}” tallenne poistetaan {date}, sille valitun ajan päättyessä.",
+      "contents": "Video ja sen osat, litteroinnit ja niistä tuotetut tekstit poistetaan yhdessä.",
+      "copies": "Jos olet julkaissut kopioita muualla, esimerkiksi videopalvelussa tai organisaatiosi verkkosivuilla, poista ne tähän päivään mennessä: alusta poistaa vain sen, mitä se itse säilyttää.",
+      "change": "Jos tallenne halutaan säilyttää pidempään, tapahtuman järjestäjä voi muuttaa aikaa tallenteen asetuksissa ennen tätä päivää."
     }
   },
   "home": {
@@ -4687,6 +4842,16 @@
       "recordingVisible": "Suostun tämän tapahtuman ääni-/videotallennukseen.",
       "recordingVisibleReserved": "Suostun tapahtuman videotallennukseen (ääni ja kuva). Video pysyy vain järjestäjien ja ilmoittautuneiden nähtävissä: sitä ei julkaista. Ilmoittautuneet voivat katsoa sitä niin kauan kuin heidän ilmoittautumistietojaan säilytetään.",
       "recordingVisiblePublic": "Suostun tapahtuman videotallennukseen (ääni ja kuva) ja sen julkaisemiseen: kuka tahansa voi katsoa videon tapahtuman sivulla ja videokirjastossa.",
+      "recordingAndTranscription": "Suostun puheenvuorojeni tallentamiseen ja litterointiin: kun puhun, ääneni tallentuu tapahtuman tallenteeseen, ja sanomani tulee nimelläni litterointiin raporttia varten. Kasvoni ja nimeni eivät koskaan näy videolla.",
+      "recordingAndTranscriptionVisible": "Suostun tapahtuman videotallennukseen (ääni ja kuva) ja puheenvuorojeni litterointiin nimelläni tapahtuman raporttia varten.",
+      "recordingAndTranscriptionNoVideo": "Suostun puheenvuorojeni tallentamiseen ja litterointiin nimelläni tapahtuman raporttia varten. Huoneen videota ei tallenneta.",
+      "tracksNote": "Jos tapahtuma tallentaa jokaisesta henkilöstä erillisen ääniraidan, ääneni tallennetaan myös sille, vain litterointia varten, ja raita poistetaan litteroinnin jälkeen; sitä ei käytetä ääneni tunnistamiseen tai jäljittelemiseen.",
+      "tracksNoteRetained": "Jos tapahtuma tallentaa jokaisesta henkilöstä erillisen ääniraidan, ääneni tallennetaan myös sille, vain litterointia varten, ja raita säilytetään tapahtuman tietojen mukana; sitä ei käytetä ääneni tunnistamiseen tai jäljittelemiseen.",
+      "reservedNote": "Video pysyy vain järjestäjien ja ilmoittautuneiden nähtävissä: sitä ei julkaista. Ilmoittautuneet voivat katsoa sitä niin kauan kuin heidän ilmoittautumistietojaan säilytetään.",
+      "publication": "Suostun julkaisemiseen: ääneni ja sanomani voivat olla mukana videossa ja siitä tehdyissä teksteissä, kuten litteroinnissa ja tiivistelmässä, jotka kuka tahansa voi nähdä tapahtuman sivulla ja videokirjastossa.",
+      "publicationOptional": "Tämä on vapaaehtoista: ilman sitä äänesi ja puheenvuorosi jäävät julkaistun videon ja julkaistujen tekstien ulkopuolelle.",
+      "publicationOptionalListenOnly": "Se on vapaaehtoinen, mutta tässä puhujan ääntä ei voi poistaa videolta: ilman sitä osallistut vain kuuntelijana. Voit seurata ja kirjoittaa keskusteluun, mutta mikrofoni, kamera ja näyttö pysyvät pois päältä.",
+      "publicationNeedsConsent": "Se annetaan samalla kuin suostumus tallennukseen ja litterointiin.",
       "recordingNoVideo": "Suostun tapahtuman tallennukseen. Huoneen videota ei tallenneta: jäljelle jäävät vain litterointiin suostuvien ääniraidat, jos tapahtumassa niitä käytetään.",
       "multitrack": "Annan suostumukseni siihen, että puheenvuoroni litteroidaan nimelläni tapahtuman yhteenvetoa varten. Jos tapahtuma tallentaa jokaisesta henkilöstä erillisen ääniraidan, ääneni tallennetaan vain tätä tarkoitusta varten ja raita poistetaan litteroinnin jälkeen; sitä ei käytetä ääneni tunnistamiseen tai jäljittelemiseen.",
       "multitrackRetained": "Annan suostumukseni siihen, että puheenvuoroni litteroidaan nimelläni tapahtuman raporttia varten. Jos tapahtuma tallentaa jokaisesta henkilöstä erillisen ääniraidan, ääneni tallennetaan vain tätä tarkoitusta varten ja raita säilytetään tapahtuman tietojen mukana; sitä ei käytetä ääneni tunnistamiseen tai jäljittelemiseen.",
@@ -4828,11 +4993,13 @@
       "proofSuperseded": "Korvattu myöhemmällä suostumuksella",
       "proofWithdrawEffect": {
         "recording": "Peruutat samalla suostumuksesi litterointiin: lauseesi ja nimesi poistuvat tekstityksistä tehdystä litteroinnista. Se, mikä on jo videossa, säilyy, samoin videosta tai ääniraidoista tehty litterointi: niiden poistamiseksi kirjoita rekisterinpitäjälle. Tätä peruutusta ei voi kumota tällä sivulla.",
-        "transcription": "Lauseesi ja nimesi poistuvat tekstityksistä tehdystä litteroinnista. Videosta tai ääniraidoista tehty litterointi säilyy: sen poistamiseksi kirjoita rekisterinpitäjälle. Tätä peruutusta ei voi kumota tällä sivulla."
+        "transcription": "Lauseesi ja nimesi poistuvat tekstityksistä tehdystä litteroinnista. Videosta tai ääniraidoista tehty litterointi säilyy: sen poistamiseksi kirjoita rekisterinpitäjälle. Tätä peruutusta ei voi kumota tällä sivulla.",
+        "publication": "Peruutus säilyy todisteen yhteydessä. Jo julkaistu, video tai tekstit, säilyy: pyydä sen poistamista rekisterinpitäjältä. Peruutusta ei voi perua tällä sivulla."
       },
+      "proofWithdrawEndsPublication": "Myös tämän tapahtuman julkaiseminen päättyy, jos se perustuu tähän suostumukseen.",
       "proofWithdrawHost": "Vanhemmat tekstityksistä tehdyt litteroinnit eivät tunnista juontajia: niissä lauseesi ja nimesi säilyvät, ja niiden poistamiseksi sinun on kirjoitettava rekisterinpitäjälle.",
-      "roomProofsTitle": "Tapahtuman juontajana annetut suostumukset",
-      "roomProofsIntro": "Suostumukset tallennukseen ja litterointiin, jotka annoit tullessasi huoneeseen, kun sinulla oli rooli tapahtumassa. Huoneen Suostumukset-ikkunassa peruutetaan nykyisen sisääntulon suostumukset ja henkilökunnan tililläsi myös aiempien sisääntulojen suostumukset; muiden osalta ja tapahtuman päätyttyä jäljelle jää tietojesi poistaminen.",
+      "roomProofsTitle": "Huoneessa ilman ilmoittautumista annetut suostumukset",
+      "roomProofsIntro": "Suostumukset, jotka annoit tullessasi huoneeseen ilman ilmoittautumista: tapahtuman vetäjänä tai vieraana tällä sähköpostiosoitteella. Voimassa olevat perut täältä, kuten huoneen Suostumukset-ikkunasta.",
       "addressBookTitle": "Tapahtumien osoitekirja",
       "addressBookIntro": "Valitsit jäädä osoitekirjaan, jotta sinut voidaan kutsua vastaaviin tapahtumiin. Säilytämme näitä tietoja {date} asti, ellet peruuta suostumusta tai anna uutta suostumusta.",
       "addressBookOptOut": "Poista tietoni osoitekirjasta",
@@ -4997,6 +5164,10 @@
           "body": "Asianmukaisista teknisistä ja organisatorisista toimenpiteistä huolimatta alustan omistaja ei voi taata, ettei ennakoimattomista tapahtumista, huoltotoimista tai ulkoisista tekijöistä johtuvia keskeytyksiä tai häiriöitä esiinny. Oikeudellinen vastuu määräytyy sovellettavan lainsäädännön mukaisesti."
         }
       }
+    },
+    "terms": {
+      "metaTitle": "Käyttöehdot",
+      "title": "Käyttöehdot"
     },
     "security": {
       "metaTitle": "Turvallisuus ja läpinäkyvyys",
@@ -5504,6 +5675,7 @@
     "privacy": "Tietosuojaseloste",
     "accessibility": "Saavutettavuusseloste",
     "legalNotes": "Oikeudelliset huomautukset",
+    "terms": "Käyttöehdot",
     "systemStatus": "Järjestelmän tila",
     "transparency": "Turvallisuus ja läpinäkyvyys",
     "serviceInventory": "Palveluinventaari",
@@ -5661,7 +5833,7 @@
         "title": "Dubbaus",
         "hint": "Puhesynteesi äänen tuottamiseksi kohdekielillä.",
         "engine": "Moottori",
-        "license": "Lisenssi",
+        "license": "Moottorin lisenssi",
         "policy": "Äänten valintasääntö"
       },
       "languages": {
@@ -5732,6 +5904,12 @@
     "nameHelp": "Muut osallistujat näkevät tämän",
     "nameRequiredToEnter": "Anna nimesi päästäksesi sisään (vähintään 2 merkkiä).",
     "roomOpenNameMissing": "Sali on auki: anna nimesi päästäksesi sisään.",
+    "entryAcknowledgement": "Olen lukenut <privacy>tietosuojaselosteen</privacy>.",
+    "entryAcknowledgementWithTerms": "Olen lukenut <privacy>tietosuojaselosteen</privacy> ja hyväksyn <terms>käyttöehdot</terms>.",
+    "entryAcknowledgementRequired": "Rastita tietosuojaselosteen ruutu päästäksesi sisään.",
+    "entryAcknowledgementChanged": "Tietosuojaseloste tai ehdot ovat muuttuneet sen jälkeen, kun avasit tämän sivun: lue ne uudelleen ja rastita ruutu uudelleen päästäksesi sisään.",
+    "entryAcknowledgementHostImage": "Vedät tätä tapahtumaa tai puhut siinä: ehdot sisältävät myös luvan kuvasi ja äänesi käyttöön.",
+    "roomOpenAcknowledgementMissing": "Huone on auki: rastita tietosuojaselosteen ruutu päästäksesi sisään.",
     "joinNowBtn": "Liity nyt",
     "roomOpen": "Sali on auki",
     "whileYouWait": "Odottaessasi",
@@ -5990,7 +6168,9 @@
     "startEarlyYes": "Aloita nyt",
     "startEarlyNo": "Odota suunniteltua aikaa",
     "anonymousNameHelp": "Tässä tapahtumassa yleisö on anonyymi: muut eivät näe nimeäsi vaan koodillisen salanimen.",
-    "registeredNameHelp": "Tämä on nimi, jolla ilmoittauduit: näin näyt huoneessa."
+    "registeredNameHelp": "Tämä on nimi, jolla ilmoittauduit: näin näyt huoneessa.",
+    "consentEmailRequired": "Antaaksesi suostumuksen kirjoita sähköpostisi tai poista valinta.",
+    "roomOpenConsentEmailMissing": "Huone on auki: antaaksesi suostumuksen kirjoita sähköpostisi tai poista valinta."
   },
   "recording": {
     "management": "Videotallenne",
@@ -6295,7 +6475,8 @@
     "recordingDestinationNotCovered": "Tämän tapahtuman suostumukset koskevat tallennetta, joka on vain ilmoittautuneille: et voi tehdä siitä kaikille näkyvää etkä liittää ulkoista videota.",
     "mtUnavailable": "Konekäännöstä ei ole asennettu tähän instanssiin.",
     "recordingContentOrganizerOnly": "Vain tämän tapahtuman järjestäjät voivat avata, muuttaa tai julkaista sen tallenteiden sisällön.",
-    "recordingRetentionLegacy": "Tähän tapahtumaan ilmoittautuneille kerrottiin, että julkaisematon tallenne poistetaan heidän tietojensa mukana: niin kauan kuin videota ei ole julkaistu, säilytysaikaa voi lyhentää, mutta ei poistaa tai pidentää."
+    "recordingRetentionLegacy": "Tähän tapahtumaan ilmoittautuneille kerrottiin, että julkaisematon tallenne poistetaan heidän tietojensa mukana: niin kauan kuin videota ei ole julkaistu, säilytysaikaa voi lyhentää, mutta ei poistaa tai pidentää.",
+    "recordingKeepForeverNotAllowed": "Tämä alusta ei säilytä tallenteita ilman poistopäivää: valitse aika."
   },
   "recordingRemoval": {
     "cardTitle": "Sisältö poistettu pyynnöstä",

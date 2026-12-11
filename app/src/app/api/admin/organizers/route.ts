@@ -17,6 +17,7 @@ import { inviaLinkAccesso } from '@/lib/auth/staff-login';
 import { encryptPII, hashEmail, tryDecryptPII } from '@/lib/crypto/pii';
 import { prisma } from '@/lib/db';
 import { ConflictError, UnauthorizedError, ValidationError } from '@/lib/errors';
+import { ipaCodeSchema } from '@/lib/validation/ipa-code';
 
 export const dynamic = 'force-dynamic';
 
@@ -32,6 +33,8 @@ export const GET = withErrorHandling(async () => {
       active: true,
       createdAt: true,
       lastLoginAt: true,
+      totpEnabledAt: true,
+      ipaCode: true,
       _count: { select: { events: true } },
     },
   });
@@ -46,6 +49,8 @@ export const GET = withErrorHandling(async () => {
       active: r.active,
       createdAt: r.createdAt.toISOString(),
       lastLoginAt: r.lastLoginAt?.toISOString() ?? null,
+      mfaEnabled: r.totpEnabledAt !== null,
+      ipaCode: r.ipaCode,
       eventCount: r._count.events,
     })),
   });
@@ -57,6 +62,7 @@ const createSchema = z.object({
   role: z.enum(['ORGANIZER', 'ADMIN']).default('ORGANIZER'),
   invite: z.boolean().default(true),
   locale: z.string().min(2).max(5).default('it'),
+  ipaCode: ipaCodeSchema.optional(),
 });
 
 export const POST = withErrorHandling(async (request) => {
@@ -68,7 +74,7 @@ export const POST = withErrorHandling(async (request) => {
       parsed.error.issues.map((i) => ({ path: i.path, message: i.message })),
     );
   }
-  const { name, email, role, invite, locale } = parsed.data;
+  const { name, email, role, invite, locale, ipaCode } = parsed.data;
   const emailHash = hashEmail(email);
   if (await prisma.staffAccount.findUnique({ where: { emailHash }, select: { id: true } })) {
     throw new ConflictError('organizer_exists');
@@ -76,7 +82,13 @@ export const POST = withErrorHandling(async (request) => {
   let account: { id: string; email: string; name: string };
   try {
     account = await prisma.staffAccount.create({
-      data: { emailHash, email: encryptPII(email), name: encryptPII(name), role },
+      data: {
+        emailHash,
+        email: encryptPII(email),
+        name: encryptPII(name),
+        role,
+        ipaCode: ipaCode ?? null,
+      },
       select: { id: true, email: true, name: true },
     });
   } catch (err) {

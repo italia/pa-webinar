@@ -14,6 +14,8 @@ import { withErrorHandling, parseJsonBody } from '@/lib/api-handler';
 import { UnauthorizedError, ValidationError } from '@/lib/errors';
 import { parzialeSenzaDefault } from '@/lib/validation/parziale';
 import { MAX_RETENTION_DAYS } from '@/lib/validation/retention';
+import { assertKeepForeverAllowed } from '@/lib/recording/keep-forever';
+import { DEFAULT_RECORDING_RETENTION_DAYS } from '@/lib/recording/retention-options';
 import { coerceMatrix } from '@/lib/utils/permission-matrix';
 
 const templateSchema = z.object({
@@ -133,6 +135,9 @@ export const POST = withErrorHandling(async (request: NextRequest) => {
     );
   }
 
+  // "No deletion" only where the instance allows it; nothing given: 365 days.
+  await assertKeepForeverAllowed(result.data.recordingDeleteAfterDays, undefined);
+
   const maxOrder = await prisma.eventTemplate.aggregate({
     _max: { sortOrder: true },
   });
@@ -140,6 +145,10 @@ export const POST = withErrorHandling(async (request: NextRequest) => {
   const template = await prisma.eventTemplate.create({
     data: {
       ...toTemplateData(result.data),
+      recordingDeleteAfterDays:
+        result.data.recordingDeleteAfterDays === undefined
+          ? DEFAULT_RECORDING_RETENTION_DAYS
+          : result.data.recordingDeleteAfterDays,
       sortOrder: result.data.sortOrder ?? (maxOrder._max.sortOrder ?? 0) + 1,
     },
   });
@@ -175,6 +184,11 @@ export const PUT = withErrorHandling(async (request: NextRequest) => {
       result.error.issues.map((i) => ({ path: i.path, message: i.message })),
     );
   }
+
+  await assertKeepForeverAllowed(
+    result.data.recordingDeleteAfterDays,
+    existing.recordingDeleteAfterDays
+  );
 
   const updated = await prisma.eventTemplate.update({
     where: { id },

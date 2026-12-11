@@ -20,20 +20,21 @@ import { z } from 'zod';
 import { parseJsonBody, withErrorHandling } from '@/lib/api-handler';
 import { AppError, RateLimitError, ValidationError } from '@/lib/errors';
 import { verifyGdprToken } from '@/lib/gdpr/request-token';
-import { getClientIp, rateLimit } from '@/lib/rate-limit';
-import { chiediDaIMieiDati } from '@/lib/recording/redaction/requests';
+import { getClientIp, sharedRateLimit } from '@/lib/rate-limit';
+import { chiediDaIMieiDati, chiediDaUnaProva } from '@/lib/recording/redaction/requests';
 
 export const dynamic = 'force-dynamic';
 
-const schema = z
-  .object({
-    token: z.string().min(1).max(512),
-    registrationId: z.guid(),
-  })
-  .strict();
+const token = z.string().min(1).max(512);
+// From a registration, or from the room proofs of an event given without one
+// (lib/recording/redaction/requests `chiediDaUnaProva`).
+const schema = z.union([
+  z.object({ token, registrationId: z.guid() }).strict(),
+  z.object({ token, eventId: z.guid() }).strict(),
+]);
 
 export const POST = withErrorHandling(async (request) => {
-  const rl = rateLimit(`gdpr-recording-removal:${getClientIp(request)}`, {
+  const rl = await sharedRateLimit(`gdpr-recording-removal:${getClientIp(request)}`, {
     limit: 10,
     windowMs: 3_600_000,
   });
@@ -44,10 +45,10 @@ export const POST = withErrorHandling(async (request) => {
   const verificato = verifyGdprToken(parsed.data.token, 'consents');
   if (!verificato) throw new AppError('Invalid or expired token', 401, 'UNAUTHORIZED');
 
-  const create = await chiediDaIMieiDati(
-    verificato.emailHash,
-    parsed.data.registrationId
-  );
+  const create =
+    'registrationId' in parsed.data
+      ? await chiediDaIMieiDati(verificato.emailHash, parsed.data.registrationId)
+      : await chiediDaUnaProva(verificato.emailHash, parsed.data.eventId);
   return Response.json(
     { requested: create },
     { headers: { 'Cache-Control': 'no-store' } }

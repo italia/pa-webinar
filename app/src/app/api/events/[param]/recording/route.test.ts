@@ -10,7 +10,13 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
  * vedere la registrazione (lib/recording/audience).
  */
 const { db, accesso, traccia, storage } = vi.hoisted(() => ({
-  db: { event: { findFirst: vi.fn() } },
+  db: {
+    event: { findFirst: vi.fn(), update: vi.fn(() => 'update') },
+    callSession: { updateMany: vi.fn(() => 'sessions') },
+    gdprAuditLog: { create: vi.fn(() => 'gdpr') },
+    adminAuditLog: { create: vi.fn() },
+    $transaction: vi.fn(async (ops: unknown[]) => ops),
+  },
   accesso: { accessoRegistrazione: vi.fn() },
   traccia: vi.fn(),
   storage: {
@@ -38,7 +44,7 @@ vi.mock('@/lib/storage/recordings', () => ({
   deleteRecordingBlob: vi.fn(),
 }));
 
-import { GET } from './route';
+import { DELETE, GET } from './route';
 
 const ctx = () => ({ params: Promise.resolve({ param: 'webinar' }) });
 const req = () =>
@@ -149,5 +155,43 @@ describe('GET /api/events/[slug]/recording', () => {
     expect((await GET(req(), ctx())).status).toBe(403);
     db.event.findFirst.mockResolvedValue(evento({ recordingUrl: null }));
     expect((await GET(req(), ctx())).status).toBe(404);
+  });
+});
+
+describe('DELETE /api/events/[slug]/recording', () => {
+  const TOKEN = 'primary-link';
+  const del = (token: string | null) =>
+    DELETE(
+      new Request('https://webinar.example.gov.it/api/events/webinar/recording', {
+        method: 'DELETE',
+        headers: token ? { authorization: `Bearer ${token}` } : {},
+      }) as unknown as NextRequest,
+      ctx(),
+    );
+
+  beforeEach(() => {
+    db.adminAuditLog.create.mockReset();
+    db.event.findFirst.mockResolvedValue({
+      id: 'ev-1',
+      moderatorToken: TOKEN,
+      recordingUrl: 'https://storage.example.net/recordings/sala.mp4',
+      tempRecordingUrl: null,
+      recordingPublished: true,
+    });
+  });
+
+  it('records the seat that deleted the video, never the token', async () => {
+    const r = await del(TOKEN);
+    expect(r.status).toBe(200);
+    expect(db.adminAuditLog.create).toHaveBeenCalledTimes(1);
+    const row = db.adminAuditLog.create.mock.calls[0]![0].data;
+    expect(row).toMatchObject({ action: 'RECORDING_DELETE', actorHash: 'moderator:primary', target: 'ev-1' });
+    expect(JSON.parse(row.details)).toEqual({ hadRecordingUrl: true, hadTempRecordingUrl: false, wasPublished: true });
+    expect(JSON.stringify(row)).not.toContain(TOKEN);
+  });
+
+  it('a wrong token deletes nothing and records nothing', async () => {
+    expect((await del('other')).status).toBe(403);
+    expect(db.adminAuditLog.create).not.toHaveBeenCalled();
   });
 });

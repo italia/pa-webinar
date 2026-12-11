@@ -21,6 +21,7 @@ import { prisma } from '@/lib/db';
 import { NotFoundError } from '@/lib/errors';
 import { tryDecryptPII } from '@/lib/crypto/pii';
 import { assertPostprodAccessible } from '@/lib/ai/access';
+import { filtroApprovati } from '@/lib/ai/approval';
 import { LOWCONF_AVG_LOGPROB } from '@/lib/ai/reliability';
 import { alignDiarizationToSpeakers } from '@/lib/ai/speaker-align';
 import { CAPTIONS_TRANSCRIPT_MODEL, registrazionePubblica } from '@/lib/captions/transcript';
@@ -103,10 +104,10 @@ async function partecipantiConNome(
 export const GET = withErrorHandling(async (request, context) => {
   const { param: slug } = (await (context as { params: Promise<{ param: string }> }).params);
 
-  const { eventId, ambito, soloSottotitoli } = await assertPostprodAccessible(slug);
+  const { eventId, ambito, soloSottotitoli, soloApprovati } = await assertPostprodAccessible(slug);
 
   // Prima la trascrizione AI, poi quella dai sottotitoli (lib/captions/transcript).
-  const scelta = await registrazionePubblica(eventId, soloSottotitoli);
+  const scelta = await registrazionePubblica(eventId, soloSottotitoli, undefined, soloApprovati);
   if (!scelta) throw new NotFoundError('Transcript');
   const recording = await prisma.recording.findUnique({
     where: { id: scelta },
@@ -117,11 +118,14 @@ export const GET = withErrorHandling(async (request, context) => {
       transcriptConsentRule: true,
       artifacts: {
         where: {
+          ...filtroApprovati(soloApprovati),
           type: {
             in: [
               'TRANSCRIPT_JSON',
               'TRANSCRIPT_VTT',
               'TRANSLATION_VTT',
+              // Edited subtitles: listed among the tracks below.
+              'SUBTITLE_VTT',
               'SUMMARY_MD',
               'SUMMARY_JSON',
               'TRANSLATION_MD',

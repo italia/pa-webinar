@@ -7,6 +7,8 @@ import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import messages from '@/i18n/messages/it.json';
+import { SettingsProvider } from '@/lib/settings-context';
+import type { ImpostazioniPubbliche } from '@/lib/settings/public-projection';
 
 /**
  * Il pannello della registrazione dice a chi pubblica cosa la destinazione
@@ -60,11 +62,17 @@ let container: HTMLDivElement;
 let root: Root;
 const fetchMock = vi.fn();
 
-function render(over: Partial<typeof evento> = {}) {
+function render(over: Partial<typeof evento> = {}, keepForeverAllowed = true) {
   act(() => {
     root.render(
       <NextIntlClientProvider locale="it" messages={messages} timeZone="Europe/Rome">
-        <RecordingManagement event={{ ...evento, ...over }} />
+        <SettingsProvider
+          settings={
+            { recordingKeepForeverAllowed: keepForeverAllowed } as ImpostazioniPubbliche
+          }
+        >
+          <RecordingManagement event={{ ...evento, ...over }} />
+        </SettingsProvider>
       </NextIntlClientProvider>
     );
   });
@@ -291,6 +299,16 @@ describe('RecordingManagement — durata della registrazione', () => {
     // In diretta no: il pannello mostra la registrazione in corso.
     render({ recordingUrl: null, status: 'LIVE' });
     expect(container.textContent).not.toContain(t.retentionLabel);
+  });
+
+  it('"no deletion" is not offered where the instance does not allow it', () => {
+    render({ recordingDeleteAfterDays: 365 }, false);
+    expect(container.querySelector('#retention--1')).toBeNull();
+  });
+
+  it('"no deletion" still shows while it is the value', () => {
+    render({ recordingDeleteAfterDays: null }, false);
+    expect(scelta(-1).checked).toBe(true);
   });
 
   it('offre anche un anno, e dice che non segue i dati dell’evento', () => {

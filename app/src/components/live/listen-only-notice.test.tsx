@@ -73,12 +73,12 @@ describe('ListenOnlyNotice', () => {
     disegna({ destinazione: 'REGISTRANTS' });
     expect(container.textContent).toContain(g.recordingVisibleReserved);
     disegna({ destinazione: 'PUBLIC' });
-    expect(container.textContent).toContain(g.recordingVisiblePublic);
+    expect(container.textContent).toContain(g.recordingVisible);
     disegna({ destinazione: null });
     expect(container.textContent).toContain(g.recordingVisible);
     expect(container.textContent).toContain(g.namesMayAppear);
     disegna({ destinazione: 'PUBLIC', partecipanti: 'solo-voce' });
-    expect(container.textContent).toContain(g.recordingPublic);
+    expect(container.textContent).toContain(g.recording);
     expect(container.textContent).not.toContain(g.namesMayAppear);
     disegna({ destinazione: 'PUBLIC', partecipanti: 'assente' });
     expect(container.textContent).toContain(g.recordingNoVideo);
@@ -114,7 +114,7 @@ describe('ListenOnlyNotice', () => {
   it("il pulsante e' descritto da quel testo, e il clic acconsente", () => {
     const onAcconsenti = disegna({ destinazione: 'PUBLIC' });
     const id = pulsante().getAttribute('aria-describedby');
-    expect(document.getElementById(id ?? '')?.textContent).toBe(g.recordingVisiblePublic);
+    expect(document.getElementById(id ?? '')?.textContent).toBe(g.recordingVisible);
     act(() => pulsante().click());
     expect(onAcconsenti).toHaveBeenCalledTimes(1);
   });

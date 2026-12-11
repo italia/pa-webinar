@@ -32,6 +32,11 @@ import {
   svuotaDatabase,
 } from './fixtures';
 
+// Outside Next `getTranslations` throws, and the receipt would not be queued.
+vi.mock('next-intl/server', () => ({
+  getTranslations: async () => (chiave: string) => chiave,
+}));
+
 const CHE_REGISTRA = { recordingEnabled: true, participantsCanUnmute: true };
 
 beforeEach(async () => {
@@ -49,12 +54,21 @@ interface RispostaToken {
   consentsInForce: { recording: boolean; transcription: boolean };
 }
 
+const OSPITE_EMAIL = 'ospite@example.org';
+
 async function entra(
   slug: string,
   corpo: Record<string, unknown>
 ): Promise<RispostaToken> {
   const risposta = await chiediToken(
-    richiesta(`/api/events/${slug}/jitsi/token`, 'POST', corpo) as never,
+    richiesta(`/api/events/${slug}/jitsi/token`, 'POST', {
+      // The entry box on the documents of a fresh installation (version 0):
+      // a registrant who owns the link ignores it.
+      entryAcknowledgement: { privacyPolicyVersion: 0, termsVersion: 0 },
+      // A guest gives a consent with an address.
+      ...('guestName' in corpo ? { consentEmail: OSPITE_EMAIL } : {}),
+      ...corpo,
+    }) as never,
     { params: Promise.resolve({ param: slug }) }
   );
   expect(risposta.status).toBe(200);
@@ -357,8 +371,10 @@ describe('la replica di un consenso gia dato', () => {
     });
     const [provaPrima] = await prove(evento.id);
 
+    // A replay is not a click: the page sends no address with it.
     const rientro = await entra(evento.slug, {
       guestName: 'Ospite',
+      consentEmail: undefined,
       consentReplay: { recording: true, multitrack: true, roomTokens: [primo.jwt] },
     });
 
@@ -369,10 +385,13 @@ describe('la replica di un consenso gia dato', () => {
     });
     expect(nuova.consentedAt).toEqual(provaPrima!.consentedAt);
     expect(nuova.destination).toBe(provaPrima!.destination);
+    // The copy keeps the address's fingerprint: My data and erasure find it.
+    expect(nuova.emailHash).toBe(hashEmail(OSPITE_EMAIL));
     const traccia = await prisma.multitrackConsent.findFirstOrThrow({
       where: { eventId: evento.id, jitsiUserId: posto(rientro.jwt) },
     });
     expect(traccia.textVersion).toBe(2);
+    expect(traccia.emailHash).toBe(hashEmail(OSPITE_EMAIL));
     expect((await consensoTrascrizione(evento.id, posto(rientro.jwt), 2)).dato).toBe(
       true
     );
@@ -489,6 +508,40 @@ describe('le prove senza iscrizione', () => {
     const righe = await prove(evento.id);
     expect(righe).toHaveLength(2);
     expect(righe.map((r) => r.destination)).toEqual(['PUBLIC', 'PUBLIC']);
+  });
+
+  it('a guest consents only with an address, and the proof keeps its fingerprint, never the address', async () => {
+    const evento = await creaEvento({ ...CHE_REGISTRA, recordingDestination: 'PUBLIC' });
+
+    const senza = await entra(evento.slug, {
+      guestName: 'Ospite',
+      consentEmail: undefined,
+      recordingConsent: true,
+      recordingConsentDestination: 'PUBLIC',
+    });
+    expect(senza.consentsRecorded.recording).toBe(false);
+    expect(await prove(evento.id)).toEqual([]);
+
+    await entra(evento.slug, {
+      guestName: 'Ospite',
+      recordingConsent: true,
+      recordingConsentDestination: 'PUBLIC',
+    });
+    const [prova] = await prisma.recordingConsent.findMany({
+      where: { eventId: evento.id },
+    });
+    expect(prova!.emailHash).toBe(hashEmail(OSPITE_EMAIL));
+    expect(JSON.stringify(prova)).not.toContain(OSPITE_EMAIL);
+    // The receipt goes to the address given.
+    const ricevute = await prisma.emailOutbox.findMany({
+      where: { metadata: { path: ['kind'], equals: 'consent-receipt' } },
+    });
+    expect(ricevute).toHaveLength(1);
+    expect(ricevute[0]!.metadata).toEqual({
+      kind: 'consent-receipt',
+      eventId: evento.id,
+      emailHash: hashEmail(OSPITE_EMAIL),
+    });
   });
 
   it("chi conduce dal link nominale e' nel video senza lasciare una prova della registrazione", async () => {

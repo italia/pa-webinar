@@ -110,7 +110,8 @@
     "roleAdmin": "Administratorius",
     "roleOrganizer": "Organizatorius",
     "instanceKey": "Egzemplioriaus raktas",
-    "signOutFailed": "Atsijungti nepavyko: bandykite dar kartą."
+    "signOutFailed": "Atsijungti nepavyko: bandykite dar kartą.",
+    "accountSecurity": "Paskyros sauga"
   },
   "header": {
     "followUs": "Sekite mus"
@@ -244,6 +245,7 @@
     "email": "El. paštas",
     "emailPlaceholder": "Gausite nuorodą prisijungti prie renginio",
     "gdprConsent": "Perskaičiau privatumo politiką dėl asmens duomenų (vardo, el. pašto) tvarkymo dalyvavimo šiame renginyje tikslais.",
+    "gdprConsentWithTerms": "Perskaičiau privatumo politiką dėl asmens duomenų (vardo, el. pašto) tvarkymo dalyvavimo šiame renginyje tikslais ir sutinku su <terms>naudojimo sąlygomis</terms>.",
     "consentsLegend": "Privatumo politika ir sutikimai",
     "requiredMark": "privaloma",
     "optionalMark": "neprivaloma",
@@ -299,6 +301,7 @@
       "questionnaireRequired": "Norėdami užsiregistruoti, atsakykite į klausimyno klausimus.",
       "questionnaireIncomplete": "Atsakykite į visus privalomus klausimyno klausimus.",
       "recordingDestinationChanged": "Kol pildėte formą, pasikeitė tekstas apie įrašą: įkelkite puslapį iš naujo ir perskaitykite jį dar kartą.",
+      "documentsChanged": "Privatumo politika arba sąlygos pasikeitė, kol forma buvo atidaryta: iš naujo įkelkite puslapį, perskaitykite jas dar kartą ir vėl pažymėkite langelį.",
       "questionnaireChanged": "Klausimynas pasikeitė, kol pildėte formą: iš naujo įkelkite puslapį ir atsakykite dar kartą."
     }
   },
@@ -668,6 +671,7 @@
     "listenOnly": {
       "title": "Tik klausotės.",
       "body": "Nesutikote su įrašymu: sekate ir rašote pokalbyje, bet mikrofonas, kamera ir ekranas lieka išjungti, net jei vedėjas suteikia jums žodį. Norėdami kalbėti, sutikite.",
+      "bodyPublication": "Davėte sutikimą įrašymui, bet ne paskelbimui: vaizdo įrašas viešas, o čia balso iš jo pašalinti negalima. Galite stebėti ir rašyti pokalbyje, bet mikrofonas, kamera ir ekranas lieka išjungti. Norėdami kalbėti, duokite sutikimą paskelbimui.",
       "consent": "Sutinku su įrašymu ir dalyvauju",
       "joining": "Grįžtama į kambarį…",
       "error": "Nepavyko grįžti: bandykite dar kartą."
@@ -714,6 +718,14 @@
         "giveEffect": "Jūsų pasisakymai patenka į renginio nuorašą su jūsų vardu. Be sutikimo vis tiek dalyvaujate.",
         "withdrawEffect": "Jei jį atšauksite, jūsų jau iš subtitrų transkribuoti sakiniai neteks teksto ir vardo, o nuo šiol jūsų balsas nebus nei įrašomas atskirame takelyje, nei transkribuojamas. Dėl jau parengtos vaizdo įrašo transkripcijos kreipkitės į organizatorius.",
         "needsRecording": "Jį galite duoti sutikę su įrašymu."
+      },
+      "publication": {
+        "title": "Paskelbimas",
+        "give": "Sutinku su paskelbimu",
+        "giveEffect": "Jūsų balsas ir pasisakymai gali patekti į paskelbtą vaizdo įrašą ir paskelbtus tekstus. Be sutikimo jie į juos nepatenka, o jūs vis tiek dalyvaujate.",
+        "giveEffectListenOnly": "Jūsų balsas ir pasisakymai gali patekti į paskelbtą vaizdo įrašą ir paskelbtus tekstus. Be jo stebite tik klausydamiesi: čia balso negalima pašalinti iš vaizdo įrašo.",
+        "withdrawEffect": "Jei jį atšauksite, nuo šiol jūsų balsas nepateks į paskelbtą vaizdo įrašą ir paskelbtus tekstus. Tai, kas jau paskelbta, lieka: norėdami tai pašalinti, parašykite organizatoriams.",
+        "needsRecording": "Jį galite duoti sutikę su įrašymu ir transkripcija."
       }
     },
     "recordingQuestion": {
@@ -727,7 +739,8 @@
     "voiceExcluded": {
       "title": "Dalyvaujate be įrašymo.",
       "consent": "Sutinku su įrašymu",
-      "body": "Nesutikote su įrašymu: dalyvaujate kaip visi, bet jūsų balsas į įrašą nepatenka. Jūsų veidas ir vardas vaizdo įraše vis tiek niekada nerodomi."
+      "body": "Nesutikote su įrašymu: dalyvaujate kaip visi, bet jūsų balsas į įrašą nepatenka. Jūsų veidas ir vardas vaizdo įraše vis tiek niekada nerodomi.",
+      "bodyPublication": "Davėte sutikimą įrašymui, bet ne paskelbimui: vaizdo įrašas viešas, todėl jūsų balso jame nebus. Dalyvaujate kaip ir visi kiti. Jūsų veidas ir vardas vaizdo įraše vis tiek niekada nepasirodo."
     },
     "nickname": {
       "reserved": "Moderatorius,Moderatorė,Pranešėjas,Pranešėja,Kalbėtojas,Kalbėtoja,Dalyvis,Dalyvė,Svečias,Viešnia,Organizatorius,Organizatorė,Administratorius,Administratorė",
@@ -757,6 +770,11 @@
       "reconnecting": "Jungiamasi iš naujo…",
       "done": "Atlikta: dabar esate rodomi kaip „{nickname}“.",
       "doneRemoved": "Atlikta: pravardė pašalinta."
+    },
+    "consentEmail": {
+      "label": "Jūsų el. paštas sutikimui duoti",
+      "help": "Atsiųsime patvirtinimą. Šiuo adresu sutikimą atšauksite bet kada puslapyje „Mano duomenys“. Su sutikimu saugome tik adreso atspaudą; pats adresas naudojamas tik patvirtinimui išsiųsti.",
+      "missing": "Įveskite galiojantį el. pašto adresą, kad duotumėte sutikimą, arba jo neduokite."
     }
   },
   "qa": {
@@ -888,7 +906,19 @@
       "demoteMessage": "{name} iš karto neteks prieigos prie nustatymų ir kitų asmenų renginių ir matys tik savo.",
       "demote": "Grąžinti organizatoriaus vaidmenį",
       "you": "jūs",
-      "selfLocked": "Jūsų paskyrą valdo kitas administratorius"
+      "selfLocked": "Jūsų paskyrą valdo kitas administratorius",
+      "colMfa": "Antrasis žingsnis",
+      "mfaOn": "Įjungtas",
+      "mfaOff": "Išjungtas",
+      "mfaReset": "Atstatyti antrąjį žingsnį",
+      "mfaResetFor": "Atstatyti naudotojo {name} antrąjį žingsnį",
+      "mfaResetTitle": "Atstatyti antrąjį žingsnį?",
+      "mfaResetMessage": "{name} bus atjungtas visur ir kito prisijungimo metu iš naujo nustatys autentifikavimo programėlę (privaloma administratoriams). Naudokite, kai asmuo prarado programėlę ir atkūrimo kodus.",
+      "mfaResetDone": "Antrasis žingsnis atstatytas",
+      "ipaCode": "Institucijos IPA kodas",
+      "ipaCodeHelp": "Neprivaloma. Institucijos kodas Italijos viešojo administravimo registre (IPA): raidės, skaitmenys ir pabraukimai. Jis netikrinamas.",
+      "ipaCodeFor": "IPA kodas: {name}",
+      "ipaCodeInvalid": "Tik raidės, skaitmenys ir pabraukimai, ne daugiau kaip 20."
     },
     "fileOrUrl": {
       "choose": "Pasirinkti iš įrenginio",
@@ -1080,7 +1110,7 @@
         "recordingDestinationReserved": "Tik užsiregistravusiems",
         "recordingDestinationReservedDesc": "Jį mato organizatoriai ir užsiregistravusieji, pastarieji – kol saugomi jų registracijos duomenys. Jis neskelbiamas. Atidarius salę jo nebegalima padaryti viešo.",
         "recordingDestinationPublic": "Viešas",
-        "recordingDestinationPublicDesc": "Galima paskelbti renginio puslapyje ir vaizdo įrašų bibliotekoje. Dalyviai sutinka ir su tuo.",
+        "recordingDestinationPublicDesc": "Jį galima paskelbti renginio puslapyje ir vaizdo įrašų bibliotekoje. Paskelbimas yra atskiras sutikimas: kas jo neduoda, lieka už paskelbto vaizdo įrašo ir paskelbtų tekstų ribų.",
         "recordingDestinationNotSet": "Nenurodyta: renginys sukurtas anksčiau, nei atsirado šis pasirinkimas.",
         "recordingDestinationStaffOnly": "Kam skirtas įrašas, pasirenka renginio komanda: kol kas tai nenurodyta.",
         "recordingDestinationStartsReserved": "Iš pradžių įrašas skirtas tik užsiregistravusiems: renginio komanda gali padaryti jį viešą, kol salė neatidaryta.",
@@ -1411,6 +1441,7 @@
         "consentRecordingNotice": "dėl įrašymo tik pranešimas (dalyviai nekalba ir nesirodo)",
         "consentRecordingHostsOnly": "dėl įrašymo tik pranešimas (vaizdo įraše rodomi tik vedėjai)",
         "consentTranscription": "savo pasisakymų transkripcija, neprivaloma",
+        "consentPublication": "paskelbimas, neprivalomas (be jo balsas ir pasisakymai lieka už paskelbto vaizdo įrašo ir tekstų ribų)",
         "consentsNone": "Sutikimų prašyti nereikia: registruojantis pakanka susipažinti su privatumo politika.",
         "consentsWithdraw": "Dalyviai gali juos atšaukti salėje mygtuku „Sutikimai“.",
         "participantListShown": "Dalyvių sąrašas: matomas visiems.",
@@ -1497,6 +1528,8 @@
         "trace": "Jei kalba įrašymo metu, šalia vaizdo esanti pastaba nurodo, kad trūksta pasisakymo, o stenograma nurodo *** su laiku.",
         "anytime": "Sutikimą galima duoti ir atšaukti kambaryje bet kada.",
         "transcription": "Savo pasisakymų transkripcija yra atskiras, neprivalomas sutikimas.",
+        "transcriptionJoined": "Savo pasisakymų transkripcijos prašoma kartu su įrašu, tame pačiame laukelyje; kambaryje jie atšaukiami po vieną.",
+        "publication": "Vaizdo įrašas viešas: paskelbimas yra atskiras, neprivalomas sutikimas. Kas jo neduoda, lieka už paskelbto vaizdo įrašo ir paskelbtų tekstų ribų.",
         "fixedVoice": "Ši diegtis negali pašalinti balso iš vaizdo įrašo: nesutikęs lieka tik klausytojas, o kambario užraktai seka sutikimą.",
         "fixedNotice": "Ši diegtis negali pašalinti balso iš vaizdo įrašo: gavęs žodį patenka į įrašą, o pranešime tai nurodoma.",
         "questionTranscription": "Ar duotas sutikimas dėl transkripcijos?",
@@ -1550,7 +1583,8 @@
       "closeMenu": "Uždaryti meniu",
       "recordingRemovals": "Pašalinimo prašymai",
       "recordingRemovalDetail": "Pašalinimo prašymas",
-      "newInstantCall": "Naujas greitasis skambutis"
+      "newInstantCall": "Naujas greitasis skambutis",
+      "aiQuality": "DI kokybė"
     },
     "publications": {
       "subtitle": "Bendras redakcinis centras visiems paskelbtiems vaizdo įrašams: planuoti renginiai, greitieji skambučiai, įkelti istoriniai archyvai ir sesijos, laukiančios paskelbimo.",
@@ -2201,6 +2235,8 @@
         "prerequisitesNote": "Postprodukcija dirba su visu įrašu pasibaigus renginiui. Skirtasis GPU telkinys įsijungia, kai į eilę patenka pirmoji užduotis, ir išsijungia, kai eilė ištuštėja, kad būtų taupomos sąnaudos. Prieš įjungdami grandinę įsitikinkite, kad klasteryje sukonfigūruotas GPU telkinys, įdiegtas NVIDIA operatorius, vardų srityje yra HuggingFace prisijungimo duomenys, o skirtajame tome iš anksto įkelti modelių svoriai. Veiklos kontrolinis sąrašas pateiktas docs/POSTPROD.md.",
         "pipelineEnabled": "Grandinė po renginio įjungta",
         "pipelineEnabledHelp": "Bendrasis jungiklis. Kai jis išjungtas, naujiems renginiams nerengiama jokia transkripcija, santrauka, vertimas ar įgarsinimas, net jei atskiruose renginiuose postprodukcija įjungta. Jau sukurti artefaktai viešai neberodomi, kol vėl neįjungsite jungiklio. Naudinga grandinei pristabdyti neperdiegiant programos.",
+        "outputsRequireApproval": "DI rezultatams reikia patvirtinimo",
+        "outputsRequireApprovalHelp": "Įjungus, DI sukurti nuorašai, santraukos, subtitrai ir įgarsinimai nepasiekia visuomenės, kol jų nepatvirtina renginį valdantis asmuo; darbuotojai ir renginio dalyviai juos mato bet kuriuo atveju. Išjunkite tik tada, jei žmogus juos peržiūri kitu būdu prieš paskelbiant.",
         "timingNote": "Grandinė nesikiša į tiesioginę transliaciją. Viskas vyksta pasibaigus renginiui, kai įrašas suarchyvuojamas: subtitrai ir santrauka niekada nepasiekiami realiuoju laiku. Toks pasirinkimas užtikrina geresnę transkripcijos kokybę ir mažina GPU sąnaudas, palyginti su tiesioginiu subtitravimu.",
         "providersSection": "Dirbtinio intelekto varikliai",
         "providersIntro": "Transkripcijai, santraukai ir įgarsinimui naudojami varikliai deklaruojami diegimo metu. Naujam varikliui pridėti reikia infrastruktūros pakeitimų (įdiegti variklį klasteryje, įtraukti jį į palaikomų tiekėjų sąrašą, atnaujinti schemą). Toliau esančiuose išskleidžiamuosiuose sąrašuose rodomi šiuo metu šiame egzemplioriuje prieinami varikliai.",
@@ -2214,7 +2250,7 @@
         "ttsEngineHelp": "Sintezuoja garsą pasirinktomis kalbomis naudodamas iš anksto apmokytus viešus balsus. Kai kalbėtojų yra daugiau nei vienas, kiekvienam priskiriamas vis kitas balsas iš turimo rinkinio, kad klausytojams būtų lengviau sekti pokalbį: priskyrimas yra atsitiktinis ir niekaip neatkartoja tikro dalyvių balso. Įgarsinimas rengiamas tik tuomet, kai organizatorius to paprašo konkrečiam renginiui.",
         "ttsOptionPiper": "Piper TTS · iš anksto apmokyti sintetiniai balsai",
         "voiceCloningSection": "Redakcinė nuostata dėl balso",
-        "voiceCloningNote": "Sistema naudoja tik bendrinius sintetinius balsus (Piper TTS, vieši modeliai su MIT licencija). Ji neanalizuoja, nesaugo ir neatkuria dalyvių balso: kiekvienas kalbėtojas atvaizduojamas balsu iš rinkinio, parenkamu deterministiškai pagal kalbėjimo trukmę, be jokio ryšio su jo balso tapatybe. Priskirtas balsas kinta priklausomai nuo kiekvieno renginio kalbėtojų sudėties, todėl tas pats pranešėjas skirtinguose renginiuose gali būti įgarsintas skirtingais balsais. Toks pasirinkimas leidžia išvengti biometrinių duomenų tvarkymo, reglamentuojamo BDAR 9 straipsnyje.",
+        "voiceCloningNote": "Sistema naudoja tik bendrinius sintetinius balsus (Piper TTS, vieši modeliai, kiekvienas su savo licencija). Ji neanalizuoja, nesaugo ir neatkuria dalyvių balso: kiekvienas kalbėtojas atvaizduojamas balsu iš rinkinio, parenkamu deterministiškai pagal kalbėjimo trukmę, be jokio ryšio su jo balso tapatybe. Priskirtas balsas kinta priklausomai nuo kiekvieno renginio kalbėtojų sudėties, todėl tas pats pranešėjas skirtinguose renginiuose gali būti įgarsintas skirtingais balsais. Toks pasirinkimas leidžia išvengti biometrinių duomenų tvarkymo, reglamentuojamo BDAR 9 straipsnyje.",
         "limitsSection": "Veiklos apribojimai",
         "maxConcurrentJobs": "Lygiagrečios užduotys",
         "maxConcurrentJobsHelp": "Didžiausias užduočių skaičius, kurias grandinė vienu metu vykdo GPU telkinyje. Daugiau lygiagrečių užduočių greičiau išvalo eilę, kai iš eilės baigiasi keli renginiai, tačiau reikia laisvų GPU. Įprasta reikšmė – 2.",
@@ -2375,6 +2411,10 @@
         "privacyIt": "Turinys (italų k.)",
         "privacyEn": "Turinys (anglų k.)",
         "privacyLabel": "Privatumo informacijos turinys",
+        "termsTitle": "Naudojimo sąlygos",
+        "termsHelp": "Palikite tuščią, jei egzempliorius neskelbia sąlygų: puslapis ir nuoroda poraštėje rodomi tik tada, kai yra tekstas.",
+        "termsIt": "Turinys (italų k.)",
+        "termsEn": "Turinys (anglų k.)",
         "accessibilityTitle": "Prieinamumo deklaracija",
         "accessibilityIt": "Turinys (italų k.)",
         "accessibilityEn": "Turinys (anglų k.)",
@@ -2436,12 +2476,17 @@
         "emailFromNameHelp": "Tuščia = naudojamas diegime nustatytas vardas (SMTP_FROM_NAME). Laiškai vis tiek siunčiami iš sistemos adreso.",
         "emailReplyTo": "Atsakymų adresas",
         "emailReplyToHelp": "Laiškai siunčiami iš adreso, į kurį atsakyti negalima: be šio nustatymo atsakymas nieko nepasieks.",
-        "avatarTitle": "Dalyvių nuotraukos",
-        "gravatarEnabled": "Naudoti Gravatar, kai jis yra",
-        "gravatarEnabledHelp": "Užsiregistravusieji el. pašto adresu, turinčiu Gravatar, matys jį kaip nuotrauką salėje; visiems kitiems lieka platformos sugeneruoti inicialai. Paveikslėlis parsiunčiamas per mūsų serverį, todėl dalyvių naršyklės su gravatar.com nesusisiekia – bet platforma susisiekia: tai reikia nurodyti privatumo pranešime.",
         "liveCaptionsTitle": "Tiesioginiai subtitrai",
         "liveCaptionsEnabled": "Automatiniai subtitrai vaizdo skambučiuose",
-        "liveCaptionsEnabledHelp": "Kalbančiojo balsą realiuoju laiku transkribuoja paslauga, veikianti pačios platformos infrastruktūroje, be išorinių paslaugų, o tekstas nesaugomas. Subtitrai pagal numatytuosius nustatymus įjungti kiekviename renginyje: atskiram renginiui juos galima išjungti jo nustatymuose, o moderatoriai gali juos išjungti ir tiesioginės transliacijos metu. Neįdiegus paslaugos ši parinktis neveikia. Lietuvių kalbos modelis kol kas patikimai netranskribuoja."
+        "liveCaptionsEnabledHelp": "Kalbančiojo balsą realiuoju laiku transkribuoja paslauga, veikianti pačios platformos infrastruktūroje, be išorinių paslaugų, o tekstas nesaugomas. Subtitrai pagal numatytuosius nustatymus įjungti kiekviename renginyje: atskiram renginiui juos galima išjungti jo nustatymuose, o moderatoriai gali juos išjungti ir tiesioginės transliacijos metu. Neįdiegus paslaugos ši parinktis neveikia. Lietuvių kalbos modelis kol kas patikimai netranskribuoja.",
+        "recordingKeepForeverAllowed": "Įrašai be ištrynimo datos",
+        "recordingKeepForeverAllowedHelp": "Įjungta: organizatoriai įrašui gali pasirinkti „Be automatinio ištrynimo“. Išjungta: šis pasirinkimas nesiūlomas; nauji renginiai pradedami nuo 365 dienų, o tie, kurie datos jau neturi, ją išlaiko, kol bus panaudotas toliau esantis mygtukas.",
+        "applyRetention": "Taikyti {days} dienų įrašams be datos",
+        "applyRetentionHelp": "Kiekvienam renginiui, kurio įrašas neturi ištrynimo datos, suteikia {days} dienų nuo šiandien. Renginį vedantys asmenys gauna pranešimą likus 30 dienų iki ištrynimo.",
+        "applyRetentionConfirmTitle": "Nustatyti ištrynimo datą",
+        "applyRetentionConfirm": "Kiekvienas renginys, kurio įrašas neturi ištrynimo datos, gauna {days} dienų nuo šiandien. To negalima atšaukti vienu žingsniu: vėliau laikotarpis keičiamas kiekvienam renginiui atskirai.",
+        "applyRetentionDone": "Atnaujinti renginiai: {count}",
+        "applyRetentionFailed": "Laikotarpio pritaikyti nepavyko. Bandykite dar kartą."
       },
       "errors": {
         "invalid": "Nustatymai neišsaugoti: viena reikšmė netinkama. Patikrinkite pakeistus laukus ir bandykite dar kartą.",
@@ -3390,7 +3435,22 @@
         "chars": "simboliai",
         "model": "Modelis",
         "notAvailable": "n. d.",
-        "contentHidden": "Prieinama tik renginio organizatoriams."
+        "contentHidden": "Prieinama tik renginio organizatoriams.",
+        "approvalTitle": "Patvirtinimas prieš paskelbiant",
+        "approvalIntro": "Jei to reikalauja egzempliorius, DI rezultatai pasiekia visuomenę tik po to, kai juos patvirtina žmogus. Naujas apdorojimas panaikina patvirtinimą to, ką sukuria iš naujo.",
+        "approvalPending": "Laukia patvirtinimo: {n}",
+        "approveAll": "Patvirtinti viską",
+        "colOutput": "Rezultatas",
+        "colStatus": "Būsena",
+        "colAction": "Veiksmas",
+        "approved": "Patvirtinta",
+        "notApproved": "Laukia patvirtinimo",
+        "approve": "Patvirtinti",
+        "withdrawApproval": "Atšaukti patvirtinimą",
+        "approvalDone": "Patvirtinimas užregistruotas.",
+        "approvalWithdrawn": "Patvirtinimas atšauktas.",
+        "approvalFailed": "Nepavyko atnaujinti patvirtinimo.",
+        "approvalStale": "Rezultatas pasikeitė nuo puslapio atidarymo: patikrinkite jį dar kartą ir patvirtinkite iš naujo."
       },
       "rel": {
         "title": "DI patikimumas",
@@ -3917,6 +3977,7 @@
       "trascrizione": {
         "title": "Transkripcija",
         "pubblicata": "Paskelbta.",
+        "daApprovare": "Paskelbta, bet patvirtinimo laukiantys DI rezultatai: {n}. Visuomenė jų nemato, kol jų nepatvirtinsite.",
         "prontaAi": "Parengta pogamybos metu: peržiūrėkite ją; ji skelbiama kartu su vaizdo įrašu.",
         "prontaSottotitoli": "Parengta iš subtitrų: patikrinkite vardus ir paskelbkite.",
         "daConfermare": "Reikia pradėti: vaizdo įrašas transkribuojamas tik patvirtinus, kad sutiko visi, kurių balsai jame skamba.",
@@ -4124,7 +4185,8 @@
       "none": "Šiam renginiui nėra sutikimų įrašymui ar transkripcijai.",
       "kinds": {
         "recording": "Įrašymas",
-        "transcription": "Pasisakymų transkripcija"
+        "transcription": "Pasisakymų transkripcija",
+        "publication": "Paskelbimas"
       },
       "counts": "sutinka {given} · atšaukė {withdrawn}",
       "download": "Atsisiųsti sąrašą (CSV)",
@@ -4149,7 +4211,8 @@
         },
         "kinds": {
           "recording": "Įrašymas",
-          "transcription": "Pasisakymų transkripcija"
+          "transcription": "Pasisakymų transkripcija",
+          "publication": "Paskelbimas"
         },
         "sources": {
           "registration": "registracija",
@@ -4282,6 +4345,66 @@
         "LEGACY": "Importuota publikacija",
         "UNCATALOGED": "Nekatalogizuota"
       }
+    },
+    "mfa": {
+      "codeTitle": "Patvirtinimo kodas",
+      "codeIntro": "Įveskite 6 skaitmenų kodą, kurį rodo jūsų autentifikavimo programėlė.",
+      "codeLabel": "Kodas",
+      "recoveryLabel": "Atkūrimo kodas",
+      "recoveryIntro": "Įveskite vieną iš atkūrimo kodų, kuriuos išsaugojote įjungdami antrąjį žingsnį. Kiekvienas kodas galioja vieną kartą.",
+      "useRecovery": "Naudoti atkūrimo kodą",
+      "useApp": "Naudoti autentifikavimo programėlę",
+      "verify": "Tikrinti",
+      "verifying": "Tikrinama…",
+      "invalidCode": "Kodas negalioja. Patikrinkite telefono laiką ir bandykite dar kartą.",
+      "tooMany": "Per daug bandymų. Palaukite minutę ir bandykite dar kartą.",
+      "expired": "Prisijungimas baigėsi. Paprašykite naujos nuorodos.",
+      "actionError": "Veiksmas nepavyko. Bandykite dar kartą.",
+      "loadError": "Nepavyko įkelti paskyros būsenos.",
+      "setupTitle": "Įjungti antrąjį žingsnį",
+      "setupIntro": "Administratoriai kiekvieną prisijungimą patvirtina kodu iš telefono autentifikavimo programėlės (tinka bet kuri programėlė, kurianti TOTP kodus).",
+      "setupStep1": "Pridėkite paskyrą prie programėlės: atidarykite nuorodą telefone arba įveskite raktą ranka.",
+      "openInApp": "Atidaryti autentifikavimo programėlėje",
+      "secretLabel": "Ranka įvedamas raktas",
+      "setupStep2": "Norėdami patvirtinti, įveskite programėlės rodomą kodą.",
+      "confirm": "Patvirtinti",
+      "setupFailed": "Nepavyko pradėti nustatymo. Įkelkite puslapį iš naujo ir bandykite dar kartą.",
+      "codesTitle": "Atkūrimo kodai",
+      "codesIntro": "Laikykite šiuos kodus saugioje vietoje, atskirai nuo telefono. Jei prarasite programėlę, kiekvienas kodas vieną kartą atvers sritį. Jie rodomi tik dabar.",
+      "copy": "Kopijuoti kodus",
+      "copied": "Kodai nukopijuoti",
+      "codesSaved": "Išsaugojau, tęsti",
+      "accountTitle": "Paskyros sauga",
+      "accountIntro": "Antrasis žingsnis apsaugo paskyrą, jei kas nors gauna prisijungimo nuorodą.",
+      "statusOn": "Antrasis žingsnis įjungtas",
+      "statusOff": "Antrasis žingsnis išjungtas",
+      "requiredForAdmins": "Privaloma administratoriams. Jei prarasite programėlę ir atkūrimo kodus, kitas administratorius gali jį atstatyti.",
+      "optionalForOrganizers": "Neprivaloma organizatoriams.",
+      "recoveryLeft": "Likę atkūrimo kodai: {n}",
+      "turnOn": "Įjungti",
+      "turnOff": "Išjungti",
+      "turnOffIntro": "Norėdami išjungti antrąjį žingsnį, įveskite dabartinį programėlės kodą. Kitos atviros jūsų paskyros sesijos bus uždarytos.",
+      "turnedOff": "Antrasis žingsnis išjungtas",
+      "newCodes": "Nauji atkūrimo kodai",
+      "newCodesIntro": "Įveskite dabartinį programėlės kodą. Ankstesni atkūrimo kodai nustos veikti.",
+      "instanceKey": "Prisijungėte egzemplioriaus raktu: nėra paskyros, kurią reikėtų apsaugoti. Raktu atidaryta sesija trunka 8 valandas ir nepratęsiama.",
+      "cancel": "Atšaukti"
+    },
+    "aiQuality": {
+      "subtitle": "Kiek žmonės taiso ir tvirtina automatinio apdorojimo po renginio rezultatus. Tik skaičiai, visam diegimui.",
+      "periodLabel": "Laikotarpis",
+      "periodDays": "Paskutinės {days} dienos",
+      "colIndicator": "Rodiklis",
+      "colValue": "Reikšmė",
+      "colBasis": "Peržiūrėta iš sukurtų",
+      "basisOf": "{part} iš {total}",
+      "noData": "Duomenų nėra",
+      "transcriptsWer": "Klaidingi žodžiai pataisytose transkripcijose (WER)",
+      "speakerReassigned": "Pataisytose transkripcijose kitam balsui priskirti segmentai",
+      "summariesChanged": "Pakeisti žodžiai pataisytose santraukose",
+      "approved": "Žmogaus patvirtinti vieši rezultatai",
+      "medianApproval": "Laiko iki patvirtinimo mediana",
+      "note": "Ribų nėra: tai pagrindas, kurį reikia stebėti laikui bėgant. Transkripcija ar santrauka, kurios niekas nepataisė, laikoma sukurta, o ne teisinga. Tekstai skaitomi tik skirtumams suskaičiuoti."
     }
   },
   "email": {
@@ -4313,6 +4436,38 @@
       "codeLabel": "Kodas:",
       "instructions": "Įveskite jį puslapyje „Mano duomenys“, iš kurio pateikėte prašymą. Jis galioja {minutes, plural, one {# minutė} few {# minutės} other {# minučių}}.",
       "ignore": "Jei prašymo neteikėte, nekreipkite dėmesio į šį laišką: be kodo niekas nepasikeis. Niekam neatskleiskite kodo."
+    },
+    "consentReceipt": {
+      "subject": "Jūsų sutikimai renginiui „{event}“",
+      "heading": "Jūsų sutikimai pasikeitė",
+      "intro": "Renginys „{event}“, {date} {time}:",
+      "given": "duotas: {consent}",
+      "withdrawn": "atšauktas: {consent}",
+      "kinds": {
+        "recording": "renginio įrašymas",
+        "transcription": "jūsų pasisakymų transkripcija",
+        "publication": "vaizdo įrašo ir tekstų skelbimas",
+        "futureCommunications": "naujienos apie būsimus renginius"
+      },
+      "myData": "Savo sutikimus bet kada galite peržiūrėti ir atšaukti puslapyje „Mano duomenys“, naudodami šį el. pašto adresą.",
+      "notYou": "Jei šio sutikimo nedavėte jūs, galite jį atšaukti tame pačiame puslapyje."
+    },
+    "staffDeactivationNotice": {
+      "subject": "Jūsų paskyra svetainėje {site} bus išjungta",
+      "heading": "Jūsų paskyra bus išjungta",
+      "intro": "Sveiki, {name}, jau seniai niekas neprisijungė prie {site} administravimo srities su jūsų paskyra. Jei neprisijungsite, ji bus išjungta {date}.",
+      "keep": "Kad ji liktų aktyvi, pakanka prisijungti iki šios datos: paprašykite prisijungimo nuorodos toliau esančiame puslapyje.",
+      "contents": "Išjungus paskyrą niekas neištrinama: jūsų renginiai ir jų turinys lieka nepakitę, o administratorius gali paskyrą vėl įjungti.",
+      "contact": "Norėdami gauti savo turinį, pavyzdžiui, keisdami paslaugų teikėją, rašykite adresu {email}.",
+      "cta": "Prisijungti"
+    },
+    "recordingDeletionNotice": {
+      "subject": "Renginio „{event}“ įrašas bus ištrintas",
+      "heading": "Įrašas bus ištrintas",
+      "intro": "Sveiki, {name}, renginio „{event}“ įrašas bus ištrintas {date}, pasibaigus jam pasirinktam laikotarpiui.",
+      "contents": "Kartu ištrinami vaizdo įrašas ir jo dalys, nuorašai ir iš jų sukurti tekstai.",
+      "copies": "Jei kopijas paskelbėte kitur, pavyzdžiui, vaizdo platformoje ar savo įstaigos svetainėje, pašalinkite jas iki šios datos: platforma ištrina tik tai, ką saugo pati.",
+      "change": "Norėdamas saugoti ilgiau, renginio organizatorius iki šios datos gali pakeisti laikotarpį įrašo nustatymuose."
     }
   },
   "home": {
@@ -4687,6 +4842,16 @@
       "recordingVisible": "Sutinku su šio renginio garso/vaizdo įrašymu.",
       "recordingVisibleReserved": "Sutinku su renginio vaizdo įrašymu (garsas ir vaizdas). Vaizdo įrašas lieka skirtas tik organizatoriams ir užsiregistravusiems: jis neskelbiamas. Užsiregistravusieji gali jį žiūrėti, kol saugomi jų registracijos duomenys.",
       "recordingVisiblePublic": "Sutinku su renginio vaizdo įrašymu (garsas ir vaizdas) ir įrašo paskelbimu: vaizdo įrašą gali žiūrėti bet kas renginio puslapyje ir vaizdo įrašų bibliotekoje.",
+      "recordingAndTranscription": "Sutinku, kad mano pasisakymai būtų įrašomi ir transkribuojami: kai kalbu, mano balsas patenka į renginio įrašą, o tai, ką sakau, su mano vardu patenka į transkripciją ataskaitai. Mano veidas ir vardas niekada nerodomi vaizdo įraše.",
+      "recordingAndTranscriptionVisible": "Sutinku su renginio vaizdo įrašymu (garsas ir vaizdas) ir su mano pasisakymų transkribavimu su mano vardu renginio ataskaitai.",
+      "recordingAndTranscriptionNoVideo": "Sutinku, kad mano pasisakymai būtų įrašomi ir transkribuojami su mano vardu renginio ataskaitai. Salės vaizdas neįrašomas.",
+      "tracksNote": "Jei renginyje kiekvienam asmeniui įrašomas atskiras garso takelis, mano balsas įrašomas ir ten, tik transkripcijai, o takelis ištrinamas po transkribavimo; jis nenaudojamas mano balsui atpažinti ar atkurti.",
+      "tracksNoteRetained": "Jei renginyje kiekvienam asmeniui įrašomas atskiras garso takelis, mano balsas įrašomas ir ten, tik transkripcijai, o takelis saugomas kartu su renginio duomenimis; jis nenaudojamas mano balsui atpažinti ar atkurti.",
+      "reservedNote": "Vaizdo įrašas lieka skirtas tik organizatoriams ir užsiregistravusiems: jis neskelbiamas. Užsiregistravusieji gali jį žiūrėti, kol saugomi jų registracijos duomenys.",
+      "publication": "Sutinku su paskelbimu: mano balsas ir tai, ką sakau, gali būti vaizdo įraše ir iš jo parengtuose tekstuose, pavyzdžiui, transkripcijoje ir santraukoje, kuriuos bet kas gali matyti renginio puslapyje ir vaizdo įrašų bibliotekoje.",
+      "publicationOptional": "Tai neprivaloma: be šio sutikimo jūsų balsas ir pasisakymai nepateks į paskelbtą vaizdo įrašą ir paskelbtus tekstus.",
+      "publicationOptionalListenOnly": "Tai neprivaloma, bet čia kalbančiojo balso negalima pašalinti iš vaizdo įrašo: be jo dalyvaujate tik klausydamiesi. Galite stebėti ir rašyti pokalbyje, bet mikrofonas, kamera ir ekranas lieka išjungti.",
+      "publicationNeedsConsent": "Jis duodamas kartu su sutikimu dėl įrašymo ir transkripcijos.",
       "recordingNoVideo": "Sutinku su renginio įrašymu. Salės vaizdas neįrašomas: lieka tik garso takeliai tų, kurie sutinka su transkripcija, jei renginyje tokie takeliai numatyti.",
       "multitrack": "Sutinku, kad mano pasisakymai būtų transkribuoti su mano vardu renginio ataskaitai. Jei renginyje kiekvienam asmeniui įrašomas atskiras garso takelis, mano balsas įrašomas tik šiuo tikslu, o takelis ištrinamas po transkribavimo; jis nenaudojamas mano balsui atpažinti ar atkurti.",
       "multitrackRetained": "Sutinku, kad mano pasisakymai būtų transkribuoti su mano vardu renginio ataskaitai. Jei renginyje kiekvienam asmeniui įrašomas atskiras garso takelis, mano balsas įrašomas tik šiuo tikslu, o takelis saugomas kartu su renginio duomenimis; jis nenaudojamas mano balsui atpažinti ar atkurti.",
@@ -4828,11 +4993,13 @@
       "proofSuperseded": "Pakeistas vėlesniu sutikimu",
       "proofWithdrawEffect": {
         "recording": "Atšaukiate ir sutikimą su transkripcija: jūsų sakiniai ir vardas pašalinami iš subtitrų transkripcijos. Tai, kas jau yra vaizdo įraše, lieka, kaip ir transkripcija, parengta iš vaizdo įrašo ar garso takelių: norėdami tai pašalinti, rašykite duomenų valdytojui. Šiame puslapyje atšaukimo panaikinti negalima.",
-        "transcription": "Jūsų sakiniai ir vardas pašalinami iš subtitrų transkripcijos. Transkripcija, parengta iš vaizdo įrašo ar garso takelių, lieka: norėdami ją pašalinti, rašykite duomenų valdytojui. Šiame puslapyje atšaukimo panaikinti negalima."
+        "transcription": "Jūsų sakiniai ir vardas pašalinami iš subtitrų transkripcijos. Transkripcija, parengta iš vaizdo įrašo ar garso takelių, lieka: norėdami ją pašalinti, rašykite duomenų valdytojui. Šiame puslapyje atšaukimo panaikinti negalima.",
+        "publication": "Atšaukimas lieka kartu su įrodymu. Tai, kas jau paskelbta, vaizdo įrašas ar tekstai, lieka: kad tai būtų pašalinta, rašykite duomenų valdytojui. Atšaukimo šiame puslapyje anuliuoti negalima."
       },
+      "proofWithdrawEndsPublication": "Baigiasi ir šio renginio skelbimas, jei jis remiasi šiuo sutikimu.",
       "proofWithdrawHost": "Senesnės subtitrų transkripcijos neatpažįsta vedėjų: jose jūsų sakiniai ir vardas lieka, o norėdami juos pašalinti turite rašyti duomenų valdytojui.",
-      "roomProofsTitle": "Sutikimai, duoti vedant renginį",
-      "roomProofsIntro": "Sutikimai su įrašymu ir transkripcija, kuriuos davėte įeidami į salę su vaidmeniu renginyje. Salės lange „Sutikimai“ atšaukiami dabartinio įėjimo sutikimai, o su jūsų darbuotojo paskyra – ir ankstesnių įėjimų sutikimai; dėl kitų sutikimų, taip pat pasibaigus renginiui, lieka jūsų duomenų ištrynimas.",
+      "roomProofsTitle": "Kambaryje be registracijos duoti sutikimai",
+      "roomProofsIntro": "Sutikimai, kuriuos davėte įeidami į kambarį be registracijos: vesdami renginį arba kaip svečias su šiuo el. pašto adresu. Dar galiojančius atšaukiate čia, kaip ir kambario lange „Sutikimai“.",
       "addressBookTitle": "Renginių adresų knyga",
       "addressBookIntro": "Pasirinkote likti adresų knygoje, kad būtumėte kviečiami į panašius renginius. Šiuos duomenis saugome iki {date}, nebent sutikimą atšauksite arba duosite naują.",
       "addressBookOptOut": "Pašalinti mano duomenis iš adresų knygos",
@@ -4997,6 +5164,10 @@
           "body": "Nors taikomos tinkamos techninės ir organizacinės priemonės, platformos savininkas negali garantuoti visiško pertrūkių ar gedimų dėl nenumatytų aplinkybių, priežiūros darbų ar išorinių veiksnių nebuvimo. Teisinė atsakomybė reglamentuojama galiojančiais teisės aktais."
         }
       }
+    },
+    "terms": {
+      "metaTitle": "Naudojimo sąlygos",
+      "title": "Naudojimo sąlygos"
     },
     "security": {
       "metaTitle": "Saugumas ir skaidrumas",
@@ -5504,6 +5675,7 @@
     "privacy": "Privatumo politika",
     "accessibility": "Prieinamumo deklaracija",
     "legalNotes": "Teisinės pastabos",
+    "terms": "Naudojimo sąlygos",
     "systemStatus": "Sistemos būsena",
     "transparency": "Saugumas ir skaidrumas",
     "serviceInventory": "Paslaugų inventorius",
@@ -5661,7 +5833,7 @@
         "title": "Įgarsinimas",
         "hint": "Kalbos sintezė garsui tikslinėmis kalbomis sukurti.",
         "engine": "Variklis",
-        "license": "Licencija",
+        "license": "Variklio licencija",
         "policy": "Balsų priskyrimo taisyklė"
       },
       "languages": {
@@ -5732,6 +5904,12 @@
     "nameHelp": "Jį matys kiti dalyviai",
     "nameRequiredToEnter": "Kad įeitumėte, įveskite savo vardą (bent 2 simboliai).",
     "roomOpenNameMissing": "Salė atidaryta: kad įeitumėte, įveskite savo vardą.",
+    "entryAcknowledgement": "Perskaičiau <privacy>privatumo politiką</privacy>.",
+    "entryAcknowledgementWithTerms": "Perskaičiau <privacy>privatumo politiką</privacy> ir sutinku su <terms>naudojimo sąlygomis</terms>.",
+    "entryAcknowledgementRequired": "Kad įeitumėte, pažymėkite langelį dėl privatumo politikos.",
+    "entryAcknowledgementChanged": "Privatumo politika arba sąlygos pasikeitė nuo tada, kai atidarėte šį puslapį: perskaitykite jas dar kartą ir, kad įeitumėte, vėl pažymėkite langelį.",
+    "entryAcknowledgementHostImage": "Vedate šį renginį arba jame kalbate: sąlygos apima ir sutikimą naudoti jūsų atvaizdą ir balsą.",
+    "roomOpenAcknowledgementMissing": "Kambarys atidarytas: kad įeitumėte, pažymėkite langelį dėl privatumo politikos.",
     "joinNowBtn": "Įeiti dabar",
     "roomOpen": "Salė atidaryta",
     "whileYouWait": "Kol laukiate",
@@ -5990,7 +6168,9 @@
     "startEarlyYes": "Pradėti dabar",
     "startEarlyNo": "Laukti numatyto laiko",
     "anonymousNameHelp": "Šiame renginyje auditorija anoniminė: kiti mato ne jūsų vardą, o slapyvardį su kodu.",
-    "registeredNameHelp": "Tai vardas, kuriuo užsiregistravote: taip būsite matomi kambaryje."
+    "registeredNameHelp": "Tai vardas, kuriuo užsiregistravote: taip būsite matomi kambaryje.",
+    "consentEmailRequired": "Norėdami duoti sutikimą, įveskite savo el. paštą arba nuimkite žymę.",
+    "roomOpenConsentEmailMissing": "Kambarys atidarytas: norėdami duoti sutikimą, įveskite savo el. paštą arba nuimkite žymę."
   },
   "recording": {
     "management": "Vaizdo įrašas",
@@ -6295,7 +6475,8 @@
     "recordingDestinationNotCovered": "Šio renginio sutikimai galioja įrašui tik užsiregistravusiems: negalite padaryti jo matomo visiems ar susieti išorinio vaizdo įrašo.",
     "mtUnavailable": "Šioje diegtyje mašininis vertimas neįdiegtas.",
     "recordingContentOrganizerOnly": "Tik šio renginio organizatoriai gali atidaryti, keisti ar skelbti jo įrašų turinį.",
-    "recordingRetentionLegacy": "Užsiregistravusiems į šį renginį buvo pasakyta, kad nepaskelbtas įrašas ištrinamas kartu su jų duomenimis: kol vaizdo įrašas nepaskelbtas, jo laikotarpį galima sutrumpinti, bet ne panaikinti ar pratęsti."
+    "recordingRetentionLegacy": "Užsiregistravusiems į šį renginį buvo pasakyta, kad nepaskelbtas įrašas ištrinamas kartu su jų duomenimis: kol vaizdo įrašas nepaskelbtas, jo laikotarpį galima sutrumpinti, bet ne panaikinti ar pratęsti.",
+    "recordingKeepForeverNotAllowed": "Ši platforma nesaugo įrašų be ištrynimo datos: pasirinkite laikotarpį."
   },
   "recordingRemoval": {
     "cardTitle": "Turinys pašalintas pagal prašymą",

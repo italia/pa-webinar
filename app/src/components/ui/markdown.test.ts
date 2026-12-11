@@ -107,3 +107,29 @@ describe('renderMarkdown — XSS sanitization', () => {
     expect(html).toContain('const x = 1;');
   });
 });
+
+describe('renderMarkdown — text written by a language model', () => {
+  it('renders links and images as their words only', () => {
+    const html = renderMarkdown(
+      'Vedi [qui](https://evil.example/x), ![logo](https://evil.example/l.png), ' +
+        'www.evil.example e <a href="https://evil.example">questo</a>.',
+      { links: false }
+    );
+    expect(html).not.toMatch(/<a\b|<img\b|href=|src=/);
+    expect(html).toContain('qui');
+    expect(html).toContain('www.evil.example');
+    expect(html).toContain('questo');
+  });
+
+  it('keeps the rest of the formatting', () => {
+    const html = renderMarkdown('## Sintesi\n\n- **uno**\n- due', { links: false });
+    expect(html).toContain('<h2>');
+    expect(html).toContain('<strong>uno</strong>');
+  });
+
+  it('leaves links on by default, for the text people write', () => {
+    expect(renderMarkdown('[qui](https://ok.example)')).toContain(
+      'href="https://ok.example"'
+    );
+  });
+});

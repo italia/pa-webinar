@@ -49,7 +49,8 @@ const registry = new OpenAPIRegistry();
 const bearerAuth = registry.registerComponent('securitySchemes', 'BearerAuth', {
   type: 'http',
   scheme: 'bearer',
-  description: 'CRON_API_KEY for metrics and cron endpoints',
+  description:
+    'METRICS_API_KEY for the metrics (CRON_API_KEY while it is unset). Internal routes answer only on the internal address',
 });
 
 const cookieAuth = registry.registerComponent('securitySchemes', 'AdminSession', {
@@ -257,9 +258,10 @@ registry.registerPath({
   summary: 'Get Jitsi JWT for room join',
   request: { params: z.object({ param: z.string() }), body: { content: { 'application/json': { schema: jitsiTokenRequestSchema } } } },
   responses: {
-    200: { description: 'JWT token, room name, display name, role; for participants the nickname in use (null without one)' },
+    200: { description: 'JWT token, room name, display name, role; for participants the nickname in use (null without one). `consentEmailRequired: true` on a seat without a registration, grant or account of its own: a consent from it counts only with `consentEmail`' },
     409: { description: 'CONFLICT: the event does not admit this entry now; or NICKNAME_TAKEN: the visit nickname is already in use, with a free `suggestion`' },
     422: { description: 'NICKNAME_INVALID: the visit nickname of a guest is not allowed, with the `reason`' },
+    428: { description: 'ENTRY_ACKNOWLEDGEMENT_REQUIRED: a seat without a registration of its own did not tick the privacy notice and terms in force; the body carries `privacyPolicyVersion` and `termsVersion` to accept' },
     403: { description: 'Guest request refused: GUEST_ACCESS_DISABLED (guest access turned off, scheduled events only) or JOIN_PASSWORD_REQUIRED (password-protected event without the join grant cookie)' },
   },
 });
@@ -311,7 +313,10 @@ registry.registerPath({
   description:
     'Withdraws the transcription consent and, with `recording: true`, the recording consent too. ' +
     'The caller proves its seats with the room tokens (Jitsi JWTs) the portal issued to it; ' +
-    'tokens up to one day past expiry still count. The proofs stay, with the withdrawal time.',
+    'tokens up to one day past expiry still count. The proofs stay, with the withdrawal time. ' +
+    'A receipt goes to whoever holds the consents; a guest\'s page sends back `email`, the ' +
+    'address given with the consent, used only if it matches the fingerprint on the proof. ' +
+    'Where the event already has a recording with media, the withdrawal opens a removal request.',
   request: { params: z.object({ param: z.string() }), body: { content: { 'application/json': { schema: consentWithdrawalSchema } } } },
   responses: {
     200: { description: '`withdrawn.recording` and `withdrawn.transcription`: whether there was a consent to withdraw' },
@@ -992,7 +997,7 @@ registry.registerPath({
                 z.object({
                   id: z.guid().openapi({ description: 'The `proofId` of POST /api/gdpr/consents' }),
                   eventId: z.guid(),
-                  kind: z.enum(['recording', 'transcription']),
+                  kind: z.enum(['recording', 'transcription', 'publication']),
                   source: z.enum(['registration', 'room']),
                   role: z.enum(['registrant', 'guest', 'host']),
                   name: z.string().nullable(),
@@ -1022,7 +1027,12 @@ registry.registerPath({
               .array(
                 z.object({
                   eventId: z.guid(),
-                  kind: z.enum(['recording', 'transcription']),
+                  kind: z.enum(['recording', 'transcription', 'publication']),
+                  role: z.enum(['guest', 'host']),
+                  roomProofId: z.string().optional().openapi({
+                    description:
+                      'The `roomProofId` of POST /api/gdpr/consents. Only on the rows in force',
+                  }),
                   name: z.string().nullable(),
                   locale: z.string().nullable(),
                   textVersion: z.number().int().nullable(),
@@ -1042,13 +1052,32 @@ registry.registerPath({
               )
               .openapi({
                 description:
-                  'Recording and transcription proofs given in the room while leading an event. ' +
-                  'Those of a registration arrive with the registration',
+                  'Room proofs given without a registration: leading an event, or as a guest ' +
+                  'with this address. Those of a registration arrive with the registration',
+              }),
+            roomRecordingRemoval: z
+              .array(
+                z.object({
+                  eventId: z.guid(),
+                  available: z.boolean(),
+                  requests: z.array(
+                    z.object({
+                      status: z.enum(['OPEN', 'IN_PROGRESS', 'PROCESSING', 'CLOSED', 'REJECTED']),
+                      createdAt: z.iso.datetime(),
+                      closedAt: z.iso.datetime().nullable(),
+                    })
+                  ),
+                })
+              )
+              .openapi({
+                description:
+                  'For the events of a guest\'s room proofs: whether a removal can be asked ' +
+                  '(POST /api/gdpr/recording-removal with `eventId`) and the requests made',
               }),
             consentsToken: z.string().optional().openapi({
               description:
-                'Token for POST /api/gdpr/consents. Missing when the person has no registrations ' +
-                'and no kept proofs',
+                'Token for POST /api/gdpr/consents. Missing when the person has no registrations, ' +
+                'no kept proofs and no room proofs',
             }),
           }),
         },
@@ -1063,9 +1092,13 @@ registry.registerPath({
   tags: ['GDPR'],
   summary: 'Withdraw one consent (Art. 7.3), with the token the export returns',
   description:
-    'Takes exactly one of `registrationId` (a registration that still exists) and `proofId` ' +
-    '(the proof kept after the registration was deleted). With `proofId`, `consent` is ' +
-    '`recording` or `transcription`: future communications have no kept proof.',
+    'Takes exactly one of `registrationId` (a registration that still exists), `proofId` ' +
+    '(the proof kept after the registration was deleted) and `roomProofId` (a room proof in ' +
+    'force given without a registration, with this address\'s fingerprint: withdrawn as from ' +
+    'the room). With `proofId` or `roomProofId`, `consent` is `recording`, `transcription` or ' +
+    '`publication`: future communications have no proof. A receipt goes to the address of ' +
+    'whoever holds the consent, when it is stored; where the event already has a recording ' +
+    'with media, a withdrawal opens a removal request.',
   request: {
     body: {
       content: {
@@ -1076,14 +1109,21 @@ registry.registerPath({
                 .object({
                   token: z.string(),
                   registrationId: z.guid(),
-                  consent: z.enum(['recording', 'transcription', 'futureCommunications']),
+                  consent: z.enum(['recording', 'transcription', 'publication', 'futureCommunications']),
                 })
                 .strict(),
               z
                 .object({
                   token: z.string(),
                   proofId: z.guid(),
-                  consent: z.enum(['recording', 'transcription']),
+                  consent: z.enum(['recording', 'transcription', 'publication']),
+                })
+                .strict(),
+              z
+                .object({
+                  token: z.string(),
+                  roomProofId: z.string().openapi({ example: 'recording:<uuid>' }),
+                  consent: z.enum(['recording', 'transcription', 'publication']),
                 })
                 .strict(),
             ])
@@ -1093,7 +1133,11 @@ registry.registerPath({
     },
   },
   responses: {
-    200: { description: 'Consent withdrawn' },
+    200: {
+      description:
+        'Consent withdrawn. With `proofId`, `withdrawnProofIds` lists the kept proofs it ended: ' +
+        'the same consent across the event, and what rides on it.',
+    },
     401: { description: 'Invalid or expired token' },
     404: { description: 'No such registration or consent proof for this address' },
   },
@@ -1106,14 +1150,21 @@ registry.registerPath({
   summary: 'Ask not to appear in the recordings of an event (Art. 17), with the token the export returns',
   description:
     'Creates one removal request for each recording with media of the registration\'s event, ' +
-    'unless the registration already has an open one. Nothing is removed at once: the controller ' +
-    'handles the request. The export reports, per registration, whether a request can be made ' +
-    '(`recordingRemoval.available`) and the status of those made.',
+    'unless the registration already has an open one. With `eventId` instead, the request covers ' +
+    'the seats of the room proofs given without a registration with this address. Nothing is ' +
+    'removed at once: the controller handles the request. The export reports whether a request ' +
+    'can be made (`recordingRemoval.available` per registration, `roomRecordingRemoval` per ' +
+    'event) and the status of those made.',
   request: {
     body: {
       content: {
         'application/json': {
-          schema: z.object({ token: z.string(), registrationId: z.guid() }).strict(),
+          schema: z
+            .union([
+              z.object({ token: z.string(), registrationId: z.guid() }).strict(),
+              z.object({ token: z.string(), eventId: z.guid() }).strict(),
+            ])
+            .openapi({}, { unionPreferredType: 'oneOf' }),
         },
       },
     },
@@ -1124,7 +1175,11 @@ registry.registerPath({
       content: { 'application/json': { schema: z.object({ requested: z.number().int().min(0) }) } },
     },
     401: { description: 'Invalid or expired token' },
-    404: { description: 'No such registration for this address, or its event has no recording' },
+    404: {
+      description:
+        'No such registration or room proof for this address, the event has no recording, ' +
+        'or nothing ties the room proofs\' seats to it',
+    },
   },
 });
 

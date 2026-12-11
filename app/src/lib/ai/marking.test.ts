@@ -31,6 +31,15 @@ describe('markVtt', () => {
   it('does not mark twice', () => {
     expect(markVtt(markVtt(VTT))).toBe(markVtt(VTT));
   });
+
+  it('completes the bare marker that stored files carry instead of adding a second block', () => {
+    const stored = 'WEBVTT\n\nNOTE\nai-generated: true\n\n1\n00:00:00.000 --> 00:00:02.000\nCiao\n';
+    const out = markVtt(stored, { revised: true });
+    expect(out.match(/^NOTE$/gm)).toHaveLength(1);
+    expect(out).toContain('ai-generated: true\nai-notice: AI-generated content');
+    expect(out).toContain('ai-revision:');
+    expect(markVtt(out, { revised: true })).toBe(out);
+  });
 });
 
 describe('markPlainText / markMarkdown', () => {

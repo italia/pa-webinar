@@ -62,7 +62,7 @@ The app pods and the pods of the chart's CronJobs, controllers and post-producti
 | [`ImagePullBackOff` on the Jitsi web pod](#imagepullbackoff-on-the-jitsi-web-pod) | Pull Secret missing, expired or without access; tag not published | Check the pull before every upgrade |
 | Conferences drop at every `helm upgrade` | The subchart generates new internal passwords on every render and restarts the media stack | Pin the generated credentials ([upgrades.md](upgrades.md#pin-the-generated-credentials)). The install notes list any unpinned credential; set `jitsi.requirePinnedCredentials: true` to make the render fail until they are pinned |
 | [Emails are not sent](#emails-are-not-sent) | The `email-outbox` job does not run or fails; the relay refuses the message | Check the job, then trace the row in the outbox |
-| [Metrics scrape returns 401](#metrics-scrape-returns-401) | Scrapes carry no `Authorization: Bearer <CRON_API_KEY>` | Set `metrics.bearerTokenSecret` |
+| [Metrics scrape returns 401](#metrics-scrape-returns-401) | Scrapes carry no `Authorization: Bearer` with `METRICS_API_KEY` (`CRON_API_KEY` while it is unset) | Set `metrics.bearerTokenSecret` |
 | [Features break after enabling NetworkPolicy](#features-break-after-enabling-networkpolicy) | A path the app's allow-list does not cover: recorder bots, an ingress controller in another namespace, in-cluster Prometheus or storage, an external database | Open the path with the matching `networkPolicy` key |
 | [Recorder bot visible, or absent](#the-recorder-bot-joins-visibly-or-not-at-all) | Hidden-domain login rejected; event or chart not set up for it; NetworkPolicy blocks the bot | Pin the recorder password and allow-list the account; check the three event switches; admit the bot pods |
 | [Post-production jobs stay pending](#post-production-jobs-stay-pending) | Pipeline switched off, no orchestrator, or no GPU node | See [POSTPROD.md](../POSTPROD.md) |
@@ -126,7 +126,7 @@ kubectl -n pa-webinar get deploy pa-webinar \
 |---|---|---|
 | The readiness probe was overridden to `/api/health` | The second command prints `/api/health`. That route only runs `SELECT 1`, so a pod whose schema is behind still becomes Ready | Restore `/api/ready` in `app.probes.readiness` and `app.probes.startup` ([monitoring.md](monitoring.md#health-probes)) |
 | The schema is behind the code on a table that `/api/ready` does not read | `/api/ready` reads only `SiteSetting` and `Event`. The log shows a Prisma error such as `P2022` (the column does not exist) on another model | Check `_prisma_migrations` and the `db-migrate` log ([Migrations failed](#migrations-failed)) |
-| `PII_ENCRYPTION_KEY` is malformed or a placeholder | The key is checked on first use, not at startup. Every request that reads or writes encrypted personal data (registration, sign-up lists, queued emails) fails with `PII_ENCRYPTION_KEY must be a 64-char hex string` or `PII_ENCRYPTION_KEY is a public placeholder key`. A 64-character value that is not hexadecimal passes both checks (`app/src/lib/crypto/pii.ts`) and fails later with the Node.js crypto error `Invalid key length` | On a new installation, set a key generated with `openssl rand -hex 32` and restart the app. On an installation that already holds data, restore the key it was using: there is no key rotation, and data encrypted with one key cannot be read with another ([data-model.md](../architecture/data-model.md#encrypted-fields)) |
+| `PII_ENCRYPTION_KEY` is malformed or a placeholder | The key is checked on first use, not at startup. Every request that reads or writes encrypted personal data (registration, sign-up lists, queued emails) fails with `PII_ENCRYPTION_KEY must be a 64-char hex string` or `PII_ENCRYPTION_KEY is a public placeholder key` (`app/src/lib/crypto/pii.ts`). `PII_ENCRYPTION_KEY_PREVIOUS`, during a rotation, is checked the same way | On a new installation, set a key generated with `openssl rand -hex 32` and restart the app. On an installation that already holds data, restore the key it was using: data encrypted with one key cannot be read with another, and the key changes only through [the rotation in phases](../install/checklists.md#rotating-the-personal-data-key) ([data-model.md](../architecture/data-model.md#encrypted-fields)) |
 
 ## Ingress and streaming
 
@@ -385,14 +385,15 @@ Every email is written to the email outbox (`email_outbox`) and sent by the `pa-
 
 **Symptom.** The Prometheus target of the app is down with `401 Unauthorized`, and the `PaWebinarDown` alert fires although the site works.
 
-**Cause.** `/api/metrics` accepts only `Authorization: Bearer <CRON_API_KEY>` (`app/src/app/api/metrics/route.ts`). It answers 401 when the header is missing or wrong, and also when `CRON_API_KEY` is not set in the app. The `x-api-key` header that the cron routes accept does not work here. The chart renders the ServiceMonitor without a token unless you give it one.
+**Cause.** `/api/metrics` accepts only `Authorization: Bearer` with `METRICS_API_KEY`, or with `CRON_API_KEY` while `METRICS_API_KEY` is not set (`assertMetricsApiKey` in `app/src/lib/auth/cron.ts`). It answers 401 when the header is missing or holds the other key, and also when neither key is set in the app. The `x-api-key` header that the cron routes accept does not work here. The chart renders the ServiceMonitor without a token unless you give it one. A scrape through the ingress gets 404, not 401: the route answers only on an internal address ([Machine routes](../architecture/api.md)).
 
-**Fix.** Set `metrics.bearerTokenSecret.name` to the application Secret (`secrets.existingSecretName`) and `metrics.bearerTokenSecret.key` to `CRON_API_KEY`. Then test from a workstation:
+**Fix.** Set `metrics.bearerTokenSecret.name` to the application Secret (`secrets.existingSecretName`) and `metrics.bearerTokenSecret.key` to `METRICS_API_KEY`, or to `CRON_API_KEY` when the Secret has no `METRICS_API_KEY`. Then test from a workstation:
 
 ```bash
 kubectl -n pa-webinar port-forward svc/pa-webinar 3000:3000 &
-CRON_API_KEY=$(kubectl -n pa-webinar get secret videocall-secrets -o jsonpath='{.data.CRON_API_KEY}' | base64 -d)
-curl -s -o /dev/null -w '%{http_code}\n' -H "Authorization: Bearer $CRON_API_KEY" http://127.0.0.1:3000/api/metrics
+KEY=$(kubectl -n pa-webinar get secret videocall-secrets -o jsonpath='{.data.METRICS_API_KEY}' | base64 -d)
+[ -n "$KEY" ] || KEY=$(kubectl -n pa-webinar get secret videocall-secrets -o jsonpath='{.data.CRON_API_KEY}' | base64 -d)
+curl -s -o /dev/null -w '%{http_code}\n' -H "Authorization: Bearer $KEY" http://127.0.0.1:3000/api/metrics
 ```
 
 When the target does not appear at all, `metrics.serviceMonitor.additionalLabels` does not match your Prometheus's `serviceMonitorSelector`. When it appears but the scrape times out or is refused with the NetworkPolicy on, `networkPolicy.ingress.allowMonitoring` is off or `networkPolicy.ingress.monitoringNamespaceSelector` does not match the namespace Prometheus runs in. Details are in [monitoring.md](monitoring.md#scraping-with-the-servicemonitor).

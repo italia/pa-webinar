@@ -125,7 +125,7 @@ export async function entraCome(role: StaffRole) {
       role,
     },
   });
-  biscotti.set('admin_session', await signStaffSession(account));
+  biscotti.set('admin_session', await signStaffSession(account, { mfa: true }));
   accountInUso = account.id;
   return account;
 }

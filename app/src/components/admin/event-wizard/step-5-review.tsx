@@ -262,6 +262,10 @@ export default function Step5Review({
           : 'consentRecordingNotice'
       ),
     consensi.tracce && tf('consentTranscription'),
+    // On a public video the publication is a consent of its own.
+    form.recordingDestination === 'PUBLIC' &&
+      (consensi.registrazione || consensi.tracce) &&
+      tf('consentPublication'),
   ].filter((x): x is string => !!x);
   const traduce =
     !vuota && form.recordingEnabled && form.aiTranscriptEnabled && form.aiTranslationEnabled;
@@ -677,6 +681,7 @@ export default function Step5Review({
             participantsCanStartVideo={toggles.participantsCanStartVideo}
             participantsCanShareScreen={toggles.participantsCanShareScreen}
             partecipanti={partecipantiNelVideo}
+            pubblico={form.recordingDestination === 'PUBLIC'}
           />
         )}
         {capacita && (

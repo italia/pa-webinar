@@ -25,11 +25,12 @@ import {
   writeResponse,
   type RenderedQuestionnaire,
 } from '@/lib/questionnaires';
-import { regolaConsenso } from '@/lib/live/consent-rule';
+import { pubblicazioneRichiesta, regolaConsenso } from '@/lib/live/consent-rule';
 import { rispostaVuota } from '@/lib/questionnaires/answers';
 import { rateLimit, getClientIp } from '@/lib/rate-limit';
 import { encryptPII, hashEmail } from '@/lib/crypto/pii';
 import { sendConfirmationEmail } from '@/lib/email/confirmation';
+import { ricevutaAlTitolare, type CambioDiConsenso } from '@/lib/email/consent-receipt';
 import { getPublicEnv } from '@/lib/env';
 import { upsertPersonOnRegistration } from '@/lib/persons';
 import { indirizzoFermato } from '@/lib/persons/inviti-fermati';
@@ -41,13 +42,18 @@ import {
   consensiRichiesti,
   trascrizioneDalVideo,
   VERSIONE_TESTO_TRASCRIZIONE,
+  VERSIONE_TESTO_TRASCRIZIONE_UNICA,
 } from '@/lib/registration/consents';
 import { getSettings } from '@/lib/settings';
+import { checkDocumentVersions } from '@/lib/live/entry-acknowledgement';
+import type { DocumentVersions } from '@/lib/settings/document-versions';
 import { captionsTranscriptActive } from '@/lib/captions/availability';
 import { localizedUrl } from '@/lib/utils/localized-url';
 import { partecipantiNelVideo, recordingAvailableFor } from '@/lib/recording/availability';
 import {
+  destinazioneConsentitaOra,
   destinazioneDelTesto,
+  testoDellaCasellaUnica,
   testoInVigore,
   testoLetto,
   versioneCopre,
@@ -69,7 +75,13 @@ interface IscrizioneTrovata {
 
 /** Cosa ha fatto la transazione con l'indirizzo ricevuto. */
 type EsitoIscrizione =
-  | { tipo: 'nuova'; registrazione: IscrizioneTrovata }
+  | {
+      tipo: 'nuova';
+      registrazione: IscrizioneTrovata;
+      /** The consents it was given with, for the receipt. */
+      consensi: CambioDiConsenso[];
+      consentTimestamp: Date;
+    }
   | { tipo: 'esistente'; registrazione: IscrizioneTrovata }
   | { tipo: 'nonInvitato' };
 
@@ -113,7 +125,7 @@ export const POST = withErrorHandling(async (request, context) => {
   const {
     displayName, email, consentGiven, organization, organizationRole, organizationType,
     consentRecording, consentRecordingDestination, consentRecordingVersion, consentMultitrack,
-    consentFutureCommunications, consentAddressBook,
+    consentPublication, consentFutureCommunications, consentAddressBook,
   } = parsed.data;
 
   // La lingua della pagina da cui ci si iscrive; l'intestazione del browser
@@ -149,6 +161,17 @@ export const POST = withErrorHandling(async (request, context) => {
   // e dall'evento: su invito non dice niente dell'indirizzo.
   const registrazioneData = richiesti.registrazione && consentRecording === true;
   const destinazioneInVigore = destinazioneDelTesto(event.recordingDestination, partecipanti);
+  // The publication (lib/live/consent-rule): asked where the video is public,
+  // and given only together with the recording or the transcription it
+  // publishes. Null where not asked, or from a page opened before its box.
+  const pubblicazioneChiesta =
+    pubblicazioneRichiesta(destinazioneInVigore) && (richiesti.registrazione || richiesti.tracce);
+  const pubblicazioneData = (): boolean =>
+    pubblicazioneChiesta &&
+    consentPublication === true &&
+    (registrazioneData || (richiesti.tracce && consentMultitrack === true));
+  const colonnaPubblicazione =
+    pubblicazioneChiesta && consentPublication !== undefined ? pubblicazioneData() : null;
   // Anche il testo: dove chi partecipa puo' comparire nel video vale solo quello
   // che lo dice, e una pagina aperta prima che l'installazione cambiasse ne
   // mostrava un altro (`versioneCopre`).
@@ -161,10 +184,29 @@ export const POST = withErrorHandling(async (request, context) => {
       { path: ['consentRecording'], message: 'registration.errors.recordingDestinationChanged' },
     ]);
   }
+  // The required box counts for the texts it cited: if the privacy notice or
+  // the terms changed while the form was open, the person reloads and reads
+  // them again (the settings are cached per process: a mismatch is checked
+  // again on the row). A page that sent no versions stores none.
+  let versioniAccettate: DocumentVersions | null = null;
+  if (parsed.data.documentVersions) {
+    const { accepted, inForce } = await checkDocumentVersions(parsed.data.documentVersions);
+    if (!accepted) {
+      throw new ValidationError('Validation failed', [
+        { path: ['consentGiven'], message: 'registration.errors.documentsChanged' },
+      ]);
+    }
+    versioniAccettate = inForce;
+  }
   // La versione del testo mostrato si salva con o senza destinazione
-  // (`versioneLetta`).
+  // (`versioneLetta`). The destination stored is the widest audience consented:
+  // on a public video, PUBLIC only with the publication box
+  // (`destinazioneConsentitaOra`).
   const destinazioneLetta = registrazioneData
-    ? testoLetto(consentRecordingDestination, destinazioneInVigore)
+    ? destinazioneConsentitaOra(
+        testoLetto(consentRecordingDestination, destinazioneInVigore),
+        consentPublication === undefined ? undefined : pubblicazioneData(),
+      )
     : null;
   const versioneDelTesto = registrazioneData
     ? versioneLetta(consentRecordingVersion, partecipanti)
@@ -189,6 +231,11 @@ export const POST = withErrorHandling(async (request, context) => {
     !regola.voceDallaTrascrizione &&
     consentRecording !== true;
   const trascrizioneData = !senzaVoce && consentMultitrack === true;
+  // The joined recording and transcription box stores the transcription text
+  // of its own (lib/registration/consents).
+  const versioneTrascrizione = testoDellaCasellaUnica(versioneDelTesto)
+    ? VERSIONE_TESTO_TRASCRIZIONE_UNICA
+    : VERSIONE_TESTO_TRASCRIZIONE;
 
   // L'ente, quando l'evento lo chiede: la regola del modulo vale anche per chi
   // chiama la rotta direttamente. Ruolo e tipo di ente restano facoltativi.
@@ -267,11 +314,15 @@ export const POST = withErrorHandling(async (request, context) => {
         organizationType: organizationType || null,
         consentGiven,
         consentTimestamp: new Date(),
+        // The documents the box cited when it was ticked (lib/settings/document-versions).
+        privacyPolicyVersion: versioniAccettate?.privacyPolicyVersion ?? null,
+        termsVersion: versioniAccettate?.termsVersion ?? null,
         consentRecording: richiesti.registrazione ? (consentRecording ?? false) : null,
         consentRecordingDestination: destinazioneLetta,
         consentRecordingVersion: versioneDelTesto,
         consentMultitrack: richiesti.tracce ? trascrizioneData : null,
-        consentMultitrackVersion: richiesti.tracce && trascrizioneData ? VERSIONE_TESTO_TRASCRIZIONE : null,
+        consentMultitrackVersion: richiesti.tracce && trascrizioneData ? versioneTrascrizione : null,
+        consentPublication: colonnaPubblicazione,
         consentFutureCommunications: comunicazioniFuture && !spuntaSospesa,
         addressBookPending: inRubrica && spuntaSospesa,
         locale: pageLocale,
@@ -310,7 +361,8 @@ export const POST = withErrorHandling(async (request, context) => {
           // Il consenso e' libero: non e' mai una condizione per iscriversi.
           recordingConsentOptional: richiesti.registrazione,
           consentMultitrack: richiesti.tracce ? trascrizioneData : null,
-          consentMultitrackVersion: richiesti.tracce && trascrizioneData ? VERSIONE_TESTO_TRASCRIZIONE : null,
+          consentMultitrackVersion: richiesti.tracce && trascrizioneData ? versioneTrascrizione : null,
+          consentPublication: colonnaPubblicazione,
           consentFutureCommunications: comunicazioniFuture && !spuntaSospesa,
           consentAddressBook: inRubrica && !spuntaSospesa,
           addressBookPending: inRubrica && spuntaSospesa,
@@ -318,10 +370,32 @@ export const POST = withErrorHandling(async (request, context) => {
       },
     });
 
-    return { tipo: 'nuova', registrazione: reg };
+    const consensi: CambioDiConsenso[] = [
+      ...(reg.consentRecording === true ? [{ consent: 'recording' as const, given: true }] : []),
+      ...(reg.consentMultitrack === true ? [{ consent: 'transcription' as const, given: true }] : []),
+      ...(reg.consentPublication === true ? [{ consent: 'publication' as const, given: true }] : []),
+      ...(reg.consentFutureCommunications
+        ? [{ consent: 'futureCommunications' as const, given: true }]
+        : []),
+    ];
+    return { tipo: 'nuova', registrazione: reg, consensi, consentTimestamp: reg.consentTimestamp };
   }));
 
   const baseUrl = getPublicEnv('NEXT_PUBLIC_APP_URL');
+
+  // The receipt of the consents given with a new registration, to the address
+  // it holds (lib/email/consent-receipt). A box left empty changes nothing.
+  if (esito.tipo === 'nuova') {
+    await ricevutaAlTitolare(
+      { registrationId: esito.registrazione.id, email },
+      {
+        locale: pageLocale,
+        event: { id: event.id, title: event.title, timezone: event.timezone },
+        at: esito.consentTimestamp,
+        changes: esito.consensi,
+      },
+    );
+  }
 
   if (soloInvitati) {
     // Stessa risposta che l'indirizzo sia invitato, gia' iscritto o nessuno

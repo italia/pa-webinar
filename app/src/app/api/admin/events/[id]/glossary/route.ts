@@ -18,6 +18,7 @@ import { cookies } from 'next/headers';
 import { createGlossaryTerm, glossaryTermInputSchema, listGlossary } from '@/lib/ai/glossary';
 import { eventoDelGlossario } from '@/lib/ai/glossary-access';
 import { parseJsonBody, withErrorHandling } from '@/lib/api-handler';
+import { logAdminAction } from '@/lib/audit/admin-audit';
 import { requireEventManager } from '@/lib/auth/staff-session';
 
 export const dynamic = 'force-dynamic';
@@ -31,7 +32,7 @@ const guardia = (request: Request, id: string) =>
 
 export const GET = withErrorHandling(async (request, context) => {
   const { id } = (await context.params) as { id: string };
-  const eventId = await guardia(request, id);
+  const { eventId } = await guardia(request, id);
   const [terms, instance] = await Promise.all([listGlossary(eventId), listGlossary(null)]);
   return Response.json(
     {
@@ -45,7 +46,9 @@ export const GET = withErrorHandling(async (request, context) => {
 
 export const POST = withErrorHandling(async (request, context) => {
   const { id } = (await context.params) as { id: string };
-  const eventId = await guardia(request, id);
+  const { eventId, seat } = await guardia(request, id);
   const input = glossaryTermInputSchema.parse(await parseJsonBody(request));
-  return Response.json({ ...(await createGlossaryTerm(eventId, input)), canEdit: true }, { status: 201 });
+  const term = await createGlossaryTerm(eventId, input);
+  await logAdminAction({ request, action: 'EVENT_GLOSSARY_TERM_CREATE', target: term.id, seat, details: { eventId } });
+  return Response.json({ ...term, canEdit: true }, { status: 201 });
 });

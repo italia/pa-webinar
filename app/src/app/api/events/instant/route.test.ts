@@ -32,6 +32,7 @@ vi.mock('next/headers', () => ({
 }));
 
 import { verifyJoinPassword } from '@/lib/auth/password';
+import { withSessionFactors } from '@/test/staff-session';
 
 import { POST } from './route';
 
@@ -48,7 +49,7 @@ function firma(
   claims: Record<string, unknown>,
   opzioni: { segreto?: string; soggetto?: string } = {}
 ) {
-  const jwt = new SignJWT(claims)
+  const jwt = new SignJWT(withSessionFactors(claims, opzioni.soggetto))
     .setProtectedHeader({ alg: 'HS256' })
     .setIssuedAt()
     .setExpirationTime('1h');
@@ -63,6 +64,7 @@ function crea(
   const request = new Request(`http://localhost:3000/api/events/instant${query}`, {
     method: 'POST',
     headers: {
+      'content-type': 'application/json',
       'x-forwarded-for': indirizzo,
       ...(lingua ? { 'accept-language': lingua } : {}),
     },
@@ -151,6 +153,11 @@ describe('chi puo’ creare', () => {
     barattolo.sessione = await firma({ role: 'organizer' }, { soggetto: ACCOUNT_ID });
     expect((await crea(CORPO)).status).toBe(201);
     expect(salvato().createdById).toBe(ACCOUNT_ID);
+  });
+
+  it('the recording of an instant call goes after the default period', async () => {
+    expect((await crea(CORPO)).status).toBe(201);
+    expect(salvato().recordingDeleteAfterDays).toBe(365);
   });
 
   it('con la chiave dell’istanza la chiamata non ha un proprietario', async () => {

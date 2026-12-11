@@ -133,9 +133,12 @@ describe('isRecordingRetentionExpired', () => {
     expect(
       recordingExpiresAt({ ...scelta, recordingRetentionFrom: daysFromNow(-100) })
     ).toEqual(daysFromNow(-10));
-    // Pubblicata, conta solo la pubblicazione, come prima.
+    // Published: from the publication, but never from before the choice.
     expect(
       recordingExpiresAt({ ...pubblicato(31, 30), recordingRetentionFrom: daysFromNow(-1) })
+    ).toEqual(daysFromNow(29));
+    expect(
+      recordingExpiresAt({ ...pubblicato(31, 30), recordingRetentionFrom: daysFromNow(-40) })
     ).toEqual(daysFromNow(-1));
   });
 
@@ -392,12 +395,16 @@ describe('tipiDiProvaDiCioCheEsiste', () => {
     expect(tipiDiProvaDiCioCheEsiste({ ...niente, ...stato })).toEqual([
       'recording',
       'transcription',
+      'publication',
     ]);
   });
 
   it('la sola trascrizione tiene la sua prova, anche non pubblicata', () => {
+    // The publication covers the texts of the video too, so its proof stays
+    // with the transcription.
     expect(tipiDiProvaDiCioCheEsiste({ ...niente, trascrizioneEsiste: true })).toEqual([
       'transcription',
+      'publication',
     ]);
   });
 

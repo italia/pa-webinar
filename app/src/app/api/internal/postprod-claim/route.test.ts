@@ -14,13 +14,18 @@ vi.mock('@/lib/db', () => ({
     speaker: { findMany: vi.fn(async () => []) },
     postprodArtifact: { findFirst: vi.fn(async () => null) },
     recordingTrack: { findMany: vi.fn(async () => []) },
+    adminAuditLog: { create: vi.fn(async () => ({})) },
+    // The video's destination: none here, so no publication is asked.
+    event: { findUnique: vi.fn(async () => ({ recordingDestination: null })) },
   },
 }));
 const ritirati = vi.hoisted(() => vi.fn(async () => new Set<string>()));
 const conConsenso = vi.hoisted(() => vi.fn(async () => new Set<string>()));
+const conPubblicazione = vi.hoisted(() => vi.fn(async () => new Set<string>()));
 vi.mock('@/lib/captions/room', () => ({
   endpointRitirati: ritirati,
   endpointConConsenso: conConsenso,
+  endpointConPubblicazione: conPubblicazione,
 }));
 const ingressi = vi.hoisted(() => ({
   trascrizione: vi.fn(async () => ({ downloadUrl: 'https://archivio/trascrizione', blobKey: 'postprod/e/r/001/transcript.raw.json' })),
@@ -129,6 +134,14 @@ describe('POST /api/internal/postprod-claim', () => {
     // Le valutazioni si leggono una volta e servono a numeri e testo.
     expect(r.valutazioni).toHaveBeenCalledOnce();
     expect(scrivi).toHaveBeenCalledWith('66666666-7777-4888-8999-000000000000', 1, { version: 1, durationSec: 3600 });
+    // The claim starts the job's life in the audit register, as the platform.
+    const row = fn(prisma.adminAuditLog.create).mock.calls[0]![0].data;
+    expect(row).toMatchObject({
+      action: 'POSTPROD_JOB_STARTED',
+      actorHash: 'system:postprod-worker',
+      target: '66666666-7777-4888-8999-000000000000',
+    });
+    expect(JSON.parse(row.details)).toEqual({ kind: 'REPORT', attempt: 1 });
   });
 
   it('un lavoro preso nel frattempo da un claim successivo (o cancellato) non si rifa\'', async () => {

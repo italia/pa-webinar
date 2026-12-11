@@ -44,6 +44,8 @@ helm upgrade --install pa-webinar ./infra/helm/pa-webinar -n pa-webinar \
 
 Always pass both image tags, on every install and [upgrade](https://github.com/italia/pa-webinar/blob/main/docs/operations/upgrades.md). The app tag has no `v`. Each release publishes the migration image as `X.Y.Z-migrate`, the tag the chart derives when `app.migration.image.tag` is empty, and as `vX.Y.Z-migrate`. Releases published before both forms existed carry only `vX.Y.Z-migrate`, so passing it explicitly works for every release ([details](https://github.com/italia/pa-webinar/blob/main/docs/development/ci-and-release.md#migration-image-tags)).
 
+To run exactly the images you verified, add their digests: `app.image.digest` and `app.migration.image.digest` (`sha256:…`), and for an auxiliary image its whole reference in its `image` value. The pods then pull `repository:tag@digest`, and a tag moved later changes nothing. Release images are signed, except those of releases published before signing was added; how to verify a signature and read a digest is in [SECURITY.md](https://github.com/italia/pa-webinar/blob/main/SECURITY.md#release-artifacts-and-sboms).
+
 ## Validate
 
 From the repository root, `./scripts/validate-chart.sh` lints the chart, renders it with every example profile, and checks the invariants that would otherwise fail only at install time. It needs Helm, OpenSSL, and Python 3 with PyYAML. Then let an API server check your own values. ServiceMonitor and PrometheusRule objects need the Prometheus Operator CRDs in that cluster.

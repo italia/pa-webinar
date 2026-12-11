@@ -3,7 +3,7 @@
 
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 
-import { rateLimit, getClientIp, trustedProxyHops } from './rate-limit';
+import { rateLimit, rateLimitReached, getClientIp, trustedProxyHops } from './rate-limit';
 
 describe('rateLimit', () => {
   beforeEach(() => {
@@ -27,6 +27,19 @@ describe('rateLimit', () => {
     const r3 = rateLimit(key, { limit: 3, windowMs: 60_000 });
     expect(r3.allowed).toBe(true);
     expect(r3.remaining).toBe(0);
+  });
+
+  it('rateLimitReached looks without counting or creating an entry', () => {
+    const key = `test-reached-${Date.now()}`;
+    expect(rateLimitReached(key, 2)).toBe(false);
+    expect(rateLimitReached(key, 2)).toBe(false);
+    rateLimit(key, { limit: 2, windowMs: 60_000 });
+    expect(rateLimitReached(key, 2)).toBe(false);
+    // Had the two looks counted, this second attempt would be refused.
+    expect(rateLimit(key, { limit: 2, windowMs: 60_000 }).allowed).toBe(true);
+    expect(rateLimitReached(key, 2)).toBe(true);
+    vi.advanceTimersByTime(60_001);
+    expect(rateLimitReached(key, 2)).toBe(false);
   });
 
   it('blocks requests over limit', () => {

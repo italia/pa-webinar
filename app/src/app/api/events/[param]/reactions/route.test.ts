@@ -37,7 +37,7 @@ let evento = '';
 function reagisci(corpo: unknown) {
   const request = new Request('http://localhost:3000/api/events/evento/reactions', {
     method: 'POST',
-    headers: { 'x-forwarded-for': indirizzo },
+    headers: { 'content-type': 'application/json', 'x-forwarded-for': indirizzo },
     body: typeof corpo === 'string' ? corpo : JSON.stringify(corpo),
   });
   return POST(request as unknown as NextRequest, parametri);

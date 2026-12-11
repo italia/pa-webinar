@@ -295,7 +295,14 @@ describe('erroreConfermaVoci', () => {
 });
 
 describe('leggiCorpoAvvio', () => {
-  const req = (body?: string) => new Request('http://x', { method: 'POST', body });
+  const req = (body?: string, type = 'application/json') =>
+    new Request('http://x', { method: 'POST', body, headers: { 'content-type': type } });
+
+  it('a body that does not declare JSON counts as empty', async () => {
+    await expect(
+      leggiCorpoAvvio(req(JSON.stringify({ summary: true, allVoicesConsented: true }), 'text/plain'))
+    ).resolves.toEqual({ summary: false, translation: false });
+  });
 
   it('un corpo assente vale come vuoto', async () => {
     await expect(leggiCorpoAvvio(req())).resolves.toEqual({

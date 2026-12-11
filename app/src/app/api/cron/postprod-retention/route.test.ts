@@ -20,6 +20,7 @@ const m = vi.hoisted(() => ({
   trackFindMany: vi.fn(),
   trackDeleteMany: vi.fn(),
   eventFindMany: vi.fn(),
+  audit: vi.fn(async () => ({})),
 }));
 
 vi.mock('@/lib/auth/cron', () => ({ assertCronApiKey: vi.fn() }));
@@ -38,6 +39,7 @@ vi.mock('@/lib/db', () => ({
     recordingTrack: { findMany: m.trackFindMany, deleteMany: m.trackDeleteMany, updateMany: vi.fn() },
     event: { findMany: m.eventFindMany },
     siteSetting: { findUnique: vi.fn(async () => ({ aiArtifactRetentionDays: 0 })) },
+    adminAuditLog: { create: m.audit },
   },
 }));
 
@@ -184,5 +186,25 @@ describe('GET /api/cron/postprod-retention — manifesto delle tracce', () => {
     } finally {
       warn.mockRestore();
     }
+  });
+});
+
+describe('GET /api/cron/postprod-retention — the audit register', () => {
+  it('a run that removed something leaves one row with the non-zero counts', async () => {
+    m.eventFindMany.mockResolvedValue([{ id: 'ev-scaduto', ...scaduto }]);
+    m.recordingFindMany.mockImplementation(async (args: { where: { eventId?: unknown } }) =>
+      args.where.eventId ? [{ id: 'rec-1', eventId: 'ev-scaduto' }] : [],
+    );
+    m.trackFindMany.mockResolvedValue([{ blobKey: 'recordings/multitrack/ev-scaduto/rec-1/a.ogg', audioPurgedAt: null }]);
+    await giro();
+    expect(m.audit).toHaveBeenCalledTimes(1);
+    const row = (m.audit.mock.calls[0] as unknown as [{ data: Record<string, unknown> }])[0].data;
+    expect(row).toMatchObject({ action: 'AI_RETENTION_PURGE', actorHash: 'system:cleanup', ip: null });
+    expect(JSON.parse(row.details as string)).toEqual({ tracksPurged: 1, blobsDeleted: 1 });
+  });
+
+  it('a run with nothing to do leaves no row', async () => {
+    await giro();
+    expect(m.audit).not.toHaveBeenCalled();
   });
 });

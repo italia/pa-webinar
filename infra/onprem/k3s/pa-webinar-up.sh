@@ -1030,6 +1030,9 @@ if [ ! -s "$SEGRETI" ]; then
       for k in APP_SECRET JITSI_JWT_SECRET PII_ENCRYPTION_KEY CRON_API_KEY ADMIN_API_KEY; do
         printf '%s=%s\n' "$k" "$(valore_secret "$SECRET_APP" "$k")"
       done
+      # The second personal-data key exists only during a rotation.
+      precedente=$(valore_secret "$SECRET_APP" PII_ENCRYPTION_KEY_PREVIOUS)
+      if [ -n "$precedente" ]; then printf 'PII_ENCRYPTION_KEY_PREVIOUS=%s\n' "$precedente"; fi
       for k in POSTGRES_PASSWORD POSTGRES_ADMIN_PASSWORD REDIS_PASSWORD; do
         printf '%s=%s\n' "$k" "$(valore_secret "$SECRET_DATI" "$k")"
       done
@@ -1064,6 +1067,12 @@ leggi() { sed -n "s/^$2=//p" "$1" | tail -n1; }
 for k in $CHIAVI_SEGRETI; do
   [[ "$(leggi "$SEGRETI" "$k")" =~ ^[0-9a-f]{16,}$ ]] || errore "In $SEGRETI manca $k, o non è esadecimale: completalo a mano (non rigenerare le password del database)."
 done
+# Optional, during a rotation of the personal-data key only
+# (docs/install/checklists.md, Rotating the personal-data key).
+PII_PRECEDENTE=$(leggi "$SEGRETI" PII_ENCRYPTION_KEY_PREVIOUS)
+if [ -n "$PII_PRECEDENTE" ] && ! [[ "$PII_PRECEDENTE" =~ ^[0-9a-fA-F]{64}$ ]]; then
+  errore "In $SEGRETI PII_ENCRYPTION_KEY_PREVIOUS non è una chiave di 64 caratteri esadecimali."
+fi
 
 # SMTP: il file dell'operatore, copiato nella cartella di stato; ai lanci
 # successivi vale la copia, finché non se ne passa un altro.
@@ -1108,6 +1117,7 @@ ENV_APP="$TMP_LOCALE/app.env"
   for k in APP_SECRET JITSI_JWT_SECRET PII_ENCRYPTION_KEY CRON_API_KEY ADMIN_API_KEY; do
     printf '%s=%s\n' "$k" "$(leggi "$SEGRETI" "$k")"
   done
+  if [ -n "$PII_PRECEDENTE" ]; then printf 'PII_ENCRYPTION_KEY_PREVIOUS=%s\n' "$PII_PRECEDENTE"; fi
   printf 'JITSI_JWT_APP_ID=pa_webinar\nJITSI_JWT_ISSUER=pa-webinar\nJITSI_JWT_AUDIENCE=jitsi\n'
   # Lo stesso indirizzo che il chart comporrebbe in modalità generate.
   printf 'DATABASE_URL=postgresql://eventi:%s@%s:5432/pa_webinar\n' "$(leggi "$SEGRETI" POSTGRES_PASSWORD)" "$HOST_DB"

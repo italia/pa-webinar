@@ -173,6 +173,18 @@ async function entra(pagina, url, nome) {
   const campo = pagina.locator('#waiting-name');
   await campo.waitFor({ timeout: 60_000 });
   await campo.fill(nome);
+  // The required box on the privacy notice and terms, for whoever enters
+  // without a registration of their own (ADR-023). A registrant on their own
+  // link does not have it. Bootstrap Italia draws the box on the label, over
+  // the input: the click goes to the box at the label's start, since the rest
+  // of the label holds the links to the documents.
+  const casella = pagina.locator('#waiting-entry-acknowledgement');
+  if (await casella.count()) {
+    await pagina
+      .locator('label[for="waiting-entry-acknowledgement"]')
+      .click({ position: { x: 8, y: 10 } });
+    if (!(await casella.isChecked())) throw new Error("la casella d'ingresso non si spunta");
+  }
   // Mentre il ponte video si accende il pulsante cambia nome («La sala si sta
   // preparando…») e torna a «Entra ora» quando e' pronto: lo si cerca di nuovo
   // a ogni giro, invece di tenere un riferimento a un'etichetta che sparisce.
@@ -351,7 +363,9 @@ try {
 try {
   paginaAdmin = await nuovaPagina();
   await attendiConferenza(paginaAdmin);
-  await paginaAdmin.goto(`${opzioni.url}/api/health`, { timeout: 60_000 });
+  // The requests below run from a document of the portal. Not an API
+  // response: those carry default-src 'none', which blocks fetch().
+  await paginaAdmin.goto(`${opzioni.url}/robots.txt`, { timeout: 60_000 });
   const accesso = await api(paginaAdmin, '/api/admin/login', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },

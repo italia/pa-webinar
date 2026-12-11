@@ -700,9 +700,10 @@ Rules that follow:
   the hops including the ingress, as Express's `trust proxy` does.
 - A device in front of the ingress that translates source addresses without
   appending to the header hides the clients, whatever you set.
-- The counters live in each process's memory, so every limit is multiplied by
-  the number of app replicas. See **Distributed rate limiting** in the
-  [roadmap](ROADMAP.md#later).
+- Sign-in and the data-subject requests count in Redis, once for every
+  replica. The other counters live in each process's memory, so those limits
+  are multiplied by the number of app replicas
+  ([How the limiter works](architecture/security.md#how-the-limiter-works)).
 
 ### Gateway API
 
@@ -716,14 +717,35 @@ upgrade. That is not a supported path. See **Ingress beyond ingress-nginx** in
 
 ### What the chart ships
 
-With `networkPolicy.enabled: true` (default `false`), the chart renders one
-policy, named after the chart's full name (`pa-webinar` for the release
+With `networkPolicy.enabled: true` (default `false`), the chart renders a
+policy named after the chart's full name (`pa-webinar` for the release
 `pa-webinar`). It selects only the app pods: the pods with the release's
 selector labels and no `app.kubernetes.io/component` label, or, if
-`app.podLabels` sets that label, the pods with its value. The scheduled jobs,
-the bridge scaler, the configuration-reload hook, the recorder bot and
-controller and the post-production jobs carry a component label and are not
-selected, so their own traffic is not restricted.
+`app.podLabels` sets that label, the pods with its value. The bridge scaler,
+the configuration-reload hook, the recorder bot and controller and the
+post-production orchestrator carry a component label and are not selected,
+so their own traffic is not restricted.
+
+The scheduled jobs that only call the app (cleanup, email outbox, lifecycle,
+reminders, retention and reconciliation) have `<fullname>-cronjobs`
+(`networkPolicy.cronjobs.enabled`, on by default): nothing comes in, and only
+DNS and the app on 3000 go out.
+
+Three components have a policy of their own, rendered when they are on:
+
+- `<fullname>-postprod-worker`, the post-production worker pods with and
+  without a GPU (`networkPolicy.postprodWorker.enabled`, on by default).
+  Nothing comes in. DNS, the app on 3000, vLLM (any pod of the cluster on
+  `networkPolicy.postprodWorker.llm.port`, default 8000), the CPU translation
+  engine on 8080, the ingress controller and HTTPS go out, then the rules in
+  `networkPolicy.egress.extraRules` and
+  `networkPolicy.postprodWorker.extraEgressRules`. Object storage inside the
+  cluster on another port goes through the rule the app already has in
+  `egress.extraRules`. `allowHttps: false` closes HTTPS when storage and
+  models are inside the cluster
+  ([Data sovereignty](POSTPROD.md#data-sovereignty)).
+- `<fullname>-captions`, the live captions pods.
+- `<fullname>-mt`, the CPU translation engine.
 
 | Direction | Allowed |
 |---|---|
@@ -924,7 +946,7 @@ The limitations that decide the design of an installation are in
 [Known limitations](install/README.md#known-limitations), and what the project
 still has to deliver for installations is tracked in
 [Installation and operations](ROADMAP.md#installation-and-operations) on the
-roadmap. **Distributed rate limiting** is under [Later](ROADMAP.md#later).
+roadmap.
 
 ### Chart issues found by the lab installs
 

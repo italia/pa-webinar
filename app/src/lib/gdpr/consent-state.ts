@@ -11,6 +11,8 @@
  * iscrizione, anche su quelle senza la spunta. `addressBookPending` e' la spunta
  * della rubrica che aspetta una conferma (lib/persons/spunta-in-attesa).
  */
+import { finePubblicazioneIscrizione } from '@/lib/recording/destination';
+
 export interface StatoConsenso {
   dato: boolean;
   /** L'ultimo ritiro, se non e' stato dato di nuovo. */
@@ -40,13 +42,56 @@ function stato(
   };
 }
 
+/** A proof's publication columns, where it carries them (lib/live/consent-rule). */
+interface ProvaConPubblicazione extends Prova {
+  destination?: 'PUBLIC' | 'REGISTRANTS' | null;
+  publicationConsentedAt?: Date | null;
+  publicationWithdrawnAt?: Date | null;
+}
+
+/**
+ * The publication as one consent: given on its own box (registration, room,
+ * own data) or, before that box existed, with a public video's text. It ends
+ * with its withdrawal or with the consent it rides on.
+ */
+function statoPubblicazione(r: {
+  consentRecording: boolean | null;
+  consentRecordingWithdrawnAt: Date | null;
+  consentRecordingDestination?: 'PUBLIC' | 'REGISTRANTS' | null;
+  consentMultitrackWithdrawnAt: Date | null;
+  consentPublication?: boolean | null;
+  consentPublicationWithdrawnAt?: Date | null;
+  consentPublicationAt?: Date | null;
+  recordingConsents?: readonly ProvaConPubblicazione[];
+  multitrackConsents?: readonly ProvaConPubblicazione[];
+}): StatoConsenso | null {
+  const allIscrizione =
+    r.consentPublication ??
+    (r.consentRecording === true && r.consentRecordingDestination === 'PUBLIC'
+      ? true
+      : null);
+  // A publication refused, or never asked, has no end of its own.
+  const fineIscrizione = allIscrizione === true ? finePubblicazioneIscrizione(r) : null;
+  const prove = [
+    ...(r.recordingConsents ?? []).filter(
+      (p) => p.publicationConsentedAt || p.destination === 'PUBLIC'
+    ),
+    ...(r.multitrackConsents ?? []).filter((p) => p.publicationConsentedAt),
+  ].map((p) => ({ withdrawnAt: p.publicationWithdrawnAt ?? p.withdrawnAt }));
+  return stato(allIscrizione, fineIscrizione ?? null, prove);
+}
+
 export function consensiDellIscrizione(r: {
   consentRecording: boolean | null;
   consentRecordingWithdrawnAt: Date | null;
-  recordingConsents?: readonly Prova[];
+  consentRecordingDestination?: 'PUBLIC' | 'REGISTRANTS' | null;
+  recordingConsents?: readonly ProvaConPubblicazione[];
   consentMultitrack: boolean | null;
   consentMultitrackWithdrawnAt: Date | null;
-  multitrackConsents?: readonly Prova[];
+  multitrackConsents?: readonly ProvaConPubblicazione[];
+  consentPublication?: boolean | null;
+  consentPublicationWithdrawnAt?: Date | null;
+  consentPublicationAt?: Date | null;
   consentFutureCommunications: boolean;
   consentFutureCommunicationsWithdrawnAt: Date | null;
   addressBookPending?: boolean;
@@ -63,6 +108,7 @@ export function consensiDellIscrizione(r: {
       r.consentMultitrackWithdrawnAt,
       r.multitrackConsents ?? []
     ),
+    publication: statoPubblicazione(r),
     futureCommunications:
       r.consentFutureCommunications || ritiroComunicazioni
         ? {

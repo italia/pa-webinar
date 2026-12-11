@@ -46,6 +46,7 @@ const cerca = (corpo: unknown) =>
   POST(
     new Request('http://x/api/admin/rubrica', {
       method: 'POST',
+      headers: { 'content-type': 'application/json' },
       body: JSON.stringify(corpo),
     }) as never,
     {} as never

@@ -110,7 +110,8 @@
     "roleAdmin": "Riarthóir",
     "roleOrganizer": "Eagraí",
     "instanceKey": "Eochair an chóipe",
-    "signOutFailed": "Theip ar shíniú amach: bain triail eile as."
+    "signOutFailed": "Theip ar shíniú amach: bain triail eile as.",
+    "accountSecurity": "Slándáil an chuntais"
   },
   "header": {
     "followUs": "Lean sinn ar"
@@ -244,6 +245,7 @@
     "email": "Ríomhphost",
     "emailPlaceholder": "Gheobhaidh sibh an nasc chun rochtain a fháil ar an imeacht",
     "gdprConsent": "Léigh mé an beartas príobháideachta maidir le próiseáil sonraí pearsanta (ainm, ríomhphost) chun páirt a ghlacadh san imeacht seo.",
+    "gdprConsentWithTerms": "Léigh mé an beartas príobháideachta maidir le próiseáil sonraí pearsanta (ainm, ríomhphost) chun páirt a ghlacadh san imeacht seo agus glacaim leis na <terms>téarmaí agus coinníollacha</terms>.",
     "consentsLegend": "Beartas príobháideachta agus toilithe",
     "requiredMark": "riachtanach",
     "optionalMark": "roghnach",
@@ -299,6 +301,7 @@
       "questionnaireRequired": "Chun clárú, freagair ceisteanna an cheistiúcháin.",
       "questionnaireIncomplete": "Freagair na ceisteanna éigeantacha go léir sa cheistiúchán.",
       "recordingDestinationChanged": "Athraíodh an téacs faoin taifeadadh agus tú ag líonadh na foirme: athlódáil an leathanach agus léigh arís é.",
+      "documentsChanged": "D'athraigh an beartas príobháideachta nó na téarmaí agus an fhoirm oscailte: athlódáil an leathanach, léigh arís iad agus cuir tic sa bhosca arís.",
       "questionnaireChanged": "Athraíodh an ceistiúchán agus tú ag líonadh na foirme: athlódáil an leathanach agus freagair arís."
     }
   },
@@ -668,6 +671,7 @@
     "listenOnly": {
       "title": "Tá tú ag éisteacht amháin.",
       "body": "Níor thug tú toiliú leis an taifeadadh: leanann tú agus scríobhann tú sa chomhrá, ach fanann an micreafón, an ceamara agus an scáileán múchta, fiú má thugann an t-óstach an t-urlár duit. Chun labhairt, toiligh.",
+      "bodyPublication": "Thug tú toiliú don taifeadadh, ach ní don fhoilsiú: tá an físeán poiblí agus anseo ní féidir guth a bhaint de. Leanann tú ar aghaidh agus scríobhann tú sa chomhrá, ach fanann an micreafón, an ceamara agus an scáileán múchta. Chun labhairt, tabhair toiliú don fhoilsiú.",
       "consent": "Toilím leis an taifeadadh agus glacaim páirt",
       "joining": "Ag filleadh ar an seomra…",
       "error": "Níorbh fhéidir filleadh: bain triail eile as."
@@ -714,6 +718,14 @@
         "giveEffect": "Téann a ndeir tú isteach i dtras-scríbhinn na hócáide faoi d'ainm. Gan é, glacann tú páirt fós.",
         "withdrawEffect": "Má tharraingíonn tú siar é, cailleann d'abairtí atá tras-scríofa cheana ó na fotheidil a dtéacs agus d'ainm, agus as seo amach ní thaifeadtar do ghuth ar rian ar leith ná ní thras-scríobhtar é. Maidir le tras-scríbhinn den fhíseán atá déanta cheana, déan teagmháil leis na heagraithe.",
         "needsRecording": "Is féidir leat é a thabhairt tar éis toiliú leis an taifeadadh."
+      },
+      "publication": {
+        "title": "Foilsiú",
+        "give": "Toilím leis an bhfoilsiú",
+        "giveEffect": "Féadfaidh do ghuth agus a ndeir tú dul isteach san fhíseán foilsithe agus sna téacsanna foilsithe. Gan é, fanann siad lasmuigh, agus glacann tú páirt fós.",
+        "giveEffectListenOnly": "Is féidir le do ghuth agus le do chuid cainte a bheith san fhíseán foilsithe agus sna téacsanna foilsithe. Gan é, leanann tú ar aghaidh ag éisteacht amháin: anseo ní féidir guth a bhaint den fhíseán.",
+        "withdrawEffect": "Má tharraingíonn tú siar é, as seo amach fanann do ghuth lasmuigh den fhíseán foilsithe agus de na téacsanna foilsithe. Fanann a bhfuil foilsithe cheana féin: chun é a bhaint, scríobh chuig na heagraithe.",
+        "needsRecording": "Is féidir leat é a thabhairt tar éis toiliú leis an taifeadadh agus leis an tras-scríobh."
       }
     },
     "recordingQuestion": {
@@ -727,7 +739,8 @@
     "voiceExcluded": {
       "title": "Tá tú rannpháirteach gan taifeadadh.",
       "consent": "Toilím leis an taifeadadh",
-      "body": "Níor thoiligh tú leis an taifeadadh: glacann tú páirt cosúil le cách, ach fanann do ghuth lasmuigh den taifeadadh. Ní thaispeántar d'aghaidh ná d'ainm san fhíseán riamh ar aon nós."
+      "body": "Níor thoiligh tú leis an taifeadadh: glacann tú páirt cosúil le cách, ach fanann do ghuth lasmuigh den taifeadadh. Ní thaispeántar d'aghaidh ná d'ainm san fhíseán riamh ar aon nós.",
+      "bodyPublication": "Thug tú toiliú don taifeadadh, ach ní don fhoilsiú: tá an físeán poiblí, mar sin fanann do ghuth lasmuigh de. Glacann tú páirt mar chách. Ní bhíonn d’aghaidh ná d’ainm san fhíseán riamh ar aon nós."
     },
     "nickname": {
       "reserved": "Modhnóir,Cainteoir,Rannpháirtí,Aoi,Eagraí,Riarthóir,Óstach",
@@ -757,6 +770,11 @@
       "reconnecting": "Ag ceangal arís…",
       "done": "Déanta: feictear thú anois mar “{nickname}”.",
       "doneRemoved": "Déanta: baineadh an leasainm."
+    },
+    "consentEmail": {
+      "label": "Do ríomhphost, chun toiliú a thabhairt",
+      "help": "Seolfaimid admháil chugat. Leis an seoladh seo tarraingíonn tú an toiliú siar am ar bith ón leathanach “Mo shonraí”. Leis an toiliú ní choinnímid ach méarlorg den seoladh; ní úsáidtear an seoladh féin ach chun an admháil a sheoladh.",
+      "missing": "Cuir isteach seoladh ríomhphoist bailí chun toiliú a thabhairt, nó ná tabhair é."
     }
   },
   "qa": {
@@ -888,7 +906,19 @@
       "demoteMessage": "Caillfidh {name} rochtain láithreach ar na socruithe agus ar imeachtaí daoine eile, agus ní bheidh ach a n-imeachtaí féin le feiceáil.",
       "demote": "Fill ar eagraí",
       "you": "tusa",
-      "selfLocked": "Is riarthóir eile a bhainistíonn do chuntas"
+      "selfLocked": "Is riarthóir eile a bhainistíonn do chuntas",
+      "colMfa": "An dara céim",
+      "mfaOn": "Ar siúl",
+      "mfaOff": "Múchta",
+      "mfaReset": "Athshocraigh an dara céim",
+      "mfaResetFor": "Athshocraigh an dara céim do {name}",
+      "mfaResetTitle": "An dara céim a athshocrú?",
+      "mfaResetMessage": "Sínítear {name} amach i ngach áit agus socróidh sé nó sí an aip fíordheimhnithe arís ag an gcéad síniú isteach eile (riachtanach do riarthóirí). Úsáid é nuair a chaill an duine an aip agus na cóid aisghabhála.",
+      "mfaResetDone": "An dara céim athshocraithe",
+      "ipaCode": "Cód IPA an údaráis",
+      "ipaCodeHelp": "Roghnach. Cód an údaráis in innéacs na hIodáile de riaracháin phoiblí (IPA): litreacha, digití agus fostríocanna. Ní dhéantar é a sheiceáil.",
+      "ipaCodeFor": "Cód IPA: {name}",
+      "ipaCodeInvalid": "Litreacha, digití agus fostríocanna amháin, 20 ar a mhéad."
     },
     "fileOrUrl": {
       "choose": "Roghnaigh ón ngléas",
@@ -1080,7 +1110,7 @@
         "recordingDestinationReserved": "Do dhaoine cláraithe amháin",
         "recordingDestinationReservedDesc": "Feiceann na heagraithe agus na daoine cláraithe é, na daoine cláraithe fad a choinnítear a sonraí cláraithe. Ní fhoilsítear é. Tar éis an seomra a oscailt ní féidir é a dhéanamh poiblí a thuilleadh.",
         "recordingDestinationPublic": "Poiblí",
-        "recordingDestinationPublicDesc": "Is féidir é a fhoilsiú ar leathanach an imeachta agus sa leabharlann físeán. Toilíonn na rannpháirtithe leis seo freisin.",
+        "recordingDestinationPublicDesc": "Is féidir é a fhoilsiú ar leathanach an imeachta agus sa leabharlann físeán. Toiliú ar leith is ea an foilsiú: fanann an té nach dtugann é lasmuigh den fhíseán foilsithe agus de na téacsanna foilsithe.",
         "recordingDestinationNotSet": "Gan sonrú: cruthaíodh an t-imeacht sula raibh an rogha seo ann.",
         "recordingDestinationStaffOnly": "Is í foireann an imeachta a roghnaíonn cá dtéann an taifeadadh: níl sé sonraithe go fóill.",
         "recordingDestinationStartsReserved": "Tosaíonn an taifeadadh mar thaifeadadh do dhaoine cláraithe amháin: is féidir le foireann an imeachta é a dhéanamh poiblí go dtí go n-osclaítear an seomra.",
@@ -1411,6 +1441,7 @@
         "consentRecordingNotice": "don taifeadadh fógra amháin (ní labhraíonn ná ní thaispeántar na rannpháirtithe)",
         "consentRecordingHostsOnly": "don taifeadadh fógra amháin (ní thaispeántar san fhíseán ach na hóstaigh)",
         "consentTranscription": "tras-scríobh a ndeir siad, roghnach",
+        "consentPublication": "foilsiú, roghnach (gan é, fanann an guth agus an chaint lasmuigh den fhíseán agus de na téacsanna foilsithe)",
         "consentsNone": "Níl aon toiliú le lorg: ag an gclárú is leor admháil an bheartais phríobháideachta.",
         "consentsWithdraw": "Is féidir le rannpháirtithe iad a tharraingt siar sa seomra, leis an gcnaipe “Toilithe”.",
         "participantListShown": "Liosta na rannpháirtithe: infheicthe do chách.",
@@ -1497,6 +1528,8 @@
         "trace": "Má labhraíonn sé le linn an taifeadta, deir nóta cois an fhíseáin go bhfuil intinn ar iarraidh, agus léiríonn an tras-scríbhinn *** leis an am.",
         "anytime": "Tugtar agus tarraingítear toiliú siar sa seomra, tráth ar bith.",
         "transcription": "Is toiliú ar leith, roghnach é tras-scríobh a rannchuidithe féin.",
+        "transcriptionJoined": "Iarrtar tras-scríobh ar do chuid cainte féin in éineacht leis an taifeadadh, sa bhosca céanna; sa seomra, tarraingítear siar iad ceann ar cheann.",
+        "publication": "Tá an físeán poiblí: toiliú ar leith, roghnach is ea an foilsiú. Fanann an té nach dtugann é lasmuigh den fhíseán foilsithe agus de na téacsanna foilsithe.",
         "fixedVoice": "Ní féidir leis an suiteáil seo guth a bhaint den fhíseán: fanann an té nach dtoilíonn ina éisteoir amháin, agus leanann glais an tseomra an toiliú.",
         "fixedNotice": "Ní féidir leis an suiteáil seo guth a bhaint den fhíseán: an té a fhaigheann an focal, téann sé isteach sa taifeadadh, agus deir an fógra é.",
         "questionTranscription": "Ar tugadh toiliú leis an tras-scríobh?",
@@ -1550,7 +1583,8 @@
       "closeMenu": "Dún an roghchlár",
       "recordingRemovals": "Iarratais ar bhaint",
       "recordingRemovalDetail": "Iarratas ar bhaint",
-      "newInstantCall": "Glao tapa nua"
+      "newInstantCall": "Glao tapa nua",
+      "aiQuality": "Cáilíocht na hIS"
     },
     "publications": {
       "subtitle": "Mol eagarthóireachta amháin do gach físeán foilsithe: imeachtaí sceidealta, glaonna meara, físthaifeadtaí cartlainne uaslódáilte agus seisiúin ag fanacht le cur chun cinn.",
@@ -2201,6 +2235,8 @@
         "prerequisitesNote": "Oibríonn an t-iarléiriú ar an taifeadadh iomlán, tar éis dheireadh an imeachta. Músclaítear an linn GPU thiomnaithe nuair a thagann an chéad jab isteach sa scuaine agus múchtar í nuair a bhíonn an scuaine folamh, chun an costas a choinneáil íseal. Sula gcumasaíonn tú an phíblíne, deimhnigh go bhfuil an linn GPU cumraithe sa bhraisle, go bhfuil oibreoir NVIDIA suiteáilte, go bhfuil dintiúir HuggingFace ar fáil sa namespace agus go bhfuil meáchain na samhlacha réamhluchtaithe ar an imleabhar tiomnaithe. Tá an seicliosta oibríochtúil in docs/POSTPROD.md.",
         "pipelineEnabled": "Píblíne iarimeachta gníomhach",
         "pipelineEnabledHelp": "Príomhlasc. Nuair atá sé díchumasaithe, ní chruthaítear aon tras-scríbhinn, achoimre, aistriúchán ná dubáil d'imeachtaí nua, fiú má tá an t-iarléiriú cumasaithe ag imeachtaí aonair. Ní nochtar na déantáin atá cruthaithe cheana don phobal go dtí go gcuirfidh tú an phíblíne ar siúl arís. Úsáid é chun gach rud a chur ar sos gan an feidhmchlár a athimscaradh.",
+        "outputsRequireApproval": "Teastaíonn faomhadh ó aschuir na hintleachta saorga",
+        "outputsRequireApprovalHelp": "Nuair atá sé ar siúl, ní shroicheann tras-scríbhinní, achoimrí, fotheidil ná fuaimrianta athdhéanta a rinne an intleacht shaorga an pobal go dtí go bhfaomhann an duine a bhainistíonn an imeacht iad; feiceann an fhoireann agus lucht freastail na himeachta iad mar sin féin. Ná múch é ach amháin má dhéanann duine athbhreithniú orthu ar bhealach eile roimh fhoilsiú.",
         "timingNote": "Ní bhaineann an phíblíne leis an tarchur beo. Tarlaíonn gach rud tar éis dheireadh an imeachta, nuair a chuirtear an taifeadadh i gcartlann: ní bhíonn na fotheidil ná an achoimre ar fáil i bhfíor-am riamh. Tugann an rogha seo tosaíocht do cháilíocht an tras-scríofa agus coinníonn sí ídiú na GPU faoi smacht i gcomparáid le fotheidealú beo.",
         "providersSection": "Innill intleachta saorga",
         "providersIntro": "Dearbhaítear na hinnill a úsáidtear le haghaidh tras-scríofa, achoimrithe agus dubála tráth an imscartha. Is obair bhonneagair é ceann nua a chur leis (an t-inneall a imscaradh sa bhraisle, é a chlárú i liosta na soláthraithe tacaithe, agus an scéimre a nuashonrú). Taispeánann na roghchláir anuas thíos na hinnill atá ar fáil ar an ásc seo faoi láthair.",
@@ -2214,7 +2250,7 @@
         "ttsEngineHelp": "Sintéisíonn sé an fhuaim sna teangacha roghnaithe le guthanna poiblí réamhoilte. Nuair a bhíonn níos mó ná cainteoir amháin ann, faigheann gach cainteoir guth difriúil ón linn atá ar fáil chun cabhrú leis na héisteoirí an comhrá a leanúint: is go treallach a dhéantar an sannadh agus ní athchruthaíonn sé fíorghuth na rannpháirtithe ar chor ar bith. Ní chruthaítear an dubáil ach amháin nuair a iarrann an t-eagraí é don imeacht ar leith.",
         "ttsOptionPiper": "Piper TTS · guthanna sintéiseacha réamhoilte",
         "voiceCloningSection": "Beartas eagarthóireachta maidir leis an nguth",
-        "voiceCloningNote": "Ní úsáideann an córas ach guthanna sintéiseacha ginearálta (Piper TTS, samhlacha poiblí faoi cheadúnas MIT). Ní dhéanann sé anailís ar ghuth na rannpháirtithe, ní stórálann sé é agus ní athchruthaíonn sé é: léirítear gach cainteoir le guth ón linn, arna roghnú go cinntitheach de réir an ama chainte, gan aon nasc lena chéannacht ghutha. Athraíonn an guth a shanntar de réir chomhdhéanamh na gcainteoirí i ngach imeacht ar leith, agus mar sin d'fhéadfaí an cainteoir céanna a dhubáil le guthanna difriúla in imeachtaí difriúla. Seachnaíonn an rogha seo próiseáil sonraí bithmhéadracha a rialaítear le hAirteagal 9 den RGCS.",
+        "voiceCloningNote": "Ní úsáideann an córas ach guthanna sintéiseacha ginearálta (Piper TTS, samhlacha poiblí, gach ceann faoina cheadúnas féin). Ní dhéanann sé anailís ar ghuth na rannpháirtithe, ní stórálann sé é agus ní athchruthaíonn sé é: léirítear gach cainteoir le guth ón linn, arna roghnú go cinntitheach de réir an ama chainte, gan aon nasc lena chéannacht ghutha. Athraíonn an guth a shanntar de réir chomhdhéanamh na gcainteoirí i ngach imeacht ar leith, agus mar sin d'fhéadfaí an cainteoir céanna a dhubáil le guthanna difriúla in imeachtaí difriúla. Seachnaíonn an rogha seo próiseáil sonraí bithmhéadracha a rialaítear le hAirteagal 9 den RGCS.",
         "limitsSection": "Teorainneacha oibríochtúla",
         "maxConcurrentJobs": "Jabanna comhthreomhara",
         "maxConcurrentJobsHelp": "Uaslíon na jabanna a ritheann an phíblíne ag an am céanna ar an linn GPU. Glanann luachanna níos airde an riaráiste níos tapúla nuair a chríochnaíonn go leor imeachtaí i ndiaidh a chéile, ach caithfidh GPUanna a bheith ar fáil. Is é 2 an gnáthluach.",
@@ -2375,6 +2411,10 @@
         "privacyIt": "Ábhar (Iodáilis)",
         "privacyEn": "Ábhar (Béarla)",
         "privacyLabel": "Ábhar an fhógra phríobháideachais",
+        "termsTitle": "Téarmaí agus coinníollacha",
+        "termsHelp": "Fág folamh é mura bhfoilsíonn an t-ásc téarmaí: ní thaispeántar an leathanach ná an nasc sa bhuntásc ach nuair a bhíonn téacs ann.",
+        "termsIt": "Ábhar (Iodáilis)",
+        "termsEn": "Ábhar (Béarla)",
         "accessibilityTitle": "Ráiteas inrochtaineachta",
         "accessibilityIt": "Ábhar (Iodáilis)",
         "accessibilityEn": "Ábhar (Béarla)",
@@ -2436,12 +2476,17 @@
         "emailFromNameHelp": "Folamh = úsáidtear an t-ainm atá cumraithe san imscaradh (SMTP_FROM_NAME). Seoltar na ríomhphoist ón seoladh córais i gcónaí.",
         "emailReplyTo": "Seoladh freagartha",
         "emailReplyToHelp": "Seoltar na ríomhphoist ó sheoladh nach nglactar le freagraí air: gan é seo, ní shroicheann freagra aon duine.",
-        "avatarTitle": "Pictiúir na rannpháirtithe",
-        "gravatarEnabled": "Úsáid Gravatar nuair atá sé ar fáil",
-        "gravatarEnabledHelp": "Taispeánfar an Gravatar sa seomra do dhaoine a chláraigh le seoladh ríomhphoist a bhfuil Gravatar aige; coinníonn gach duine eile na ceannlitreacha a chruthaíonn an t-ardán. Faightear an íomhá trínár bhfreastalaí féin, agus mar sin ní dhéanann brabhsálaithe na rannpháirtithe teagmháil le gravatar.com — ach déanann an t-ardán: caithfear é sin a lua i bhfógra príobháideachais an tsuímh.",
         "liveCaptionsTitle": "Fotheidil bheo",
         "liveCaptionsEnabled": "Fotheidil uathoibríocha i nglaonna físe",
-        "liveCaptionsEnabledHelp": "Tras-scríobhann seirbhís a ritheann i mbonneagar an ardáin féin guth an duine atá ag labhairt i bhfíor-am, gan seirbhísí seachtracha, agus ní choinnítear an téacs. Bíonn na fotheidil ar siúl de réir réamhshocraithe i ngach imeacht: is féidir iad a mhúchadh d'imeacht ar leith ina shocruithe, agus is féidir le modhnóirí iad a mhúchadh le linn an imeachta bheo freisin. Gan an tseirbhís a bheith suiteáilte, níl aon éifeacht ag an rogha seo. Ní thras-scríobhann an tsamhail an Ghaeilge go hiontaofa fós."
+        "liveCaptionsEnabledHelp": "Tras-scríobhann seirbhís a ritheann i mbonneagar an ardáin féin guth an duine atá ag labhairt i bhfíor-am, gan seirbhísí seachtracha, agus ní choinnítear an téacs. Bíonn na fotheidil ar siúl de réir réamhshocraithe i ngach imeacht: is féidir iad a mhúchadh d'imeacht ar leith ina shocruithe, agus is féidir le modhnóirí iad a mhúchadh le linn an imeachta bheo freisin. Gan an tseirbhís a bheith suiteáilte, níl aon éifeacht ag an rogha seo. Ní thras-scríobhann an tsamhail an Ghaeilge go hiontaofa fós.",
+        "recordingKeepForeverAllowed": "Taifeadtaí gan dáta scriosta",
+        "recordingKeepForeverAllowedHelp": "Ar siúl: is féidir le heagraithe «Gan scriosadh uathoibríoch» a roghnú do thaifeadadh. As: ní thairgtear an rogha; tosaíonn imeachtaí nua ag 365 lá, agus coinníonn na cinn nach bhfuil dáta acu cheana é go dtí go n-úsáidtear an cnaipe thíos.",
+        "applyRetention": "Cuir {days} lá i bhfeidhm ar thaifeadtaí gan dáta",
+        "applyRetentionHelp": "Tugann sé {days} lá ón lá inniu do gach imeacht nach bhfuil dáta scriosta ar a thaifeadadh. Cuirtear in iúl dóibh siúd a reáchtálann gach imeacht 30 lá roimh an scriosadh.",
+        "applyRetentionConfirmTitle": "Socraigh dáta scriosta",
+        "applyRetentionConfirm": "Gheobhaidh gach imeacht nach bhfuil dáta scriosta ar a thaifeadadh {days} lá ón lá inniu. Ní féidir é a chealú in aon chéim amháin: ina dhiaidh sin, athraítear an tréimhse imeacht ar imeacht.",
+        "applyRetentionDone": "Imeachtaí nuashonraithe: {count}",
+        "applyRetentionFailed": "Níorbh fhéidir an tréimhse a chur i bhfeidhm. Bain triail eile as."
       },
       "errors": {
         "invalid": "Níor sábháladh na socruithe: tá luach neamhbhailí. Seiceáil na réimsí a d'athraigh tú agus bain triail eile as.",
@@ -3390,7 +3435,22 @@
         "chars": "carachtair",
         "model": "Samhail",
         "notAvailable": "n/b",
-        "contentHidden": "Ar fáil d’eagraithe an imeachta amháin."
+        "contentHidden": "Ar fáil d’eagraithe an imeachta amháin.",
+        "approvalTitle": "Faomhadh roimh an bpobal",
+        "approvalIntro": "Nuair a éilíonn an t-ásc é, ní shroicheann aschuir na hintleachta saorga an pobal go dtí go gceadaíonn duine iad. Baineann próiseáil nua an faomhadh den mhéid a ghineann sí arís.",
+        "approvalPending": "Le faomhadh: {n}",
+        "approveAll": "Faomh gach rud",
+        "colOutput": "Aschur",
+        "colStatus": "Stádas",
+        "colAction": "Gníomh",
+        "approved": "Faofa",
+        "notApproved": "Le faomhadh",
+        "approve": "Faomh",
+        "withdrawApproval": "Tarraing siar an faomhadh",
+        "approvalDone": "Faomhadh taifeadta.",
+        "approvalWithdrawn": "Faomhadh tarraingthe siar.",
+        "approvalFailed": "Níorbh fhéidir an faomhadh a nuashonrú.",
+        "approvalStale": "Athraíodh an t-aschur ó d'oscail tú an leathanach: seiceáil arís é agus faomh arís é."
       },
       "rel": {
         "title": "Iontaofacht AI",
@@ -3917,6 +3977,7 @@
       "trascrizione": {
         "title": "Tras-scríbhinn",
         "pubblicata": "Foilsithe.",
+        "daApprovare": "Foilsithe, ach aschuir na hintleachta saorga ag fanacht le faomhadh: {n}. Ní fheiceann an pobal iad go dtí go bhfaomhann tú iad.",
         "prontaAi": "Réidh ón iarléiriú: athbhreithnigh í; foilseofar í in éineacht leis an bhfíseán.",
         "prontaSottotitoli": "Réidh ó na fotheidil: seiceáil na hainmneacha agus foilsigh í.",
         "daConfermare": "Le tosú: ní thras-scríobhtar an físeán ach amháin nuair a dheimhnítear gur thug gach duine a labhraíonn ann toiliú.",
@@ -4124,7 +4185,8 @@
       "none": "Gan toiliú le taifeadadh ná le tras-scríobh don ócáid seo.",
       "kinds": {
         "recording": "Taifeadadh",
-        "transcription": "Tras-scríobh a ndeirtear"
+        "transcription": "Tras-scríobh a ndeirtear",
+        "publication": "Foilsiú"
       },
       "counts": "ag toiliú {given} · tarraingthe siar {withdrawn}",
       "download": "Íoslódáil an liosta (CSV)",
@@ -4149,7 +4211,8 @@
         },
         "kinds": {
           "recording": "Taifeadadh",
-          "transcription": "Tras-scríobh a ndeirtear"
+          "transcription": "Tras-scríobh a ndeirtear",
+          "publication": "Foilsiú"
         },
         "sources": {
           "registration": "clárú",
@@ -4282,6 +4345,66 @@
         "LEGACY": "Foilseachán iompórtáilte",
         "UNCATALOGED": "Gan chatalógú"
       }
+    },
+    "mfa": {
+      "codeTitle": "Cód fíoraithe",
+      "codeIntro": "Cuir isteach an cód 6 dhigit a thaispeánann d’aip fíordheimhnithe.",
+      "codeLabel": "Cód",
+      "recoveryLabel": "Cód aisghabhála",
+      "recoveryIntro": "Cuir isteach ceann de na cóid aisghabhála a shábháil tú nuair a chuir tú an dara céim ar siúl. Oibríonn gach cód uair amháin.",
+      "useRecovery": "Úsáid cód aisghabhála",
+      "useApp": "Úsáid an aip fíordheimhnithe",
+      "verify": "Fíoraigh",
+      "verifying": "Á sheiceáil…",
+      "invalidCode": "Níl an cód bailí. Seiceáil an t-am ar do ghuthán agus bain triail eile as.",
+      "tooMany": "An iomarca iarrachtaí. Fan nóiméad agus bain triail eile as.",
+      "expired": "Tá an síniú isteach imithe in éag. Iarr nasc nua.",
+      "actionError": "Theip ar an ngníomh. Bain triail eile as.",
+      "loadError": "Níorbh fhéidir staid an chuntais a lódáil.",
+      "setupTitle": "Cuir an dara céim ar siúl",
+      "setupIntro": "Deimhníonn riarthóirí gach síniú isteach le cód ó aip fíordheimhnithe ar a nguthán (déanfaidh aon aip a chruthaíonn cóid TOTP an gnó).",
+      "setupStep1": "Cuir an cuntas leis an aip: oscail an nasc ar do ghuthán, nó clóscríobh an eochair de láimh.",
+      "openInApp": "Oscail san aip fíordheimhnithe",
+      "secretLabel": "Eochair le clóscríobh de láimh",
+      "setupStep2": "Cuir isteach an cód a thaispeánann an aip, chun deimhniú.",
+      "confirm": "Deimhnigh",
+      "setupFailed": "Níorbh fhéidir an socrú a thosú. Athlódáil an leathanach agus bain triail eile as.",
+      "codesTitle": "Cóid aisghabhála",
+      "codesIntro": "Coinnigh na cóid seo in áit shábháilte, i bhfad ó do ghuthán. Má chailleann tú an aip, osclaíonn gach ceann an limistéar uair amháin. Ní thaispeántar iad ach anois.",
+      "copy": "Cóipeáil na cóid",
+      "copied": "Cóid cóipeáilte",
+      "codesSaved": "Shábháil mé iad, lean ar aghaidh",
+      "accountTitle": "Slándáil an chuntais",
+      "accountIntro": "Cosnaíonn an dara céim an cuntas má fhaigheann duine éigin greim ar nasc sínithe isteach.",
+      "statusOn": "An dara céim ar siúl",
+      "statusOff": "An dara céim múchta",
+      "requiredForAdmins": "Riachtanach do riarthóirí. Má chailleann tú an aip agus na cóid aisghabhála, is féidir le riarthóir eile í a athshocrú.",
+      "optionalForOrganizers": "Roghnach d’eagraithe.",
+      "recoveryLeft": "Cóid aisghabhála fágtha: {n}",
+      "turnOn": "Cuir ar siúl",
+      "turnOff": "Múch",
+      "turnOffIntro": "Cuir isteach cód reatha ón aip chun an dara céim a mhúchadh. Dúnfar na seisiúin oscailte eile de do chuntas.",
+      "turnedOff": "An dara céim múchta",
+      "newCodes": "Cóid aisghabhála nua",
+      "newCodesIntro": "Cuir isteach cód reatha ón aip. Stopfaidh na cóid aisghabhála roimhe seo ag obair.",
+      "instanceKey": "Shínigh tú isteach le heochair na suiteála: níl aon chuntas le cosaint. Maireann seisiún a osclaíodh leis an eochair 8 n-uaire an chloig agus ní athnuaitear é.",
+      "cancel": "Cealaigh"
+    },
+    "aiQuality": {
+      "subtitle": "An méid a cheartaíonn agus a fhaomhann daoine torthaí an iarléiriúcháin uathoibríoch. Uimhreacha amháin, don suiteáil ar fad.",
+      "periodLabel": "Tréimhse",
+      "periodDays": "Na {days} lá deireanacha",
+      "colIndicator": "Táscaire",
+      "colValue": "Luach",
+      "colBasis": "Athbhreithnithe as táirgthe",
+      "basisOf": "{part} as {total}",
+      "noData": "Gan sonraí",
+      "transcriptsWer": "Focail mhíchearta i dtrascríbhinní ceartaithe (WER)",
+      "speakerReassigned": "Míreanna a sannadh do ghuth eile i dtrascríbhinní ceartaithe",
+      "summariesChanged": "Focail a athraíodh in achoimrí ceartaithe",
+      "approved": "Torthaí poiblí a d'fhaomh duine",
+      "medianApproval": "Airmheántréimhse go faomhadh",
+      "note": "Gan tairseacha: is bonnlíne iad le leanúint thar am. Áirítear trascríbhinn nó achoimre nár cheartaigh aon duine mar tháirgthe, ní mar cheart. Ní léitear na téacsanna ach chun na difríochtaí a chomhaireamh."
     }
   },
   "email": {
@@ -4313,6 +4436,38 @@
       "codeLabel": "Is é an cód:",
       "instructions": "Cuir isteach é ar an leathanach Mo chuid sonraí ónar rinne tú an iarraidh. Tá sé bailí ar feadh {minutes, plural, one {# nóiméad} other {# nóiméad}}.",
       "ignore": "Murab tusa a rinne an iarraidh, déan neamhaird den ríomhphost seo: ní athraíonn aon rud gan an cód. Ná roinn an cód le duine ar bith."
+    },
+    "consentReceipt": {
+      "subject": "Do thoilithe do “{event}”",
+      "heading": "Tá do thoilithe athraithe",
+      "intro": "Don ócáid “{event}”, {date} ag {time}:",
+      "given": "tugtha: {consent}",
+      "withdrawn": "tarraingthe siar: {consent}",
+      "kinds": {
+        "recording": "taifeadadh na hócáide",
+        "transcription": "tras-scríobh ar a ndeir tú",
+        "publication": "foilsiú an fhíseáin agus na dtéacsanna",
+        "futureCommunications": "nuacht faoi ócáidí atá le teacht"
+      },
+      "myData": "Is féidir leat do thoilithe a fheiceáil agus iad a tharraingt siar am ar bith ón leathanach “Mo shonraí”, leis an seoladh ríomhphoist seo.",
+      "notYou": "Murar tusa a thug an toiliú seo, is féidir leat é a tharraingt siar ón leathanach céanna."
+    },
+    "staffDeactivationNotice": {
+      "subject": "Díghníomhófar do chuntas ar {site}",
+      "heading": "Díghníomhófar do chuntas",
+      "intro": "Dia duit {name}, níor shínigh aon duine isteach le do chuntas i limistéar riaracháin {site} le fada an lá. Mura síníonn tú isteach, díghníomhófar é ar {date}.",
+      "keep": "Chun é a choinneáil gníomhach, níl le déanamh ach síniú isteach roimh an dáta sin: iarr nasc sínithe isteach ar an leathanach thíos.",
+      "contents": "Ní scriosann díghníomhú aon rud: fanann d’imeachtaí agus a n-ábhar mar atá siad, agus is féidir le riarthóir an cuntas a athghníomhú.",
+      "contact": "Chun d’ábhar a fháil, mar shampla nuair a athraíonn tú soláthraí, scríobh chuig {email}.",
+      "cta": "Sínigh isteach"
+    },
+    "recordingDeletionNotice": {
+      "subject": "Scriosfar taifeadadh «{event}»",
+      "heading": "Scriosfar an taifeadadh",
+      "intro": "Dia duit {name}, scriosfar taifeadadh an imeachta «{event}» ar {date}, ag deireadh na tréimhse a roghnaíodh dó.",
+      "contents": "Scriostar le chéile an físeán agus a sheisiúin, na tras-scríbhinní agus na téacsanna a rinneadh astu.",
+      "copies": "Má d’fhoilsigh tú cóipeanna in áit eile, mar shampla ar ardán físeáin nó ar shuíomh gréasáin d’eagraíochta, bain iad roimh an dáta sin: ní scriosann an t-ardán ach a gcoinníonn sé féin.",
+      "change": "Chun é a choinneáil níos faide, is féidir le heagraí an imeachta an tréimhse a athrú i socruithe an taifeadta roimh an dáta sin."
     }
   },
   "home": {
@@ -4687,6 +4842,16 @@
       "recordingVisible": "Toilím le taifeadadh fuaime/físe an imeachta seo.",
       "recordingVisibleReserved": "Toilím le taifeadadh fuaime/físe an imeachta seo. Fanann an físeán teoranta do na heagraithe agus do na daoine cláraithe: ní fhoilsítear é. Is féidir le daoine cláraithe féachaint air fad a choinnítear a sonraí cláraithe.",
       "recordingVisiblePublic": "Toilím le taifeadadh fuaime/físe an imeachta seo agus lena fhoilsiú: is féidir le haon duine féachaint ar an bhfíseán ar leathanach an imeachta agus sa leabharlann físeán.",
+      "recordingAndTranscription": "Toilím le taifeadadh agus tras-scríobh a ndeirim: bíonn mo ghuth, nuair a labhraím, i dtaifeadadh an imeachta, agus téann a ndeirim isteach sa tras-scríbhinn don tuarascáil, le m'ainm. Ní thaispeántar m'aghaidh ná m'ainm san fhíseán riamh.",
+      "recordingAndTranscriptionVisible": "Toilím le taifeadadh fuaime/físe an imeachta seo agus le tras-scríobh a ndeirim, le m'ainm, do thuarascáil an imeachta.",
+      "recordingAndTranscriptionNoVideo": "Toilím le taifeadadh agus tras-scríobh a ndeirim, le m'ainm, do thuarascáil an imeachta. Ní thaifeadtar físeán an tseomra.",
+      "tracksNote": "Má thaifeadann an t-imeacht rian fuaime ar leith do gach duine, taifeadtar mo ghuth ansin freisin, don tras-scríobh amháin, agus scriostar an rian tar éis an tras-scríofa; ní úsáidtear é chun mo ghuth a aithint ná a atáirgeadh.",
+      "tracksNoteRetained": "Má thaifeadann an t-imeacht rian fuaime ar leith do gach duine, taifeadtar mo ghuth ansin freisin, don tras-scríobh amháin, agus coinnítear an rian le sonraí an imeachta; ní úsáidtear é chun mo ghuth a aithint ná a atáirgeadh.",
+      "reservedNote": "Fanann an físeán teoranta do na heagraithe agus do na daoine cláraithe: ní fhoilsítear é. Is féidir le daoine cláraithe féachaint air fad a choinnítear a sonraí cláraithe.",
+      "publication": "Toilím leis an bhfoilsiú: féadfaidh mo ghuth agus a ndeirim a bheith san fhíseán agus sna téacsanna a dhéantar as, amhail an tras-scríbhinn agus an achoimre, ar féidir le haon duine iad a fheiceáil ar leathanach an imeachta agus sa leabharlann físeán.",
+      "publicationOptional": "Is roghnach é: gan é, fanann do ghuth agus a ndeir tú lasmuigh den fhíseán foilsithe agus de na téacsanna foilsithe.",
+      "publicationOptionalListenOnly": "Is roghnach é, ach anseo ní féidir guth an té a labhraíonn a bhaint den fhíseán: gan é, glacann tú páirt ag éisteacht amháin. Leanann tú ar aghaidh agus scríobhann tú sa chomhrá, ach fanann an micreafón, an ceamara agus an scáileán múchta.",
+      "publicationNeedsConsent": "Tugtar é in éineacht leis an toiliú le taifeadadh agus le tras-scríobh.",
       "recordingNoVideo": "Toilím le taifeadadh an imeachta seo. Ní thaifeadtar físeán an tseomra: ní fhanann ach rianta fuaime na ndaoine a thoilíonn leis an tras-scríobh, má úsáideann an t-imeacht iad.",
       "multitrack": "Toilím go ndéanfar tras-scríobh ar mo chuid cainte, le m'ainm, do thuarascáil an imeachta. Má thaifeadann an t-imeacht rian fuaime ar leith do gach duine, ní thaifeadtar mo ghuth ach chun na críche sin agus scriostar an rian tar éis an tras-scríofa; ní úsáidtear é chun mo ghuth a aithint ná a atáirgeadh.",
       "multitrackRetained": "Toilím go ndéanfar tras-scríobh ar mo chuid cainte, le m'ainm, do thuarascáil an imeachta. Má thaifeadann an t-imeacht rian fuaime ar leith do gach duine, ní thaifeadtar mo ghuth ach chun na críche sin agus coinnítear an rian le sonraí an imeachta; ní úsáidtear é chun mo ghuth a aithint ná a atáirgeadh.",
@@ -4828,11 +4993,13 @@
       "proofSuperseded": "Athsholáthraithe ag toiliú níos déanaí",
       "proofWithdrawEffect": {
         "recording": "Tarraingíonn tú siar do thoiliú leis an tras-scríobh freisin: baintear d'abairtí agus d'ainm as an tras-scríbhinn ó na fotheidil. Fanann a bhfuil san fhíseán cheana, mar aon le tras-scríbhinn a rinneadh ón bhfíseán nó ó na rianta fuaime: chun iad a bhaint, scríobh chuig an rialaitheoir sonraí. Ní féidir an tarraingt siar a chealú ón leathanach seo.",
-        "transcription": "Baintear d'abairtí agus d'ainm as an tras-scríbhinn ó na fotheidil. Fanann tras-scríbhinn a rinneadh ón bhfíseán nó ó na rianta fuaime: chun í a bhaint, scríobh chuig an rialaitheoir sonraí. Ní féidir an tarraingt siar a chealú ón leathanach seo."
+        "transcription": "Baintear d'abairtí agus d'ainm as an tras-scríbhinn ó na fotheidil. Fanann tras-scríbhinn a rinneadh ón bhfíseán nó ó na rianta fuaime: chun í a bhaint, scríobh chuig an rialaitheoir sonraí. Ní féidir an tarraingt siar a chealú ón leathanach seo.",
+        "publication": "Fanann an tarraingt siar leis an gcruthúnas. Fanann a bhfuil foilsithe cheana, an físeán nó na téacsanna: chun é a bhaint, scríobh chuig an rialaitheoir sonraí. Ní féidir an tarraingt siar a chealú ón leathanach seo."
       },
+      "proofWithdrawEndsPublication": "Críochnaíonn foilsiú na hócáide seo freisin, má bhraitheann sé ar an toiliú seo.",
       "proofWithdrawHost": "Ní aithníonn tras-scríbhinní níos sine ó na fotheidil na hóstaigh: fanann d'abairtí agus d'ainm iontu, agus chun iad a bhaint ní mór duit scríobh chuig an rialaitheoir sonraí.",
-      "roomProofsTitle": "Toilithe a tugadh mar óstach imeachta",
-      "roomProofsIntro": "Na toilithe leis an taifeadadh agus leis an tras-scríobh a thug tú agus tú ag dul isteach sa seomra le ról san imeacht. Ó fhuinneog «Toilithe» an tseomra tarraingítear siar iad siúd den iontráil reatha agus, le do chuntas foirne, iad siúd de na hiontrálacha roimhe seo freisin; maidir leis na cinn eile, agus nuair a bhíonn an t-imeacht thart, is é atá fágtha ná do shonraí a scriosadh.",
+      "roomProofsTitle": "Toilithe a tugadh sa seomra gan chlárú",
+      "roomProofsIntro": "Na toilithe a thug tú ag dul isteach sa seomra gan chlárú: ag stiúradh na hócáide, nó mar aoi leis an seoladh ríomhphoist seo. Tarraingíonn tú siar as seo iad siúd atá fós i bhfeidhm, mar a dhéantar ón bhfuinneog “Toilithe” sa seomra.",
       "addressBookTitle": "Leabhar seoltaí na n-imeachtaí",
       "addressBookIntro": "Roghnaigh tú fanacht sa leabhar seoltaí chun cuireadh a fháil chuig imeachtaí comhchosúla. Coinnímid na sonraí seo go dtí {date}, mura dtarraingíonn tú siar do thoiliú nó mura dtugann tú toiliú nua.",
       "addressBookOptOut": "Bain mo shonraí den leabhar seoltaí",
@@ -4997,6 +5164,10 @@
           "body": "Cé go nglactar bearta teicniúla agus eagraíochtúla cuí, ní féidir le húinéir an ardáin asláithreacht iomlán bristeacha nó mífheidhmithe a ráthú de dheasca teagmhas gan choinne, gníomhaíochtaí cothabhála nó fachtóirí seachtracha. Tá freagrachtaí dlíthiúla fós faoi rialú ag an dlí infheidhme."
         }
       }
+    },
+    "terms": {
+      "metaTitle": "Téarmaí agus coinníollacha",
+      "title": "Téarmaí agus coinníollacha"
     },
     "security": {
       "metaTitle": "Slándáil agus trédhearcacht",
@@ -5504,6 +5675,7 @@
     "privacy": "Beartas príobháideachta",
     "accessibility": "Ráiteas inrochtaineachta",
     "legalNotes": "Nótaí dlíthiúla",
+    "terms": "Téarmaí agus coinníollacha",
     "systemStatus": "Stádas an chórais",
     "transparency": "Slándáil agus trédhearcacht",
     "serviceInventory": "Fardal seirbhísí",
@@ -5661,7 +5833,7 @@
         "title": "Dubáil",
         "hint": "Sintéis chainte chun an fhuaim a chruthú sna sprioctheangacha.",
         "engine": "Inneall",
-        "license": "Ceadúnas",
+        "license": "Ceadúnas an innill",
         "policy": "Riail sannta na nguthanna"
       },
       "languages": {
@@ -5732,6 +5904,12 @@
     "nameHelp": "Feicfidh rannpháirtithe eile é seo",
     "nameRequiredToEnter": "Iontráil d'ainm chun dul isteach (2 charachtar ar a laghad).",
     "roomOpenNameMissing": "Tá an seomra oscailte: iontráil d'ainm chun dul isteach.",
+    "entryAcknowledgement": "Léigh mé an <privacy>beartas príobháideachta</privacy>.",
+    "entryAcknowledgementWithTerms": "Léigh mé an <privacy>beartas príobháideachta</privacy> agus glacaim leis na <terms>téarmaí agus coinníollacha</terms>.",
+    "entryAcknowledgementRequired": "Chun dul isteach, cuir tic sa bhosca faoin mbeartas príobháideachta.",
+    "entryAcknowledgementChanged": "Tá an beartas príobháideachta nó na téarmaí athraithe ó d'oscail tú an leathanach seo: léigh arís iad agus cuir tic sa bhosca arís chun dul isteach.",
+    "entryAcknowledgementHostImage": "Tá tú i gceannas ar an imeacht seo nó ag labhairt ann: áirítear sna téarmaí freisin an cead chun d'íomhá agus do ghuth a úsáid.",
+    "roomOpenAcknowledgementMissing": "Tá an seomra oscailte: cuir tic sa bhosca faoin mbeartas príobháideachta chun dul isteach.",
     "joinNowBtn": "Téigh isteach anois",
     "roomOpen": "Tá an seomra oscailte",
     "whileYouWait": "Fad atá sibh ag fanacht",
@@ -5990,7 +6168,9 @@
     "startEarlyYes": "Tosaigh anois",
     "startEarlyNo": "Fan leis an am beartaithe",
     "anonymousNameHelp": "San ócáid seo tá an lucht féachana gan ainm: ní fheiceann daoine eile d’ainm, ach ainm cleite le cód.",
-    "registeredNameHelp": "Seo an t-ainm a chláraigh tú leis: is mar seo a fheicfear thú sa seomra."
+    "registeredNameHelp": "Seo an t-ainm a chláraigh tú leis: is mar seo a fheicfear thú sa seomra.",
+    "consentEmailRequired": "Chun toiliú a thabhairt, cuir isteach do ríomhphost, nó bain an tic.",
+    "roomOpenConsentEmailMissing": "Tá an seomra oscailte: chun toiliú a thabhairt, cuir isteach do ríomhphost, nó bain an tic."
   },
   "recording": {
     "management": "Taifeadadh físe",
@@ -6295,7 +6475,8 @@
     "recordingDestinationNotCovered": "Baineann toilithe an imeachta seo le taifeadadh do dhaoine cláraithe amháin: ní féidir leat é a chur le feiceáil ag cách ná físeán seachtrach a nascadh.",
     "mtUnavailable": "Níl meaistriúchán suiteáilte ar an ásc seo.",
     "recordingContentOrganizerOnly": "Ní féidir ach le heagraithe an imeachta seo ábhar a thaifeadtaí a oscailt, a athrú nó a fhoilsiú.",
-    "recordingRetentionLegacy": "Dúradh leis na daoine a chláraigh don imeacht seo go scriostar taifeadadh nach bhfoilsítear in éineacht lena sonraí: fad nach bhfuil an físeán foilsithe, is féidir a thréimhse a ghiorrú, ach ní féidir í a bhaint ná a fhadú."
+    "recordingRetentionLegacy": "Dúradh leis na daoine a chláraigh don imeacht seo go scriostar taifeadadh nach bhfoilsítear in éineacht lena sonraí: fad nach bhfuil an físeán foilsithe, is féidir a thréimhse a ghiorrú, ach ní féidir í a bhaint ná a fhadú.",
+    "recordingKeepForeverNotAllowed": "Ní choinníonn an t-ardán seo taifeadtaí gan dáta scriosta: roghnaigh tréimhse."
   },
   "recordingRemoval": {
     "cardTitle": "Ábhar bainte ar iarratas",

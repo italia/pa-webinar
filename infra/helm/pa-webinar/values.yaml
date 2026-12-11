@@ -51,6 +51,14 @@ app:
     repository: ghcr.io/italia/pa-webinar
     # Image tag — defaults to Chart.appVersion if empty
     tag: ""
+    # Image digest (sha256:<64 hex>), optional. When set, the pod pulls
+    # repository:tag@digest: the digest decides what runs, and a tag that
+    # moves later changes nothing. The digest of a release, and how to verify
+    # its signature, are in SECURITY.md. The auxiliary images (recorder,
+    # recorder controller, post-production workers, captions) take a digest
+    # through their own `image` value, written in full:
+    # ghcr.io/italia/pa-webinar-recorder@sha256:...
+    digest: ""
     pullPolicy: IfNotPresent
 
   # ── Database migration image ──
@@ -62,6 +70,7 @@ app:
     image:
       repository: ghcr.io/italia/pa-webinar
       tag: ""  # Defaults to Chart.appVersion + "-migrate" suffix
+      digest: ""  # Optional, as app.image.digest: the migration image's own digest
       pullPolicy: IfNotPresent
 
   # Image pull secrets for private registries (e.g. ACR, ECR, GCR)
@@ -546,6 +555,38 @@ networkPolicy:
   # cluster o su un'altra porta.
   mt:
     extraEgressRules: []
+  # The post-production worker pods (postprod.enabled) have a policy of
+  # their own, `<fullname>-postprod-worker`: nothing comes in; DNS, the
+  # application, the language model, the CPU translation engine and HTTPS go
+  # out. The application and the worker also refuse an engine address
+  # outside the cluster (AI_ALLOW_EXTERNAL_ENDPOINT, docs/POSTPROD.md).
+  # The scheduled jobs that only call the application (cleanup, email
+  # outbox, lifecycle, reminders, retention, reconciliation): nothing comes
+  # in, and only DNS and the application's port go out.
+  cronjobs:
+    # false leaves those jobs unselected, as before this policy existed.
+    enabled: true
+  postprodWorker:
+    # false leaves the worker pods unselected, as before this policy existed.
+    enabled: true
+    # Where vLLM runs and its port. The default is any pod of the cluster,
+    # never an address outside it; to name the namespace, for example:
+    #   to:
+    #     - namespaceSelector:
+    #         matchLabels: { kubernetes.io/metadata.name: ai }
+    llm:
+      port: 8000
+      to:
+        - namespaceSelector: {}
+    # HTTPS to anywhere but egress.httpsExcept, and the ingress controller:
+    # object storage through presigned URLs, and the model downloads. Set
+    # false with object storage inside the cluster and the models already
+    # in the cache.
+    allowHttps: true
+    # Appended as they are, after egress.extraRules: the worker gets the
+    # application's extra rules too, so object storage inside the cluster
+    # declared there (an S3 endpoint on port 9000, for example) serves both.
+    extraEgressRules: []
 
 # ── ServiceAccount ───────────────────────────────────────────
 
@@ -589,12 +630,10 @@ ingress:
     # `limit-burst-multiplier` — vedi values-production.yaml — ma il valore va
     # scelto guardando il traffico reale: la sala in diretta apre più
     # connessioni per partecipante, e un limite stretto la fa cadere.
-    # Oggi è l'unico limite condiviso fra le repliche che esista: quello
-    # applicativo conta per singolo processo.
-    nginx.ingress.kubernetes.io/hsts: "true"
-    nginx.ingress.kubernetes.io/hsts-max-age: "31536000"
-    nginx.ingress.kubernetes.io/hsts-include-subdomains: "true"
-    nginx.ingress.kubernetes.io/hsts-preload: "true"
+    # Which application limits count across replicas: docs/architecture/security.md.
+    # No HSTS annotation either: ingress-nginx has none per Ingress. HSTS is a
+    # key of the controller's ConfigMap (`hsts`, on by default with TLS), and
+    # the application sends its own on every response.
   # Classi di controller che non sono ingress-nginx. Con una di queste in
   # `className` il chart toglie le annotazioni `nginx.ingress.kubernetes.io/*`,
   # che quel controller ignorerebbe senza avviso. Con qualunque altra classe,
@@ -814,10 +853,12 @@ metrics:
     # Extra labels to match Prometheus Operator's serviceMonitorSelector
     additionalLabels: {}
     #   release: prometheus
-  # Optional: authenticate scrapes with a bearer token from a Secret
+  # Optional: authenticate scrapes with a bearer token from a Secret. Use
+  # METRICS_API_KEY, a key that reads only the metrics; CRON_API_KEY also
+  # works while METRICS_API_KEY is unset, but it runs every internal route.
   # bearerTokenSecret:
   #   name: videocall-secrets
-  #   key: CRON_API_KEY
+  #   key: METRICS_API_KEY
 
   # ── PrometheusRule (alerting) ──
   # Requires Prometheus Operator. Creates alert rules for app health,
@@ -862,6 +903,14 @@ jitsi:
   # l'installazione le elencano soltanto. I profili di esempio elencano le
   # chiavi da fissare.
   requirePinnedCredentials: false
+
+  # Declares that participants who do not lead the event may appear in the
+  # recorded video. With Jibri on, the render stops when a values file replaces
+  # `jitsi-meet.web.custom.configs._custom_config_js` without the chart's
+  # hidden-from-recorder feature, which keeps them out; set this to true only
+  # when that is intended. The portal then tells participants that they can
+  # appear in the video (RECORDING_VOICE_EXCLUSION stays unset).
+  participantsMayAppearInVideo: false
 
   # Indirizzo dell'API REST del bridge (/colibri/stats) letto dall'applicazione
   # per stato e metriche. Vuoto = il Service del sottochart se espone la porta

@@ -108,13 +108,17 @@ vi.mock('@/lib/report/job', () => ({
   statoLavoroEvento: async () => ({ status: 'DONE', superseded: false }),
 }));
 vi.mock('@/lib/auth/cron', () => ({ assertCronApiKey: () => {} }));
-vi.mock('@/lib/audit/admin-audit', () => ({ logAdminAction: async () => undefined }));
+vi.mock('@/lib/audit/admin-audit', async (actual) => ({
+  ...(await actual<typeof AdminAuditModule>()),
+  logAdminAction: async () => undefined,
+}));
 vi.mock('@/lib/settings', () => ({ getSettings: async () => ({ defaultLocale: 'it' }) }));
 vi.mock('@/lib/auth/moderator', () => ({
   extractModeratorToken: () => 'token',
   verifyModeratorToken: async (id: string) => ({ ...db.eventi.get(id)! }),
   isEventModerator: async () => true,
   constantTimeEqual: () => true,
+  resolveGrantForEvent: async () => ({ isPrimaryShared: true, grantId: null }),
 }));
 vi.mock('next/headers', () => ({ cookies: async () => ({}) }));
 vi.mock('@/lib/auth/staff-session', () => ({
@@ -136,6 +140,7 @@ vi.mock('@/lib/email/moderator-link', async (orig) => ({
 }));
 
 import { POST as consegna } from '@/app/api/internal/event-text-translation/route';
+import type * as AdminAuditModule from '@/lib/audit/admin-audit';
 import { PUT } from '@/app/api/events/[param]/route';
 
 import { riconciliaTraduzioni } from './auto';

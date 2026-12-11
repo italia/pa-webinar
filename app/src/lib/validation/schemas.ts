@@ -5,6 +5,7 @@ import { z } from 'zod';
 
 import { CODICE_LINGUA } from '@/lib/ai/target-locales';
 import { CLASSI_FORMATO } from '@/lib/events/catalog';
+import { FORMA_INDIRIZZO, LUNGHEZZA_INDIRIZZO } from '@/lib/live/consent-email';
 import { REMINDER_PRESETS } from '@/lib/events/reminder-presets';
 
 import {
@@ -361,10 +362,24 @@ export const createRegistrationSchema = z.object({
   // La versione del testo letto (lib/recording/destination, `versioneDellaProva`).
   // Assente solo da una pagina aperta da prima che il campo esistesse.
   consentRecordingVersion: versioneTestoRegistrazione.optional(),
+  // The versions of the privacy notice and terms that the required box cited
+  // (lib/settings/document-versions). Absent only from a page opened before
+  // the field existed: the registration then stores no versions.
+  documentVersions: z
+    .object({
+      privacyPolicyVersion: z.number().int().min(0),
+      termsVersion: z.number().int().min(0),
+    })
+    .strict()
+    .optional(),
   // ADR-013 Fase 5 — consenso separato alla registrazione per-partecipante.
   // Facoltativo: chi non lo da' si iscrive, ma la sua voce non si registra
   // ne' si trascrive (lo decide il server, voce per voce).
   consentMultitrack: z.boolean().optional(),
+  // The publication box, where the video is public (lib/live/consent-rule).
+  // Absent only from a page opened before it existed, whose public text
+  // included the publication.
+  consentPublication: z.boolean().optional(),
   consentFutureCommunications: z.boolean().default(false),
   // Rubrica (Person address book) opt-in. This is a SEPARATE Art. 6.1.a
   // consent from the event-registration Art. 6.1.b basis — it controls
@@ -449,6 +464,15 @@ export const jitsiTokenRequestSchema = z.object({
   recordingConsentVersion: versioneTestoRegistrazione.optional(),
   /** Consenso alla trascrizione dei propri interventi dato ora con un clic. */
   multitrackConsent: z.boolean().optional(),
+  /** The publication box, given or left empty with the consent above, where the
+   *  video is public (lib/live/consent-rule). Absent only from a page opened
+   *  before it existed, whose public text included the publication. */
+  publicationConsent: z.boolean().optional(),
+  /** The address a seat without a registration, grant or account gives with a
+   *  consent clicked now (lib/email/consent-receipt): its fingerprint goes on
+   *  the proof, the receipt goes there, and with it the person withdraws the
+   *  consent from their own data. Without it the click is not a consent. */
+  consentEmail: z.string().trim().max(LUNGHEZZA_INDIRIZZO).regex(FORMA_INDIRIZZO).optional(),
   /** I consensi gia' dati che la pagina riporta da sola a un nuovo ingresso. Non
    *  valgono come un clic: il server li accetta solo se ne trova ancora la prova,
    *  sui posti dei token della sala di questa visita o sull'account di chi conduce. */
@@ -459,6 +483,16 @@ export const jitsiTokenRequestSchema = z.object({
   }).strict().optional(),
   /** Lingua della pagina in cui il consenso e' stato dato. */
   locale: z.string().min(2).max(8).optional(),
+  /** The versions of the privacy notice and of the terms the person accepted
+   *  in the waiting room (lib/live/entry-acknowledgement). Required for every
+   *  seat without a registration of its own. */
+  entryAcknowledgement: z
+    .object({
+      privacyPolicyVersion: z.number().int().min(0),
+      termsVersion: z.number().int().min(0),
+    })
+    .strict()
+    .optional(),
 }).refine(
   (data) => data.accessToken ?? data.moderatorToken ?? data.guestName,
   { message: 'Either accessToken, moderatorToken, or guestName is required' },
@@ -481,6 +515,11 @@ export type JitsiTokenRequest = z.infer<typeof jitsiTokenRequestSchema>;
 export const consentWithdrawalSchema = z.object({
   roomTokens: z.array(z.string().min(1).max(4096)).min(1).max(50),
   recording: z.boolean(),
+  /** Only the publication (lib/live/consent-withdrawal); not with `recording`. */
+  publication: z.boolean().optional(),
+  /** The address a guest gave with the consent, for the receipt: used only if
+   *  it matches the fingerprint on the proof (lib/email/consent-receipt). */
+  email: z.string().trim().max(LUNGHEZZA_INDIRIZZO).regex(FORMA_INDIRIZZO).optional(),
 }).strict();
 
 /**

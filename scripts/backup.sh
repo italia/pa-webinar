@@ -371,7 +371,7 @@ if [ "$STORAGE" = "si" ] && [ "$CON_DIRETTE" = "no" ]; then
     uscita_uso "$dirette eventi in diretta o in allestimento: fermare lo storage adesso farebbe perdere i caricamenti e le registrazioni in corso. Aspetta la fine, o --allow-live."
   fi
 fi
-immagine="" versione_chart="" impronta_pii="" impronta_app="" impronta_s3=""
+immagine="" versione_chart="" impronta_pii="" impronta_pii_seconda="" impronta_app="" impronta_s3=""
 if [ -n "$OPS_CONTEXT" ]; then
   dep="$(ops_deployment_portale 2>/dev/null | head -n 1 || true)"
   if [ -n "$dep" ]; then
@@ -381,8 +381,13 @@ if [ -n "$OPS_CONTEXT" ]; then
     # Impronte, non valori: al ripristino dicono se il Secret in uso ha ancora
     # le stesse chiavi, senza che il manifesto contenga un segreto.
     if [ -n "${secret_app:-}" ]; then
-      v="$(kc get secret "$secret_app" -o jsonpath='{.data.PII_ENCRYPTION_KEY}' 2>/dev/null | base64 -d 2>/dev/null || true)"
+      # The portal trims the personal-data keys: so do their fingerprints.
+      v="$(kc get secret "$secret_app" -o jsonpath='{.data.PII_ENCRYPTION_KEY}' 2>/dev/null | base64 -d 2>/dev/null | tr -d '[:space:]' || true)"
       [ -n "$v" ] && impronta_pii="$(printf '%s' "$v" | ops_impronta)"
+      # The second personal-data key, during a rotation: the data may hold
+      # values of both keys.
+      v="$(kc get secret "$secret_app" -o jsonpath='{.data.PII_ENCRYPTION_KEY_PREVIOUS}' 2>/dev/null | base64 -d 2>/dev/null | tr -d '[:space:]' || true)"
+      [ -n "$v" ] && impronta_pii_seconda="$(printf '%s' "$v" | ops_impronta)"
       v="$(kc get secret "$secret_app" -o jsonpath='{.data.APP_SECRET}' 2>/dev/null | base64 -d 2>/dev/null || true)"
       [ -n "$v" ] && impronta_app="$(printf '%s' "$v" | ops_impronta)"
       if [ "$STORAGE" = "si" ]; then
@@ -409,6 +414,7 @@ printf '%s\n' "$conteggi" > "$TMP/conteggi.prima"
   printf 'immagine_portale=%s\n' "$immagine"
   printf 'appversion_chart=%s\n' "$versione_chart"
   printf 'impronta_PII_ENCRYPTION_KEY=%s\n' "$impronta_pii"
+  if [ -n "$impronta_pii_seconda" ]; then printf 'impronta_PII_ENCRYPTION_KEY_PREVIOUS=%s\n' "$impronta_pii_seconda"; fi
   printf 'impronta_APP_SECRET=%s\n' "$impronta_app"
   if [ "$STORAGE" = "si" ]; then printf 'impronta_STORAGE_FILES_S3_SECRET_ACCESS_KEY=%s\n' "$impronta_s3"; fi
   printf 'cifratura=%s\n' "$CIFRATURA"

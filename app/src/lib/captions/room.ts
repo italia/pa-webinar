@@ -11,6 +11,7 @@ import { prisma } from '@/lib/db';
 import { tryDecryptPII } from '@/lib/crypto/pii';
 import type { PartecipantiNelVideo } from '@/lib/live/consent-rule';
 import { nicknameDellIscrizione } from '@/lib/live/nickname';
+import { pubblicazioneDellIscrizione } from '@/lib/recording/destination';
 
 const CAMPI_EVENTO = {
   id: true,
@@ -289,4 +290,103 @@ export async function endpointRitirati(
 ): Promise<Set<string>> {
   const stato = await statoTrascrizioneEndpoint(eventId, endpointIds, 1);
   return new Set([...stato].filter(([, s]) => s === 'ritirato').map(([e]) => e));
+}
+
+/**
+ * The seats (among those given) whose person holds the publication consent
+ * (lib/live/consent-rule), which a public video's published texts need. Who
+ * leads the event (a `mod-` seat) is in the public video by the controller's
+ * decision, not by consent, and counts as holding it. A registrant holds it
+ * from the registration (`pubblicazioneDellIscrizione`) or from a proof of the
+ * registration; anyone else from a proof of that seat. A recording proof holds
+ * it while it stands with a PUBLIC destination and the publication was not
+ * withdrawn (`pubblicazioneDellaProva`); a transcription proof while its own
+ * publication stands, where no recording consent was asked.
+ */
+export async function postiConPubblicazione(
+  eventId: string,
+  seatIds: readonly string[],
+): Promise<Set<string>> {
+  const posti = [...new Set(seatIds)];
+  if (posti.length === 0) return new Set();
+  const iscrizioni = [
+    ...new Set(posti.map((s) => iscrizioneDelPosto(s)).filter((r): r is string => r !== null)),
+  ];
+  const diChi = [
+    ...(iscrizioni.length > 0 ? [{ registrationId: { in: iscrizioni } }] : []),
+    { jitsiUserId: { in: posti } },
+  ];
+  const [registrazioni, prove, proveTrascrizione] = await Promise.all([
+    iscrizioni.length > 0
+      ? prisma.registration.findMany({
+          where: { eventId, id: { in: iscrizioni } },
+          select: {
+            id: true,
+            consentPublication: true,
+            consentPublicationWithdrawnAt: true,
+            consentRecording: true,
+            consentRecordingWithdrawnAt: true,
+            consentRecordingDestination: true,
+          },
+        })
+      : Promise.resolve([]),
+    prisma.recordingConsent.findMany({
+      where: {
+        eventId,
+        withdrawnAt: null,
+        publicationWithdrawnAt: null,
+        AND: [
+          { OR: diChi },
+          // `pubblicazioneDellaProva`: its own box, or a public text before it.
+          { OR: [{ publicationConsentedAt: { not: null } }, { destination: 'PUBLIC' }] },
+        ],
+      },
+      select: { registrationId: true, jitsiUserId: true },
+    }),
+    // Where only the transcription is asked, its proof carries the publication.
+    prisma.multitrackConsent.findMany({
+      where: {
+        eventId,
+        withdrawnAt: null,
+        publicationConsentedAt: { not: null },
+        publicationWithdrawnAt: null,
+        OR: diChi,
+      },
+      select: { registrationId: true, jitsiUserId: true },
+    }),
+  ]);
+  const tutte = [...prove, ...proveTrascrizione];
+  const iscrizioniConPubblicazione = new Set([
+    ...registrazioni.filter((r) => pubblicazioneDellIscrizione(r)).map((r) => r.id),
+    ...tutte.map((p) => p.registrationId).filter((r): r is string => r !== null),
+  ]);
+  const postiConProva = new Set(tutte.map((p) => p.jitsiUserId));
+  return new Set(
+    posti.filter((posto) => {
+      if (posto.startsWith(PREFISSO_POSTO_MODERATORE)) return true;
+      const iscrizione = iscrizioneDelPosto(posto);
+      return iscrizione ? iscrizioniConPubblicazione.has(iscrizione) : postiConProva.has(posto);
+    }),
+  );
+}
+
+/**
+ * The endpoints (among those given) whose person holds the publication
+ * consent, from the seat each one entered with (`postiConPubblicazione`). An
+ * endpoint whose seat is no longer known does not hold it.
+ */
+export async function endpointConPubblicazione(
+  eventId: string,
+  endpointIds: readonly string[],
+): Promise<Set<string>> {
+  if (endpointIds.length === 0) return new Set();
+  const occupanti = await prisma.roomOccupant.findMany({
+    where: { eventId, endpointId: { in: [...endpointIds] } },
+    select: { endpointId: true, seatId: true },
+  });
+  const conPubblicazione = await postiConPubblicazione(
+    eventId,
+    occupanti.map((o) => o.seatId),
+  );
+  return new Set(occupanti.filter((o) => conPubblicazione.has(o.seatId)).map((o) => o.endpointId));
 }

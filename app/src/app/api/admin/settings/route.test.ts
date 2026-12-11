@@ -19,17 +19,26 @@ const createMany = vi.fn();
 const findUniqueOrThrow = vi.fn();
 const create = vi.fn();
 const update = vi.fn();
-vi.mock('@/lib/db', () => ({
-  prisma: {
-    siteSetting: {
-      findUnique: (...a: unknown[]) => findUnique(...a),
-      createMany: (...a: unknown[]) => createMany(...a),
-      findUniqueOrThrow: (...a: unknown[]) => findUniqueOrThrow(...a),
-      create: (...a: unknown[]) => create(...a),
-      update: (...a: unknown[]) => update(...a),
+const queryRaw = vi.fn();
+vi.mock('@/lib/db', () => {
+  const siteSetting = {
+    findUnique: (...a: unknown[]) => findUnique(...a),
+    createMany: (...a: unknown[]) => createMany(...a),
+    findUniqueOrThrow: (...a: unknown[]) => findUniqueOrThrow(...a),
+    create: (...a: unknown[]) => create(...a),
+    update: (...a: unknown[]) => update(...a),
+  };
+  const tx = {
+    siteSetting,
+    $queryRaw: (strings: TemplateStringsArray, ...v: unknown[]) => queryRaw(strings.join('?'), ...v),
+  };
+  return {
+    prisma: {
+      siteSetting,
+      $transaction: async (fn: (t: typeof tx) => Promise<unknown>) => fn(tx),
     },
-  },
-}));
+  };
+});
 vi.mock('@/lib/audit/admin-audit', () => ({ logAdminAction: vi.fn(async () => undefined) }));
 vi.mock('next/headers', () => ({ cookies: async () => ({ get: () => undefined }) }));
 const isAdmin = vi.fn(async () => false);
@@ -143,5 +152,61 @@ describe('PUT /api/admin/settings', () => {
         expect.objectContaining({ path: ['jvbMaxReplicas'], code: 'too_big', origin: 'number', maximum: 50 }),
       ]),
     );
+  });
+
+  describe('document versions', () => {
+    const stored = {
+      ...ROW,
+      privacyPolicy: { it: '<p>Informativa</p>' },
+      termsAndConditions: { it: '<p>Termini</p>' },
+      termsVersion: 2,
+      privacyPolicyVersion: 1,
+    };
+    beforeEach(() => {
+      queryRaw.mockReset();
+      queryRaw.mockResolvedValue([
+        { privacy_policy: stored.privacyPolicy, terms_and_conditions: stored.termsAndConditions },
+      ]);
+    });
+
+    it('raises the terms version when the terms text changes', async () => {
+      const res = await put({ ...stored, termsAndConditions: { it: '<p>Termini nuovi</p>' } });
+      expect(res.status).toBe(200);
+      const dati = update.mock.calls[0]![0].data as Record<string, unknown>;
+      expect(dati.termsVersion).toEqual({ increment: 1 });
+      expect(dati).not.toHaveProperty('privacyPolicyVersion');
+      // The stored texts are read under a row lock, in the transaction.
+      expect(queryRaw.mock.calls[0]![0]).toMatch(/FOR UPDATE/);
+    });
+
+    it('raises the privacy notice version when its text changes', async () => {
+      await put({ privacyPolicy: { it: '<p>Informativa</p>', en: '<p>Notice</p>' } });
+      const dati = update.mock.calls[0]![0].data as Record<string, unknown>;
+      expect(dati.privacyPolicyVersion).toEqual({ increment: 1 });
+      expect(dati).not.toHaveProperty('termsVersion');
+    });
+
+    it('saving the same texts back keeps both versions', async () => {
+      const res = await put(stored);
+      expect(res.status).toBe(200);
+      const dati = update.mock.calls[0]![0].data as Record<string, unknown>;
+      expect(dati).not.toHaveProperty('termsVersion');
+      expect(dati).not.toHaveProperty('privacyPolicyVersion');
+    });
+
+    it('ignores versions sent by the client', async () => {
+      const res = await put({ siteName: 'Altro', termsVersion: 99, privacyPolicyVersion: 99 });
+      expect(res.status).toBe(200);
+      const dati = update.mock.calls[0]![0].data as Record<string, unknown>;
+      expect(dati).toEqual({ siteName: 'Altro' });
+      expect(queryRaw).not.toHaveBeenCalled();
+    });
+  });
+
+  it('accepts a retired column sent back by the form, and never writes it', async () => {
+    const res = await put({ siteName: 'Altro', gravatarEnabled: true });
+    expect(res.status).toBe(200);
+    const dati = update.mock.calls[0]![0].data as Record<string, unknown>;
+    expect(dati).toEqual({ siteName: 'Altro' });
   });
 });

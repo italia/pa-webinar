@@ -110,7 +110,8 @@
     "roleAdmin": "Adminisztrátor",
     "roleOrganizer": "Szervező",
     "instanceKey": "Példánykulcs",
-    "signOutFailed": "A kijelentkezés nem sikerült: próbálja újra."
+    "signOutFailed": "A kijelentkezés nem sikerült: próbálja újra.",
+    "accountSecurity": "Fiókbiztonság"
   },
   "header": {
     "followUs": "Kövessen minket"
@@ -244,6 +245,7 @@
     "email": "E-mail",
     "emailPlaceholder": "Erre a címre kapja meg a hozzáférési linket",
     "gdprConsent": "Elolvastam az adatvédelmi tájékoztatót a személyes adatok (név, e-mail) kezeléséről az eseményen való részvétel céljából.",
+    "gdprConsentWithTerms": "Elolvastam az adatvédelmi tájékoztatót a személyes adatok (név, e-mail) kezeléséről az eseményen való részvétel céljából, és elfogadom a <terms>felhasználási feltételeket</terms>.",
     "consentsLegend": "Adatvédelmi tájékoztató és hozzájárulások",
     "requiredMark": "kötelező",
     "optionalMark": "nem kötelező",
@@ -299,6 +301,7 @@
       "questionnaireRequired": "A regisztrációhoz válaszoljon a kérdőív kérdéseire.",
       "questionnaireIncomplete": "Válaszoljon a kérdőív összes kötelező kérdésére.",
       "recordingDestinationChanged": "A felvételre vonatkozó szöveg megváltozott, miközben az űrlapot töltötte ki: töltse újra az oldalt, és olvassa el újra.",
+      "documentsChanged": "Az adatvédelmi tájékoztató vagy a feltételek megváltoztak, amíg az űrlap nyitva volt: töltse újra az oldalt, olvassa el újra őket, és jelölje be újra a négyzetet.",
       "questionnaireChanged": "A kérdőív megváltozott, amíg az űrlapot kitöltötte: töltse újra az oldalt, és válaszoljon újra."
     }
   },
@@ -668,6 +671,7 @@
     "listenOnly": {
       "title": "Csak hallgatóként vesz részt.",
       "body": "Nem járult hozzá a felvételhez: követi az eseményt és ír a csevegésbe, de a mikrofon, a kamera és a képernyő kikapcsolva marad, akkor is, ha a moderátor szót ad. A felszólaláshoz járuljon hozzá.",
+      "bodyPublication": "A felvételhez hozzájárult, a közzétételhez nem: a videó nyilvános, és itt a hang nem távolítható el belőle. Követheti az eseményt és írhat a csevegésbe, de a mikrofon, a kamera és a képernyő zárva marad. Ha szólni szeretne, járuljon hozzá a közzétételhez.",
       "consent": "Hozzájárulok a felvételhez, és részt veszek",
       "joining": "Visszalépés a terembe…",
       "error": "Nem sikerült visszalépni: próbálja újra."
@@ -714,6 +718,14 @@
         "giveEffect": "A hozzászólásai a nevével együtt bekerülnek az esemény átiratába. Hozzájárulás nélkül is részt vehet.",
         "withdrawEffect": "Ha visszavonja, a feliratokból már átírt mondatai elveszítik a szövegüket és a nevét, és mostantól a hangját sem külön sávon nem rögzítjük, sem át nem írjuk. A videó már elkészült átirata ügyében forduljon a szervezőkhöz.",
         "needsRecording": "A felvételhez adott hozzájárulás után adhatja meg."
+      },
+      "publication": {
+        "title": "Közzététel",
+        "give": "Hozzájárulok a közzétételhez",
+        "giveEffect": "A hangja és a hozzászólásai bekerülhetnek a közzétett videóba és a közzétett szövegekbe. Enélkül kimaradnak belőlük, Ön pedig ugyanúgy részt vesz.",
+        "giveEffectListenOnly": "A hangja és a felszólalásai bekerülhetnek a közzétett videóba és a közzétett szövegekbe. Nélküle csak hallgatóként követi az eseményt: itt a hang nem távolítható el a videóból.",
+        "withdrawEffect": "Ha visszavonja, mostantól a hangja kimarad a közzétett videóból és a közzétett szövegekből. Ami már megjelent, az megmarad: az eltávolításért írjon a szervezőknek.",
+        "needsRecording": "A felvételhez és az átíráshoz adott hozzájárulás után adhatja meg."
       }
     },
     "recordingQuestion": {
@@ -727,7 +739,8 @@
     "voiceExcluded": {
       "title": "Rögzítés nélkül vesz részt.",
       "consent": "Hozzájárulok a rögzítéshez",
-      "body": "Nem járult hozzá a felvételhez: ugyanúgy részt vesz, mint mindenki, de a hangja kimarad a felvételből. Az arca és a neve egyébként sem jelenik meg soha a videón."
+      "body": "Nem járult hozzá a felvételhez: ugyanúgy részt vesz, mint mindenki, de a hangja kimarad a felvételből. Az arca és a neve egyébként sem jelenik meg soha a videón.",
+      "bodyPublication": "A felvételhez hozzájárult, a közzétételhez nem: a videó nyilvános, ezért a hangja kimarad belőle. Ugyanúgy részt vesz, mint mindenki más. Az arca és a neve egyébként sem jelenik meg soha a videóban."
     },
     "nickname": {
       "reserved": "Moderátor,Előadó,Felszólaló,Résztvevő,Vendég,Szervező,Adminisztrátor,Házigazda",
@@ -757,6 +770,11 @@
       "reconnecting": "Újracsatlakozás…",
       "done": "Kész: most így jelensz meg: „{nickname}”.",
       "doneRemoved": "Kész: a becenevet eltávolítottuk."
+    },
+    "consentEmail": {
+      "label": "Az e-mail-címe a hozzájáruláshoz",
+      "help": "Visszaigazolást küldünk. Ezzel a címmel bármikor visszavonhatja a hozzájárulást a „Saját adataim” oldalon. A hozzájárulással csak a cím ujjlenyomatát tároljuk; magát a címet csak a visszaigazolás elküldésére használjuk.",
+      "missing": "Adjon meg érvényes e-mail-címet a hozzájáruláshoz, vagy ne járuljon hozzá."
     }
   },
   "qa": {
@@ -888,7 +906,19 @@
       "demoteMessage": "{name} azonnal elveszíti a hozzáférést a beállításokhoz és mások eseményeihez, és csak a sajátjait látja.",
       "demote": "Visszaállítás szervezővé",
       "you": "Ön",
-      "selfLocked": "Fiókját egy másik adminisztrátor kezeli"
+      "selfLocked": "Fiókját egy másik adminisztrátor kezeli",
+      "colMfa": "Második lépés",
+      "mfaOn": "Be",
+      "mfaOff": "Ki",
+      "mfaReset": "Második lépés visszaállítása",
+      "mfaResetFor": "{name} második lépésének visszaállítása",
+      "mfaResetTitle": "Visszaállítja a második lépést?",
+      "mfaResetMessage": "{name} mindenhol kijelentkezik, és a következő bejelentkezéskor újra beállítja a hitelesítő alkalmazást (adminisztrátoroknak kötelező). Akkor használja, ha a személy elveszítette az alkalmazást és a helyreállítási kódokat.",
+      "mfaResetDone": "A második lépés visszaállítva",
+      "ipaCode": "A közigazgatási szerv IPA-kódja",
+      "ipaCodeHelp": "Nem kötelező. A szerv kódja az olasz közigazgatási nyilvántartásban (IPA): betűk, számjegyek és aláhúzásjelek. Nem ellenőrizzük.",
+      "ipaCodeFor": "{name} IPA-kódja",
+      "ipaCodeInvalid": "Csak betűk, számjegyek és aláhúzásjelek, legfeljebb 20."
     },
     "fileOrUrl": {
       "choose": "Kiválasztás az eszközről",
@@ -1080,7 +1110,7 @@
         "recordingDestinationReserved": "Csak regisztráltaknak",
         "recordingDestinationReservedDesc": "A szervezők és a regisztráltak láthatják, ez utóbbiak addig, amíg a regisztrációs adataikat megőrizzük. Nem kerül közzétételre. A terem megnyitása után már nem tehető nyilvánossá.",
         "recordingDestinationPublic": "Nyilvános",
-        "recordingDestinationPublicDesc": "Közzétehető az esemény oldalán és a videótárban. A résztvevők ehhez is hozzájárulnak.",
+        "recordingDestinationPublicDesc": "Közzétehető az esemény oldalán és a videótárban. A közzététel külön hozzájárulás: aki nem adja meg, kimarad a közzétett videóból és a közzétett szövegekből.",
         "recordingDestinationNotSet": "Nincs megadva: az esemény e választási lehetőség bevezetése előtt jött létre.",
         "recordingDestinationStaffOnly": "Azt, hogy hová kerül a felvétel, az esemény munkatársai választják ki: egyelőre nincs megadva.",
         "recordingDestinationStartsReserved": "A felvétel kezdetben csak regisztráltaknak szól: az esemény munkatársai a terem megnyitásáig nyilvánossá tehetik.",
@@ -1411,6 +1441,7 @@
         "consentRecordingNotice": "a felvételhez csak tájékoztatás (a résztvevők nem beszélnek és nem látszanak)",
         "consentRecordingHostsOnly": "a felvételhez csak tájékoztatás (a videón csak a moderátorok jelennek meg)",
         "consentTranscription": "a saját hozzászólások átirata, önkéntes",
+        "consentPublication": "közzététel, önkéntes (nélküle a hang és a felszólalások kimaradnak a közzétett videóból és szövegekből)",
         "consentsNone": "Nincs kérendő hozzájárulás: a regisztrációkor elegendő az adatvédelmi tájékoztató tudomásulvétele.",
         "consentsWithdraw": "A résztvevők a teremben a „Hozzájárulások” gombbal vonhatják vissza őket.",
         "participantListShown": "Résztvevők listája: mindenki számára látható.",
@@ -1497,6 +1528,8 @@
         "trace": "Ha felszólal a felvétel alatt, a videó melletti megjegyzés jelzi, hogy egy hozzászólás hiányzik, az átirat pedig *** jelet tesz az időponttal.",
         "anytime": "A hozzájárulást a teremben bármikor meg lehet adni és vissza lehet vonni.",
         "transcription": "A saját hozzászólások átirata külön, választható hozzájárulás.",
+        "transcriptionJoined": "A saját felszólalások átirata a felvétellel együtt, ugyanabban a mezőben kérhető; a teremben egyenként vonhatók vissza.",
+        "publication": "A videó nyilvános: a közzététel külön, önkéntes hozzájárulás. Aki nem adja meg, kimarad a közzétett videóból és a közzétett szövegekből.",
         "fixedVoice": "Ez a telepítés nem tud eltávolítani egy hangot a videóból: aki nem járul hozzá, csak hallgató marad, és a terem zárai a hozzájárulást követik.",
         "fixedNotice": "Ez a telepítés nem tud eltávolítani egy hangot a videóból: aki szót kap, bekerül a felvételbe, és az értesítés ezt közli.",
         "questionTranscription": "Hozzájárult az átiratkészítéshez?",
@@ -1550,7 +1583,8 @@
       "closeMenu": "Menü bezárása",
       "recordingRemovals": "Eltávolítási kérelmek",
       "recordingRemovalDetail": "Eltávolítási kérelem",
-      "newInstantCall": "Új gyorshívás"
+      "newInstantCall": "Új gyorshívás",
+      "aiQuality": "MI-minőség"
     },
     "publications": {
       "subtitle": "Egységes szerkesztőségi központ minden közzétett videóhoz: ütemezett események, azonnali hívások, feltöltött archív felvételek és előléptetésre váró munkamenetek.",
@@ -2201,6 +2235,8 @@
         "prerequisitesNote": "Az utómunka a teljes felvételen dolgozik, az esemény befejezése után. A dedikált GPU-készlet akkor indul el, amikor az első feladat beérkezik a sorba, és leáll, amikor a sor kiürül, így alacsonyan tartja a költséget. A pipeline bekapcsolása előtt ellenőrizze, hogy a fürtben be van-e állítva a GPU-készlet, telepítve van-e az NVIDIA operátor, rendelkezésre állnak-e a HuggingFace hitelesítő adatai a névtérben, és előre be van-e töltve a modellsúlyokat tartalmazó kötet. Az üzemeltetési ellenőrzőlista a docs/POSTPROD.md fájlban található.",
         "pipelineEnabled": "Esemény utáni pipeline aktív",
         "pipelineEnabledHelp": "Főkapcsoló. Kikapcsolt állapotban új eseményekhez nem készül átirat, összefoglaló, fordítás vagy szinkron, még akkor sem, ha az egyes eseményeknél az utómunka be van kapcsolva. A már elkészült artefaktumok addig nem jelennek meg a nyilvánosság számára, amíg vissza nem kapcsolja a pipeline-t. Arra való, hogy az alkalmazás újratelepítése nélkül szüneteltethesse a működést.",
+        "outputsRequireApproval": "Az MI eredményei jóváhagyást igényelnek",
+        "outputsRequireApprovalHelp": "Bekapcsolt állapotban az MI által készített átiratok, összefoglalók, feliratok és szinkronok csak akkor jutnak el a nyilvánossághoz, ha az eseményt kezelő személy jóváhagyja őket; a személyzet és az esemény résztvevői így is látják őket. Csak akkor kapcsolja ki, ha egy személy közzététel előtt más módon ellenőrzi őket.",
         "timingNote": "A pipeline soha nem avatkozik bele az élő eseménybe. Minden az esemény befejezése után történik, amikor a felvétel archiválásra kerül: a feliratok és az összefoglaló soha nem érhetők el valós időben. Ez a választás az átirat minőségét helyezi előtérbe, és az élő feliratozáshoz képest visszafogja a GPU-fogyasztást.",
         "providersSection": "Mesterségesintelligencia-motorok",
         "providersIntro": "Az átiratkészítéshez, az összefoglaláshoz és a szinkronhoz használt motorokat a telepítéskor határozzák meg. Új motor hozzáadása infrastruktúra-feladat (a motor telepítése a fürtbe, felvétele a támogatott szolgáltatók listájába, a séma frissítése). Az alábbi legördülő listák a példányon jelenleg elérhető motorokat mutatják.",
@@ -2214,7 +2250,7 @@
         "ttsEngineHelp": "A választott nyelveken szintetizálja a hangot nyilvános, előre betanított hangokkal. Ha az eseményen több beszélő van, mindegyik beszélő más hangot kap az elérhető készletből, hogy a hallgató könnyebben követhesse a beszélgetést: a hozzárendelés önkényes, és semmilyen módon nem reprodukálja a résztvevők valódi hangját. A szinkron csak akkor készül el, ha a szervező az adott eseményhez kéri.",
         "ttsOptionPiper": "Piper TTS · előre betanított szintetikus hangok",
         "voiceCloningSection": "Szerkesztői irányelv a hangról",
-        "voiceCloningNote": "A rendszer kizárólag általános szintetikus hangokat használ (Piper TTS, MIT licenc alatt közzétett nyilvános modellek). Nem elemzi, nem tárolja és nem reprodukálja a valós résztvevők hangját: minden beszélőt a készlet egyik hangja képvisel, amelyet a beszédidő alapján determinisztikusan választunk ki, a beszélő hangbeli azonosságával való bármiféle kapcsolat nélkül. A hozzárendelt hang az egyes események beszélői összetételével változik, így ugyanaz az előadó különböző eseményeken különböző hanggal lehet szinkronizálva. Ez a választás elkerüli a GDPR 9. cikke szerinti biometrikus adatok kezelését.",
+        "voiceCloningNote": "A rendszer kizárólag általános szintetikus hangokat használ (Piper TTS, nyilvános modellek, mindegyik saját licenccel). Nem elemzi, nem tárolja és nem reprodukálja a valós résztvevők hangját: minden beszélőt a készlet egyik hangja képvisel, amelyet a beszédidő alapján determinisztikusan választunk ki, a beszélő hangbeli azonosságával való bármiféle kapcsolat nélkül. A hozzárendelt hang az egyes események beszélői összetételével változik, így ugyanaz az előadó különböző eseményeken különböző hanggal lehet szinkronizálva. Ez a választás elkerüli a GDPR 9. cikke szerinti biometrikus adatok kezelését.",
         "limitsSection": "Működési korlátok",
         "maxConcurrentJobs": "Párhuzamos feladatok",
         "maxConcurrentJobsHelp": "A pipeline által a GPU-készleten egyszerre futtatott feladatok maximális száma. A magasabb érték gyorsabban dolgozza le a sort, amikor több esemény ér véget egymás után, de rendelkezésre álló GPU-kat igényel. A szokásos érték 2.",
@@ -2375,6 +2411,10 @@
         "privacyIt": "Tartalom (olaszul)",
         "privacyEn": "Tartalom (angolul)",
         "privacyLabel": "Adatvédelmi tájékoztató tartalma",
+        "termsTitle": "Felhasználási feltételek",
+        "termsHelp": "Hagyja üresen, ha a példány nem tesz közzé feltételeket: az oldal és a lábléc hivatkozása csak akkor jelenik meg, ha van szöveg.",
+        "termsIt": "Tartalom (olaszul)",
+        "termsEn": "Tartalom (angolul)",
         "accessibilityTitle": "Akadálymentességi nyilatkozat",
         "accessibilityIt": "Tartalom (olaszul)",
         "accessibilityEn": "Tartalom (angolul)",
@@ -2436,12 +2476,17 @@
         "emailFromNameHelp": "Üres = a telepítésben beállított név (SMTP_FROM_NAME) használatos. Az e-mailek továbbra is a rendszercímről érkeznek.",
         "emailReplyTo": "Válaszcím",
         "emailReplyToHelp": "Az e-mailek egy no-reply címről érkeznek: enélkül a válasz senkihez sem jut el.",
-        "avatarTitle": "A résztvevők képei",
-        "gravatarEnabled": "Gravatar használata, ha elérhető",
-        "gravatarEnabledHelp": "Aki olyan e-mail-címmel regisztrált, amelyhez tartozik Gravatar, azt fogja képként látni a teremben; mindenki másnál a platform által generált kezdőbetűk maradnak. A kép a saját kiszolgálónkon keresztül érkezik, így a résztvevők böngészője nem lép kapcsolatba a gravatar.com oldallal – a platform viszont igen: ezt fel kell tüntetni az adatvédelmi tájékoztatóban.",
         "liveCaptionsTitle": "Élő feliratok",
         "liveCaptionsEnabled": "Automatikus feliratok a videohívásokban",
-        "liveCaptionsEnabledHelp": "A beszélő hangját valós időben egy olyan szolgáltatás írja át, amely a platform saját infrastruktúrájában fut, külső szolgáltatások nélkül, a szöveget pedig nem őrizzük meg. A feliratok alapértelmezés szerint minden eseményen be vannak kapcsolva: egy adott eseménynél annak beállításaiban kapcsolhatók ki, a moderátorok pedig az élő adás közben is kikapcsolhatják őket. Telepített szolgáltatás nélkül ennek a beállításnak nincs hatása."
+        "liveCaptionsEnabledHelp": "A beszélő hangját valós időben egy olyan szolgáltatás írja át, amely a platform saját infrastruktúrájában fut, külső szolgáltatások nélkül, a szöveget pedig nem őrizzük meg. A feliratok alapértelmezés szerint minden eseményen be vannak kapcsolva: egy adott eseménynél annak beállításaiban kapcsolhatók ki, a moderátorok pedig az élő adás közben is kikapcsolhatják őket. Telepített szolgáltatás nélkül ennek a beállításnak nincs hatása.",
+        "recordingKeepForeverAllowed": "Törlési dátum nélküli felvételek",
+        "recordingKeepForeverAllowedHelp": "Bekapcsolva a szervezők választhatják a felvételhez az „Automatikus törlés nélkül” lehetőséget. Kikapcsolva ez nem választható: az új események 365 nappal indulnak, a dátum nélküliek pedig így maradnak, amíg nem használják az alábbi gombot.",
+        "applyRetention": "{days} nap alkalmazása a dátum nélküli felvételekre",
+        "applyRetentionHelp": "Minden olyan eseménynek, amelynek felvételén nincs törlési dátum, mától számított {days} napot ad. Az eseményt vezetők 30 nappal a törlés előtt értesítést kapnak.",
+        "applyRetentionConfirmTitle": "Törlési dátum beállítása",
+        "applyRetentionConfirm": "Minden esemény, amelynek felvételén nincs törlési dátum, mától számított {days} napot kap. Ez nem vonható vissza egy lépésben: utána az időtartam eseményenként módosítható.",
+        "applyRetentionDone": "Frissített események: {count}",
+        "applyRetentionFailed": "Az időtartamot nem sikerült alkalmazni. Próbálja újra."
       },
       "errors": {
         "invalid": "A beállítások nem lettek mentve: egy érték érvénytelen. Ellenőrizze a módosított mezőket, és próbálja újra.",
@@ -3390,7 +3435,22 @@
         "chars": "karakter",
         "model": "Modell",
         "notAvailable": "n. a.",
-        "contentHidden": "Csak az esemény szervezői számára érhető el."
+        "contentHidden": "Csak az esemény szervezői számára érhető el.",
+        "approvalTitle": "Jóváhagyás a közzététel előtt",
+        "approvalIntro": "Ha a példány megköveteli, az MI eredményei csak azután jutnak el a nyilvánossághoz, hogy egy személy jóváhagyta őket. Az új feldolgozás visszavonja annak jóváhagyását, amit újra előállít.",
+        "approvalPending": "Jóváhagyandó: {n}",
+        "approveAll": "Összes jóváhagyása",
+        "colOutput": "Eredmény",
+        "colStatus": "Állapot",
+        "colAction": "Művelet",
+        "approved": "Jóváhagyva",
+        "notApproved": "Jóváhagyandó",
+        "approve": "Jóváhagyás",
+        "withdrawApproval": "Jóváhagyás visszavonása",
+        "approvalDone": "Jóváhagyás rögzítve.",
+        "approvalWithdrawn": "Jóváhagyás visszavonva.",
+        "approvalFailed": "A jóváhagyást nem sikerült frissíteni.",
+        "approvalStale": "Az eredmény megváltozott az oldal megnyitása óta: ellenőrizze újra, és hagyja jóvá ismét."
       },
       "rel": {
         "title": "Az AI megbízhatósága",
@@ -3917,6 +3977,7 @@
       "trascrizione": {
         "title": "Átirat",
         "pubblicata": "Közzétéve.",
+        "daApprovare": "Közzétéve, de jóváhagyásra váró MI-eredmények: {n}. A nyilvánosság csak a jóváhagyás után látja őket.",
         "prontaAi": "Elkészült az utómunkából: tekintse át; a videóval együtt kerül közzétételre.",
         "prontaSottotitoli": "Elkészült a feliratokból: ellenőrizze a neveket, és tegye közzé.",
         "daConfermare": "Elindításra vár: a videó csak annak megerősítésével írható át, hogy minden beszélő hozzájárult.",
@@ -4124,7 +4185,8 @@
       "none": "Ehhez az eseményhez nincs hozzájárulás felvételhez vagy átirathoz.",
       "kinds": {
         "recording": "Felvétel",
-        "transcription": "A hozzászólások átirata"
+        "transcription": "A hozzászólások átirata",
+        "publication": "Közzététel"
       },
       "counts": "hozzájárult {given} · visszavonta {withdrawn}",
       "download": "Lista letöltése (CSV)",
@@ -4149,7 +4211,8 @@
         },
         "kinds": {
           "recording": "Felvétel",
-          "transcription": "A hozzászólások átirata"
+          "transcription": "A hozzászólások átirata",
+          "publication": "Közzététel"
         },
         "sources": {
           "registration": "regisztráció",
@@ -4282,6 +4345,66 @@
         "LEGACY": "Importált közzététel",
         "UNCATALOGED": "Nincs katalogizálva"
       }
+    },
+    "mfa": {
+      "codeTitle": "Ellenőrző kód",
+      "codeIntro": "Adja meg a hitelesítő alkalmazás által mutatott 6 jegyű kódot.",
+      "codeLabel": "Kód",
+      "recoveryLabel": "Helyreállítási kód",
+      "recoveryIntro": "Adja meg a második lépés bekapcsolásakor elmentett helyreállítási kódok egyikét. Minden kód egyszer érvényes.",
+      "useRecovery": "Helyreállítási kód használata",
+      "useApp": "Hitelesítő alkalmazás használata",
+      "verify": "Ellenőrzés",
+      "verifying": "Ellenőrzés…",
+      "invalidCode": "A kód érvénytelen. Ellenőrizze a telefon óráját, és próbálja újra.",
+      "tooMany": "Túl sok próbálkozás. Várjon egy percet, és próbálja újra.",
+      "expired": "A bejelentkezés lejárt. Kérjen új hivatkozást.",
+      "actionError": "A művelet nem sikerült. Próbálja újra.",
+      "loadError": "A fiók állapotát nem sikerült betölteni.",
+      "setupTitle": "A második lépés bekapcsolása",
+      "setupIntro": "Az adminisztrátorok minden bejelentkezést a telefonjukon lévő hitelesítő alkalmazás kódjával erősítenek meg (bármely TOTP-kódokat előállító alkalmazás megfelel).",
+      "setupStep1": "Adja hozzá a fiókot az alkalmazáshoz: nyissa meg a hivatkozást a telefonon, vagy írja be kézzel a kulcsot.",
+      "openInApp": "Megnyitás a hitelesítő alkalmazásban",
+      "secretLabel": "Kézzel beírandó kulcs",
+      "setupStep2": "A megerősítéshez adja meg az alkalmazás által mutatott kódot.",
+      "confirm": "Megerősítés",
+      "setupFailed": "A beállítást nem sikerült elindítani. Töltse be újra az oldalt, és próbálja újra.",
+      "codesTitle": "Helyreállítási kódok",
+      "codesIntro": "Tartsa ezeket a kódokat biztonságos helyen, a telefontól távol. Ha elveszíti az alkalmazást, mindegyik egyszer megnyitja a felületet. Csak most jelennek meg.",
+      "copy": "Kódok másolása",
+      "copied": "Kódok másolva",
+      "codesSaved": "Elmentettem, tovább",
+      "accountTitle": "Fiókbiztonság",
+      "accountIntro": "A második lépés védi a fiókot, ha valaki hozzájut egy bejelentkezési hivatkozáshoz.",
+      "statusOn": "A második lépés be van kapcsolva",
+      "statusOff": "A második lépés ki van kapcsolva",
+      "requiredForAdmins": "Az adminisztrátoroknak kötelező. Ha elveszíti az alkalmazást és a helyreállítási kódokat, egy másik adminisztrátor visszaállíthatja.",
+      "optionalForOrganizers": "A szervezőknek választható.",
+      "recoveryLeft": "Hátralévő helyreállítási kódok: {n}",
+      "turnOn": "Bekapcsolás",
+      "turnOff": "Kikapcsolás",
+      "turnOffIntro": "A második lépés kikapcsolásához adjon meg egy aktuális kódot az alkalmazásból. A fiók többi nyitott munkamenete bezárul.",
+      "turnedOff": "A második lépés kikapcsolva",
+      "newCodes": "Új helyreállítási kódok",
+      "newCodesIntro": "Adjon meg egy aktuális kódot az alkalmazásból. A korábbi helyreállítási kódok érvényüket vesztik.",
+      "instanceKey": "A példány kulcsával jelentkezett be: nincs védendő fiók. A kulccsal nyitott munkamenet 8 óráig tart, és nem hosszabbodik meg.",
+      "cancel": "Mégse"
+    },
+    "aiQuality": {
+      "subtitle": "Mennyit javítanak és hagynak jóvá az emberek az automatikus utómunka eredményeiből. Csak számok, a teljes telepítésre.",
+      "periodLabel": "Időszak",
+      "periodDays": "Az utolsó {days} nap",
+      "colIndicator": "Mutató",
+      "colValue": "Érték",
+      "colBasis": "Ellenőrzött / elkészült",
+      "basisOf": "{part} / {total}",
+      "noData": "Nincs adat",
+      "transcriptsWer": "Hibás szavak a javított átiratokban (WER)",
+      "speakerReassigned": "A javított átiratokban más hanghoz rendelt szakaszok",
+      "summariesChanged": "Megváltoztatott szavak a javított összefoglalókban",
+      "approved": "Személy által jóváhagyott nyilvános eredmények",
+      "medianApproval": "A jóváhagyásig eltelt idő mediánja",
+      "note": "Nincsenek küszöbértékek: ezek az idővel követendő alapértékek. Az átirat vagy összefoglaló, amelyet senki sem javított, elkészültnek számít, nem hibátlannak. A szövegeket csak a különbségek megszámolásához olvassuk be."
     }
   },
   "email": {
@@ -4313,6 +4436,38 @@
       "codeLabel": "A kód:",
       "instructions": "Írja be az Az én adataim oldalon, ahonnan a kérést küldte. {minutes, plural, one {# percig} other {# percig}} érvényes.",
       "ignore": "Ha nem Ön küldte a kérést, hagyja figyelmen kívül ezt az e-mailt: a kód nélkül semmi sem változik. A kódot ne adja meg senkinek."
+    },
+    "consentReceipt": {
+      "subject": "Hozzájárulásai: „{event}”",
+      "heading": "Hozzájárulásai megváltoztak",
+      "intro": "„{event}” esemény, {date}, {time}:",
+      "given": "megadva: {consent}",
+      "withdrawn": "visszavonva: {consent}",
+      "kinds": {
+        "recording": "az esemény felvétele",
+        "transcription": "felszólalásai átirata",
+        "publication": "a videó és a szövegek közzététele",
+        "futureCommunications": "hírek a következő eseményekről"
+      },
+      "myData": "Hozzájárulásait bármikor megtekintheti és visszavonhatja a „Saját adataim” oldalon ezzel az e-mail-címmel.",
+      "notYou": "Ha nem Ön adta ezt a hozzájárulást, ugyanazon az oldalon visszavonhatja."
+    },
+    "staffDeactivationNotice": {
+      "subject": "A(z) {site} fiókja inaktiválásra kerül",
+      "heading": "Fiókja inaktiválásra kerül",
+      "intro": "Kedves {name}! Fiókjával már régóta senki nem lépett be a(z) {site} adminisztrációs felületére. Ha nem lép be, a fiók {date} napon inaktiválásra kerül.",
+      "keep": "Ahhoz, hogy aktív maradjon, elég ezen időpont előtt belépnie: kérjen belépési linket az alábbi oldalon.",
+      "contents": "Az inaktiválás semmit sem töröl: eseményei és azok tartalma változatlanok maradnak, és egy adminisztrátor újra aktiválhatja a fiókot.",
+      "contact": "Ha meg szeretné kapni tartalmait, például szolgáltatóváltáskor, írjon a(z) {email} címre.",
+      "cta": "Belépés"
+    },
+    "recordingDeletionNotice": {
+      "subject": "A(z) „{event}” felvétele törlésre kerül",
+      "heading": "A felvétel törlésre kerül",
+      "intro": "Kedves {name}! A(z) „{event}” esemény felvétele {date} napon törlésre kerül, a számára választott időtartam végén.",
+      "contents": "Együtt törlődik a videó és annak részei, az átiratok és az ezekből készült szövegek.",
+      "copies": "Ha máshol is közzétett másolatokat, például egy videóplatformon vagy intézménye honlapján, távolítsa el őket eddig a dátumig: a platform csak azt törli, amit maga őriz.",
+      "change": "Ha tovább szeretné megőrizni, az esemény szervezője ezen időpont előtt módosíthatja az időtartamot a felvétel beállításaiban."
     }
   },
   "home": {
@@ -4687,6 +4842,16 @@
       "recordingVisible": "Hozzájárulok az esemény audió/videó felvételéhez.",
       "recordingVisibleReserved": "Hozzájárulok az esemény videófelvételének elkészítéséhez (hang és kép). A videó csak a szervezők és a regisztráltak számára érhető el: nem kerül közzétételre. A regisztráltak addig nézhetik meg, amíg a regisztrációs adataikat megőrizzük.",
       "recordingVisiblePublic": "Hozzájárulok az esemény videófelvételének elkészítéséhez (hang és kép) és közzétételéhez: a videót bárki megnézheti az esemény oldalán és a videótárban.",
+      "recordingAndTranscription": "Hozzájárulok a felszólalásaim rögzítéséhez és átírásához: a hangom, amikor felszólalok, bekerül az esemény felvételébe, amit pedig mondok, a nevemmel együtt bekerül az átiratba a beszámolóhoz. Az arcom és a nevem soha nem jelenik meg a videón.",
+      "recordingAndTranscriptionVisible": "Hozzájárulok az esemény videófelvételének elkészítéséhez (hang és kép), valamint a felszólalásaim átírásához a nevemmel az esemény beszámolójához.",
+      "recordingAndTranscriptionNoVideo": "Hozzájárulok a felszólalásaim rögzítéséhez és átírásához a nevemmel az esemény beszámolójához. A terem videójáról nem készül felvétel.",
+      "tracksNote": "Ha az esemény minden résztvevőről külön hangsávot rögzít, a hangomat ott is rögzítik, kizárólag az átíráshoz, és a sáv az átírás után törlődik; nem használják a hangom azonosítására vagy utánzására.",
+      "tracksNoteRetained": "Ha az esemény minden résztvevőről külön hangsávot rögzít, a hangomat ott is rögzítik, kizárólag az átíráshoz, és a sávot az esemény adataival együtt őrzik meg; nem használják a hangom azonosítására vagy utánzására.",
+      "reservedNote": "A videó csak a szervezők és a regisztráltak számára érhető el: nem kerül közzétételre. A regisztráltak addig nézhetik meg, amíg a regisztrációs adataikat megőrizzük.",
+      "publication": "Hozzájárulok a közzétételhez: a hangom és az, amit mondok, megjelenhet a videóban és az abból készült szövegekben, például az átiratban és az összefoglalóban, amelyeket bárki megnézhet az esemény oldalán és a videótárban.",
+      "publicationOptional": "Nem kötelező: enélkül a hangja és a hozzászólásai kimaradnak a közzétett videóból és a közzétett szövegekből.",
+      "publicationOptionalListenOnly": "Nem kötelező, de itt a felszólaló hangja nem távolítható el a videóból: nélküle csak hallgatóként vesz részt. Követheti az eseményt és írhat a csevegésbe, de a mikrofon, a kamera és a képernyő zárva marad.",
+      "publicationNeedsConsent": "A felvételhez és az átíráshoz adott hozzájárulással együtt adható meg.",
       "recordingNoVideo": "Hozzájárulok az esemény felvételéhez. A terem videójáról nem készül felvétel: csak azok hangsávjai maradnak meg, akik hozzájárulnak az átíráshoz, ha az esemény ilyeneket használ.",
       "multitrack": "Hozzájárulok, hogy a felszólalásaimat a nevemmel átírják az esemény beszámolójához. Ha az esemény minden résztvevőről külön hangsávot rögzít, a hangomat csak erre a célra rögzítik, és a sáv az átírás után törlődik; nem használják a hangom azonosítására vagy utánzására.",
       "multitrackRetained": "Hozzájárulok, hogy a felszólalásaimat a nevemmel átírják az esemény beszámolójához. Ha az esemény minden résztvevőről külön hangsávot rögzít, a hangomat csak erre a célra rögzítik, és a sávot az esemény adataival együtt őrzik meg; nem használják a hangom azonosítására vagy utánzására.",
@@ -4828,11 +4993,13 @@
       "proofSuperseded": "Egy későbbi hozzájárulás váltotta fel",
       "proofWithdrawEffect": {
         "recording": "Az átirathoz adott hozzájárulását is visszavonja: a mondatai és a neve kikerülnek a feliratokból készült átiratból. Ami már a videóban van, az megmarad, ahogy a videóból vagy a hangsávokból készült átirat is: az eltávolításukhoz írjon az adatkezelőnek. A visszavonást erről az oldalról nem lehet semmissé tenni.",
-        "transcription": "A mondatai és a neve kikerülnek a feliratokból készült átiratból. A videóból vagy a hangsávokból készült átirat megmarad: az eltávolításához írjon az adatkezelőnek. A visszavonást erről az oldalról nem lehet semmissé tenni."
+        "transcription": "A mondatai és a neve kikerülnek a feliratokból készült átiratból. A videóból vagy a hangsávokból készült átirat megmarad: az eltávolításához írjon az adatkezelőnek. A visszavonást erről az oldalról nem lehet semmissé tenni.",
+        "publication": "A visszavonás a bizonyítékkal együtt megmarad. Ami már megjelent, a videó vagy a szövegek, megmarad: az eltávolításához írj az adatkezelőnek. A visszavonás erről az oldalról nem vonható vissza."
       },
+      "proofWithdrawEndsPublication": "Az esemény közzététele is megszűnik, ha erre a hozzájárulásra épül.",
       "proofWithdrawHost": "A feliratokból készült régebbi átiratok nem ismerik fel a moderátorokat: ott a mondatai és a neve megmaradnak, és az eltávolításukhoz írnia kell az adatkezelőnek.",
-      "roomProofsTitle": "Egy esemény vezetésekor adott hozzájárulások",
-      "roomProofsIntro": "A felvételhez és az átirathoz adott hozzájárulások, amelyeket akkor adott meg, amikor az eseményben betöltött szerepkörrel lépett be a terembe. A terem „Hozzájárulások” ablakában az aktuális belépés hozzájárulásai vonhatók vissza, munkatársi fiókjával pedig a korábbi belépéseké is; a többi esetében, illetve az esemény befejezése után marad az adatai törlése.",
+      "roomProofsTitle": "A teremben regisztráció nélkül adott hozzájárulások",
+      "roomProofsIntro": "A hozzájárulások, amelyeket regisztráció nélkül, a terembe lépve adott: az esemény vezetőjeként vagy vendégként ezzel az e-mail-címmel. A még érvényeseket itt vonhatja vissza, ahogy a terem „Hozzájárulások” ablakában.",
       "addressBookTitle": "Az események címjegyzéke",
       "addressBookIntro": "Ön úgy döntött, hogy a címjegyzékben marad, hogy hasonló eseményekre meghívást kapjon. Visszavonás vagy új hozzájárulás hiányában ezeket az adatokat a következő napig őrizzük meg: {date}.",
       "addressBookOptOut": "Adataim eltávolítása a címjegyzékből",
@@ -4997,6 +5164,10 @@
           "body": "Megfelelő technikai és szervezési intézkedések ellenére a platform tulajdonosa nem garantálhatja az előre nem látható események, karbantartási tevékenységek vagy külső tényezők okozta fennakadások vagy üzemzavarok teljes hiányát. A jogszabályi felelősségek a vonatkozó törvények szerint érvényesek."
         }
       }
+    },
+    "terms": {
+      "metaTitle": "Felhasználási feltételek",
+      "title": "Felhasználási feltételek"
     },
     "security": {
       "metaTitle": "Biztonság és átláthatóság",
@@ -5504,6 +5675,7 @@
     "privacy": "Adatvédelmi tájékoztató",
     "accessibility": "Akadálymentességi nyilatkozat",
     "legalNotes": "Jogi közlemények",
+    "terms": "Felhasználási feltételek",
     "systemStatus": "Rendszer állapota",
     "transparency": "Biztonság és átláthatóság",
     "serviceInventory": "Szolgáltatásleltár",
@@ -5661,7 +5833,7 @@
         "title": "Szinkron",
         "hint": "Beszédszintézis a célnyelvi hang előállításához.",
         "engine": "Motor",
-        "license": "Licenc",
+        "license": "A motor licence",
         "policy": "Hangkiosztási szabály"
       },
       "languages": {
@@ -5732,6 +5904,12 @@
     "nameHelp": "A többi résztvevő számára látható lesz",
     "nameRequiredToEnter": "A belépéshez adja meg a nevét (legalább 2 karakter).",
     "roomOpenNameMissing": "A terem nyitva van: a belépéshez adja meg a nevét.",
+    "entryAcknowledgement": "Elolvastam az <privacy>adatvédelmi tájékoztatót</privacy>.",
+    "entryAcknowledgementWithTerms": "Elolvastam az <privacy>adatvédelmi tájékoztatót</privacy>, és elfogadom a <terms>felhasználási feltételeket</terms>.",
+    "entryAcknowledgementRequired": "A belépéshez jelölje be az adatvédelmi tájékoztatóra vonatkozó négyzetet.",
+    "entryAcknowledgementChanged": "Az adatvédelmi tájékoztató vagy a feltételek megváltoztak, mióta megnyitotta ezt az oldalt: olvassa el újra őket, és a belépéshez jelölje be újra a négyzetet.",
+    "entryAcknowledgementHostImage": "Ön vezeti ezt az eseményt vagy felszólal rajta: a feltételek a képmása és a hangja felhasználásához adott hozzájárulást is tartalmazzák.",
+    "roomOpenAcknowledgementMissing": "A terem nyitva van: a belépéshez jelölje be az adatvédelmi tájékoztatóra vonatkozó négyzetet.",
     "joinNowBtn": "Belépés most",
     "roomOpen": "A terem nyitva van",
     "whileYouWait": "Várakozás közben",
@@ -5990,7 +6168,9 @@
     "startEarlyYes": "Indítás most",
     "startEarlyNo": "Várakozás a tervezett időpontig",
     "anonymousNameHelp": "Ezen az eseményen a közönség névtelen: a többiek nem a nevét látják, hanem egy kódos álnevet.",
-    "registeredNameHelp": "Ezzel a névvel regisztrált: így fog megjelenni a teremben."
+    "registeredNameHelp": "Ezzel a névvel regisztrált: így fog megjelenni a teremben.",
+    "consentEmailRequired": "A hozzájáruláshoz adja meg e-mail-címét, vagy vegye ki a pipát.",
+    "roomOpenConsentEmailMissing": "A terem nyitva van: a hozzájáruláshoz adja meg e-mail-címét, vagy vegye ki a pipát."
   },
   "recording": {
     "management": "Videofelvétel",
@@ -6295,7 +6475,8 @@
     "recordingDestinationNotCovered": "Az esemény hozzájárulásai csak regisztráltaknak szóló felvételre érvényesek: nem teheti mindenki számára láthatóvá, és nem kapcsolhat hozzá külső videót.",
     "mtUnavailable": "A gépi fordítás nincs telepítve ezen a példányon.",
     "recordingContentOrganizerOnly": "Az esemény felvételeinek tartalmát csak az esemény szervezői nyithatják meg, módosíthatják vagy tehetik közzé.",
-    "recordingRetentionLegacy": "Az eseményre regisztráltaknak azt mondták, hogy a nem közzétett felvétel az adataikkal együtt törlődik: amíg a videó nincs közzétéve, az időtartama lerövidíthető, de nem szüntethető meg és nem hosszabbítható meg."
+    "recordingRetentionLegacy": "Az eseményre regisztráltaknak azt mondták, hogy a nem közzétett felvétel az adataikkal együtt törlődik: amíg a videó nincs közzétéve, az időtartama lerövidíthető, de nem szüntethető meg és nem hosszabbítható meg.",
+    "recordingKeepForeverNotAllowed": "Ez a platform nem őriz törlési dátum nélküli felvételeket: válasszon időtartamot."
   },
   "recordingRemoval": {
     "cardTitle": "Kérelemre eltávolított tartalom",

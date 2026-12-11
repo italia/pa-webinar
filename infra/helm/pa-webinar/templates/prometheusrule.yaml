@@ -22,21 +22,13 @@ spec:
         # lo stesso Prometheus e le serie di entrambi hanno app="pa-webinar", quindi senza
         # namespace ogni regola valuterebbe anche le serie dell'altro ambiente.
         - alert: PaWebinarDown
-          # Guardia sullo spegnimento programmato: i namespace di test vengono
-          # scalati a 0 ogni sera alle 21:00 Europe/Rome e per tutto il weekend
-          # (k8s-configuration/manifests/test-scale-scheduler.yaml). Senza questa
-          # condizione l'absent() qui sopra scattava ogni notte: 10 episodi
-          # notturni su 11 in 14 giorni, sempre 19:01 -> 06:31 UTC.
-          #
-          # min_over_time(...[15m]) e NON il valore istantaneo: allo scale-up
-          # spec_replicas torna a 1 alle 06:31 mentre il target di scrape ricompare
-          # solo alle 06:35, e con il valore istantaneo l'alert scatterebbe alle
-          # 06:33. Con la finestra di 15 minuti la guardia diventa vera solo a
-          # servizio gia' avviato, e il `for` resta corto: cosi' la sensibilita'
-          # diurna non si perde (un guasto reale di 180s continua a scattare).
-          #
-          # In produzione la guardia e' inerte: spec_replicas non e' mai stato 0
-          # in 15 giorni, quindi non cambia nulla.
+          # Quiet while the Deployment is scaled to zero on purpose (an
+          # environment turned off at night or at the weekend): the guard
+          # requires at least one replica asked for throughout the last 15
+          # minutes. The window, not the instant value, because after a
+          # scale-up the replica count returns minutes before the scrape
+          # target does. In an installation that never scales to zero the
+          # guard is always true.
           expr: |
             (
               up{namespace="{{ .Release.Namespace }}", job="{{ include "pa-webinar.fullname" . }}"} == 0
@@ -112,11 +104,6 @@ spec:
             summary: "JVB is overloaded with active participants"
             description: "There are active participants but JVB stress is above 90% for 5 minutes. Scaling may be stuck or insufficient."
 
-        # NB: rimosso l'alert JibriUnavailable basato su absent(jibri_health_status): quella
-        # metrica non e' mai esportata (nessun exporter/ServiceMonitor per Jibri), quindi
-        # l'alert scattava come falso-positivo a ogni evento LIVE. Reintrodurre solo dopo aver
-        # aggiunto un endpoint metriche per Jibri.
-
         # ── Media plane (cardine #1: stabilita' videocall) ──────────────────────────
         # JVB assente durante un evento LIVE: il bridge e' scale-to-zero a riposo (=0 e' OK),
         # ma se ci sono eventi LIVE e nessuna replica JVB disponibile per 2m, il media plane
@@ -170,6 +157,120 @@ spec:
           annotations:
             summary: "High Node.js event loop lag"
             description: "The event loop lag has exceeded 500ms for 2 minutes. Current: {{`{{ $value | humanizeDuration }}`}}. This may indicate CPU saturation."
+
+        # ── Scheduled jobs, email, object storage, post-production ──────────
+        # A Job of the release failed in the last hour: a scheduled job, or a
+        # post-production worker started from its template. The hour counts
+        # from the failure, not from the start, so a Job stopped by its
+        # deadline is seen too. Needs kube-state-metrics (kube_job_failed).
+        - alert: PaWebinarJobFailed
+          expr: |
+            max by (job_name) (
+              kube_job_failed{namespace="{{ .Release.Namespace }}", condition="true", job_name=~"{{ include "pa-webinar.fullname" . }}-.*"} == 1
+              unless on (namespace, job_name)
+              kube_job_failed{namespace="{{ .Release.Namespace }}", condition="true", job_name=~"{{ include "pa-webinar.fullname" . }}-.*"} offset 1h == 1
+            )
+          labels:
+            severity: warning
+          annotations:
+            summary: "A Job of pa-webinar failed"
+            description: "The Job {{`{{ $labels.job_name }}`}} failed in the last hour. Read its pod's log with kubectl logs job/{{`{{ $labels.job_name }}`}}."
+
+        # Due emails are not leaving and nothing is being sent: the
+        # email-outbox job does not run. A large send that drains at the
+        # job's pace keeps sending, and does not fire.
+        - alert: PaWebinarEmailQueueStuck
+          expr: |
+            max(eventi_email_outbox_oldest_due_seconds{namespace="{{ .Release.Namespace }}", app="pa-webinar"}) > 900
+            and on ()
+            (sum(increase(eventi_email_outbox_attempts_total{namespace="{{ .Release.Namespace }}", app="pa-webinar"}[10m])) or vector(0)) == 0
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Emails are not leaving the outbox"
+            description: "The oldest due email has waited {{`{{ $value | humanizeDuration }}`}}. Check the email-outbox CronJob and the SMTP relay."
+
+        # Attempts keep failing and none succeeds: the SMTP relay refuses or
+        # does not answer. Each failed email is retried later, so the queue
+        # itself never looks old. One bad address alone, retried after 1, 5
+        # and 30 minutes, does not hold the condition for 10 minutes.
+        - alert: PaWebinarEmailDeliveryFailing
+          expr: |
+            sum(increase(eventi_email_outbox_attempts_total{namespace="{{ .Release.Namespace }}", app="pa-webinar", outcome=~"retry|gave_up"}[15m])) >= 3
+            and on ()
+            sum(increase(eventi_email_outbox_attempts_total{namespace="{{ .Release.Namespace }}", app="pa-webinar", outcome="sent"}[15m])) == 0
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Emails are failing to send"
+            description: "{{`{{ $value | humanize }}`}} send attempts failed in 15 minutes and none succeeded. Check the SMTP relay and the app log of the email-outbox job."
+
+        # The outbox gave up on at least one email in the last hour.
+        - alert: PaWebinarEmailsFailed
+          expr: |
+            sum(increase(eventi_email_outbox_attempts_total{namespace="{{ .Release.Namespace }}", app="pa-webinar", outcome="gave_up"}[1h])) > 0
+          labels:
+            severity: warning
+          annotations:
+            summary: "The email outbox gave up on emails"
+            description: "{{`{{ $value | humanize }}`}} email(s) reached FAILED in the last hour. Their last error is in the email_outbox table."
+
+        # Object storage calls keep failing.
+        - alert: PaWebinarStorageErrors
+          expr: sum by (domain) (increase(eventi_storage_errors_total{namespace="{{ .Release.Namespace }}", app="pa-webinar"}[15m])) > 3
+          labels:
+            severity: warning
+          annotations:
+            summary: "Object storage calls are failing"
+            description: "{{`{{ $value | humanize }}`}} calls to the {{`{{ $labels.domain }}`}} storage failed in 15 minutes. Check the storage credentials, the endpoint and the app log."
+
+        # Runnable post-production jobs wait and nothing is working on them.
+        - alert: PaWebinarPostprodStuck
+          expr: |
+            max(eventi_postprod_pipeline_enabled{namespace="{{ .Release.Namespace }}", app="pa-webinar"}) == 1
+            and max(eventi_postprod_oldest_pending_seconds{namespace="{{ .Release.Namespace }}", app="pa-webinar"}) > 1800
+            and max(eventi_postprod_jobs_by_status{namespace="{{ .Release.Namespace }}", app="pa-webinar", status=~"CLAIMED|RUNNING"}) == 0
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: "The post-production queue is not moving"
+            description: "A runnable job has waited more than 30 minutes and no job is claimed or running. Check the orchestrator CronJob, the GPU node pool and vLLM."
+
+        # Post-production jobs ended FAILED in the last hour: after their
+        # retries, refused, or without an engine. A job cancelled by an
+        # administrator, or closed when its recording expires, is not counted.
+        - alert: PaWebinarPostprodJobsFailed
+          expr: |
+            sum(increase(eventi_postprod_jobs_completed_total{namespace="{{ .Release.Namespace }}", app="pa-webinar", status="FAILED"}[1h])) > 0
+          labels:
+            severity: warning
+          annotations:
+            summary: "Post-production jobs failed"
+            description: "{{`{{ $value | humanize }}`}} job(s) ended FAILED in the last hour. Their error is on the event's post-production page."
+        {{- $jm := index .Values "jitsi-meet" | default dict }}
+        {{- if and .Values.jitsi.enabled (dig "jibri" "enabled" false $jm) (not (dig "jibri" "useExternalJibri" false $jm)) }}
+
+        # Jibri has no available replica during a live event although one is
+        # asked for: a recording started now fails. Jibri restarts after each
+        # recording and drops readiness while it uploads, so the alert waits
+        # 15 minutes. Same guard as coturn for environments scaled to zero.
+        - alert: JibriUnavailable
+          expr: |
+            (max(eventi_active_events{namespace="{{ .Release.Namespace }}", app="pa-webinar"}) > 0)
+            and on ()
+            (max(kube_deployment_status_replicas_available{namespace="{{ .Release.Namespace }}", deployment=~".*jibri.*"}) == 0)
+            and on ()
+            (max(min_over_time(kube_deployment_spec_replicas{namespace="{{ .Release.Namespace }}", deployment=~".*jibri.*"}[15m])) > 0)
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Jibri unavailable"
+            description: "Jibri has had no available replica for 15 minutes during a live event: a recording started now fails. Check the Jibri pod, its node and its health on the System status page."
+        {{- end }}
 
     {{- with .Values.metrics.prometheusRule.rules }}
     - name: pa-webinar.custom

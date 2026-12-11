@@ -70,9 +70,11 @@ the [job graph](../POSTPROD.md#job-graph), the [job states](../POSTPROD.md#job-s
 - **Adding a backend** takes four things: an enum value in `providers.ts`, the same value in
   `site-settings.ts`, a resolver branch in `providers.ts` and an implementation in the worker. The
   in-cluster rule still applies.
-- **The endpoint is operator configuration.** The closed enums fix which engines exist. The language
-  model's endpoint, `AI_VLLM_BASE_URL`, is not validated, and the policy that it names an in-cluster
-  Service is not enforced by code.
+- **The endpoint is operator configuration, checked.** The closed enums fix which engines exist. The
+  engines' endpoints, `AI_VLLM_BASE_URL` and `AI_MT_BASE_URL`, must stay inside the cluster: the portal
+  checks them at start-up (`app/src/lib/ai/endpoint-policy.ts`) and the worker before each job
+  (`infra/ai/worker/endpoint_policy.py`); `AI_ALLOW_EXTERNAL_ENDPOINT=true` accepts an external engine
+  on purpose.
 - **The portal decides and the worker executes.** The portal chooses the engine, the language-model
   endpoint, the ASR and language-model ids and the voice path, and sends them in `providerHints` with
   every claim. The worker's own settings point it at the portal (`APP_INTERNAL_URL`). A few choices
@@ -219,11 +221,11 @@ real transcription fails.
 
 Two components still fetch public weights (never data) when these are missing from the cache: the
 torchaudio alignment models that WhisperX uses for some languages, and the AudioSeal generator. The
-sovereignty rule is enforced by what the code calls, not by the network. The chart's NetworkPolicy
-(`networkPolicy.enabled`, off by default) selects only the application pods: the worker, the
-orchestrator and vLLM have no policy, so their egress is unrestricted. Operators who need
-network-level enforcement restrict the GPU pool's egress to the portal, the storage endpoint and vLLM
-([Data sovereignty](../POSTPROD.md#data-sovereignty)).
+sovereignty rule is enforced first by what the code calls: the portal at start-up and the worker
+before each job refuse an engine address outside the cluster. With `networkPolicy.enabled` (off by
+default) the worker pods also have a policy of their own, which opens only DNS, the portal, the
+engines inside the cluster and HTTPS for object storage and the model downloads; the orchestrator
+and vLLM have none ([Data sovereignty](../POSTPROD.md#data-sovereignty)).
 
 ### Model licenses
 

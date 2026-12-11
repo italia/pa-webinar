@@ -17,13 +17,13 @@ import type { NextRequest } from 'next/server';
 
 import { decryptPII, encryptPII, hashEmail } from '@/lib/crypto/pii';
 import { eventAccessCookieName, signEventAccess } from '@/lib/event-session';
-import { readGravatarRef } from '@/lib/gravatar-ref';
 import { invalidateSettingsCache } from '@/lib/settings';
 import { prisma } from '@/lib/db';
 import type * as Pseudonimo from '@/lib/live/pseudonym';
 import { codicePseudonimo } from '@/lib/live/pseudonym';
 import { guestSenderId } from '@/lib/chat/sender-key';
 import { resetNicknameCachesForTests } from '@/lib/live/nickname';
+import { ricevutaAlTitolare } from '@/lib/email/consent-receipt';
 
 import { POST } from './route';
 
@@ -56,6 +56,7 @@ vi.mock('next-intl/server', () => ({
 }));
 const staffSeat = vi.hoisted(() => ({ valore: null as { accountId: string; nome: string } | null }));
 vi.mock('@/lib/auth/staff-seat', () => ({ staffDietroIlPrimario: vi.fn(async () => staffSeat.valore) }));
+vi.mock('@/lib/email/consent-receipt', () => ({ ricevutaAlTitolare: vi.fn(async () => true) }));
 
 vi.mock('@/lib/db', () => ({
   prisma: {
@@ -69,7 +70,12 @@ vi.mock('@/lib/db', () => ({
     eventModerator: { findUnique: vi.fn() },
     staffAccount: { findUnique: vi.fn() },
     siteSetting: { findUnique: vi.fn() },
-    multitrackConsent: { create: vi.fn(), findFirst: vi.fn() },
+    multitrackConsent: {
+      create: vi.fn(),
+      findFirst: vi.fn(),
+      findMany: vi.fn(async () => []),
+      update: vi.fn(),
+    },
     recordingConsent: {
       createMany: vi.fn(),
       updateMany: vi.fn(async () => ({ count: 0 })),
@@ -78,6 +84,7 @@ vi.mock('@/lib/db', () => ({
     },
     gdprAuditLog: { create: vi.fn() },
     profilePhoto: { findUnique: vi.fn(async () => null) },
+    entryAcknowledgement: { createMany: vi.fn(async () => ({ count: 1 })) },
   },
 }));
 
@@ -181,7 +188,16 @@ const DEFAULT_SETTINGS = {
   guestAccessEnabled: true,
   publicRegistrationEnabled: true,
   aiPipelineEnabled: false,
+  privacyPolicyVersion: 0,
+  termsVersion: 0,
 };
+/** The entry box ticked on the documents in force (DEFAULT_SETTINGS). */
+const ACK = { privacyPolicyVersion: 0, termsVersion: 0 };
+// The address a guest gives with a consent (lib/live/consent-email): sent with
+// every consent clicked, unless a test sets `consentEmail` itself.
+const GUEST_EMAIL = 'ospite@example.org';
+const cliccato = (b: Record<string, unknown>) =>
+  b.recordingConsent === true || b.multitrackConsent === true || b.publicationConsent === true;
 let siteSettings = { ...DEFAULT_SETTINGS };
 
 function applySettings(overrides: Partial<typeof DEFAULT_SETTINGS>) {
@@ -195,7 +211,8 @@ function applySettings(overrides: Partial<typeof DEFAULT_SETTINGS>) {
   invalidateSettingsCache();
 }
 
-function setGravatarEnabled(enabled: boolean) {
+/** The retired Gravatar column, switched on in an upgraded database. */
+function setRetiredGravatarColumn(enabled: boolean) {
   applySettings({ gravatarEnabled: enabled });
 }
 
@@ -217,6 +234,8 @@ async function grantJoinPassword() {
 // test: un IP diverso per chiamata tiene i test indipendenti dall'ordine.
 let ipCounter = 0;
 
+/** Every request ticks the entry box unless the test sets
+ *  `entryAcknowledgement` itself (undefined = not ticked). */
 async function post(body: Record<string, unknown>): Promise<Response> {
   ipCounter += 1;
   const request = new Request(`http://localhost:3000/api/events/${SLUG}/jitsi/token`, {
@@ -225,7 +244,11 @@ async function post(body: Record<string, unknown>): Promise<Response> {
       'content-type': 'application/json',
       'x-forwarded-for': `10.0.0.${ipCounter}`,
     },
-    body: JSON.stringify(body),
+    body: JSON.stringify({
+      ...('entryAcknowledgement' in body ? {} : { entryAcknowledgement: ACK }),
+      ...(!('consentEmail' in body) && cliccato(body) ? { consentEmail: GUEST_EMAIL } : {}),
+      ...body,
+    }),
   });
   return POST(request as unknown as NextRequest, {
     params: Promise.resolve({ param: SLUG }),
@@ -778,9 +801,9 @@ describe('POST jitsi/token — evento solo su invito', () => {
   });
 });
 
-// ── Gravatar (opt-in dell'amministratore) ──
+// ── Avatar: initials or the uploaded photo, never a third party ──
 
-describe('POST jitsi/token — Gravatar', () => {
+describe('POST jitsi/token — avatar', () => {
   async function participantAvatar(opts: { emailVerified?: boolean } = {}): Promise<string> {
     vi.mocked(prisma.registration.findUnique).mockResolvedValue(
       registrationRow() as never,
@@ -794,45 +817,29 @@ describe('POST jitsi/token — Gravatar', () => {
     return user.avatar;
   }
 
-  it("una foto caricata vince su Gravatar e sulle iniziali, se l'email e' provata", async () => {
-    setGravatarEnabled(true);
+  const initials = /^data:image\/svg\+xml;base64,/;
+
+  it("una foto caricata vince sulle iniziali, se l'email e' provata", async () => {
     vi.mocked(prisma.profilePhoto.findUnique).mockResolvedValue({ id: 'foto-1' } as never);
     expect(await participantAvatar({ emailVerified: true })).toBe(`${APP_URL}/api/avatar/photo/foto-1`);
   });
 
   it("iscritto dal modulo, senza aver aperto l'email: la foto dell'indirizzo non si indossa", async () => {
-    setGravatarEnabled(false);
     vi.mocked(prisma.profilePhoto.findUnique).mockResolvedValue({ id: 'foto-1' } as never);
-    expect(await participantAvatar()).toMatch(/^data:image\/svg\+xml;base64,/);
+    expect(await participantAvatar()).toMatch(initials);
     expect(prisma.profilePhoto.findUnique).not.toHaveBeenCalled();
   });
 
-  it('spento: l\'avatar resta l\'SVG con le iniziali', async () => {
-    setGravatarEnabled(false);
-    expect(await participantAvatar()).toMatch(/^data:image\/svg\+xml;base64,/);
-  });
-
-  it('acceso: l\'avatar passa dal NOSTRO proxy, senza email né hash in chiaro', async () => {
-    // Jitsi diffonde context.user.avatar in presenza a tutta la sala: quello
-    // che finisce nell'URL è pubblico verso il pubblico dell'evento (ADR-004).
-    setGravatarEnabled(true);
+  it('a registrant without a photo gets the initials, even with the retired Gravatar column on', async () => {
+    setRetiredGravatarColumn(true);
     const avatar = await participantAvatar();
-
-    expect(avatar.startsWith(`${APP_URL}/api/avatar?`)).toBe(true);
-    expect(avatar).not.toContain('gravatar.com');
-    expect(avatar).not.toContain('mario.rossi');
-    expect(avatar).not.toContain('example.com');
+    expect(avatar).toMatch(initials);
+    expect(avatar).not.toMatch(/https?:/);
     expect(avatar).not.toContain(REGISTRANT_MD5);
-
-    const ref = new URL(avatar).searchParams.get('g');
-    expect(ref).toBeTruthy();
-    expect(readGravatarRef(ref!)).toBe(REGISTRANT_MD5);
   });
 
-  it('acceso: vale anche per un co-moderatore con email', async () => {
-    // Chi sta sullo schermo è soprattutto chi modera: se l'avatar valesse solo
-    // per il pubblico, la funzione si vedrebbe dove conta meno.
-    setGravatarEnabled(true);
+  it('a co-moderator with an email address gets the initials, with no address to call', async () => {
+    setRetiredGravatarColumn(true);
     vi.mocked(prisma.eventModerator.findUnique).mockResolvedValue({
       id: 'grant-1',
       eventId: EVENT_ID,
@@ -841,28 +848,24 @@ describe('POST jitsi/token — Gravatar', () => {
       name: encryptPII('Anna Bianchi'),
       email: encryptPII('anna.bianchi@example.com'),
     } as never);
-
     vi.mocked(prisma.profilePhoto.findUnique).mockResolvedValue({ id: 'foto-anna' } as never);
     const res = await post({ moderatorToken: GRANT_TOKEN });
     const { user } = await minted(res);
-    expect(user.avatar.startsWith(`${APP_URL}/api/avatar?`)).toBe(true);
+    expect(user.avatar).toMatch(initials);
     expect(user.avatar).not.toContain('anna.bianchi');
     // L'indirizzo di una concessione lo sceglie lo staff: non ne prova il
     // possesso, quindi niente foto caricata per quell'indirizzo.
     expect(prisma.profilePhoto.findUnique).not.toHaveBeenCalled();
   });
 
-  it('acceso: il link primario condiviso resta senza Gravatar', async () => {
-    // Nessuna persona dietro un token di team: niente email, niente avatar
-    // di qualcun altro addosso a chiunque lo apra.
-    setGravatarEnabled(true);
-
+  it('il link primario condiviso resta con le iniziali', async () => {
+    setRetiredGravatarColumn(true);
     const res = await post({
       moderatorToken: PRIMARY_TOKEN,
       displayNameOverride: 'Giulia Verdi',
     });
     const { user } = await minted(res);
-    expect(user.avatar).toMatch(/^data:image\/svg\+xml;base64,/);
+    expect(user.avatar).toMatch(initials);
   });
 });
 
@@ -958,6 +961,80 @@ describe('POST jitsi/token — consenso alla registrazione dato in sala d\'attes
     // Il nome e' cifrato a riposo.
     expect(riga!.displayName).not.toBe('Ospite Anonimo');
     expect(prisma.multitrackConsent.create).not.toHaveBeenCalled();
+  });
+
+  describe('a guest gives a consent with an address', () => {
+    it('stores only its fingerprint, and sends the receipt there', async () => {
+      vi.mocked(prisma.event.findUnique).mockResolvedValue(
+        eventRow({ recordingEnabled: true }) as never,
+      );
+      const res = await post({
+        guestName: 'Ospite Anonimo',
+        recordingConsent: true,
+        consentEmail: 'Ospite@Example.org',
+        locale: 'it',
+      });
+      expect(res.status).toBe(200);
+      // The page asks the address on this seat, also from a later token.
+      expect((await res.clone().json()).consentEmailRequired).toBe(true);
+      const { user } = await minted(res);
+      const call = vi.mocked(prisma.recordingConsent.createMany).mock.calls[0]![0] as {
+        data: Array<Record<string, unknown>>;
+      };
+      expect(call.data[0]!.emailHash).toBe(hashEmail('Ospite@Example.org'));
+      expect(JSON.stringify(call.data)).not.toContain('Example.org');
+      expect(ricevutaAlTitolare).toHaveBeenCalledWith(
+        expect.objectContaining({ jitsiUserId: user.id, email: 'Ospite@Example.org' }),
+        expect.objectContaining({
+          locale: 'it',
+          changes: [{ consent: 'recording', given: true }],
+        }),
+      );
+    });
+
+    it('without an address the click is not a consent: the seat enters as one who refused', async () => {
+      vi.mocked(prisma.event.findUnique).mockResolvedValue(
+        eventRow({ recordingEnabled: true, multitrackRecordingEnabled: true }) as never,
+      );
+      const res = await post({
+        guestName: 'Ospite Anonimo',
+        recordingConsent: true,
+        multitrackConsent: true,
+        consentEmail: undefined,
+      });
+      expect(res.status).toBe(200);
+      const { body } = await minted(res);
+      expect(body.consentsRecorded).toEqual({ recording: false, multitrack: false });
+      expect(prisma.recordingConsent.createMany).not.toHaveBeenCalled();
+      expect(prisma.multitrackConsent.create).not.toHaveBeenCalled();
+      expect(ricevutaAlTitolare).not.toHaveBeenCalled();
+    });
+
+    it('a consent already on the seat sends no second receipt', async () => {
+      vi.mocked(prisma.event.findUnique).mockResolvedValue(
+        eventRow({ recordingEnabled: true }) as never,
+      );
+      vi.mocked(prisma.recordingConsent.createMany).mockResolvedValue({ count: 0 } as never);
+      const res = await post({ guestName: 'Ospite Anonimo', recordingConsent: true });
+      expect(res.status).toBe(200);
+      expect(ricevutaAlTitolare).not.toHaveBeenCalled();
+    });
+
+    it('a registrant needs no address: the receipt goes to the registration', async () => {
+      vi.mocked(prisma.event.findUnique).mockResolvedValue(
+        eventRow({ recordingEnabled: true }) as never,
+      );
+      vi.mocked(prisma.registration.findUnique).mockResolvedValue(registrationRow() as never);
+      vi.mocked(prisma.recordingConsent.createMany).mockResolvedValue({ count: 1 } as never);
+      cookieJar.set(eventAccessCookieName(EVENT_ID), await signEventAccess(EVENT_ID, ACCESS_TOKEN, 3600));
+      const res = await post({ accessToken: ACCESS_TOKEN, recordingConsent: true, consentEmail: undefined });
+      expect(res.status).toBe(200);
+      expect(prisma.recordingConsent.createMany).toHaveBeenCalled();
+      expect(ricevutaAlTitolare).toHaveBeenCalledWith(
+        expect.objectContaining({ registrationId: registrationRow().id, email: null }),
+        expect.objectContaining({ changes: [{ consent: 'recording', given: true }] }),
+      );
+    });
   });
 
   it('ties the consent of a registrant to the registration, once even with concurrent requests', async () => {
@@ -2174,6 +2251,260 @@ describe('POST jitsi/token — il testo del consenso e la destinazione del video
       expect(prisma.multitrackConsent.create).not.toHaveBeenCalled();
     });
   });
+
+  describe('the publication box', () => {
+    const prima = new Date('2026-11-01T10:00:00Z');
+    const ritiro = new Date('2026-11-01T10:30:00Z');
+    /** The joined recording and transcription box, read on a public video. */
+    const casella = (publicationConsent?: boolean) => ({
+      recordingConsent: true,
+      recordingConsentDestination: 'PUBLIC' as const,
+      recordingConsentVersion: 4,
+      ...(publicationConsent !== undefined && { publicationConsent }),
+    });
+    const rigaCompleta = () =>
+      (vi.mocked(prisma.recordingConsent.createMany).mock.calls[0]![0] as {
+        data: Record<string, unknown>[];
+      }).data[0]!;
+
+    it('left empty on a public video: the proof is reserved and the voice stays out', async () => {
+      conEvento({ recordingDestination: 'PUBLIC' });
+      const { body, user } = await minted(await post({ guestName: 'Ospite', ...casella(false) }));
+      expect(rigaCompleta()).toMatchObject({
+        destination: 'REGISTRANTS',
+        textVersion: 4,
+        publicationConsentedAt: null,
+        publicationWithdrawnAt: null,
+      });
+      // The consent was written, but it does not cover the public video.
+      expect(body.consentsRecorded?.recording).toBe(false);
+      expect(body.voiceExcluded).toBe(true);
+      expect(user.voiceExcluded).toBe(true);
+    });
+
+    it('ticked on a public video: the proof is public and carries the publication', async () => {
+      conEvento({ recordingDestination: 'PUBLIC' });
+      const { body } = await minted(await post({ guestName: 'Ospite', ...casella(true) }));
+      expect(rigaCompleta()).toMatchObject({
+        destination: 'PUBLIC',
+        textVersion: 4,
+        publicationConsentedAt: expect.any(Date),
+        publicationWithdrawnAt: null,
+      });
+      expect(body.consentsRecorded?.recording).toBe(true);
+      expect(body.voiceExcluded).toBe(false);
+    });
+
+    it('a page opened before the box: the public text included it', async () => {
+      conEvento({ recordingDestination: 'PUBLIC' });
+      const { body } = await minted(
+        await post({ guestName: 'Ospite', ...casella(), recordingConsentVersion: 2 }),
+      );
+      expect(rigaCompleta()).toMatchObject({
+        destination: 'PUBLIC',
+        textVersion: 2,
+        publicationConsentedAt: expect.any(Date),
+      });
+      expect(body.consentsRecorded?.recording).toBe(true);
+    });
+
+    it('on a reserved video the box is not asked and changes nothing', async () => {
+      conEvento({ recordingDestination: 'REGISTRANTS' });
+      const { body } = await minted(
+        await post({
+          guestName: 'Ospite',
+          ...casella(false),
+          recordingConsentDestination: 'REGISTRANTS',
+        }),
+      );
+      expect(rigaCompleta()).toMatchObject({
+        destination: 'REGISTRANTS',
+        publicationConsentedAt: null,
+      });
+      expect(body.consentsRecorded?.recording).toBe(true);
+      expect(body.voiceExcluded).toBe(false);
+    });
+
+    it('the transcription proof of the joined box has its own text and carries the publication', async () => {
+      conEvento({ recordingDestination: 'PUBLIC', multitrackRecordingEnabled: true });
+      await post({ guestName: 'Ospite', ...casella(true), multitrackConsent: true });
+      expect(vi.mocked(prisma.multitrackConsent.create).mock.calls[0]![0].data).toMatchObject({
+        textVersion: 3,
+        publicationConsentedAt: expect.any(Date),
+      });
+      vi.mocked(prisma.multitrackConsent.create).mockClear();
+      // Without the publication the voice stays out of a public video: there is
+      // nothing of it to transcribe.
+      const { body } = await minted(
+        await post({ guestName: 'Ospite', ...casella(false), multitrackConsent: true }),
+      );
+      expect(body.voiceExcluded).toBe(true);
+      expect(body.consentsRecorded).toEqual({ recording: false, multitrack: false });
+      expect(prisma.multitrackConsent.create).not.toHaveBeenCalled();
+    });
+
+    it('a transcription already given gains the publication ticked now', async () => {
+      conEvento({ recordingDestination: 'PUBLIC', multitrackRecordingEnabled: true });
+      await iscritto();
+      // Only the lookup of the proof to update has a text version.
+      vi.mocked(prisma.multitrackConsent.findFirst).mockImplementation((async (args: {
+        where: { textVersion?: unknown };
+      }) =>
+        args.where.textVersion
+          ? { id: 'mt-1', publicationConsentedAt: null, publicationWithdrawnAt: null }
+          : null) as never);
+      vi.mocked(prisma.multitrackConsent.update).mockResolvedValue({} as never);
+      await post({ accessToken: ACCESS_TOKEN, ...casella(true), multitrackConsent: true });
+      expect(prisma.multitrackConsent.create).not.toHaveBeenCalled();
+      expect(prisma.multitrackConsent.update).toHaveBeenCalledWith({
+        where: { id: 'mt-1' },
+        data: {
+          publicationConsentedAt: expect.any(Date),
+          publicationWithdrawnAt: null,
+          publicationSource: 'room',
+          publicationEarlierPeriods: undefined,
+        },
+      });
+      vi.mocked(prisma.multitrackConsent.findFirst).mockReset();
+    });
+
+    it('given again on a transcription whose publication was withdrawn, the period stays', async () => {
+      conEvento({ recordingDestination: 'PUBLIC', multitrackRecordingEnabled: true });
+      await iscritto();
+      vi.mocked(prisma.multitrackConsent.findFirst).mockImplementation((async (args: {
+        where?: { textVersion?: unknown };
+      }) =>
+        args?.where?.textVersion
+          ? {
+              id: 'mt-1',
+              publicationConsentedAt: prima,
+              publicationWithdrawnAt: ritiro,
+              publicationEarlierPeriods: null,
+              publicationSource: 'self-service',
+            }
+          : null) as never);
+      vi.mocked(prisma.multitrackConsent.update).mockResolvedValue({} as never);
+      await post({ accessToken: ACCESS_TOKEN, ...casella(true), multitrackConsent: true });
+      expect(prisma.multitrackConsent.update).toHaveBeenCalledWith({
+        where: { id: 'mt-1' },
+        data: expect.objectContaining({
+          publicationSource: 'room',
+          publicationEarlierPeriods: [
+            {
+              consentedAt: prima.toISOString(),
+              withdrawnAt: ritiro.toISOString(),
+              source: 'self-service',
+            },
+          ],
+        }),
+      });
+      vi.mocked(prisma.multitrackConsent.findFirst).mockReset();
+    });
+
+    it('re-ticked after its withdrawal: the proof is given again, the withdrawal cleared', async () => {
+      conEvento({ recordingDestination: 'PUBLIC' });
+      await iscritto();
+      vi.mocked(prisma.recordingConsent.findFirst).mockResolvedValueOnce({
+        jitsiUserId: `reg-${REGISTRATION_ID}-aaaa1111`,
+        consentedAt: prima,
+        withdrawnAt: null,
+        earlierPeriods: null,
+        destination: 'PUBLIC',
+        textVersion: 4,
+        publicationConsentedAt: prima,
+        publicationWithdrawnAt: ritiro,
+      } as never);
+      vi.mocked(prisma.recordingConsent.updateMany).mockResolvedValueOnce({ count: 1 } as never);
+
+      const { body } = await minted(await post({ accessToken: ACCESS_TOKEN, ...casella(true) }));
+
+      const { where, data } = vi.mocked(prisma.recordingConsent.updateMany).mock.calls[0]![0] as {
+        where: Record<string, unknown>;
+        data: Record<string, unknown>;
+      };
+      expect(where).toEqual({
+        eventId: EVENT_ID,
+        registrationId: REGISTRATION_ID,
+        withdrawnAt: null,
+        destination: 'PUBLIC',
+        textVersion: 4,
+      });
+      expect(data).toMatchObject({
+        withdrawnAt: null,
+        destination: 'PUBLIC',
+        textVersion: 4,
+        publicationConsentedAt: expect.any(Date),
+        publicationWithdrawnAt: null,
+      });
+      // The period replaced keeps its publication and the withdrawal of it.
+      expect(data.earlierPeriods).toEqual([
+        {
+          consentedAt: prima.toISOString(),
+          withdrawnAt: null,
+          destination: 'PUBLIC',
+          textVersion: 4,
+          publicationConsentedAt: prima.toISOString(),
+          publicationWithdrawnAt: ritiro.toISOString(),
+        },
+      ]);
+      expect(body.consentsRecorded?.recording).toBe(true);
+      expect(body.voiceExcluded).toBe(false);
+    });
+
+    it('a reserved consent ticked again on a public video leaves the proof as it is', async () => {
+      conEvento({ recordingDestination: 'PUBLIC' });
+      await iscritto();
+      vi.mocked(prisma.recordingConsent.findFirst).mockResolvedValueOnce({
+        jitsiUserId: `reg-${REGISTRATION_ID}-aaaa1111`,
+        consentedAt: prima,
+        withdrawnAt: null,
+        earlierPeriods: null,
+        destination: 'REGISTRANTS',
+        textVersion: 4,
+        publicationConsentedAt: null,
+        publicationWithdrawnAt: null,
+      } as never);
+      const { body } = await minted(await post({ accessToken: ACCESS_TOKEN, ...casella(false) }));
+      expect(prisma.recordingConsent.updateMany).not.toHaveBeenCalled();
+      expect(prisma.gdprAuditLog.create).not.toHaveBeenCalled();
+      expect(body.consentsRecorded?.recording).toBe(false);
+    });
+
+    it('a reserved proof gains the publication ticked later', async () => {
+      conEvento({ recordingDestination: 'PUBLIC' });
+      await iscritto();
+      vi.mocked(prisma.recordingConsent.findFirst).mockResolvedValueOnce({
+        jitsiUserId: `reg-${REGISTRATION_ID}-aaaa1111`,
+        consentedAt: prima,
+        withdrawnAt: null,
+        earlierPeriods: null,
+        destination: 'REGISTRANTS',
+        textVersion: 4,
+        publicationConsentedAt: null,
+        publicationWithdrawnAt: null,
+      } as never);
+      vi.mocked(prisma.recordingConsent.updateMany).mockResolvedValueOnce({ count: 1 } as never);
+      const { body } = await minted(await post({ accessToken: ACCESS_TOKEN, ...casella(true) }));
+      const { data } = vi.mocked(prisma.recordingConsent.updateMany).mock.calls[0]![0] as {
+        data: Record<string, unknown>;
+      };
+      expect(data).toMatchObject({
+        destination: 'PUBLIC',
+        publicationConsentedAt: expect.any(Date),
+        publicationWithdrawnAt: null,
+      });
+      // No publication was recorded with the period replaced.
+      expect(data.earlierPeriods).toEqual([
+        {
+          consentedAt: prima.toISOString(),
+          withdrawnAt: null,
+          destination: 'REGISTRANTS',
+          textVersion: 4,
+        },
+      ]);
+      expect(body.consentsRecorded?.recording).toBe(true);
+    });
+  });
 });
 
 describe('POST jitsi/token — chiamata rapida', () => {
@@ -2435,5 +2766,177 @@ describe('POST jitsi/token — nickname di chi partecipa', () => {
     const { body, user } = await minted(await post({ moderatorToken: GRANT_TOKEN, nickname: 'Pippo' }));
     expect(user.name).toBe('Luca Neri');
     expect(body).not.toHaveProperty('nickname');
+  });
+});
+
+// ── Entry box: privacy notice and terms (lib/live/entry-acknowledgement) ──
+
+describe('POST jitsi/token — entry acknowledgement', () => {
+  const grant = (role: 'MODERATOR' | 'SPEAKER', email: string | null = null) =>
+    vi.mocked(prisma.eventModerator.findUnique).mockResolvedValue({
+      id: `grant-${role}`,
+      eventId: EVENT_ID,
+      revokedAt: null,
+      role,
+      name: encryptPII('Anna Bianchi'),
+      email: email ? encryptPII(email) : null,
+    } as never);
+
+  const seats: [string, () => Promise<Record<string, unknown>>][] = [
+    ['guest', async () => ({ guestName: 'Ospite Anonimo' })],
+    [
+      'guest of an instant call',
+      async () => {
+        vi.mocked(prisma.event.findUnique).mockResolvedValue(eventRow({ eventType: 'INSTANT' }) as never);
+        return { guestName: 'Ospite Anonimo' };
+      },
+    ],
+    [
+      'whoever opens someone else\'s registration link',
+      async () => {
+        vi.mocked(prisma.registration.findUnique).mockResolvedValue(registrationRow() as never);
+        return { accessToken: ACCESS_TOKEN, displayNameOverride: 'Chi ha il link' };
+      },
+    ],
+    ['primary link', async () => ({ moderatorToken: PRIMARY_TOKEN, displayNameOverride: 'Chiara' })],
+    [
+      'named moderator',
+      async () => {
+        grant('MODERATOR');
+        return { moderatorToken: GRANT_TOKEN };
+      },
+    ],
+    [
+      'speaker',
+      async () => {
+        grant('SPEAKER');
+        return { moderatorToken: GRANT_TOKEN };
+      },
+    ],
+  ];
+
+  for (const [who, body] of seats) {
+    it(`refuses the ${who} without the box, with the versions in force`, async () => {
+      applySettings({ privacyPolicyVersion: 3, termsVersion: 2 });
+      const res = await post({ ...(await body()), entryAcknowledgement: undefined });
+      expect(res.status).toBe(428);
+      expect(await res.json()).toMatchObject({
+        code: 'ENTRY_ACKNOWLEDGEMENT_REQUIRED',
+        privacyPolicyVersion: 3,
+        termsVersion: 2,
+      });
+      expect(prisma.entryAcknowledgement.createMany).not.toHaveBeenCalled();
+    });
+
+    it(`refuses the ${who} on versions that are no longer in force`, async () => {
+      applySettings({ privacyPolicyVersion: 3, termsVersion: 2 });
+      const res = await post({
+        ...(await body()),
+        entryAcknowledgement: { privacyPolicyVersion: 3, termsVersion: 1 },
+      });
+      expect(res.status).toBe(428);
+    });
+
+    it(`lets the ${who} in with the box and keeps a proof for the seat`, async () => {
+      applySettings({ privacyPolicyVersion: 3, termsVersion: 2 });
+      const res = await post({
+        ...(await body()),
+        entryAcknowledgement: { privacyPolicyVersion: 3, termsVersion: 2 },
+        locale: 'en',
+      });
+      expect(res.status).toBe(200);
+      const { user } = await minted(res);
+      const call = vi.mocked(prisma.entryAcknowledgement.createMany).mock.calls[0]![0] as {
+        data: Record<string, unknown>[];
+        skipDuplicates: boolean;
+      };
+      expect(call.skipDuplicates).toBe(true);
+      expect(call.data[0]).toMatchObject({
+        eventId: EVENT_ID,
+        jitsiUserId: user.id,
+        privacyPolicyVersion: 3,
+        termsVersion: 2,
+        locale: 'en',
+      });
+      // No name in the proof.
+      expect(JSON.stringify(call.data[0])).not.toMatch(/Anna|Chiara|Ospite|Chi ha il link/);
+    });
+  }
+
+  it('the registrant who opens their own link enters without the box', async () => {
+    vi.mocked(prisma.registration.findUnique).mockResolvedValue(registrationRow() as never);
+    cookieJar.set(eventAccessCookieName(EVENT_ID), await signEventAccess(EVENT_ID, ACCESS_TOKEN, 3600));
+    applySettings({ privacyPolicyVersion: 3, termsVersion: 2 });
+    const res = await post({ accessToken: ACCESS_TOKEN, entryAcknowledgement: undefined });
+    expect(res.status).toBe(200);
+    expect(prisma.entryAcknowledgement.createMany).not.toHaveBeenCalled();
+  });
+
+  it('ties the proof of a named grant to the grant and to the fingerprint of its address', async () => {
+    grant('MODERATOR', 'anna.bianchi@example.org');
+    const res = await post({ moderatorToken: GRANT_TOKEN });
+    expect(res.status).toBe(200);
+    const call = vi.mocked(prisma.entryAcknowledgement.createMany).mock.calls[0]![0] as {
+      data: Record<string, unknown>[];
+    };
+    expect(call.data[0]).toMatchObject({
+      eventModeratorId: 'grant-MODERATOR',
+      emailHash: hashEmail('anna.bianchi@example.org'),
+    });
+  });
+
+  it('ties the proof of the primary link opened with a staff session to the account', async () => {
+    staffSeat.valore = { accountId: 'account-1', nome: 'Chiara Verdi' };
+    vi.mocked(prisma.staffAccount.findUnique).mockResolvedValue({ emailHash: 'impronta-account' } as never);
+    try {
+      const res = await post({ moderatorToken: PRIMARY_TOKEN });
+      expect(res.status).toBe(200);
+      const call = vi.mocked(prisma.entryAcknowledgement.createMany).mock.calls[0]![0] as {
+        data: Record<string, unknown>[];
+      };
+      expect(call.data[0]).toMatchObject({ staffAccountId: 'account-1', emailHash: 'impronta-account' });
+    } finally {
+      staffSeat.valore = null;
+    }
+  });
+
+  it('a failed proof does not take the token away', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    vi.mocked(prisma.entryAcknowledgement.createMany).mockRejectedValueOnce(new Error('db down'));
+    const res = await post({ guestName: 'Ospite Anonimo' });
+    expect(res.status).toBe(200);
+  });
+
+  it('keeps the earlier refusals first: a guest at an event that is not live is told so', async () => {
+    vi.mocked(prisma.event.findUnique).mockResolvedValue(eventRow({ status: 'PUBLISHED' }) as never);
+    const res = await post({ guestName: 'Ospite Anonimo', entryAcknowledgement: undefined });
+    expect(res.status).toBe(409);
+  });
+});
+
+describe('POST jitsi/token — entry acknowledgement after a change of text', () => {
+  it('a replica with the settings still cached reads the row again before refusing a newer version', async () => {
+    applySettings({ privacyPolicyVersion: 2, termsVersion: 1 });
+    // Warms the per-process cache on version 2.
+    expect((await post({ guestName: 'Ospite', entryAcknowledgement: { privacyPolicyVersion: 2, termsVersion: 1 } })).status).toBe(200);
+    // Another replica saved a new text: the row says 3, this cache still 2.
+    vi.mocked(prisma.siteSetting.findUnique).mockResolvedValue({
+      id: 'singleton',
+      ...siteSettings,
+      privacyPolicyVersion: 3,
+    } as never);
+    vi.mocked(prisma.entryAcknowledgement.createMany).mockClear();
+
+    const res = await post({ guestName: 'Ospite', entryAcknowledgement: { privacyPolicyVersion: 3, termsVersion: 1 } });
+    expect(res.status).toBe(200);
+    const call = vi.mocked(prisma.entryAcknowledgement.createMany).mock.calls[0]![0] as {
+      data: Record<string, unknown>[];
+    };
+    expect(call.data[0]).toMatchObject({ privacyPolicyVersion: 3, termsVersion: 1 });
+
+    // A version that does not exist is refused, with the versions of the row.
+    const inventata = await post({ guestName: 'Ospite', entryAcknowledgement: { privacyPolicyVersion: 9, termsVersion: 1 } });
+    expect(inventata.status).toBe(428);
+    expect(await inventata.json()).toMatchObject({ privacyPolicyVersion: 3, termsVersion: 1 });
   });
 });
