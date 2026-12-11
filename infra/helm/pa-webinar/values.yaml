@@ -561,20 +561,25 @@ networkPolicy:
   # out. The application and the worker also refuse an engine address
   # outside the cluster (AI_ALLOW_EXTERNAL_ENDPOINT, docs/POSTPROD.md).
   postprodWorker:
-    # Where vLLM runs and its port. The default is every pod of the
-    # namespace; for vLLM in another namespace, for example:
+    # false leaves the worker pods unselected, as before this policy existed.
+    enabled: true
+    # Where vLLM runs and its port. The default is any pod of the cluster,
+    # never an address outside it; to name the namespace, for example:
     #   to:
     #     - namespaceSelector:
     #         matchLabels: { kubernetes.io/metadata.name: ai }
     llm:
       port: 8000
       to:
-        - podSelector: {}
+        - namespaceSelector: {}
     # HTTPS to anywhere but egress.httpsExcept, and the ingress controller:
     # object storage through presigned URLs, and the model downloads. Set
-    # false with object storage inside the cluster (add it under
-    # extraEgressRules) and the models already in the cache.
+    # false with object storage inside the cluster and the models already
+    # in the cache.
     allowHttps: true
+    # Appended as they are, after egress.extraRules: the worker gets the
+    # application's extra rules too, so object storage inside the cluster
+    # declared there (an S3 endpoint on port 9000, for example) serves both.
     extraEgressRules: []
 
 # ── ServiceAccount ───────────────────────────────────────────

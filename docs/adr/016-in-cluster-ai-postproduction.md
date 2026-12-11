@@ -219,11 +219,11 @@ real transcription fails.
 
 Two components still fetch public weights (never data) when these are missing from the cache: the
 torchaudio alignment models that WhisperX uses for some languages, and the AudioSeal generator. The
-sovereignty rule is enforced by what the code calls, not by the network. The chart's NetworkPolicy
-(`networkPolicy.enabled`, off by default) selects only the application pods: the worker, the
-orchestrator and vLLM have no policy, so their egress is unrestricted. Operators who need
-network-level enforcement restrict the GPU pool's egress to the portal, the storage endpoint and vLLM
-([Data sovereignty](../POSTPROD.md#data-sovereignty)).
+sovereignty rule is enforced first by what the code calls: the portal at start-up and the worker
+before each job refuse an engine address outside the cluster. With `networkPolicy.enabled` (off by
+default) the worker pods also have a policy of their own, which opens only DNS, the portal, the
+engines inside the cluster and HTTPS for object storage and the model downloads; the orchestrator
+and vLLM have none ([Data sovereignty](../POSTPROD.md#data-sovereignty)).
 
 ### Model licenses
 

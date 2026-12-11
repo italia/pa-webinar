@@ -197,6 +197,7 @@ class AppClient:
         message: Optional[str] = None,
         error: Optional[str] = None,
         attempt: Optional[int] = None,
+        retryable: Optional[bool] = None,
     ) -> Dict[str, Any]:
         """La risposta del portale: lo stato del lavoro dopo l'aggiornamento e,
         per il resoconto, se un claim successivo l'ha ripreso (``superseded``).
@@ -210,6 +211,9 @@ class AppClient:
             payload["message"] = message
         if error is not None:
             payload["error"] = error
+        if retryable is not None:
+            # False: a failure that a retry cannot fix, closed at once.
+            payload["retryable"] = retryable
         r = self._client.post("/api/internal/postprod-progress", json=payload)
         r.raise_for_status()
         try:

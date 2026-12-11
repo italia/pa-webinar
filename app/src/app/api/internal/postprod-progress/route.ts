@@ -12,7 +12,8 @@
  *     refreshes the lease so a long-running job isn't reclaimed.
  *   - status=FAILED: stores `last_error`, computes the next backoff,
  *     and either re-enqueues (attempts < max) or transitions to FAILED
- *     terminally. Mirrors EmailOutbox `nextAttemptDelayMs`.
+ *     terminally. Mirrors EmailOutbox `nextAttemptDelayMs`. With
+ *     `retryable: false` it is terminal at once.
  *   - status=DONE: marked here for convenience but the artifact
  *     register endpoint is the authoritative signal of completion;
  *     workers typically post DONE only after all artifacts are
@@ -83,14 +84,17 @@ export const POST = withErrorHandling(async (request) => {
   if (!job) throw new NotFoundError('PostprodJob');
 
   // Fetch the cap from SiteSetting (default 5) so an operator can
-  // tune retries without a code change.
+  // tune retries without a code change. A failure that no retry can fix
+  // (`retryable: false`) has no attempts left, for every kind of job.
   const tentativiMassimi = async () =>
-    (
-      await prisma.siteSetting.findUnique({
-        where: { id: 'singleton' },
-        select: { aiJobMaxAttempts: true },
-      })
-    )?.aiJobMaxAttempts ?? 5;
+    parsed.retryable === false
+      ? 0
+      : ((
+          await prisma.siteSetting.findUnique({
+            where: { id: 'singleton' },
+            select: { aiJobMaxAttempts: true },
+          })
+        )?.aiJobMaxAttempts ?? 5);
 
   // I lavori dell'evento (resoconto, traduzione dei testi) hanno regole loro
   // (lib/report/job): li conclude solo la consegna, un lavoro chiuso non si

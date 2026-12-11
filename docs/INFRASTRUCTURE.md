@@ -716,14 +716,30 @@ upgrade. That is not a supported path. See **Ingress beyond ingress-nginx** in
 
 ### What the chart ships
 
-With `networkPolicy.enabled: true` (default `false`), the chart renders one
-policy, named after the chart's full name (`pa-webinar` for the release
+With `networkPolicy.enabled: true` (default `false`), the chart renders a
+policy named after the chart's full name (`pa-webinar` for the release
 `pa-webinar`). It selects only the app pods: the pods with the release's
 selector labels and no `app.kubernetes.io/component` label, or, if
 `app.podLabels` sets that label, the pods with its value. The scheduled jobs,
 the bridge scaler, the configuration-reload hook, the recorder bot and
-controller and the post-production jobs carry a component label and are not
-selected, so their own traffic is not restricted.
+controller and the post-production orchestrator carry a component label and
+are not selected, so their own traffic is not restricted.
+
+Three components have a policy of their own, rendered when they are on:
+
+- `<fullname>-postprod-worker`, the post-production worker pods with and
+  without a GPU (`networkPolicy.postprodWorker.enabled`, on by default).
+  Nothing comes in. DNS, the app on 3000, vLLM (any pod of the cluster on
+  `networkPolicy.postprodWorker.llm.port`, default 8000), the CPU translation
+  engine on 8080, the ingress controller and HTTPS go out, then the rules in
+  `networkPolicy.egress.extraRules` and
+  `networkPolicy.postprodWorker.extraEgressRules`. Object storage inside the
+  cluster on another port goes through the rule the app already has in
+  `egress.extraRules`. `allowHttps: false` closes HTTPS when storage and
+  models are inside the cluster
+  ([Data sovereignty](POSTPROD.md#data-sovereignty)).
+- `<fullname>-captions`, the live captions pods.
+- `<fullname>-mt`, the CPU translation engine.
 
 | Direction | Allowed |
 |---|---|

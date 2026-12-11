@@ -6,15 +6,17 @@
  *
  * The worker receives the language-model and translation-engine addresses
  * from the application with each job (`AI_VLLM_BASE_URL`, `AI_MT_BASE_URL`),
- * and sends them transcripts and event texts. An address passes when it is
- * a loopback or private IP address, a cluster name (a single label, or a
- * name ending in `.svc`, `.cluster.local`, `.internal` or `.localhost`), or
- * a name that resolves only to such addresses, as `<service>.<namespace>`
- * does through the pod's search domains. Link-local addresses do not pass:
- * they hold the cloud metadata service. `AI_ALLOW_EXTERNAL_ENDPOINT=true`
- * accepts an external engine on purpose.
+ * and sends them transcripts and event texts. An IP address passes when it
+ * is loopback, private, carrier-grade NAT or IPv6 unique-local; a name
+ * passes when every address it resolves to does, as a Service name resolves
+ * to its ClusterIP. A name that resolves outside is refused whatever its
+ * suffix: an ExternalName Service, or `metadata.google.internal`. Link-local
+ * addresses do not pass: they hold the cloud metadata service.
+ * `AI_ALLOW_EXTERNAL_ENDPOINT=true` accepts an external engine on purpose.
  *
- * The worker checks the addresses again before each job, with the same
+ * A name that does not resolve at start-up cannot be told apart from an
+ * engine not deployed yet: it is reported, not refused. The worker checks
+ * the addresses again before each job that calls an engine, with the same
  * rules (`infra/ai/worker/endpoint_policy.py`).
  */
 
@@ -24,7 +26,6 @@ import { isIP } from 'node:net';
 /** The variables that name an AI engine. */
 export const AI_ENDPOINT_VARIABLES = ['AI_VLLM_BASE_URL', 'AI_MT_BASE_URL'] as const;
 
-const CLUSTER_SUFFIXES = ['.svc', '.cluster.local', '.internal', '.localhost'];
 const RESOLVE_WAIT_MS = 5000;
 
 function ipv4Parts(address: string): number[] | null {
@@ -67,13 +68,6 @@ export function isInternalAddress(address: string): boolean {
   return (first & 0xfe00) === 0xfc00;
 }
 
-/** A name that only the cluster or the host resolves. */
-export function isInternalName(host: string): boolean {
-  const name = host.toLowerCase().replace(/\.$/, '');
-  if (name === 'localhost' || !name.includes('.')) return true;
-  return CLUSTER_SUFFIXES.some((suffix) => name.endsWith(suffix));
-}
-
 type Resolve = (host: string) => Promise<string[]>;
 
 const resolveAll: Resolve = async (host) => {
@@ -89,48 +83,58 @@ const resolveAll: Resolve = async (host) => {
   }
 };
 
-/** Why `value` is not an address inside the cluster, or null. */
+/** What the check found for one address. */
+export type EndpointVerdict = { outside: string } | { unverified: string } | null;
+
+/** Whether `value` leaves the cluster, cannot be told now, or stays inside (null). */
 export async function endpointProblem(
   value: string,
   resolve: Resolve = resolveAll
-): Promise<string | null> {
+): Promise<EndpointVerdict> {
   let url: URL;
   try {
     url = new URL(value);
   } catch {
-    return 'is not a valid URL';
+    return { outside: 'is not a valid URL' };
   }
   if (url.protocol !== 'http:' && url.protocol !== 'https:')
-    return 'is not an http or https URL';
+    return { outside: 'is not an http or https URL' };
+  // URL normalises numeric hosts: 3405803781 and 0xcb.0.113.5 come out dotted.
   const host = url.hostname.replace(/^\[|\]$/g, '');
   if (isIP(host)) {
-    return isInternalAddress(host) ? null : `points to ${host}, outside the cluster`;
+    return isInternalAddress(host)
+      ? null
+      : { outside: `points to ${host}, outside the cluster` };
   }
-  if (isInternalName(host)) return null;
   let addresses: string[];
   try {
     addresses = await resolve(host);
   } catch {
-    return `names ${host}, which does not resolve, so it cannot be checked`;
+    return { unverified: `names ${host}, which does not resolve now` };
   }
-  if (addresses.length === 0 || !addresses.every(isInternalAddress)) {
-    return `names ${host}, which resolves outside the cluster`;
+  if (addresses.length === 0) {
+    return { unverified: `names ${host}, which does not resolve now` };
   }
-  return null;
+  const outside = addresses.find((address) => !isInternalAddress(address));
+  return outside
+    ? { outside: `names ${host}, which resolves outside the cluster (${outside})` }
+    : null;
 }
 
-/** One line for each AI engine variable that leaves the cluster. */
+/** The AI engine variables that leave the cluster, and those that cannot be checked now. */
 export async function checkAiEndpoints(
   env: Record<string, string | undefined> = process.env,
   resolve: Resolve = resolveAll
-): Promise<string[]> {
-  if (env.AI_ALLOW_EXTERNAL_ENDPOINT?.trim().toLowerCase() === 'true') return [];
-  const problems: string[] = [];
+): Promise<{ outside: string[]; unverified: string[] }> {
+  const found = { outside: [] as string[], unverified: [] as string[] };
+  if (env.AI_ALLOW_EXTERNAL_ENDPOINT?.trim().toLowerCase() === 'true') return found;
   for (const name of AI_ENDPOINT_VARIABLES) {
     const value = env[name]?.trim();
     if (!value) continue;
-    const problem = await endpointProblem(value, resolve);
-    if (problem) problems.push(`${name} ${problem}`);
+    const verdict = await endpointProblem(value, resolve);
+    if (verdict && 'outside' in verdict) found.outside.push(`${name} ${verdict.outside}`);
+    if (verdict && 'unverified' in verdict)
+      found.unverified.push(`${name} ${verdict.unverified}`);
   }
-  return problems;
+  return found;
 }

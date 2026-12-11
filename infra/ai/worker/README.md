@@ -22,7 +22,10 @@ described in [AI post-production](../../../docs/POSTPROD.md).
 - **Network peers.** The portal's internal Service, object storage through
   presigned URLs, and the in-cluster vLLM Service, with one exception
   described under [Runtime environment](#runtime-environment)
-  ([Data sovereignty](../../../docs/POSTPROD.md#data-sovereignty)).
+  ([Data sovereignty](../../../docs/POSTPROD.md#data-sovereignty)). Before a
+  job that calls an engine, `endpoint_policy.py` checks that the engine's
+  address in the claim stays inside the cluster; a refused job ends
+  `FAILED` at once.
 
 What `run_one()` in `main.py` does with one pod's claim:
 
@@ -288,6 +291,7 @@ pod (`postprod.mt`), and the worker calls it over HTTP.
 | `WORKER_STUB` | chart, from `postprod.worker.stub` | [Stub mode](#stub-mode) |
 | `LLM_CONNECT_WAIT_S` | `postprod.worker.extraEnv`, `postprod.worker.cpu.extraEnv` | How long an LLM call waits for vLLM. Default 1200 seconds in `llm.py` |
 | `MT_CONNECT_WAIT_S` | `postprod.worker.cpu.extraEnv` | How long the first request of a `TRANSLATE_TEXT` job waits for the CPU translation engine to start and load its model. Default 900 seconds in `text_translate.py`; after the engine has answered once, a later wait is at most 180 seconds |
+| `AI_ALLOW_EXTERNAL_ENDPOINT` | `postprod.worker.extraEnv`, `postprod.worker.cpu.extraEnv` | `true` lets a job call an engine outside the cluster ([Data sovereignty](../../../docs/POSTPROD.md#data-sovereignty)). The portal's value does not reach the worker |
 | `WORKER_DEADLINE_S` | chart, from `postprod.worker.activeDeadlineSeconds` | The Job's deadline: the transcript correction and the translation of event texts stop in time to deliver what they have |
 
 `LLM_CONNECT_WAIT_S` covers connection errors and `503` answers. The wait

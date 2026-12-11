@@ -1023,8 +1023,9 @@ def run_one() -> int:
 
         try:
             app.progress(job.jobId, "RUNNING", percent=5.0, message="claimed", attempt=job.attempts)
-            # Before any transcript leaves: the engines must be in the cluster.
-            epmod.check_hints(job.providerHints)
+            # Before any transcript leaves: the engines this job calls must be
+            # in the cluster.
+            epmod.check_job(job.kind, job.providerHints)
             if job.kind == "TRANSCRIBE":
                 run_transcribe(app, job)
             elif job.kind == "TRANSCRIBE_MULTITRACK":
@@ -1057,6 +1058,16 @@ def run_one() -> int:
         except LavoroChiuso as e:
             log.info("job %s stopped: %s", job.jobId, e)
             return 0
+        except epmod.ExternalEndpointError as e:
+            # A configuration error: retrying would only wake the GPU again.
+            log.error("job %s refused: %s", job.jobId, e)
+            try:
+                app.progress(
+                    job.jobId, "FAILED", error=str(e)[:1900], attempt=job.attempts, retryable=False
+                )
+            except Exception as e2:  # pylint: disable=broad-except
+                log.error("could not report FAILED: %s", e2)
+            return 1
         except Exception as e:  # pylint: disable=broad-except
             log.exception("job failed: %s", e)
             try:

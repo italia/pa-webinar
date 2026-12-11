@@ -4,14 +4,17 @@
 """The AI engines a job may call: inside the cluster only.
 
 The portal sends the language-model and translation-engine addresses with
-each job (``providerHints.llmBaseUrl``, ``providerHints.mtBaseUrl``). The
-portal refuses to start when one of them leaves the cluster, and the worker
-checks them again before it sends any transcript: an address passes when it
-is a loopback or private IP address, a cluster name (a single label, or a
-name ending in ``.svc``, ``.cluster.local``, ``.internal`` or
-``.localhost``), or a name that resolves only to such addresses. Link-local
-addresses do not pass: they hold the cloud metadata service.
+each job (``providerHints.llmBaseUrl``, ``providerHints.mtBaseUrl``). Before
+a job that calls an engine starts, the worker checks the address of that
+engine: an IP address must be loopback or private, and a name must resolve
+only to such addresses (a Service name resolves to its ClusterIP; an
+ExternalName Service, or ``metadata.google.internal``, resolves outside and
+is refused). Link-local addresses do not pass: they hold the cloud metadata
+service. A name that does not resolve now is not refused here: the call to
+the engine fails on its own, and the job is retried.
 
+A refusal is a configuration error, not a passing failure: the job ends
+FAILED at once, without retries that would wake the GPU pool again.
 ``AI_ALLOW_EXTERNAL_ENDPOINT=true`` in the worker's environment turns the
 check off, as it does in the portal's. The rules are the same as
 ``app/src/lib/ai/endpoint-policy.ts``.
@@ -19,6 +22,7 @@ check off, as it does in the portal's. The rules are the same as
 
 from __future__ import annotations
 
+import functools
 import ipaddress
 import os
 import socket
@@ -39,28 +43,36 @@ INTERNAL_NETWORKS = [
     )
 ]
 
-CLUSTER_SUFFIXES = (".svc", ".cluster.local", ".internal", ".localhost")
+# The engines each job kind calls (main.run_one). Kinds not listed call none.
+LLM_KINDS = frozenset({"TRANSCRIBE", "TRANSCRIBE_MULTITRACK", "SUMMARIZE", "TRANSLATE", "REPORT"})
+MT_KINDS = frozenset({"TRANSLATE_TEXT"})
 
 
 class ExternalEndpointError(RuntimeError):
     """An AI engine address that leaves the cluster."""
 
 
-def is_internal_address(address: str) -> bool:
+def _as_ip(host: str) -> Optional[ipaddress._BaseAddress]:
+    """The host as an IP address, including the numeric IPv4 forms that the
+    resolver accepts (``3405803781``, ``0x7f.1``), or None for a name."""
+    plain = host.split("%", 1)[0]
     try:
-        ip = ipaddress.ip_address(address.split("%", 1)[0])
+        return ipaddress.ip_address(plain)
     except ValueError:
+        pass
+    try:
+        return ipaddress.IPv4Address(socket.inet_aton(plain))
+    except OSError:
+        return None
+
+
+def is_internal_address(address: str) -> bool:
+    ip = _as_ip(address)
+    if ip is None:
         return False
     if isinstance(ip, ipaddress.IPv6Address) and ip.ipv4_mapped is not None:
         ip = ip.ipv4_mapped
     return any(ip in net for net in INTERNAL_NETWORKS)
-
-
-def is_internal_name(host: str) -> bool:
-    name = host.lower().rstrip(".")
-    if name == "localhost" or "." not in name:
-        return True
-    return name.endswith(CLUSTER_SUFFIXES)
 
 
 def _resolve(host: str) -> List[str]:
@@ -70,7 +82,7 @@ def _resolve(host: str) -> List[str]:
 def endpoint_problem(
     url: str, resolve: Callable[[str], Iterable[str]] = _resolve
 ) -> Optional[str]:
-    """Why ``url`` is not an address inside the cluster, or None."""
+    """Why ``url`` leaves the cluster, or None when it does not, or cannot be told now."""
     try:
         parts = urlsplit(url)
         host = parts.hostname
@@ -78,34 +90,37 @@ def endpoint_problem(
         return "is not a valid URL"
     if parts.scheme not in ("http", "https") or not host:
         return "is not an http or https URL"
-    try:
-        ipaddress.ip_address(host.split("%", 1)[0])
-        literal = True
-    except ValueError:
-        literal = False
-    if literal:
+    if _as_ip(host) is not None:
         return None if is_internal_address(host) else f"points to {host}, outside the cluster"
-    if is_internal_name(host):
-        return None
     try:
         addresses = list(resolve(host))
     except OSError:
-        return f"names {host}, which does not resolve, so it cannot be checked"
+        return None
     outside = [a for a in addresses if not is_internal_address(a)]
-    if not addresses or outside:
-        return f"names {host}, which resolves outside the cluster"
+    if outside:
+        return f"names {host}, which resolves outside the cluster ({outside[0]})"
     return None
 
 
-def check_hints(hints: object, resolve: Callable[[str], Iterable[str]] = _resolve) -> None:
-    """Raise ExternalEndpointError when a job's engine address leaves the cluster."""
+@functools.lru_cache(maxsize=16)
+def _cached_problem(url: str) -> Optional[str]:
+    return endpoint_problem(url)
+
+
+def check_job(
+    kind: str,
+    hints: object,
+    resolve: Optional[Callable[[str], Iterable[str]]] = None,
+) -> None:
+    """Raise ExternalEndpointError when an engine this job calls leaves the cluster."""
     if os.environ.get("AI_ALLOW_EXTERNAL_ENDPOINT", "").strip().lower() == "true":
         return
-    for field in ("llmBaseUrl", "mtBaseUrl"):
+    fields = (["llmBaseUrl"] if kind in LLM_KINDS else []) + (["mtBaseUrl"] if kind in MT_KINDS else [])
+    for field in fields:
         url = getattr(hints, field, None)
         if not url:
             continue
-        problem = endpoint_problem(url, resolve)
+        problem = endpoint_problem(url, resolve) if resolve else _cached_problem(url)
         if problem:
             raise ExternalEndpointError(
                 f"{field} {problem}; AI engines must run inside the cluster "

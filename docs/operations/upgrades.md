@@ -91,6 +91,13 @@ Some behavior changes need no migration and no new value, yet change what the pu
 that are already published: for example, which event materials a public page lists before the start.
 The release notes flag them. After such an upgrade, check the upcoming events with their organizers.
 
+Some releases put pods that had no network policy under one. With `networkPolicy.enabled`, those
+pods then reach only what the policy lists: before the upgrade, check that every service they call
+is covered. The post-production worker's policy, for example, reaches vLLM on one port and object
+storage inside the cluster only through `networkPolicy.egress.extraRules`
+([Network policies](../INFRASTRUCTURE.md#network-policies)); `networkPolicy.postprodWorker.enabled:
+false` leaves the worker as it was while you adjust the values.
+
 To see what runs now:
 
 ```bash

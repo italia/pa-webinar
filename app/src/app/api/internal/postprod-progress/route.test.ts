@@ -91,6 +91,23 @@ describe('POST /api/internal/postprod-progress', () => {
     expect(riconcilia).not.toHaveBeenCalled();
   });
 
+  it('a failure that no retry can fix closes the job at the first attempt', async () => {
+    m.job.mockResolvedValue(lavoro({ kind: 'SUMMARIZE', recordingId: 'rec-1', attempts: 1 }));
+    await avanza({ status: 'FAILED', error: 'llmBaseUrl points outside', retryable: false });
+    expect(m.aggiorna.mock.calls[0]![0].data).toMatchObject({ status: 'FAILED' });
+    expect(m.impostazioni).not.toHaveBeenCalled();
+    // Event jobs follow their own rules, with no attempts left.
+    m.job.mockResolvedValue(lavoro({ attempts: 1 }));
+    m.resoconto.mockResolvedValueOnce({ status: 'FAILED', chiusoOra: true });
+    await avanza({ status: 'FAILED', error: 'x', attempt: 1, retryable: false });
+    expect(await m.resoconto.mock.calls[0]![2].tentativiMassimi()).toBe(0);
+    // Without the flag the usual retries apply.
+    vi.clearAllMocks();
+    m.job.mockResolvedValue(lavoro({ kind: 'SUMMARIZE', recordingId: 'rec-1', attempts: 1 }));
+    await avanza({ status: 'FAILED', error: 'x' });
+    expect(m.aggiorna.mock.calls[0]![0].data).toMatchObject({ status: 'PENDING' });
+  });
+
   it('gli altri lavori restano come prima', async () => {
     m.job.mockResolvedValue(lavoro({ kind: 'SUMMARIZE', recordingId: 'rec-1', attempts: 2 }));
     await avanza({ status: 'FAILED', error: 'x' });

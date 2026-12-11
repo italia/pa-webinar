@@ -478,8 +478,8 @@ spec:
     {{- toYaml . | nindent 4 }}
     {{- end }}
 {{- end }}
-{{- if and .Values.postprod.enabled .Values.postprod.worker.enabled }}
 {{- $pw := $np.postprodWorker | default dict }}
+{{- if and .Values.postprod.enabled .Values.postprod.worker.enabled (hasKey $pw "enabled" | ternary $pw.enabled true) }}
 {{- $llm := $pw.llm | default dict }}
 ---
 # ─────────────────────────────────────────────────────────────
@@ -490,12 +490,13 @@ spec:
 # jobs (APP_INTERNAL_URL); the language model (vLLM) and the CPU
 # translation engine, inside the cluster; and, unless
 # networkPolicy.postprodWorker.allowHttps is false, the ingress controller
-# and HTTPS, for object storage (presigned URLs) and the model downloads.
-# The application checks at start-up, and the worker before each job, that
-# the engine addresses stay inside the cluster (AI_ALLOW_EXTERNAL_ENDPOINT);
-# this policy closes every other port. With object storage inside the
-# cluster and the models already cached, allowHttps=false and an extra rule
-# for the storage leave the worker nothing outside the cluster.
+# and HTTPS, for object storage (presigned URLs) and the model downloads;
+# then the application's egress.extraRules (object storage inside the
+# cluster) and postprodWorker.extraEgressRules. The application checks at
+# start-up, and the worker before each job, that the engine addresses stay
+# inside the cluster (AI_ALLOW_EXTERNAL_ENDPOINT); this policy closes every
+# other port. With object storage inside the cluster and the models already
+# cached, allowHttps=false leaves the worker nothing outside the cluster.
 # ─────────────────────────────────────────────────────────────
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
@@ -538,10 +539,10 @@ spec:
       ports:
         - protocol: TCP
           port: {{ $appPort }}
-    # The language model (AI_VLLM_BASE_URL of the application). Every pod of
-    # the namespace by default: vLLM is deployed outside this chart.
+    # The language model (AI_VLLM_BASE_URL of the application). Any pod of
+    # the cluster by default: vLLM is deployed outside this chart.
     - to:
-        {{- toYaml ($llm.to | default (list (dict "podSelector" dict))) | nindent 8 }}
+        {{- toYaml ($llm.to | default (list (dict "namespaceSelector" dict))) | nindent 8 }}
       ports:
         - protocol: TCP
           port: {{ $llm.port | default 8000 }}
@@ -583,6 +584,9 @@ spec:
       ports:
         - protocol: TCP
           port: 443
+    {{- end }}
+    {{- with (dig "extraRules" list $np.egress | default list) }}
+    {{- toYaml . | nindent 4 }}
     {{- end }}
     {{- with ($pw.extraEgressRules | default list) }}
     {{- toYaml . | nindent 4 }}

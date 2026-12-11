@@ -156,37 +156,50 @@ and checks the file's SHA-256 before the server starts: a different file stops
 the pod. An installation without Internet access points the URL to an internal
 mirror of the same file.
 
-The engine addresses are checked as well. In production the portal refuses
-to start when `AI_VLLM_BASE_URL` or `AI_MT_BASE_URL` names an address outside
-the cluster, and the worker checks the addresses in each claim before it
-sends anything (`app/src/lib/ai/endpoint-policy.ts`,
-`infra/ai/worker/endpoint_policy.py`, the same rules). An address passes
-when it is:
+The engine addresses are checked as well (`app/src/lib/ai/endpoint-policy.ts`,
+`infra/ai/worker/endpoint_policy.py`, the same rules). An IP address passes
+when it is loopback or private (`10.0.0.0/8`, `172.16.0.0/12`,
+`192.168.0.0/16`, `100.64.0.0/10`, IPv6 unique-local); a name passes when
+every address it resolves to does, as a Service name resolves to its
+ClusterIP. A name that resolves outside is refused whatever it ends with: an
+`ExternalName` Service that points to a public API, or
+`metadata.google.internal`. Link-local addresses, where the cloud metadata
+service answers, never pass.
 
-- a loopback or private IP address (`10.0.0.0/8`, `172.16.0.0/12`,
-  `192.168.0.0/16`, `100.64.0.0/10`, IPv6 unique-local);
-- a cluster name: a single label, or a name ending in `.svc`,
-  `.cluster.local`, `.internal` or `.localhost`;
-- a name that resolves only to such addresses, as `<service>.<namespace>`
-  does inside a pod.
+- **The portal, at start-up.** In production it refuses to start when
+  `AI_VLLM_BASE_URL` or `AI_MT_BASE_URL` is outside the cluster. A name that
+  does not resolve at that moment, because the engine is not deployed yet or
+  DNS is slow while the pod starts, is only logged: the portal does not stop
+  for an engine it cannot check. Outside production it only warns.
+- **The worker, before each job.** It checks the address of the engine the
+  job calls: vLLM for transcription, summary, translation and the event
+  report, the CPU translation engine for event texts. Dubbing, archive,
+  redaction and subtitles call neither, and are not checked. A refused job
+  ends `FAILED` at once with the reason in its error, without the retries
+  that would wake the GPU pool again. A name that does not resolve is left
+  to the call itself, which fails and is retried.
 
-Link-local addresses, where the cloud metadata service answers, do not pass,
-and neither does a name that does not resolve. An installation that sends
-transcripts to an engine outside the cluster on purpose sets
-`AI_ALLOW_EXTERNAL_ENDPOINT=true` in `app.env` and in the worker's
-environment (`postprod.worker.extraEnv` and `postprod.worker.cpu.extraEnv`).
-Outside production the portal only warns.
+An installation that sends transcripts to an engine outside the cluster on
+purpose sets `AI_ALLOW_EXTERNAL_ENDPOINT=true` in `app.env` and in the
+worker's environment (`postprod.worker.extraEnv` and
+`postprod.worker.cpu.extraEnv`): the worker reads its own environment, not
+the portal's.
 
 With `networkPolicy.enabled` (off by default) the worker pods, with and
-without a GPU, have their own policy, `<fullname>-postprod-worker`. Nothing
-comes in. DNS, the portal, vLLM, the CPU translation engine and HTTPS go out.
-For vLLM the default is every pod of the namespace on port 8000; set
-`networkPolicy.postprodWorker.llm` when it runs elsewhere. HTTPS carries
-object storage, through presigned URLs, and the model downloads. With object
-storage inside the cluster and the models already in the cache, set
-`networkPolicy.postprodWorker.allowHttps: false` and add a rule for the
-storage in `networkPolicy.postprodWorker.extraEgressRules`: the worker then
-reaches nothing outside the cluster. The CPU translation engine has its own
+without a GPU, have their own policy, `<fullname>-postprod-worker`
+(`networkPolicy.postprodWorker.enabled`, on by default). Nothing comes in.
+DNS, the portal, vLLM, the CPU translation engine and HTTPS go out, then the
+portal's `networkPolicy.egress.extraRules` and
+`networkPolicy.postprodWorker.extraEgressRules`. For vLLM the default is any
+pod of the cluster on port 8000, never an address outside it; set
+`networkPolicy.postprodWorker.llm` for another port or to name the
+namespace. HTTPS carries object storage, through presigned URLs, and the
+model downloads. Object storage inside the cluster on another port, as
+MinIO on 9000, is reached through the rule that already lets the portal
+reach it in `networkPolicy.egress.extraRules`. With object storage inside
+the cluster and the models already in the cache, set
+`networkPolicy.postprodWorker.allowHttps: false`: the worker then reaches
+nothing outside the cluster. The CPU translation engine has its own
 policy too. It admits only the CPU worker on port 8080 and lets out only DNS
 and HTTPS (the model download).
 
@@ -1567,6 +1580,7 @@ Set these through `postprod.worker.extraEnv` unless noted:
 |---|---|---|
 | `LLM_CONNECT_WAIT_S` | `1200` | How long a worker waits for vLLM to come up |
 | `MT_CONNECT_WAIT_S` | `900` | How long a `TRANSLATE_TEXT` job waits for the CPU translation engine to come up (pod start, model download and load); set it through `postprod.worker.cpu.extraEnv` |
+| `AI_ALLOW_EXTERNAL_ENDPOINT` | unset | `true` lets a job call an engine address outside the cluster; set it in `postprod.worker.extraEnv` and `postprod.worker.cpu.extraEnv`, as well as in `app.env` ([Data sovereignty](#data-sovereignty)) |
 | `LLM_PARALLEL` | `6` | Parallel requests of the transcript correction ([Glossary](#glossary)) |
 | `AI_CORRECTION_MAX_S` | `1200` | Time budget of the transcript correction; lines not corrected by then stay as recognized |
 | `WORKER_DEADLINE_S` | set by the chart to `postprod.worker.activeDeadlineSeconds` | The Job's deadline, so the correction leaves time for the uploads |

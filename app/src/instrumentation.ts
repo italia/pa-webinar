@@ -40,13 +40,20 @@ export async function register() {
   }
 
   // The AI engines must run inside the cluster: the worker sends them
-  // transcripts. Fatal in production, as a weak signing key is.
+  // transcripts. An address known to be outside is fatal in production, as a
+  // weak signing key is; one that cannot be checked now is only reported.
   if (process.env.NEXT_RUNTIME === 'nodejs') {
     const { checkAiEndpoints } = await import('./lib/ai/endpoint-policy');
-    const problems = await checkAiEndpoints();
-    if (problems.length > 0) {
+    const { outside, unverified } = await checkAiEndpoints();
+    if (unverified.length > 0) {
+      console.warn(
+        `[pa-webinar] AI engine address not checked: ${unverified.join('; ')}. ` +
+          'The worker checks it again before each job.',
+      );
+    }
+    if (outside.length > 0) {
       const msg =
-        `[pa-webinar] AI engines must run inside the cluster: ${problems.join('; ')}. ` +
+        `[pa-webinar] AI engines must run inside the cluster: ${outside.join('; ')}. ` +
         'Set AI_ALLOW_EXTERNAL_ENDPOINT=true to send transcripts to that engine on purpose.';
       if (process.env.NODE_ENV === 'production') throw new Error(msg);
       console.warn(msg + ' Allowed in non-production only.');
