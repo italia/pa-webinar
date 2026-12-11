@@ -86,6 +86,15 @@ export function rateLimit(
   };
 }
 
+/**
+ * Whether `key` has already used its `limit` in the current window, without
+ * counting this call or creating an entry.
+ */
+export function rateLimitReached(key: string, limit: number): boolean {
+  const entry = store.get(key);
+  return entry !== undefined && entry.resetAt > Date.now() && entry.count >= limit;
+}
+
 // ── Indirizzo del client ─────────────────────────────────────────────
 
 /** Chiave condivisa quando l'indirizzo non è determinabile. */

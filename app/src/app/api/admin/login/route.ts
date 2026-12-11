@@ -13,25 +13,31 @@ import {
   ADMIN_SESSION_TTL_SECONDS,
   setAdminSessionCookie,
 } from '@/lib/auth/admin-session';
-import { getClientIp, rateLimit } from '@/lib/rate-limit';
+import { getClientIp, rateLimit, rateLimitReached } from '@/lib/rate-limit';
+
+/** Sign-in attempts a minute for a whole IPv6 /64. */
+const NET_LIMIT = 20;
 
 export const POST = withErrorHandling(async (request: NextRequest) => {
   // Cap admin-key brute force. 5/min/IP is well above any legitimate
   // re-login pattern (operator typed the key wrong twice) and far
   // below what's useful for an enumeration attack.
   // An IPv6 host can rotate addresses inside its /64, so a /64 also has a
-  // looser limit of its own: hosts that share one keep their own five. The
-  // /64 is checked first, so rotating addresses past it adds no entries.
+  // looser limit of its own. It is checked first without counting, so
+  // rotating addresses past it adds no entries; it counts only the attempts
+  // the per-address limit lets through, so a host that keeps going after its
+  // own five does not use up its neighbours' attempts.
   const ip = getClientIp(request);
   const source = failureSource(ip);
-  if (source !== ip) {
-    const net = rateLimit(`admin-login-net:${source}`, { limit: 20, windowMs: 60_000 });
-    if (!net.allowed) throw new RateLimitError((net.resetAt - Date.now()) / 1000);
+  const netKey = source !== ip ? `admin-login-net:${source}` : null;
+  if (netKey && rateLimitReached(netKey, NET_LIMIT)) {
+    throw new RateLimitError(60);
   }
   const rl = rateLimit(`admin-login:${ip}`, { limit: 5, windowMs: 60_000 });
   if (!rl.allowed) {
     throw new RateLimitError((rl.resetAt - Date.now()) / 1000);
   }
+  if (netKey) rateLimit(netKey, { limit: NET_LIMIT, windowMs: 60_000 });
 
   const body = (await parseJsonBody(request)) as { key?: unknown } | null;
   // La chiave si copia da una chat o da un file: uno spazio o un a capo ai

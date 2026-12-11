@@ -19,6 +19,11 @@ const { prisma } = vi.hoisted(() => ({
 }));
 
 vi.mock('@/lib/db', () => ({ prisma }));
+// The real limiter, watched: the order of the limits is part of the contract.
+vi.mock('@/lib/rate-limit', async (importActual) => {
+  const actual = await importActual<typeof RateLimitModule>();
+  return { ...actual, rateLimit: vi.fn(actual.rateLimit) };
+});
 
 import {
   ADMIN_COOKIE_MAX_AGE_SECONDS,
@@ -26,6 +31,8 @@ import {
 } from '@/lib/auth/admin-session';
 import { getStaffSession } from '@/lib/auth/staff-session';
 import { flushSignInFailureWrites, resetSignInFailureBudget } from '@/lib/audit/admin-audit';
+import { rateLimit } from '@/lib/rate-limit';
+import type * as RateLimitModule from '@/lib/rate-limit';
 
 import { POST } from './route';
 
@@ -305,7 +312,9 @@ describe('failed sign-ins in the audit register', () => {
       ...prisma.adminAuditLog.create.mock.calls.map((c) => c[0].data.details as string),
       ...prisma.adminAuditLog.update.mock.calls.map((c) => (c[0] as { data: { details: string } }).data.details),
     ];
-    for (const d of written) expect(d ?? "").not.toContain("2001");
+    for (const d of written) expect(d ?? '').not.toContain('2001');
+    // Nor anywhere else in the row: only the address column holds it.
+    expect(JSON.stringify(prisma.adminAuditLog.create.mock.calls)).not.toContain('::/64');
   });
 
   it('hosts that share a /64 keep their own five attempts', async () => {
@@ -314,22 +323,51 @@ describe('failed sign-ins in the audit register', () => {
     expect((await accedi({ key: CHIAVE }, '2001:db8:0:3::2')).status).toBe(200);
   });
 
-  it('a write that fails is tried again at the next round', async () => {
+  it('a write that fails is tried again at a later round', async () => {
     prisma.adminAuditLog.create.mockRejectedValueOnce(new Error('db down')).mockResolvedValue({ id: 'row-r' });
     await accedi({ key: 'sbagliata' }, '10.8.0.1');
+    await flushSignInFailureWrites();
+    expect(prisma.adminAuditLog.create).toHaveBeenCalledTimes(1);
     await flushSignInFailureWrites();
     expect(prisma.adminAuditLog.create).toHaveBeenCalledTimes(2);
     expect(details(rows()[1]!)).toMatchObject({ count: 1 });
   });
 
-  it('a row that cannot be written is dropped after three rounds, with one log line per round', async () => {
-    prisma.adminAuditLog.create.mockRejectedValue(new Error('db down'));
-    await accedi({ key: 'sbagliata' }, '10.9.0.1');
-    await accedi({ key: 'sbagliata' }, '10.9.0.2');
-    await flushSignInFailureWrites();
-    expect(prisma.adminAuditLog.create).toHaveBeenCalledTimes(6);
-    // Four rounds: the first row starts one at once, the second joins the next three.
-    expect(scrittoNeiLog().match(/failed to record failed sign-ins/g)?.length ?? 0).toBe(4);
+  it('while the database is down a round stops at the first failure, and old counts are dropped', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    try {
+      prisma.adminAuditLog.create.mockRejectedValue(new Error('db down'));
+      await accedi({ key: 'sbagliata' }, '10.9.0.1');
+      await accedi({ key: 'sbagliata' }, '10.9.0.2');
+      await flushSignInFailureWrites();
+      // Two rounds so far (the first row starts one at once), each with one
+      // failed write and one log line, not one per pending row.
+      expect(prisma.adminAuditLog.create).toHaveBeenCalledTimes(2);
+      await flushSignInFailureWrites();
+      expect(prisma.adminAuditLog.create).toHaveBeenCalledTimes(3);
+      expect(scrittoNeiLog().match(/failed to record failed sign-ins/g)).toHaveLength(3);
+
+      // Back after a long outage: what is older than ten minutes is gone.
+      prisma.adminAuditLog.create.mockResolvedValue({ id: 'row-late' });
+      vi.setSystemTime(Date.now() + 11 * 60_000);
+      await flushSignInFailureWrites();
+      expect(prisma.adminAuditLog.create).toHaveBeenCalledTimes(3);
+      expect(scrittoNeiLog()).toContain('dropped unwritten failed sign-ins');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('a host past its own five does not use up its neighbours\' attempts', async () => {
+    for (let i = 0; i < 20; i += 1) await accedi({ key: 'sbagliata' }, '2001:db8:0:4::1');
+    expect((await accedi({ key: CHIAVE }, '2001:db8:0:4::2')).status).toBe(200);
+  });
+
+  it('past the /64 limit, rotating addresses adds no per-address entries', async () => {
+    for (let i = 1; i <= 20; i += 1) await accedi({ key: 'sbagliata' }, `2001:db8:0:5::${i}`);
+    vi.mocked(rateLimit).mockClear();
+    expect((await accedi({ key: 'sbagliata' }, '2001:db8:0:5::21')).status).toBe(429);
+    expect(vi.mocked(rateLimit)).not.toHaveBeenCalled();
   });
 
   it('past a hundred sources a minute the rest is counted in one row without an address', async () => {

@@ -123,21 +123,21 @@ export const INSTANCE_KEY_ACTOR = 'instance-key';
  * one host can rotate addresses inside it) for up to this many sources, and
  * those of any further source in one summary row without an address
  * (`reason: over_limit`). One writer per replica stores the counts, one row
- * at a time: a new row at once, later counts every few seconds, and a failed
- * write again at the next rounds, up to three, then dropped. The sign-in does not wait for it. The counts
- * of the last seconds before a replica stops may be missing.
+ * at a time: a new row at once, later counts every few seconds. The sign-in
+ * does not wait for it. When a write fails, the round stops and the next one
+ * waits longer, up to a minute; a count still unwritten ten minutes after its
+ * minute began is dropped. The counts of the last seconds before a replica
+ * stops may be missing.
  */
 const SIGN_IN_FAILURE_SOURCES_PER_MINUTE = 100;
 const SIGN_IN_FAILURE_FLUSH_MS = 5_000;
-/** Rounds a row is tried in before its pending count is dropped. */
-const SIGN_IN_FAILURE_WRITE_ATTEMPTS = 3;
+const SIGN_IN_FAILURE_MAX_RETRY_MS = 60_000;
+const SIGN_IN_FAILURE_MAX_AGE_MS = 10 * 60_000;
 
 interface FailureRow {
   since: number;
   count: number;
   written: number;
-  /** Consecutive failed writes. */
-  failedWrites: number;
   rowId: string | null;
   ip: string | null;
   userAgent: string | null;
@@ -153,7 +153,9 @@ interface SignInFailureWindow {
 let signInFailures: SignInFailureWindow = { start: 0, sources: new Map(), overflow: null };
 const dirtyRows = new Set<FailureRow>();
 let flushTimer: ReturnType<typeof setTimeout> | null = null;
-let flushing: Promise<void> | null = null;
+let flushing: Promise<boolean> | null = null;
+/** The wait before the next round: longer after each failed round. */
+let retryDelay = SIGN_IN_FAILURE_FLUSH_MS;
 
 /** For tests: start from an empty minute. */
 export function resetSignInFailureBudget(): void {
@@ -161,6 +163,7 @@ export function resetSignInFailureBudget(): void {
   dirtyRows.clear();
   if (flushTimer) clearTimeout(flushTimer);
   flushTimer = null;
+  retryDelay = SIGN_IN_FAILURE_FLUSH_MS;
 }
 
 /** The source a failure is counted under: IPv4 as is, IPv6 by its /64. */
@@ -195,31 +198,43 @@ async function writeFailureRow(row: FailureRow): Promise<boolean> {
       row.rowId = created.id;
     }
     row.written = count;
-    row.failedWrites = 0;
     return true;
   } catch {
-    // Tried again at the next rounds, then dropped: a register that cannot be
-    // written must not pile up retries.
-    row.failedWrites += 1;
-    if (row.failedWrites < SIGN_IN_FAILURE_WRITE_ATTEMPTS) dirtyRows.add(row);
     return false;
   }
+}
+
+/** One round over the pending rows; false when a write failed. */
+async function flushRound(): Promise<boolean> {
+  let dropped = 0;
+  for (const row of [...dirtyRows]) {
+    dirtyRows.delete(row);
+    if (row.written >= row.count) continue;
+    if (Date.now() - row.since > SIGN_IN_FAILURE_MAX_AGE_MS) {
+      dropped += 1;
+      continue;
+    }
+    if (!(await writeFailureRow(row))) {
+      // The database is likely unreachable: keep this row and the rest for
+      // a later round instead of waiting on every one of them now.
+      dirtyRows.add(row);
+      retryDelay = Math.min(retryDelay * 2, SIGN_IN_FAILURE_MAX_RETRY_MS);
+      console.error('[admin-audit] failed to record failed sign-ins', { pending: dirtyRows.size, dropped });
+      return false;
+    }
+  }
+  retryDelay = SIGN_IN_FAILURE_FLUSH_MS;
+  if (dropped > 0) console.error('[admin-audit] dropped unwritten failed sign-ins', { dropped });
+  return true;
 }
 
 function startFlush(): void {
   if (flushTimer) clearTimeout(flushTimer);
   flushTimer = null;
   if (flushing) return;
-  flushing = (async () => {
-    let failed = 0;
-    for (const row of [...dirtyRows]) {
-      dirtyRows.delete(row);
-      if (row.written < row.count && !(await writeFailureRow(row))) failed += 1;
-    }
-    // One line per round, not per row.
-    if (failed > 0) console.error('[admin-audit] failed to record failed sign-ins', { rows: failed });
-  })();
-  void flushing.then(() => {
+  const round = flushRound();
+  flushing = round;
+  void round.then(() => {
     flushing = null;
     if (dirtyRows.size > 0) scheduleFlush();
   });
@@ -227,17 +242,24 @@ function startFlush(): void {
 
 function scheduleFlush(): void {
   if (flushTimer || flushing) return;
-  flushTimer = setTimeout(startFlush, SIGN_IN_FAILURE_FLUSH_MS);
+  flushTimer = setTimeout(startFlush, retryDelay);
   flushTimer.unref?.();
 }
 
-/** For tests: store every pending count now and wait for it. */
+/**
+ * For tests: run rounds now until nothing is pending or a round fails, and
+ * wait for them. A failed round leaves the rest to the timer.
+ */
 export async function flushSignInFailureWrites(): Promise<void> {
-  while (flushing || dirtyRows.size > 0) {
-    if (!flushing) startFlush();
-    await flushing;
+  for (;;) {
+    if (!flushing) {
+      if (dirtyRows.size === 0) break;
+      startFlush();
+    }
+    const ok = await flushing;
     // Let the writer's own completion run before looking again.
     await Promise.resolve();
+    if (!ok) break;
   }
   if (flushTimer) clearTimeout(flushTimer);
   flushTimer = null;
@@ -253,7 +275,7 @@ export function logInstanceKeyFailure(request: Request, reason: string): void {
   const source = failureSource(ip);
   let row = window.sources.get(source);
   if (!row && window.sources.size < SIGN_IN_FAILURE_SOURCES_PER_MINUTE) {
-    row = { since: window.start, count: 0, written: 0, failedWrites: 0, rowId: null, ip, userAgent: request.headers.get('user-agent'), reason };
+    row = { since: window.start, count: 0, written: 0, rowId: null, ip, userAgent: request.headers.get('user-agent'), reason };
     window.sources.set(source, row);
   }
   if (!row) {
@@ -261,7 +283,6 @@ export function logInstanceKeyFailure(request: Request, reason: string): void {
       since: window.start,
       count: 0,
       written: 0,
-      failedWrites: 0,
       rowId: null,
       ip: null,
       userAgent: null,
@@ -271,8 +292,9 @@ export function logInstanceKeyFailure(request: Request, reason: string): void {
   }
   row.count += 1;
   dirtyRows.add(row);
-  // A new row is written at once; later counts are merged every few seconds.
-  if (row.count === 1) startFlush();
+  // A new row is written at once, unless the writer is waiting after a
+  // failure; later counts are merged every few seconds.
+  if (row.count === 1 && retryDelay === SIGN_IN_FAILURE_FLUSH_MS) startFlush();
   else scheduleFlush();
 }
 
