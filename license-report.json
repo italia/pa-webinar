@@ -1563,7 +1563,7 @@
     "publisher": "Raynos",
     "email": "raynos2@gmail.com"
   },
-  "dompurify@3.4.17": {
+  "dompurify@3.5.1": {
     "licenses": "(MPL-2.0 OR Apache-2.0)",
     "repository": "https://github.com/cure53/DOMPurify",
     "publisher": "Dr.-Ing. Mario Heiderich, Cure53",
