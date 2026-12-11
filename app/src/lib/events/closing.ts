@@ -75,6 +75,12 @@ export interface DatiChiusura {
    * la conferma che tutte le voci hanno acconsentito (lib/ai/voice-consent).
    */
   trascrizioneDaConfermare: string | null;
+  /**
+   * AI outputs that wait for a person's approval before the public sees them
+   * (lib/ai/access), with the recording that has most of them. Absent or
+   * null when none waits or the installation does not require approval.
+   */
+  daApprovare?: { recordingId: string; count: number } | null;
   pipelineAi: boolean;
   resocontoGenerato: boolean;
   resocontoPubblicato: boolean;
@@ -171,6 +177,21 @@ export function statoChiusura(
   // trascrizione dai sottotitoli) e se e' pubblicata la trascrizione o il video.
   const trascrizioneMostrabile = d.pipelineAi || d.captionsTranscriptEnabled;
   if (
+    d.trascrizione &&
+    trascrizioneMostrabile &&
+    (d.transcriptPublished || d.recordingPublished) &&
+    staff &&
+    d.daApprovare
+  ) {
+    // Published, but the public sees only what a person approved.
+    voci.push({
+      voce: 'trascrizione',
+      stato: 'da-fare',
+      caso: 'daApprovare',
+      numeri: { n: d.daApprovare.count },
+      recordingId: d.daApprovare.recordingId,
+    });
+  } else if (
     d.trascrizione &&
     trascrizioneMostrabile &&
     (d.transcriptPublished || d.recordingPublished)
@@ -466,6 +487,14 @@ export async function caricaDatiChiusura(eventId: string): Promise<DatiChiusura 
   // rilegge di continuo, e qui servono altre letture.
   const daConfermare =
     pubblica && artefatto ? null : await videoDaConfermare(eventId, evento, impostazioni);
+  const inAttesa = impostazioni.aiOutputsRequireApproval
+    ? await prisma.postprodArtifact.groupBy({
+        by: ['recordingId'],
+        where: { approvedAt: null, recording: { eventId } },
+        _count: { _all: true },
+      })
+    : [];
+  const primaInAttesa = [...inAttesa].sort((a, b) => b._count._all - a._count._all)[0];
   const conteggio = (domanda: boolean) =>
     perTipoMessaggio.find((g) => g.isQuestion === domanda)?._count._all ?? 0;
 
@@ -494,6 +523,12 @@ export async function caricaDatiChiusura(eventId: string): Promise<DatiChiusura 
         : null,
     trascrizioneInLavorazione: trascrizioniAttive > 0,
     trascrizioneDaConfermare: daConfermare,
+    daApprovare: primaInAttesa
+      ? {
+          recordingId: primaInAttesa.recordingId,
+          count: inAttesa.reduce((n, g) => n + g._count._all, 0),
+        }
+      : null,
     pipelineAi,
     resocontoGenerato: evento.postEventReportAt != null,
     resocontoPubblicato: evento.postEventReportPublished,

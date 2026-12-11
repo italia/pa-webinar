@@ -3412,7 +3412,8 @@
         "withdrawApproval": "Irtira l-approvazzjoni",
         "approvalDone": "Approvazzjoni rreġistrata.",
         "approvalWithdrawn": "Approvazzjoni rtirata.",
-        "approvalFailed": "Ma kienx possibbli li tiġi aġġornata l-approvazzjoni."
+        "approvalFailed": "Ma kienx possibbli li tiġi aġġornata l-approvazzjoni.",
+        "approvalStale": "Ir-riżultat inbidel minn meta ftaħt il-paġna: erġa' iċċekkjah u erġa' approvah."
       },
       "rel": {
         "title": "Affidabbiltà tal-AI",
@@ -3939,6 +3940,7 @@
       "trascrizione": {
         "title": "Traskrizzjoni",
         "pubblicata": "Ippubblikata.",
+        "daApprovare": "Ippubblikata, iżda riżultati tal-IA qed jistennew approvazzjoni: {n}. Il-pubbliku ma jarahomx sakemm tapprovahom.",
         "prontaAi": "Lesta mill-post-produzzjoni: irrevediha; tiġi ppubblikata flimkien mal-vidjo.",
         "prontaSottotitoli": "Lesta mis-sottotitoli: iċċekkja l-ismijiet u ppubblikaha.",
         "daConfermare": "Biex jinbeda: il-vidjo jiġi traskritt biss bil-konferma li l-ilħna kollha taw il-kunsens.",

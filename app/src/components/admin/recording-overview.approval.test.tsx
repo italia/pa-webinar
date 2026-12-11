@@ -30,6 +30,7 @@ const artefatto = (id: string, type: string, approvedAt: string | null) => ({
   modelId: null,
   watermark: null,
   approvedAt,
+  contentHash: id.slice(-1).repeat(64),
 });
 
 const dettagli = (contenuto = true) => ({
@@ -122,14 +123,39 @@ describe('approval of AI outputs in the overview', () => {
     await monta();
     await act(async () => pulsante(messages.admin.postprod.ov.approveAll)!.click());
     expect(richiestePut()).toEqual([
-      { url: `/api/admin/postprod/recordings/${REC}/approval`, body: { approved: true } },
+      {
+        url: `/api/admin/postprod/recordings/${REC}/approval`,
+        // The outputs still to approve, each with the content on the page.
+        body: {
+          approved: true,
+          all: true,
+          artifacts: [{ id: A1, contentHash: '1'.repeat(64) }],
+        },
+      },
     ]);
   });
 
   it('one output is approved or withdrawn on its own', async () => {
     await monta();
     await act(async () => pulsante(messages.admin.postprod.ov.withdrawApproval)!.click());
-    expect(richiestePut()[0]!.body).toEqual({ approved: false, artifactIds: [A2] });
+    expect(richiestePut()[0]!.body).toEqual({
+      approved: false,
+      artifacts: [{ id: A2, contentHash: '2'.repeat(64) }],
+    });
+  });
+
+  it('an output that changed meanwhile says so and reloads the overview', async () => {
+    await monta();
+    const prima = fetchMock.mock.calls.length;
+    fetchMock.mockImplementation(async (_url: string, init?: RequestInit) =>
+      init?.method === 'PUT'
+        ? new Response(JSON.stringify({ error: 'conflict' }), { status: 409 })
+        : new Response(JSON.stringify(dettagli()), { status: 200 })
+    );
+    await act(async () => pulsante(messages.admin.postprod.ov.approve)!.click());
+    expect(document.body.textContent).toContain(messages.admin.postprod.ov.approvalStale);
+    // The PUT, then a new read of the details.
+    expect(fetchMock.mock.calls.length).toBeGreaterThanOrEqual(prima + 2);
   });
 
   it('who does not see the content gets no approval controls', async () => {

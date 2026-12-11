@@ -3,24 +3,28 @@
 
 // @vitest-environment node
 /**
- * Approval of AI outputs: who may publish the event's content approves them,
- * one by one or all together, and every change leaves an audit row.
+ * Approval of AI outputs: who may publish the event's content approves the
+ * version they saw, one by one or all together, and every change leaves an
+ * audit row.
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const m = vi.hoisted(() => ({
-  findMany: vi.fn(),
-  updateMany: vi.fn(async (_args: unknown) => ({ count: 0 })),
-  audit: vi.fn(async () => ({})),
+  updateMany: vi.fn(async (_args: unknown) => ({ count: 1 })),
+  findFirst: vi.fn(async (_args: unknown): Promise<unknown> => null),
+  audit: vi.fn(async (_args: unknown) => ({})),
   access: vi.fn(),
 }));
 vi.mock('next/headers', () => ({ cookies: async () => ({ get: () => undefined }) }));
-vi.mock('@/lib/db', () => ({
-  prisma: {
-    postprodArtifact: { findMany: m.findMany, updateMany: m.updateMany },
-    adminAuditLog: { create: m.audit },
-  },
-}));
+vi.mock('@/lib/db', () => {
+  const tx = { postprodArtifact: { updateMany: m.updateMany, findFirst: m.findFirst } };
+  return {
+    prisma: {
+      $transaction: async (fn: (t: typeof tx) => unknown) => fn(tx),
+      adminAuditLog: { create: m.audit },
+    },
+  };
+});
 vi.mock('@/lib/recording/content-access', () => ({ requireRecordingContent: m.access }));
 
 import { ForbiddenError } from '@/lib/errors';
@@ -31,6 +35,8 @@ const REC = '33333333-3333-4333-8333-333333333333';
 const A1 = '44444444-4444-4444-8444-444444444441';
 const A2 = '44444444-4444-4444-8444-444444444442';
 const ACCOUNT = '11111111-1111-4111-8111-111111111111';
+const H1 = 'a'.repeat(64);
+const H2 = 'b'.repeat(64);
 
 const chiama = (body: unknown) =>
   PUT(
@@ -41,10 +47,10 @@ const chiama = (body: unknown) =>
     }) as never,
     { params: Promise.resolve({ id: REC }) } as never
   );
-const rows = () =>
-  m.audit.mock.calls.map(
-    (c) => (c as unknown as [{ data: Record<string, unknown> }])[0].data
-  );
+type UpdateArgs = { where: Record<string, unknown>; data: Record<string, unknown> };
+const updates = () => m.updateMany.mock.calls.map((c) => c[0] as UpdateArgs);
+const auditRows = () =>
+  m.audit.mock.calls.map((c) => (c[0] as { data: Record<string, unknown> }).data);
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -53,74 +59,104 @@ beforeEach(() => {
     eventId: 'ev',
     via: 'organizzatore',
   });
-  m.findMany.mockResolvedValue([
-    { id: A1, type: 'TRANSCRIPT_JSON', language: null, approvedAt: null },
-    { id: A2, type: 'SUMMARY_MD', language: 'it', approvedAt: new Date() },
-  ]);
+  m.updateMany.mockResolvedValue({ count: 1 });
+  m.findFirst.mockImplementation(async (args: unknown) => {
+    const id = (args as { where: { id: string } }).where.id;
+    return id === A1
+      ? { type: 'TRANSCRIPT_JSON', language: null, contentHash: H1 }
+      : { type: 'SUMMARY_MD', language: 'it', contentHash: H2 };
+  });
 });
 
 describe('PUT approval', () => {
-  it('approve all approves what was not approved, as the account, and records it', async () => {
-    const res = await chiama({ approved: true });
-    expect(await res.json()).toEqual({ approved: true, changed: 1 });
-    expect(m.access).toHaveBeenCalledWith(expect.anything(), REC, 'pubblicazione');
-    expect(m.findMany.mock.calls[0]![0].where).toEqual({ recordingId: REC });
-    const update = m.updateMany.mock.calls[0]![0] as {
-      where: unknown;
-      data: { approvedAt: Date; approvedByStaffId: string };
-    };
-    expect(update.where).toEqual({ id: { in: [A1] } });
-    expect(update.data.approvedAt).toBeInstanceOf(Date);
-    expect(update.data.approvedByStaffId).toBe(ACCOUNT);
-    expect(rows()[0]).toMatchObject({ action: 'AI_OUTPUT_APPROVE', target: REC });
-    expect(JSON.parse(rows()[0]!.details as string)).toEqual({
-      all: true,
-      artifacts: [{ id: A1, type: 'TRANSCRIPT_JSON', language: null }],
-    });
-  });
-
-  it('withdrawing one approval clears it and records it', async () => {
-    m.findMany.mockResolvedValue([
-      { id: A2, type: 'SUMMARY_MD', language: 'it', approvedAt: new Date() },
-    ]);
-    await chiama({ approved: false, artifactIds: [A2] });
-    expect(m.findMany.mock.calls[0]![0].where).toEqual({
-      recordingId: REC,
-      id: { in: [A2] },
-    });
-    expect(m.updateMany).toHaveBeenCalledWith({
-      where: { id: { in: [A2] } },
-      data: { approvedAt: null, approvedByStaffId: null },
-    });
-    expect(rows()[0]).toMatchObject({ action: 'AI_OUTPUT_APPROVAL_WITHDRAW' });
-  });
-
-  it('nothing to change writes nothing', async () => {
-    m.findMany.mockResolvedValue([
-      { id: A2, type: 'SUMMARY_MD', language: 'it', approvedAt: new Date() },
-    ]);
-    expect(await (await chiama({ approved: true, artifactIds: [A2] })).json()).toEqual({
+  it('approves the version the person saw, as the account, and records it', async () => {
+    const res = await chiama({
       approved: true,
-      changed: 0,
+      all: true,
+      artifacts: [
+        { id: A1, contentHash: H1 },
+        { id: A2, contentHash: H2 },
+      ],
     });
-    expect(m.updateMany).not.toHaveBeenCalled();
+    expect(await res.json()).toEqual({ approved: true, changed: 2 });
+    expect(m.access).toHaveBeenCalledWith(expect.anything(), REC, 'pubblicazione');
+    const [first] = updates();
+    // Only a row with that content and not approved yet.
+    expect(first!.where).toEqual({
+      id: A1,
+      recordingId: REC,
+      contentHash: H1,
+      approvedAt: null,
+    });
+    expect(first!.data).toMatchObject({
+      approvedByStaffId: ACCOUNT,
+      approvedContentHash: H1,
+    });
+    expect(first!.data.approvedAt).toBeInstanceOf(Date);
+    expect(auditRows()[0]).toMatchObject({ action: 'AI_OUTPUT_APPROVE', target: REC });
+    expect(JSON.parse(auditRows()[0]!.details as string)).toEqual({
+      all: true,
+      artifacts: [
+        { id: A1, type: 'TRANSCRIPT_JSON', language: null },
+        { id: A2, type: 'SUMMARY_MD', language: 'it' },
+      ],
+    });
+  });
+
+  it('an output whose content changed since the page loaded is a 409, and nothing is recorded', async () => {
+    m.updateMany.mockResolvedValue({ count: 0 });
+    const res = await chiama({
+      approved: true,
+      artifacts: [{ id: A1, contentHash: H2 }],
+    });
+    expect(res.status).toBe(409);
+    expect(m.audit).not.toHaveBeenCalled();
+  });
+
+  it('withdrawing clears the approval and records it', async () => {
+    await chiama({ approved: false, artifacts: [{ id: A2, contentHash: H2 }] });
+    expect(updates()[0]).toEqual({
+      where: { id: A2, recordingId: REC, approvedAt: { not: null } },
+      data: { approvedAt: null, approvedByStaffId: null, approvedContentHash: null },
+    });
+    expect(auditRows()[0]).toMatchObject({ action: 'AI_OUTPUT_APPROVAL_WITHDRAW' });
+  });
+
+  it('an output already in the asked state writes nothing', async () => {
+    m.updateMany.mockResolvedValue({ count: 0 });
+    const res = await chiama({
+      approved: true,
+      artifacts: [{ id: A2, contentHash: H2 }],
+    });
+    expect(await res.json()).toEqual({ approved: true, changed: 0 });
     expect(m.audit).not.toHaveBeenCalled();
   });
 
   it('an output of another recording is a 404, not skipped', async () => {
-    m.findMany.mockResolvedValue([]);
-    expect((await chiama({ approved: true, artifactIds: [A1] })).status).toBe(404);
-    expect(m.updateMany).not.toHaveBeenCalled();
+    m.updateMany.mockResolvedValue({ count: 0 });
+    m.findFirst.mockResolvedValue(null);
+    expect(
+      (await chiama({ approved: true, artifacts: [{ id: A1, contentHash: H1 }] })).status
+    ).toBe(404);
+    expect(m.audit).not.toHaveBeenCalled();
   });
 
   it('who may not publish the content changes nothing', async () => {
     m.access.mockRejectedValue(new ForbiddenError());
-    expect((await chiama({ approved: true })).status).toBe(403);
-    expect(m.findMany).not.toHaveBeenCalled();
+    expect(
+      (await chiama({ approved: true, artifacts: [{ id: A1, contentHash: H1 }] })).status
+    ).toBe(403);
+    expect(m.updateMany).not.toHaveBeenCalled();
   });
 
   it('a malformed body is refused', async () => {
-    expect((await chiama({ approved: 'yes' })).status).toBe(422);
-    expect((await chiama({ approved: true, artifactIds: ['x'] })).status).toBe(422);
+    expect(
+      (await chiama({ approved: 'yes', artifacts: [{ id: A1, contentHash: H1 }] })).status
+    ).toBe(422);
+    expect((await chiama({ approved: true, artifacts: [] })).status).toBe(422);
+    expect(
+      (await chiama({ approved: true, artifacts: [{ id: A1, contentHash: 'x' }] })).status
+    ).toBe(422);
+    expect((await chiama({ approved: true })).status).toBe(422);
   });
 });

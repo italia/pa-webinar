@@ -3627,7 +3627,8 @@
         "withdrawApproval": "Ritira l'approvazione",
         "approvalDone": "Approvazione registrata.",
         "approvalWithdrawn": "Approvazione ritirata.",
-        "approvalFailed": "Impossibile aggiornare l'approvazione."
+        "approvalFailed": "Impossibile aggiornare l'approvazione.",
+        "approvalStale": "L'output è cambiato da quando hai aperto la pagina: ricontrollalo e approvalo di nuovo."
       },
       "rel": {
         "title": "Affidabilità AI",
@@ -4149,6 +4150,7 @@
       "trascrizione": {
         "title": "Trascrizione",
         "pubblicata": "Pubblicata.",
+        "daApprovare": "Pubblicata, ma {n} output dell'AI aspettano un'approvazione: finché non li approvi il pubblico non li vede.",
         "prontaAi": "Pronta dalla post-produzione: rivedila, si pubblica insieme al video.",
         "prontaSottotitoli": "Pronta dai sottotitoli: controlla i nomi e pubblicala.",
         "daConfermare": "Da avviare: il video si trascrive solo con la conferma che tutte le voci hanno acconsentito.",

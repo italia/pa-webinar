@@ -45,7 +45,11 @@ import { cookies } from 'next/headers';
 import { prisma } from '@/lib/db';
 import { NotFoundError } from '@/lib/errors';
 import { accessoRegistrazioneConStaff, pubblicazioneAperta } from '@/lib/recording/audience';
-import { tracciaLetturaContenuto, type SuperficieContenuto } from '@/lib/recording/content-access';
+import {
+  contenutoStaffDellaRichiesta,
+  tracciaLetturaContenuto,
+  type SuperficieContenuto,
+} from '@/lib/recording/content-access';
 
 export interface PostprodAccessOk {
   eventId: string;
@@ -85,10 +89,20 @@ export async function assertPostprodAccessible(
   if (!event) throw new NotFoundError('Event');
   const aiAccesa = !!site?.aiPipelineEnabled;
   if (!aiAccesa && !event.captionsTranscriptEnabled) throw new NotFoundError('Postprod');
-  const { accesso, staff } = await accessoRegistrazioneConStaff(event, await cookies());
+  const cookieStore = await cookies();
+  const { accesso, staff } = await accessoRegistrazioneConStaff(event, cookieStore);
   if (!accesso) throw new NotFoundError('Postprod');
-  if (staff) {
-    await tracciaLetturaContenuto({ ...staff, eventId: event.id, recordingId: null, superficie });
+  const approvalRequired = site?.aiOutputsRequireApproval ?? true;
+  // On published content the audience check answers before it looks for
+  // staff. With approval required, the staff who manage the event still need
+  // the outputs that wait for it, to review them: look for them here.
+  const reviewer =
+    !staff && approvalRequired && accesso !== 'presente'
+      ? await contenutoStaffDellaRichiesta(cookieStore, event.id, superficie)
+      : null;
+  const staffVede = staff ?? reviewer;
+  if (staffVede) {
+    await tracciaLetturaContenuto({ ...staffVede, eventId: event.id, recordingId: null, superficie });
   }
   // Lo staff vede cio' che vedra' il pubblico; prima della pubblicazione,
   // l'anteprima del video pubblicato. Chi era in sala in una chiamata rapida
@@ -101,6 +115,6 @@ export async function assertPostprodAccessible(
     ambito: (event.recordingPublished || anteprima) && aiAccesa ? 'tutto' : 'trascrizione',
     soloSottotitoli: !aiAccesa,
     // Settings never saved: the column's default, approval required.
-    soloApprovati: accesso !== 'staff' && accesso !== 'presente' && (site?.aiOutputsRequireApproval ?? true),
+    soloApprovati: !staffVede && accesso !== 'presente' && approvalRequired,
   };
 }

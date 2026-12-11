@@ -103,7 +103,7 @@ export const GET = withErrorHandling(async (_request, context) => {
         select: {
           id: true, type: true, language: true, sizeBytes: true, mimeType: true,
           blobKey: true, inlineBody: true, modelId: true, modelVersion: true,
-          watermarkType: true, createdAt: true, approvedAt: true,
+          watermarkType: true, createdAt: true, approvedAt: true, contentHash: true,
         },
       },
       tracks: {
@@ -222,6 +222,7 @@ export const GET = withErrorHandling(async (_request, context) => {
       watermark: a.watermarkType,
       createdAt: a.createdAt.toISOString(),
       approvedAt: a.approvedAt?.toISOString() ?? null,
+      contentHash: a.contentHash,
     })),
     storageFiles: storageFiles
       .map((f) => ({ key: f.key, sizeBytes: f.sizeBytes }))

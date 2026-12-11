@@ -3412,7 +3412,8 @@
         "withdrawApproval": "Træk godkendelse tilbage",
         "approvalDone": "Godkendelse registreret.",
         "approvalWithdrawn": "Godkendelse trukket tilbage.",
-        "approvalFailed": "Godkendelsen kunne ikke opdateres."
+        "approvalFailed": "Godkendelsen kunne ikke opdateres.",
+        "approvalStale": "Resultatet er ændret, siden du åbnede siden: gennemgå det igen og godkend det igen."
       },
       "rel": {
         "title": "AI-pålidelighed",
@@ -3939,6 +3940,7 @@
       "trascrizione": {
         "title": "Udskrift",
         "pubblicata": "Offentliggjort.",
+        "daApprovare": "Offentliggjort, men AI-resultater venter på godkendelse: {n}. Offentligheden ser dem først, når du godkender dem.",
         "prontaAi": "Klar fra efterbehandlingen: gennemgå den; den offentliggøres sammen med videoen.",
         "prontaSottotitoli": "Klar fra underteksterne: tjek navnene og offentliggør den.",
         "daConfermare": "Skal startes: videoen transskriberes kun med bekræftelse af, at alle stemmer har givet samtykke.",

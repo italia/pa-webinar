@@ -3412,7 +3412,8 @@
         "withdrawApproval": "Tarraing siar an faomhadh",
         "approvalDone": "Faomhadh taifeadta.",
         "approvalWithdrawn": "Faomhadh tarraingthe siar.",
-        "approvalFailed": "Níorbh fhéidir an faomhadh a nuashonrú."
+        "approvalFailed": "Níorbh fhéidir an faomhadh a nuashonrú.",
+        "approvalStale": "Athraíodh an t-aschur ó d'oscail tú an leathanach: seiceáil arís é agus faomh arís é."
       },
       "rel": {
         "title": "Iontaofacht AI",
@@ -3939,6 +3940,7 @@
       "trascrizione": {
         "title": "Tras-scríbhinn",
         "pubblicata": "Foilsithe.",
+        "daApprovare": "Foilsithe, ach aschuir na hintleachta saorga ag fanacht le faomhadh: {n}. Ní fheiceann an pobal iad go dtí go bhfaomhann tú iad.",
         "prontaAi": "Réidh ón iarléiriú: athbhreithnigh í; foilseofar í in éineacht leis an bhfíseán.",
         "prontaSottotitoli": "Réidh ó na fotheidil: seiceáil na hainmneacha agus foilsigh í.",
         "daConfermare": "Le tosú: ní thras-scríobhtar an físeán ach amháin nuair a dheimhnítear gur thug gach duine a labhraíonn ann toiliú.",

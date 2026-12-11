@@ -3412,7 +3412,8 @@
         "withdrawApproval": "Atsaukt apstiprinājumu",
         "approvalDone": "Apstiprinājums reģistrēts.",
         "approvalWithdrawn": "Apstiprinājums atsaukts.",
-        "approvalFailed": "Apstiprinājumu neizdevās atjaunināt."
+        "approvalFailed": "Apstiprinājumu neizdevās atjaunināt.",
+        "approvalStale": "Rezultāts ir mainījies kopš lapas atvēršanas: pārbaudiet to vēlreiz un apstipriniet no jauna."
       },
       "rel": {
         "title": "MI uzticamība",
@@ -3939,6 +3940,7 @@
       "trascrizione": {
         "title": "Atšifrējums",
         "pubblicata": "Publicēts.",
+        "daApprovare": "Publicēts, bet MI rezultāti gaida apstiprinājumu: {n}. Publika tos neredz, kamēr jūs tos neapstiprināt.",
         "prontaAi": "Gatavs no pēcapstrādes: pārskatiet to; tas tiek publicēts kopā ar video.",
         "prontaSottotitoli": "Gatavs no subtitriem: pārbaudiet vārdus un publicējiet to.",
         "daConfermare": "Jāsāk: video tiek atšifrēts tikai ar apstiprinājumu, ka visi, kas tajā runā, ir piekrituši.",

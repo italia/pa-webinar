@@ -3412,7 +3412,8 @@
         "withdrawApproval": "Povuci odobrenje",
         "approvalDone": "Odobrenje zabilježeno.",
         "approvalWithdrawn": "Odobrenje povučeno.",
-        "approvalFailed": "Odobrenje nije moguće ažurirati."
+        "approvalFailed": "Odobrenje nije moguće ažurirati.",
+        "approvalStale": "Rezultat se promijenio otkad ste otvorili stranicu: ponovno ga provjerite i odobrite."
       },
       "rel": {
         "title": "Pouzdanost AI-ja",
@@ -3939,6 +3940,7 @@
       "trascrizione": {
         "title": "Transkript",
         "pubblicata": "Objavljen.",
+        "daApprovare": "Objavljeno, ali rezultati umjetne inteligencije čekaju odobrenje: {n}. Javnost ih vidi tek kad ih odobrite.",
         "prontaAi": "Spreman iz postprodukcije: pregledajte ga; objavljuje se zajedno s videozapisom.",
         "prontaSottotitoli": "Spreman iz titlova: provjerite imena i objavite ga.",
         "daConfermare": "Treba pokrenuti: videozapis se transkribira samo uz potvrdu da su svi koji govore dali privolu.",

@@ -510,7 +510,7 @@ export async function costruisciTrascrizioneDaiSottotitoli(eventId: string): Pro
       // Built again: a person approves the new text before the public sees it.
       await tx.postprodArtifact.update({
         where: { id: artefatto.id },
-        data: { ...dati, approvedAt: null, approvedByStaffId: null },
+        data: { ...dati, approvedAt: null, approvedByStaffId: null, approvedContentHash: null },
       });
     } else {
       await tx.postprodArtifact.create({
@@ -805,6 +805,7 @@ export async function togliPersoneDalleTrascrizioni(
       id: true,
       recordingId: true,
       inlineBody: true,
+      approvedAt: true,
       recording: { select: { blobKey: true } },
       original: { select: { id: true, body: true } },
     },
@@ -828,12 +829,16 @@ export async function togliPersoneDalleTrascrizioni(
       continue;
     }
     if (nuovo) {
+      const contentHash = createHash('sha256').update(nuovo.corpo).digest('hex');
       await tx.postprodArtifact.update({
         where: { id: a.id },
         data: {
           inlineBody: encryptPII(nuovo.corpo),
           sizeBytes: BigInt(Buffer.byteLength(nuovo.corpo)),
-          contentHash: createHash('sha256').update(nuovo.corpo).digest('hex'),
+          contentHash,
+          // Only text was taken out of what a person approved: the approval
+          // carries over, or the erasure would hide the rest from the public.
+          ...(a.approvedAt && { approvedContentHash: contentHash }),
         },
       });
     }

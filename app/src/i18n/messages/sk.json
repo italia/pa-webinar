@@ -3412,7 +3412,8 @@
         "withdrawApproval": "Zrušiť schválenie",
         "approvalDone": "Schválenie zaznamenané.",
         "approvalWithdrawn": "Schválenie zrušené.",
-        "approvalFailed": "Schválenie sa nepodarilo aktualizovať."
+        "approvalFailed": "Schválenie sa nepodarilo aktualizovať.",
+        "approvalStale": "Výstup sa od otvorenia stránky zmenil: skontrolujte ho znova a znova ho schváľte."
       },
       "rel": {
         "title": "Spoľahlivosť AI",
@@ -3939,6 +3940,7 @@
       "trascrizione": {
         "title": "Prepis",
         "pubblicata": "Zverejnený.",
+        "daApprovare": "Zverejnené, ale výstupy AI čakajúce na schválenie: {n}. Verejnosť ich uvidí až po vašom schválení.",
         "prontaAi": "Pripravený z postprodukcie: skontrolujte ho; zverejní sa spolu s videom.",
         "prontaSottotitoli": "Pripravený z titulkov: skontrolujte mená a zverejnite ho.",
         "daConfermare": "Treba spustiť: video sa prepíše len s potvrdením, že súhlasili všetci, ktorí v ňom hovoria.",

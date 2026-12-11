@@ -3412,7 +3412,8 @@
         "withdrawApproval": "Cofnij zatwierdzenie",
         "approvalDone": "Zatwierdzenie zapisane.",
         "approvalWithdrawn": "Zatwierdzenie cofnięte.",
-        "approvalFailed": "Nie udało się zaktualizować zatwierdzenia."
+        "approvalFailed": "Nie udało się zaktualizować zatwierdzenia.",
+        "approvalStale": "Wynik zmienił się od otwarcia strony: sprawdź go ponownie i ponownie zatwierdź."
       },
       "rel": {
         "title": "Wiarygodność AI",
@@ -3939,6 +3940,7 @@
       "trascrizione": {
         "title": "Transkrypcja",
         "pubblicata": "Opublikowana.",
+        "daApprovare": "Opublikowano, ale wyniki AI oczekujące na zatwierdzenie: {n}. Odbiorcy zobaczą je dopiero po zatwierdzeniu.",
         "prontaAi": "Gotowa z postprodukcji: przejrzyj ją; zostanie opublikowana razem z wideo.",
         "prontaSottotitoli": "Gotowa z napisów: sprawdź nazwiska i opublikuj ją.",
         "daConfermare": "Do uruchomienia: wideo jest transkrybowane tylko po potwierdzeniu, że wszystkie mówiące osoby wyraziły zgodę.",

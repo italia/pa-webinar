@@ -1049,7 +1049,7 @@ for their fields; deletion and retention are described in
 | `recordings` (`Recording`) | One capture, one-to-one with a call session: source key, status, run counter, `consentSnapshot`, `pipelineSnapshot`, `retentionUntil`, `mediaStartedAt`, `transcriptConsentRule` |
 | `recording_tracks` (`RecordingTrack`) | One per-participant audio track session: participant id, encrypted display name, key, start offset, `audioPurgedAt` |
 | `postprod_jobs` (`PostprodJob`) | The queue: kind, status, attempts, lease, `idempotencyKey`, `dependsOnId`, `lastError` |
-| `postprod_artifacts` (`PostprodArtifact`) | One output per `(recording, type, language)`: key, size, MIME type, encrypted inline copy, `contentHash` (SHA-256), `isSynthetic`, `watermarkType`, model id and version, `revisedAt`, and the approval for the public (`approvedAt`, `approvedByStaffId`, [Human review](#human-review)) |
+| `postprod_artifacts` (`PostprodArtifact`) | One output per `(recording, type, language)`: key, size, MIME type, encrypted inline copy, `contentHash` (SHA-256), `isSynthetic`, `watermarkType`, model id and version, `revisedAt`, and the approval for the public (`approvedAt`, `approvedByStaffId`, `approvedContentHash`, kept true to the content by a trigger: [Human review](#human-review)) |
 | `postprod_original_bodies` (`PostprodOriginalBody`) | The machine version of a transcript, copied byte for byte (still encrypted) at its first manual correction |
 | `speakers` (`Speaker`) | One speaker label per recording: display name in plain text, optional link to an address-book `Person`, total speaking time |
 | `glossary_terms` (`GlossaryTerm`) | The [glossary](#glossary): instance terms (no event) and event terms, each with its forms to correct, reading, pronunciations, fixed translations and meaning |
@@ -1634,8 +1634,8 @@ event. Semantics worth knowing:
 - **Cancel before Re-run after a failure.** Otherwise the old run's `PENDING`
   jobs keep the new run from completing ([Recording status](#recording-status)).
 - **A new output needs a new approval.** Every output that a run registers
-  again, a removal regenerates or **Update from captions** rebuilds arrives
-  unapproved, even when the previous version was approved
+  again, a removal regenerates, **Update from captions** rebuilds or a person
+  corrects arrives unapproved, even when the previous version was approved
   ([Human review](#human-review)).
 - **Re-run replaces manual work.** When the new run registers its transcript,
   the corrected version is replaced, `revisedAt` is cleared and the preserved
@@ -1676,15 +1676,31 @@ recording page lists each output with its state, and offers **Approve** and
 (`PUT /api/admin/postprod/recordings/<id>/approval`). Only who may publish the
 event's content decides: the organizers of the event, or an administrator with
 a recorded exception ([Who can see recording content](privacy/recordings-and-ai.md#who-can-see-recording-content)).
-Each change writes one audit row with the outputs it touched.
+Each change writes one audit row with the outputs it touched. The
+**Close the event** card of the event says how many outputs wait, and links to
+the recording that has most of them.
 
-The approval is stored on the output (`PostprodArtifact.approvedAt`,
-`approvedByStaffId`), so it follows the version a person looked at: a new run,
-a removal or a rebuild from captions registers a new version without it.
+An approval holds for the content a person saw. The page sends the content
+hash of each output it shows, and the approval stores it
+(`PostprodArtifact.approvedAt`, `approvedByStaffId`, `approvedContentHash`).
+When an output changed since the page was loaded, the request answers `409`,
+approves nothing, and the page shows the new content. A database trigger
+clears the approval whenever a write changes the content and does not carry
+the new hash as approved: a new run, a regeneration after a removal, a
+rebuild from captions and a person's correction all need a new approval,
+whichever release writes them, during an upgrade or after a rollback too. The
+only write that keeps the approval is the erasure of a person's sentences from
+a transcript from captions, which takes text out of what was approved.
+
+While a new version waits, the public sees no version of that output: an
+event whose published transcript is replaced by a new one shows no transcript
+until a person approves it.
+
 Approval does not replace publication: an approved output stays private until
 the event publishes its video or transcript ([Public experience](#public-experience)).
-The staff who manage the event and the participants who attended it see the
-outputs before approval, as before publication.
+The staff who manage the event see the outputs before approval, on the public
+endpoints too, and so do the participants of an instant call, which is never
+published.
 
 On upgrade, the migration that adds the setting approves the outputs that were
 already public, those of events with a published video and the transcripts of

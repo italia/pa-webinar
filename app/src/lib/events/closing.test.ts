@@ -116,6 +116,18 @@ describe("chiudi l'evento — trascrizione", () => {
     ).toBe('fatto');
   });
 
+  it('published with outputs waiting for approval: to do for the staff, on the recording that has them', () => {
+    const d = { trascrizione: ai, recordingPublished: true, daApprovare: { recordingId: 'r2', count: 3 } };
+    expect(voce(d, 'trascrizione')).toMatchObject({
+      stato: 'da-fare',
+      caso: 'daApprovare',
+      numeri: { n: 3 },
+      recordingId: 'r2',
+    });
+    // The moderator link cannot approve: for it the transcript is published.
+    expect(voce(d, 'trascrizione', { staff: false })).toMatchObject({ caso: 'pubblicata' });
+  });
+
   it('senza pipeline e senza trascrizione dai sottotitoli non si vede: non serve', () => {
     expect(
       voce(

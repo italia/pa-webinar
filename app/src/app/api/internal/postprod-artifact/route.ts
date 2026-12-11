@@ -177,6 +177,7 @@ export const POST = withErrorHandling(async (request) => {
           // Nor has a person approved it: a new run needs a new approval.
           approvedAt: null,
           approvedByStaffId: null,
+          approvedContentHash: null,
         },
       });
       // E il testo originale conservato apparteneva alla corsa PRECEDENTE:

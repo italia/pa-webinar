@@ -3412,7 +3412,8 @@
         "withdrawApproval": "Withdraw approval",
         "approvalDone": "Approval recorded.",
         "approvalWithdrawn": "Approval withdrawn.",
-        "approvalFailed": "Could not update the approval."
+        "approvalFailed": "Could not update the approval.",
+        "approvalStale": "The output changed since you opened the page: check it again and approve it again."
       },
       "rel": {
         "title": "AI reliability",
@@ -3939,6 +3940,7 @@
       "trascrizione": {
         "title": "Transcript",
         "pubblicata": "Published.",
+        "daApprovare": "Published, but {n} AI outputs wait for approval: the public does not see them until you approve them.",
         "prontaAi": "Ready from post-production: review it; it is published together with the video.",
         "prontaSottotitoli": "Ready from the captions: check the names and publish it.",
         "daConfermare": "To start: the video is transcribed only once someone confirms that every voice has consented.",

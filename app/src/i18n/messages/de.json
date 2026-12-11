@@ -3412,7 +3412,8 @@
         "withdrawApproval": "Freigabe zurückziehen",
         "approvalDone": "Freigabe gespeichert.",
         "approvalWithdrawn": "Freigabe zurückgezogen.",
-        "approvalFailed": "Die Freigabe konnte nicht aktualisiert werden."
+        "approvalFailed": "Die Freigabe konnte nicht aktualisiert werden.",
+        "approvalStale": "Das Ergebnis hat sich seit dem Öffnen der Seite geändert: Prüfen Sie es erneut und geben Sie es erneut frei."
       },
       "rel": {
         "title": "Verlässlichkeit der KI",
@@ -3939,6 +3940,7 @@
       "trascrizione": {
         "title": "Transkript",
         "pubblicata": "Veröffentlicht.",
+        "daApprovare": "Veröffentlicht, aber {n} KI-Ergebnisse warten auf Freigabe: Die Öffentlichkeit sieht sie erst nach Ihrer Freigabe.",
         "prontaAi": "Aus der Nachbearbeitung fertig: Prüfen Sie es; es wird zusammen mit dem Video veröffentlicht.",
         "prontaSottotitoli": "Aus den Untertiteln fertig: Prüfen Sie die Namen und veröffentlichen Sie es.",
         "daConfermare": "Noch zu starten: Das Video wird nur transkribiert, wenn bestätigt wird, dass alle Sprechenden eingewilligt haben.",

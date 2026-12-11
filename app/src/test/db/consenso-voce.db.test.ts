@@ -52,6 +52,8 @@ vi.mock('@/lib/storage/postprod', async (originale) => ({
   }),
 }));
 
+/** The content hash of a transcript approved for the public. */
+const HASH_APPROVATO = 'a'.repeat(64);
 const CHIAVE = 'chiave-delle-prove-sul-database';
 
 beforeEach(async () => {
@@ -624,7 +626,10 @@ describe('i nomi della trascrizione pubblica', () => {
         type: 'TRANSCRIPT_JSON',
         blobKey: '',
         mimeType: 'application/json',
-        contentHash: randomUUID().replaceAll('-', ''),
+        contentHash: HASH_APPROVATO,
+        // Approved by a person: the public reads it (lib/ai/access).
+        approvedAt: new Date(),
+        approvedContentHash: HASH_APPROVATO,
         inlineBody: encryptPII(
           JSON.stringify({
             segments: [{ start: 0, end: 5, text: 'Buongiorno', speaker: 'SPEAKER_00' }],
@@ -745,7 +750,10 @@ describe('i nomi della trascrizione pubblica', () => {
         type: 'TRANSCRIPT_JSON',
         blobKey: '',
         mimeType: 'application/json',
-        contentHash: randomUUID().replaceAll('-', ''),
+        contentHash: HASH_APPROVATO,
+        // Approved by a person: the public reads it (lib/ai/access).
+        approvedAt: new Date(),
+        approvedContentHash: HASH_APPROVATO,
         inlineBody: encryptPII(
           JSON.stringify({
             segments: [{ start: 0, end: 5, text: 'Buongiorno', speaker: endpoint }],

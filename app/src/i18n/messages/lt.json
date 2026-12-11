@@ -3412,7 +3412,8 @@
         "withdrawApproval": "Atšaukti patvirtinimą",
         "approvalDone": "Patvirtinimas užregistruotas.",
         "approvalWithdrawn": "Patvirtinimas atšauktas.",
-        "approvalFailed": "Nepavyko atnaujinti patvirtinimo."
+        "approvalFailed": "Nepavyko atnaujinti patvirtinimo.",
+        "approvalStale": "Rezultatas pasikeitė nuo puslapio atidarymo: patikrinkite jį dar kartą ir patvirtinkite iš naujo."
       },
       "rel": {
         "title": "DI patikimumas",
@@ -3939,6 +3940,7 @@
       "trascrizione": {
         "title": "Transkripcija",
         "pubblicata": "Paskelbta.",
+        "daApprovare": "Paskelbta, bet patvirtinimo laukiantys DI rezultatai: {n}. Visuomenė jų nemato, kol jų nepatvirtinsite.",
         "prontaAi": "Parengta pogamybos metu: peržiūrėkite ją; ji skelbiama kartu su vaizdo įrašu.",
         "prontaSottotitoli": "Parengta iš subtitrų: patikrinkite vardus ir paskelbkite.",
         "daConfermare": "Reikia pradėti: vaizdo įrašas transkribuojamas tik patvirtinus, kad sutiko visi, kurių balsai jame skamba.",

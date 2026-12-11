@@ -3412,7 +3412,8 @@
         "withdrawApproval": "Retirar a aprovação",
         "approvalDone": "Aprovação registada.",
         "approvalWithdrawn": "Aprovação retirada.",
-        "approvalFailed": "Não foi possível atualizar a aprovação."
+        "approvalFailed": "Não foi possível atualizar a aprovação.",
+        "approvalStale": "O resultado mudou desde que abriu a página: verifique-o e aprove-o novamente."
       },
       "rel": {
         "title": "Fiabilidade da IA",
@@ -3939,6 +3940,7 @@
       "trascrizione": {
         "title": "Transcrição",
         "pubblicata": "Publicada.",
+        "daApprovare": "Publicada, mas {n} resultados da IA aguardam aprovação: o público só os vê depois de os aprovar.",
         "prontaAi": "Pronta a partir da pós-produção: reveja-a; é publicada juntamente com o vídeo.",
         "prontaSottotitoli": "Pronta a partir das legendas: verifique os nomes e publique-a.",
         "daConfermare": "Por iniciar: o vídeo só é transcrito com a confirmação de que todas as vozes consentiram.",

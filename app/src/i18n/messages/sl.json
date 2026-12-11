@@ -3412,7 +3412,8 @@
         "withdrawApproval": "Prekliči odobritev",
         "approvalDone": "Odobritev zabeležena.",
         "approvalWithdrawn": "Odobritev preklicana.",
-        "approvalFailed": "Odobritve ni bilo mogoče posodobiti."
+        "approvalFailed": "Odobritve ni bilo mogoče posodobiti.",
+        "approvalStale": "Izhod se je spremenil, odkar ste odprli stran: znova ga preverite in odobrite."
       },
       "rel": {
         "title": "Zanesljivost AI",
@@ -3939,6 +3940,7 @@
       "trascrizione": {
         "title": "Prepis",
         "pubblicata": "Objavljen.",
+        "daApprovare": "Objavljeno, vendar izhodi UI čakajo na odobritev: {n}. Javnost jih vidi šele, ko jih odobrite.",
         "prontaAi": "Pripravljen iz poprodukcije: preglejte ga; objavi se skupaj z videoposnetkom.",
         "prontaSottotitoli": "Pripravljen iz podnapisov: preverite imena in ga objavite.",
         "daConfermare": "Treba zagnati: video se prepiše samo ob potrditvi, da so privolili vsi, ki v njem govorijo.",

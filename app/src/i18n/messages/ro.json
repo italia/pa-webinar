@@ -3412,7 +3412,8 @@
         "withdrawApproval": "Retrage aprobarea",
         "approvalDone": "Aprobare înregistrată.",
         "approvalWithdrawn": "Aprobare retrasă.",
-        "approvalFailed": "Aprobarea nu a putut fi actualizată."
+        "approvalFailed": "Aprobarea nu a putut fi actualizată.",
+        "approvalStale": "Rezultatul s-a schimbat de când ați deschis pagina: verificați-l din nou și aprobați-l din nou."
       },
       "rel": {
         "title": "Fiabilitatea AI",
@@ -3939,6 +3940,7 @@
       "trascrizione": {
         "title": "Transcriere",
         "pubblicata": "Publicată.",
+        "daApprovare": "Publicată, dar rezultate IA care așteaptă aprobare: {n}. Publicul nu le vede până nu le aprobați.",
         "prontaAi": "Gata din postproducție: revizuiți-o; se publică împreună cu videoclipul.",
         "prontaSottotitoli": "Gata din subtitrări: verificați numele și publicați-o.",
         "daConfermare": "De pornit: videoclipul se transcrie doar cu confirmarea că toți cei care vorbesc și-au dat consimțământul.",

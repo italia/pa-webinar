@@ -3412,7 +3412,8 @@
         "withdrawApproval": "Võta kinnitus tagasi",
         "approvalDone": "Kinnitus salvestatud.",
         "approvalWithdrawn": "Kinnitus tagasi võetud.",
-        "approvalFailed": "Kinnitust ei õnnestunud uuendada."
+        "approvalFailed": "Kinnitust ei õnnestunud uuendada.",
+        "approvalStale": "Väljund on lehe avamisest saati muutunud: kontrollige seda uuesti ja kinnitage uuesti."
       },
       "rel": {
         "title": "AI usaldusväärsus",
@@ -3939,6 +3940,7 @@
       "trascrizione": {
         "title": "Transkriptsioon",
         "pubblicata": "Avaldatud.",
+        "daApprovare": "Avaldatud, kuid kinnitust ootavaid tehisintellekti väljundeid: {n}. Avalikkus näeb neid alles pärast teie kinnitust.",
         "prontaAi": "Järeltöötlusest valmis: vaadake see üle; see avaldatakse koos videoga.",
         "prontaSottotitoli": "Subtiitritest valmis: kontrollige nimesid ja avaldage see.",
         "daConfermare": "Tuleb käivitada: video transkribeeritakse ainult kinnitusel, et kõik rääkijad on nõustunud.",

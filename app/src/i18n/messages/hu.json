@@ -3412,7 +3412,8 @@
         "withdrawApproval": "Jóváhagyás visszavonása",
         "approvalDone": "Jóváhagyás rögzítve.",
         "approvalWithdrawn": "Jóváhagyás visszavonva.",
-        "approvalFailed": "A jóváhagyást nem sikerült frissíteni."
+        "approvalFailed": "A jóváhagyást nem sikerült frissíteni.",
+        "approvalStale": "Az eredmény megváltozott az oldal megnyitása óta: ellenőrizze újra, és hagyja jóvá ismét."
       },
       "rel": {
         "title": "Az AI megbízhatósága",
@@ -3939,6 +3940,7 @@
       "trascrizione": {
         "title": "Átirat",
         "pubblicata": "Közzétéve.",
+        "daApprovare": "Közzétéve, de jóváhagyásra váró MI-eredmények: {n}. A nyilvánosság csak a jóváhagyás után látja őket.",
         "prontaAi": "Elkészült az utómunkából: tekintse át; a videóval együtt kerül közzétételre.",
         "prontaSottotitoli": "Elkészült a feliratokból: ellenőrizze a neveket, és tegye közzé.",
         "daConfermare": "Elindításra vár: a videó csak annak megerősítésével írható át, hogy minden beszélő hozzájárult.",

@@ -2660,10 +2660,14 @@ model PostprodArtifact {
   // Human review before the output reaches the public (AgID guidelines on
   // AI in public administration). Null = not approved: the public routes do
   // not serve it while SiteSetting.aiOutputsRequireApproval is on; the staff
-  // of the event always sees it. A new run of the pipeline clears both.
+  // of the event always sees it. A new run of the pipeline clears them.
   // approvedByStaffId is null for an approval with the instance key.
-  approvedAt        DateTime? @map("approved_at")
-  approvedByStaffId String?   @map("approved_by_staff_id") @db.Uuid
+  approvedAt          DateTime? @map("approved_at")
+  approvedByStaffId   String?   @map("approved_by_staff_id") @db.Uuid
+  // The content hash a person approved. A write that changes the content
+  // without carrying it as approved clears the approval: a database trigger
+  // (migration 20261211600000) enforces it whichever release writes.
+  approvedContentHash String?   @map("approved_content_hash") @db.VarChar(64)
 
   recording Recording   @relation(fields: [recordingId], references: [id], onDelete: Cascade)
   job       PostprodJob @relation(fields: [jobId], references: [id], onDelete: Cascade)

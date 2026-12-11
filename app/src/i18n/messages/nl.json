@@ -3412,7 +3412,8 @@
         "withdrawApproval": "Goedkeuring intrekken",
         "approvalDone": "Goedkeuring vastgelegd.",
         "approvalWithdrawn": "Goedkeuring ingetrokken.",
-        "approvalFailed": "De goedkeuring kon niet worden bijgewerkt."
+        "approvalFailed": "De goedkeuring kon niet worden bijgewerkt.",
+        "approvalStale": "Het resultaat is gewijzigd sinds u de pagina opende: controleer het opnieuw en keur het opnieuw goed."
       },
       "rel": {
         "title": "Betrouwbaarheid van de AI",
@@ -3939,6 +3940,7 @@
       "trascrizione": {
         "title": "Transcriptie",
         "pubblicata": "Gepubliceerd.",
+        "daApprovare": "Gepubliceerd, maar {n} AI-resultaten wachten op goedkeuring: het publiek ziet ze pas als u ze goedkeurt.",
         "prontaAi": "Klaar vanuit de nabewerking: kijk hem na; hij wordt samen met de video gepubliceerd.",
         "prontaSottotitoli": "Klaar vanuit de ondertiteling: controleer de namen en publiceer hem.",
         "daConfermare": "Nog te starten: de video wordt alleen getranscribeerd na de bevestiging dat iedereen die erin spreekt toestemming heeft gegeven.",

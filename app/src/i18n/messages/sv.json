@@ -3412,7 +3412,8 @@
         "withdrawApproval": "Dra tillbaka godkännandet",
         "approvalDone": "Godkännandet har registrerats.",
         "approvalWithdrawn": "Godkännandet har dragits tillbaka.",
-        "approvalFailed": "Godkännandet kunde inte uppdateras."
+        "approvalFailed": "Godkännandet kunde inte uppdateras.",
+        "approvalStale": "Resultatet har ändrats sedan du öppnade sidan: granska det igen och godkänn det igen."
       },
       "rel": {
         "title": "AI-tillförlitlighet",
@@ -3939,6 +3940,7 @@
       "trascrizione": {
         "title": "Transkription",
         "pubblicata": "Publicerad.",
+        "daApprovare": "Publicerad, men AI-resultat väntar på godkännande: {n}. Allmänheten ser dem inte förrän du godkänner dem.",
         "prontaAi": "Klar från efterbearbetningen: granska den; den publiceras tillsammans med videon.",
         "prontaSottotitoli": "Klar från textningen: kontrollera namnen och publicera den.",
         "daConfermare": "Ska startas: videon transkriberas bara efter bekräftelse av att alla röster har samtyckt.",

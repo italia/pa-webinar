@@ -3412,7 +3412,8 @@
         "withdrawApproval": "Peru hyväksyntä",
         "approvalDone": "Hyväksyntä tallennettu.",
         "approvalWithdrawn": "Hyväksyntä peruttu.",
-        "approvalFailed": "Hyväksyntää ei voitu päivittää."
+        "approvalFailed": "Hyväksyntää ei voitu päivittää.",
+        "approvalStale": "Tuotos on muuttunut sivun avaamisen jälkeen: tarkista se uudelleen ja hyväksy se uudelleen."
       },
       "rel": {
         "title": "Tekoälyn luotettavuus",
@@ -3939,6 +3940,7 @@
       "trascrizione": {
         "title": "Litterointi",
         "pubblicata": "Julkaistu.",
+        "daApprovare": "Julkaistu, mutta hyväksyntää odottavia tekoälyn tuotoksia: {n}. Yleisö näkee ne vasta, kun hyväksyt ne.",
         "prontaAi": "Valmis jälkikäsittelystä: tarkista se; se julkaistaan yhdessä videon kanssa.",
         "prontaSottotitoli": "Valmis tekstityksestä: tarkista nimet ja julkaise se.",
         "daConfermare": "Käynnistettävä: video litteroidaan vain, kun on vahvistettu, että kaikki siinä puhuvat ovat suostuneet.",

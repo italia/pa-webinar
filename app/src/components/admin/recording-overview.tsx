@@ -82,6 +82,8 @@ interface Details {
     watermark: string | null;
     /** When a person approved it for the public; null = not approved. */
     approvedAt: string | null;
+    /** The content the page shows: an approval holds for it only. */
+    contentHash: string;
   }>;
   storageFiles: Array<{ key: string; sizeBytes: number | null }>;
   llm: { perLanguage: Record<string, Metrics>; model: string | null };
@@ -147,7 +149,16 @@ function ApprovalSection({
   const [busy, setBusy] = useState(false);
   const pending = artifacts.filter((a) => !a.approvedAt).length;
 
-  async function send(body: { approved: boolean; artifactIds?: string[] }) {
+  async function send(
+    approved: boolean,
+    items: Details['artifacts'],
+    all = false,
+  ) {
+    const body = {
+      approved,
+      artifacts: items.map((a) => ({ id: a.id, contentHash: a.contentHash })),
+      ...(all && { all: true }),
+    };
     setBusy(true);
     try {
       const r = await fetch(`/api/admin/postprod/recordings/${recordingId}/approval`, {
@@ -156,11 +167,17 @@ function ApprovalSection({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(body),
       });
+      if (r.status === 409) {
+        // The content changed since the page loaded: show the new one.
+        toast.error(t('approvalStale'));
+        await onChange();
+        return;
+      }
       if (!r.ok) {
         toast.error(t('approvalFailed'));
         return;
       }
-      toast.success(body.approved ? t('approvalDone') : t('approvalWithdrawn'));
+      toast.success(approved ? t('approvalDone') : t('approvalWithdrawn'));
       await onChange();
     } catch {
       toast.error(t('approvalFailed'));
@@ -179,7 +196,7 @@ function ApprovalSection({
           type="button"
           className="btn btn-primary btn-sm"
           disabled={busy || pending === 0}
-          onClick={() => void send({ approved: true })}
+          onClick={() => void send(true, artifacts.filter((a) => !a.approvedAt), true)}
         >
           {t('approveAll')}
         </button>
@@ -209,7 +226,7 @@ function ApprovalSection({
                     type="button"
                     className="btn btn-outline-primary btn-sm"
                     disabled={busy}
-                    onClick={() => void send({ approved: !a.approvedAt, artifactIds: [a.id] })}
+                    onClick={() => void send(!a.approvedAt, [a])}
                   >
                     {a.approvedAt ? t('withdrawApproval') : t('approve')}
                   </button>
