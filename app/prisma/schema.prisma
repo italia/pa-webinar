@@ -1549,6 +1549,15 @@ model SiteSetting {
   // Pages content (Markdown or HTML) — multilingual JSON
   privacyPolicy Json @default("{}") @map("privacy_policy") @db.JsonB
   accessibility Json @default("{}") @map("accessibility") @db.JsonB
+  // The instance's terms and conditions, per locale. Empty means the instance
+  // publishes no terms: no /terms page, no footer link, and the entry checkbox
+  // cites the privacy notice alone.
+  termsAndConditions Json @default("{}") @map("terms_and_conditions") @db.JsonB
+  // Versions of the two documents a person accepts on entry. The settings
+  // route raises one only when that document's text changes; the client never
+  // writes them. 0 = never edited (for the privacy notice: the built-in text).
+  termsVersion         Int @default(0) @map("terms_version")
+  privacyPolicyVersion Int @default(0) @map("privacy_policy_version")
 
   // Feature toggles
   statusPageEnabled         Boolean @default(true) @map("status_page_enabled")

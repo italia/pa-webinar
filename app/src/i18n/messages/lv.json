@@ -2375,6 +2375,10 @@
         "privacyIt": "Saturs (itāliešu val.)",
         "privacyEn": "Saturs (angļu val.)",
         "privacyLabel": "Privātuma paziņojuma saturs",
+        "termsTitle": "Lietošanas noteikumi",
+        "termsHelp": "Atstājiet tukšu, ja instance nepublicē noteikumus: lapa un saite kājenē parādās tikai tad, ja ir teksts.",
+        "termsIt": "Saturs (itāliešu val.)",
+        "termsEn": "Saturs (angļu val.)",
         "accessibilityTitle": "Pieejamības paziņojums",
         "accessibilityIt": "Saturs (itāliešu val.)",
         "accessibilityEn": "Saturs (angļu val.)",
@@ -4998,6 +5002,10 @@
         }
       }
     },
+    "terms": {
+      "metaTitle": "Lietošanas noteikumi",
+      "title": "Lietošanas noteikumi"
+    },
     "security": {
       "metaTitle": "Drošība un pārredzamība",
       "title": "Drošība un pārredzamība",
@@ -5504,6 +5512,7 @@
     "privacy": "Privātuma politika",
     "accessibility": "Pieejamības paziņojums",
     "legalNotes": "Juridiskās piezīmes",
+    "terms": "Lietošanas noteikumi",
     "systemStatus": "Sistēmas statuss",
     "transparency": "Drošība un pārredzamība",
     "serviceInventory": "Pakalpojumu inventārs",

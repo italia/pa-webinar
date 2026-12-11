@@ -144,4 +144,46 @@ describe('PUT /api/admin/settings', () => {
       ]),
     );
   });
+
+  describe('document versions', () => {
+    const stored = {
+      ...ROW,
+      privacyPolicy: { it: '<p>Informativa</p>' },
+      termsAndConditions: { it: '<p>Termini</p>' },
+      termsVersion: 2,
+      privacyPolicyVersion: 1,
+    };
+    beforeEach(() => findUnique.mockResolvedValue(stored));
+
+    it('raises the terms version when the terms text changes', async () => {
+      const res = await put({ ...stored, termsAndConditions: { it: '<p>Termini nuovi</p>' } });
+      expect(res.status).toBe(200);
+      const dati = update.mock.calls[0]![0].data as Record<string, unknown>;
+      expect(dati.termsVersion).toEqual({ increment: 1 });
+      expect(dati).not.toHaveProperty('privacyPolicyVersion');
+    });
+
+    it('raises the privacy notice version when its text changes', async () => {
+      await put({ privacyPolicy: { it: '<p>Informativa</p>', en: '<p>Notice</p>' } });
+      const dati = update.mock.calls[0]![0].data as Record<string, unknown>;
+      expect(dati.privacyPolicyVersion).toEqual({ increment: 1 });
+      expect(dati).not.toHaveProperty('termsVersion');
+    });
+
+    it('saving the same texts back keeps both versions', async () => {
+      const res = await put(stored);
+      expect(res.status).toBe(200);
+      const dati = update.mock.calls[0]![0].data as Record<string, unknown>;
+      expect(dati).not.toHaveProperty('termsVersion');
+      expect(dati).not.toHaveProperty('privacyPolicyVersion');
+    });
+
+    it('ignores versions sent by the client', async () => {
+      const res = await put({ siteName: 'Altro', termsVersion: 99, privacyPolicyVersion: 99 });
+      expect(res.status).toBe(200);
+      const dati = update.mock.calls[0]![0].data as Record<string, unknown>;
+      expect(dati).toEqual({ siteName: 'Altro' });
+      expect(findUnique).not.toHaveBeenCalled();
+    });
+  });
 });

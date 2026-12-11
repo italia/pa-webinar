@@ -2375,6 +2375,10 @@
         "privacyIt": "Inhalt (Italienisch)",
         "privacyEn": "Inhalt (Englisch)",
         "privacyLabel": "Inhalt der Datenschutzerklärung",
+        "termsTitle": "Nutzungsbedingungen",
+        "termsHelp": "Leer lassen, wenn die Instanz keine Nutzungsbedingungen veröffentlicht: Die Seite und der Link in der Fußzeile erscheinen nur, wenn ein Text vorhanden ist.",
+        "termsIt": "Inhalt (Italienisch)",
+        "termsEn": "Inhalt (Englisch)",
         "accessibilityTitle": "Barrierefreiheitserklärung",
         "accessibilityIt": "Inhalt (Italienisch)",
         "accessibilityEn": "Inhalt (Englisch)",
@@ -4998,6 +5002,10 @@
         }
       }
     },
+    "terms": {
+      "metaTitle": "Nutzungsbedingungen",
+      "title": "Nutzungsbedingungen"
+    },
     "security": {
       "metaTitle": "Sicherheit und Transparenz",
       "title": "Sicherheit und Transparenz",
@@ -5504,6 +5512,7 @@
     "privacy": "Datenschutzerklärung",
     "accessibility": "Barrierefreiheitserklärung",
     "legalNotes": "Rechtliche Hinweise",
+    "terms": "Nutzungsbedingungen",
     "systemStatus": "Systemstatus",
     "transparency": "Sicherheit und Transparenz",
     "serviceInventory": "Dienste-Inventar",

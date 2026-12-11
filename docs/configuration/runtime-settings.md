@@ -168,7 +168,7 @@ writes to the `SiteSetting` row, while the others manage their own tables (`Gdpr
 | **Header** tab | Application name, logo, organization link, short name, tagline per language, parent body shown in the header | [Branding](branding.md#header-footer-and-legal-pages) |
 | **SEO** tab | Title, description and image for search engines; what the link-preview card shows (`ogCardEnabled`, `ogShow*`) | [Branding](branding.md#search-results-and-shared-link-previews) |
 | **Home page** tab | Home layout (`homePageMode`), the project section (`homeShowProject`), custom HTML (`customHomeHtml`) | [Branding](branding.md#home-page) |
-| **Pages** tab | **Privacy policy** (the privacy notice) and **Accessibility statement** text per language (`privacyPolicy`, `accessibility`) | [Branding](branding.md#header-footer-and-legal-pages), [privacy and data protection](../GDPR.md) |
+| **Pages** tab | **Privacy policy** (the privacy notice), **Terms and conditions** and **Accessibility statement** text per language (`privacyPolicy`, `termsAndConditions`, `accessibility`). Changing the text of the first two raises their version (`privacyPolicyVersion`, `termsVersion`), which only the server writes | [Branding](branding.md#header-footer-and-legal-pages), [privacy and data protection](../GDPR.md) |
 | **Footer** tab | Footer links (`footerLinks`) | [Branding](branding.md#header-footer-and-legal-pages) |
 | **Features** tab | Public switches, contact links, Gravatar, live captions, email sender, bridge timing, stress thresholds, waiting-room routing window, reactions mode, status-page polling | This page |
 | **Infra sizing** tab | Bridge sizing, default sender ratio, default grace period, default video quality | This page and [scaling](../architecture/scaling.md) |

@@ -2375,6 +2375,10 @@
         "privacyIt": "Kontenut (Taljan)",
         "privacyEn": "Kontenut (Ingliż)",
         "privacyLabel": "Contenuto avviż privatezza",
+        "termsTitle": "Termini u kundizzjonijiet",
+        "termsHelp": "Ħallih vojt jekk l-istanza ma tippubblikax termini: il-paġna u l-link fil-footer jidhru biss meta jkun hemm test.",
+        "termsIt": "Kontenut (Taljan)",
+        "termsEn": "Kontenut (Ingliż)",
         "accessibilityTitle": "Dikjarazzjoni ta' aċċessibbiltà",
         "accessibilityIt": "Kontenut (Taljan)",
         "accessibilityEn": "Kontenut (Ingliż)",
@@ -4998,6 +5002,10 @@
         }
       }
     },
+    "terms": {
+      "metaTitle": "Termini u kundizzjonijiet",
+      "title": "Termini u kundizzjonijiet"
+    },
     "security": {
       "metaTitle": "Sigurtà u trasparenza",
       "title": "Sigurtà u trasparenza",
@@ -5504,6 +5512,7 @@
     "privacy": "Avviż dwar il-privatezza",
     "accessibility": "Dikjarazzjoni ta' aċċessibbiltà",
     "legalNotes": "Noti legali",
+    "terms": "Termini u kundizzjonijiet",
     "systemStatus": "Status tas-sistema",
     "transparency": "Sigurtà u trasparenza",
     "serviceInventory": "Inventario servizi",

@@ -2585,6 +2585,10 @@
         "privacyIt": "Contenuto (italiano)",
         "privacyEn": "Contenuto (inglese)",
         "privacyLabel": "Contenuto informativa privacy",
+        "termsTitle": "Termini e condizioni",
+        "termsHelp": "Lascia vuoto se l'istanza non pubblica termini: la pagina e il link nel piè di pagina compaiono solo se c'è un testo.",
+        "termsIt": "Contenuto (italiano)",
+        "termsEn": "Contenuto (inglese)",
         "accessibilityTitle": "Dichiarazione di accessibilità",
         "accessibilityIt": "Contenuto (italiano)",
         "accessibilityEn": "Contenuto (inglese)",
@@ -4998,6 +5002,10 @@
         }
       }
     },
+    "terms": {
+      "metaTitle": "Termini e condizioni",
+      "title": "Termini e condizioni"
+    },
     "security": {
       "metaTitle": "Sicurezza e trasparenza",
       "title": "Sicurezza e trasparenza",
@@ -5504,6 +5512,7 @@
     "privacy": "Informativa privacy",
     "accessibility": "Dichiarazione di accessibilità",
     "legalNotes": "Note legali",
+    "terms": "Termini e condizioni",
     "systemStatus": "Stato del sistema",
     "transparency": "Sicurezza e trasparenza",
     "serviceInventory": "Inventario servizi",

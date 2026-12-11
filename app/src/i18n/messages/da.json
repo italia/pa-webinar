@@ -2375,6 +2375,10 @@
         "privacyIt": "Indhold (italiensk)",
         "privacyEn": "Indhold (engelsk)",
         "privacyLabel": "Indhold af privatlivserklæring",
+        "termsTitle": "Vilkår og betingelser",
+        "termsHelp": "Lad feltet være tomt, hvis instansen ikke offentliggør vilkår: siden og linket i sidefoden vises kun, når der er en tekst.",
+        "termsIt": "Indhold (italiensk)",
+        "termsEn": "Indhold (engelsk)",
         "accessibilityTitle": "Tilgængelighedserklæring",
         "accessibilityIt": "Indhold (italiensk)",
         "accessibilityEn": "Indhold (engelsk)",
@@ -4998,6 +5002,10 @@
         }
       }
     },
+    "terms": {
+      "metaTitle": "Vilkår og betingelser",
+      "title": "Vilkår og betingelser"
+    },
     "security": {
       "metaTitle": "Sikkerhed og gennemsigtighed",
       "title": "Sikkerhed og gennemsigtighed",
@@ -5504,6 +5512,7 @@
     "privacy": "Privatlivspolitik",
     "accessibility": "Tilgængelighedserklæring",
     "legalNotes": "Juridiske bemærkninger",
+    "terms": "Vilkår og betingelser",
     "systemStatus": "Systemstatus",
     "transparency": "Sikkerhed og gennemsigtighed",
     "serviceInventory": "Serviceoversigt",

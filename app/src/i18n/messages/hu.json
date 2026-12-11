@@ -2375,6 +2375,10 @@
         "privacyIt": "Tartalom (olaszul)",
         "privacyEn": "Tartalom (angolul)",
         "privacyLabel": "Adatvédelmi tájékoztató tartalma",
+        "termsTitle": "Felhasználási feltételek",
+        "termsHelp": "Hagyja üresen, ha a példány nem tesz közzé feltételeket: az oldal és a lábléc hivatkozása csak akkor jelenik meg, ha van szöveg.",
+        "termsIt": "Tartalom (olaszul)",
+        "termsEn": "Tartalom (angolul)",
         "accessibilityTitle": "Akadálymentességi nyilatkozat",
         "accessibilityIt": "Tartalom (olaszul)",
         "accessibilityEn": "Tartalom (angolul)",
@@ -4998,6 +5002,10 @@
         }
       }
     },
+    "terms": {
+      "metaTitle": "Felhasználási feltételek",
+      "title": "Felhasználási feltételek"
+    },
     "security": {
       "metaTitle": "Biztonság és átláthatóság",
       "title": "Biztonság és átláthatóság",
@@ -5504,6 +5512,7 @@
     "privacy": "Adatvédelmi tájékoztató",
     "accessibility": "Akadálymentességi nyilatkozat",
     "legalNotes": "Jogi közlemények",
+    "terms": "Felhasználási feltételek",
     "systemStatus": "Rendszer állapota",
     "transparency": "Biztonság és átláthatóság",
     "serviceInventory": "Szolgáltatásleltár",

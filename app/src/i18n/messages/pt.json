@@ -2375,6 +2375,10 @@
         "privacyIt": "Conteúdo (italiano)",
         "privacyEn": "Conteúdo (inglês)",
         "privacyLabel": "Conteúdo da política de privacidade",
+        "termsTitle": "Termos e condições",
+        "termsHelp": "Deixe vazio se a instância não publicar termos: a página e a ligação no rodapé só aparecem quando existe um texto.",
+        "termsIt": "Conteúdo (italiano)",
+        "termsEn": "Conteúdo (inglês)",
         "accessibilityTitle": "Declaração de acessibilidade",
         "accessibilityIt": "Conteúdo (italiano)",
         "accessibilityEn": "Conteúdo (inglês)",
@@ -4998,6 +5002,10 @@
         }
       }
     },
+    "terms": {
+      "metaTitle": "Termos e condições",
+      "title": "Termos e condições"
+    },
     "security": {
       "metaTitle": "Segurança e transparência",
       "title": "Segurança e transparência",
@@ -5504,6 +5512,7 @@
     "privacy": "Política de privacidade",
     "accessibility": "Declaração de acessibilidade",
     "legalNotes": "Notas legais",
+    "terms": "Termos e condições",
     "systemStatus": "Estado do sistema",
     "transparency": "Segurança e transparência",
     "serviceInventory": "Inventário de serviços",

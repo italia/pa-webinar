@@ -2375,6 +2375,10 @@
         "privacyIt": "Sisu (itaalia k.)",
         "privacyEn": "Sisu (inglise k.)",
         "privacyLabel": "Privaatsusteabe sisu",
+        "termsTitle": "Kasutustingimused",
+        "termsHelp": "Jäta tühjaks, kui eksemplar tingimusi ei avalda: leht ja jaluse link ilmuvad ainult siis, kui tekst on olemas.",
+        "termsIt": "Sisu (itaalia k.)",
+        "termsEn": "Sisu (inglise k.)",
         "accessibilityTitle": "Ligipääsetavuse avaldus",
         "accessibilityIt": "Sisu (itaalia k.)",
         "accessibilityEn": "Sisu (inglise k.)",
@@ -4998,6 +5002,10 @@
         }
       }
     },
+    "terms": {
+      "metaTitle": "Kasutustingimused",
+      "title": "Kasutustingimused"
+    },
     "security": {
       "metaTitle": "Turvalisus ja läbipaistvus",
       "title": "Turvalisus ja läbipaistvus",
@@ -5504,6 +5512,7 @@
     "privacy": "Privaatsuspoliitika",
     "accessibility": "Ligipääsetavuse avaldus",
     "legalNotes": "Õigusteave",
+    "terms": "Kasutustingimused",
     "systemStatus": "Süsteemi olek",
     "transparency": "Turvalisus ja läbipaistvus",
     "serviceInventory": "Teenuste inventuur",

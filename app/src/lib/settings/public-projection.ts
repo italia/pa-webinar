@@ -64,6 +64,8 @@ export const PUBLIC_SETTING_FIELDS = [
   'ogCardEnabled', 'ogShowPoster', 'ogShowDate', 'ogShowSpeakers',
   'ogShowOrganization',
   'homePageMode', 'homeShowProject', 'footerLinks', 'privacyPolicy', 'accessibility',
+  // Published on /terms; the versions say which text a person accepts on entry.
+  'termsAndConditions', 'termsVersion', 'privacyPolicyVersion',
   'statusPageEnabled', 'guestAccessEnabled', 'publicRegistrationEnabled',
   'calendarPublic', 'parseTitleKicker', 'waitingRoomEngine',
   'jitsiWatermarkUrl', 'jitsiWatermarkEnabled', 'jitsiWatermarkOpacity',

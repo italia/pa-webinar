@@ -2375,6 +2375,10 @@
         "privacyIt": "Innehåll (italienska)",
         "privacyEn": "Innehåll (engelska)",
         "privacyLabel": "Innehåll i integritetspolicy",
+        "termsTitle": "Användarvillkor",
+        "termsHelp": "Lämna tomt om instansen inte publicerar några villkor: sidan och länken i sidfoten visas bara när det finns en text.",
+        "termsIt": "Innehåll (italienska)",
+        "termsEn": "Innehåll (engelska)",
         "accessibilityTitle": "Tillgänglighetsförklaring",
         "accessibilityIt": "Innehåll (italienska)",
         "accessibilityEn": "Innehåll (engelska)",
@@ -4998,6 +5002,10 @@
         }
       }
     },
+    "terms": {
+      "metaTitle": "Användarvillkor",
+      "title": "Användarvillkor"
+    },
     "security": {
       "metaTitle": "Säkerhet och transparens",
       "title": "Säkerhet och transparens",
@@ -5504,6 +5512,7 @@
     "privacy": "Integritetspolicy",
     "accessibility": "Tillgänglighetsförklaring",
     "legalNotes": "Juridiska anmärkningar",
+    "terms": "Användarvillkor",
     "systemStatus": "Systemstatus",
     "transparency": "Säkerhet och transparens",
     "serviceInventory": "Tjänsteförteckning",

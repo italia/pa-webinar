@@ -2375,6 +2375,10 @@
         "privacyIt": "Obsah (italsky)",
         "privacyEn": "Obsah (anglicky)",
         "privacyLabel": "Obsah informace o ochraně osobních údajů",
+        "termsTitle": "Podmínky používání",
+        "termsHelp": "Ponechte prázdné, pokud instance nezveřejňuje žádné podmínky: stránka a odkaz v zápatí se zobrazí jen tehdy, když existuje text.",
+        "termsIt": "Obsah (italsky)",
+        "termsEn": "Obsah (anglicky)",
         "accessibilityTitle": "Prohlášení o přístupnosti",
         "accessibilityIt": "Obsah (italsky)",
         "accessibilityEn": "Obsah (anglicky)",
@@ -4998,6 +5002,10 @@
         }
       }
     },
+    "terms": {
+      "metaTitle": "Podmínky používání",
+      "title": "Podmínky používání"
+    },
     "security": {
       "metaTitle": "Bezpečnost a transparentnost",
       "title": "Bezpečnost a transparentnost",
@@ -5504,6 +5512,7 @@
     "privacy": "Zásady ochrany osobních údajů",
     "accessibility": "Prohlášení o přístupnosti",
     "legalNotes": "Právní upozornění",
+    "terms": "Podmínky používání",
     "systemStatus": "Stav systému",
     "transparency": "Bezpečnost a transparentnost",
     "serviceInventory": "Inventář služeb",

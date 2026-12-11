@@ -2375,6 +2375,10 @@
         "privacyIt": "Sisältö (italia)",
         "privacyEn": "Sisältö (englanti)",
         "privacyLabel": "Tietosuojaselosteen sisältö",
+        "termsTitle": "Käyttöehdot",
+        "termsHelp": "Jätä tyhjäksi, jos instanssi ei julkaise käyttöehtoja: sivu ja alatunnisteen linkki näkyvät vain, kun teksti on olemassa.",
+        "termsIt": "Sisältö (italia)",
+        "termsEn": "Sisältö (englanti)",
         "accessibilityTitle": "Saavutettavuusseloste",
         "accessibilityIt": "Sisältö (italia)",
         "accessibilityEn": "Sisältö (englanti)",
@@ -4998,6 +5002,10 @@
         }
       }
     },
+    "terms": {
+      "metaTitle": "Käyttöehdot",
+      "title": "Käyttöehdot"
+    },
     "security": {
       "metaTitle": "Turvallisuus ja läpinäkyvyys",
       "title": "Turvallisuus ja läpinäkyvyys",
@@ -5504,6 +5512,7 @@
     "privacy": "Tietosuojaseloste",
     "accessibility": "Saavutettavuusseloste",
     "legalNotes": "Oikeudelliset huomautukset",
+    "terms": "Käyttöehdot",
     "systemStatus": "Järjestelmän tila",
     "transparency": "Turvallisuus ja läpinäkyvyys",
     "serviceInventory": "Palveluinventaari",

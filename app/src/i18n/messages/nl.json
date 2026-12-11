@@ -2375,6 +2375,10 @@
         "privacyIt": "Inhoud (Italiaans)",
         "privacyEn": "Inhoud (Engels)",
         "privacyLabel": "Inhoud privacyverklaring",
+        "termsTitle": "Algemene voorwaarden",
+        "termsHelp": "Laat leeg als de instantie geen voorwaarden publiceert: de pagina en de link in de voettekst verschijnen alleen als er een tekst is.",
+        "termsIt": "Inhoud (Italiaans)",
+        "termsEn": "Inhoud (Engels)",
         "accessibilityTitle": "Toegankelijkheidsverklaring",
         "accessibilityIt": "Inhoud (Italiaans)",
         "accessibilityEn": "Inhoud (Engels)",
@@ -4998,6 +5002,10 @@
         }
       }
     },
+    "terms": {
+      "metaTitle": "Algemene voorwaarden",
+      "title": "Algemene voorwaarden"
+    },
     "security": {
       "metaTitle": "Beveiliging en transparantie",
       "title": "Beveiliging en transparantie",
@@ -5504,6 +5512,7 @@
     "privacy": "Privacybeleid",
     "accessibility": "Toegankelijkheidsverklaring",
     "legalNotes": "Juridische kennisgeving",
+    "terms": "Algemene voorwaarden",
     "systemStatus": "Systeemstatus",
     "transparency": "Beveiliging en transparantie",
     "serviceInventory": "Service-inventaris",

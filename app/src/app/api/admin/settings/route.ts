@@ -14,6 +14,10 @@ import { logAdminAction } from '@/lib/audit/admin-audit';
 import { withErrorHandling, parseJsonBody } from '@/lib/api-handler';
 import { UnauthorizedError, ValidationError } from '@/lib/errors';
 import { invalidateSettingsCache, leggiOCrea } from '@/lib/settings';
+import {
+  documentVersionIncrements,
+  SERVER_MANAGED_SETTING_FIELDS,
+} from '@/lib/settings/document-versions';
 
 
 export const GET = withErrorHandling(async () => {
@@ -45,6 +49,9 @@ export const PUT = withErrorHandling(async (request: NextRequest) => {
 
   const body = await parseJsonBody(request);
   const { id: _id, updatedAt: _updatedAt, ...cleanBody } = body as Record<string, unknown>;
+  // The form sends back the row it read: the document versions in it are the
+  // server's to raise, below, never the client's to set.
+  for (const field of SERVER_MANAGED_SETTING_FIELDS) delete cleanBody[field];
   const parsed = updateSettingsSchema.safeParse(cleanBody);
   if (!parsed.success) {
     // Oltre al percorso, il tipo di controllo fallito e i suoi limiti: il
@@ -64,10 +71,17 @@ export const PUT = withErrorHandling(async (request: NextRequest) => {
     );
   }
 
+  // A change to the text of the privacy notice or of the terms raises that
+  // document's version, so everyone accepts the new text on their next entry.
+  const increments =
+    'privacyPolicy' in parsed.data || 'termsAndConditions' in parsed.data
+      ? documentVersionIncrements(await leggiOCrea(), parsed.data)
+      : {};
+
   // Zod Record<string,string> is structurally InputJsonValue but TS can't prove it
   const updated = await prisma.siteSetting.update({
     where: { id: 'singleton' },
-    data: parsed.data as Prisma.SiteSettingUpdateInput,
+    data: { ...parsed.data, ...increments } as Prisma.SiteSettingUpdateInput,
   });
 
   invalidateSettingsCache();
@@ -75,7 +89,7 @@ export const PUT = withErrorHandling(async (request: NextRequest) => {
   await logAdminAction({
     request,
     action: 'SITE_SETTINGS_UPDATE',
-    details: { fields: Object.keys(parsed.data) },
+    details: { fields: Object.keys(parsed.data), raisedVersions: Object.keys(increments) },
   });
 
   return NextResponse.json(updated);

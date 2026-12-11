@@ -279,7 +279,9 @@ the form from saving, so configure them through the API as described in
   **Development version** for images not built from a release. A local `npm run dev` or
   `npm run build` without the `NEXT_PUBLIC_BUILD_*` variables shows none.
 - Links in the **Main** section get a row of their own, under the organization band.
-- After the legal links, the bottom row always has **My data** and **Security and transparency**.
+- After the legal links, the bottom row has **Terms and conditions** when the instance has written
+  terms (below), unless a legal link already points to `/terms`, then always **My data** and
+  **Security and transparency**.
   Legal links have no icons; only links that open a new window carry the external-link icon.
 - A link that starts with `/` opens in the same tab, and in the visitor's language when it matches a
   known page. Link titles are one string for all languages.
@@ -290,6 +292,14 @@ no custom text gets the built-in template, filled with **Organization name**. Cl
 custom text of either page makes the save fail, so going back to the built-in template takes an API
 call (see [Known limitations](#known-limitations)). How the privacy notice of each event is resolved
 is covered in [privacy and data protection](../GDPR.md).
+
+The same tab holds the instance's **Terms and conditions**, per language (`termsAndConditions`). They
+have no built-in text: an instance that writes none has no `/terms` page (it answers 404) and no
+footer link, and nothing else changes. With a text in at least one language, `/terms` shows it in
+the visitor's language, or else in the default language, then in any language that has one, marked
+with that language for screen readers. Changing the text of the terms or of the privacy notice
+raises its version (`termsVersion`, `privacyPolicyVersion`); the versions are written only by the
+server, never by the form.
 
 ## Emails
 

@@ -2375,6 +2375,10 @@
         "privacyIt": "Conținut (italiană)",
         "privacyEn": "Conținut (engleză)",
         "privacyLabel": "Conținut notă de informare privind confidențialitatea",
+        "termsTitle": "Termeni și condiții",
+        "termsHelp": "Lăsați gol dacă instanța nu publică termeni: pagina și linkul din subsol apar doar când există un text.",
+        "termsIt": "Conținut (italiană)",
+        "termsEn": "Conținut (engleză)",
         "accessibilityTitle": "Declarația de accesibilitate",
         "accessibilityIt": "Conținut (italiană)",
         "accessibilityEn": "Conținut (engleză)",
@@ -4998,6 +5002,10 @@
         }
       }
     },
+    "terms": {
+      "metaTitle": "Termeni și condiții",
+      "title": "Termeni și condiții"
+    },
     "security": {
       "metaTitle": "Securitate și transparență",
       "title": "Securitate și transparență",
@@ -5504,6 +5512,7 @@
     "privacy": "Politica de confidențialitate",
     "accessibility": "Declarația de accesibilitate",
     "legalNotes": "Note legale",
+    "terms": "Termeni și condiții",
     "systemStatus": "Starea sistemului",
     "transparency": "Securitate și transparență",
     "serviceInventory": "Inventar servicii",

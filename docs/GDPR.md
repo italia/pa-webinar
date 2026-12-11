@@ -781,7 +781,11 @@ The registration form shows it above the link to the notice, and the waiting roo
 
 ### The installation's privacy page
 
-`/privacy` shows the privacy text an administrator enters in the site settings (**Privacy policy content**), which has fields for Italian and English. For a language without a text of its own, the page shows a built-in generic notice from the translation catalogs: it names the controller from the site settings and always includes a paragraph on AI post-production that names specific models, even when the installation does not enable it. This is one more reason for a controller to publish its own text. What that text needs to cover is listed in the [Privacy notice checklist for controllers](privacy/privacy-notice-checklist.md).
+`/privacy` shows the privacy text an administrator enters in the site settings (**Privacy policy content**), which has fields for Italian and English. Every change of that text raises `SiteSetting.privacyPolicyVersion`; the built-in notice is version 0. For a language without a text of its own, the page shows a built-in generic notice from the translation catalogs: it names the controller from the site settings and always includes a paragraph on AI post-production that names specific models, even when the installation does not enable it. This is one more reason for a controller to publish its own text. What that text needs to cover is listed in the [Privacy notice checklist for controllers](privacy/privacy-notice-checklist.md).
+
+### The installation's terms and conditions
+
+An installation can publish its own terms and conditions at **Settings → Pages** (`SiteSetting.termsAndConditions`, per language). There is no built-in text: without one, `/terms` answers 404 and the footer has no link to it. A reader whose language has no text sees the text of the default language, then of any language that has one. Every change of the text raises `SiteSetting.termsVersion`. The terms are the controller's document, not a consent: what they must say is outside this page.
 
 ## Consent texts shown to users
 

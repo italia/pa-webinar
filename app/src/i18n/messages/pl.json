@@ -2375,6 +2375,10 @@
         "privacyIt": "Treść (włoski)",
         "privacyEn": "Treść (angielski)",
         "privacyLabel": "Treść informacji o prywatności",
+        "termsTitle": "Regulamin",
+        "termsHelp": "Pozostaw puste, jeśli instancja nie publikuje regulaminu: strona i link w stopce pojawiają się tylko wtedy, gdy istnieje tekst.",
+        "termsIt": "Treść (włoski)",
+        "termsEn": "Treść (angielski)",
         "accessibilityTitle": "Oświadczenie o dostępności",
         "accessibilityIt": "Treść (włoski)",
         "accessibilityEn": "Treść (angielski)",
@@ -4998,6 +5002,10 @@
         }
       }
     },
+    "terms": {
+      "metaTitle": "Regulamin",
+      "title": "Regulamin"
+    },
     "security": {
       "metaTitle": "Bezpieczeństwo i przejrzystość",
       "title": "Bezpieczeństwo i przejrzystość",
@@ -5504,6 +5512,7 @@
     "privacy": "Polityka prywatności",
     "accessibility": "Oświadczenie o dostępności",
     "legalNotes": "Noty prawne",
+    "terms": "Regulamin",
     "systemStatus": "Stan systemu",
     "transparency": "Bezpieczeństwo i przejrzystość",
     "serviceInventory": "Inwentarz usług",

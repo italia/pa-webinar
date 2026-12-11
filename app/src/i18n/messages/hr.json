@@ -2375,6 +2375,10 @@
         "privacyIt": "Sadržaj (talijanski)",
         "privacyEn": "Sadržaj (engleski)",
         "privacyLabel": "Sadržaj obavijesti o privatnosti",
+        "termsTitle": "Uvjeti korištenja",
+        "termsHelp": "Ostavite prazno ako instanca ne objavljuje uvjete: stranica i poveznica u podnožju prikazuju se samo kada postoji tekst.",
+        "termsIt": "Sadržaj (talijanski)",
+        "termsEn": "Sadržaj (engleski)",
         "accessibilityTitle": "Izjava o pristupačnosti",
         "accessibilityIt": "Sadržaj (talijanski)",
         "accessibilityEn": "Sadržaj (engleski)",
@@ -4998,6 +5002,10 @@
         }
       }
     },
+    "terms": {
+      "metaTitle": "Uvjeti korištenja",
+      "title": "Uvjeti korištenja"
+    },
     "security": {
       "metaTitle": "Sigurnost i transparentnost",
       "title": "Sigurnost i transparentnost",
@@ -5504,6 +5512,7 @@
     "privacy": "Politika privatnosti",
     "accessibility": "Izjava o pristupačnosti",
     "legalNotes": "Pravne napomene",
+    "terms": "Uvjeti korištenja",
     "systemStatus": "Stanje sustava",
     "transparency": "Sigurnost i transparentnost",
     "serviceInventory": "Inventar usluga",

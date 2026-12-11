@@ -2375,6 +2375,10 @@
         "privacyIt": "Turinys (italų k.)",
         "privacyEn": "Turinys (anglų k.)",
         "privacyLabel": "Privatumo informacijos turinys",
+        "termsTitle": "Naudojimo sąlygos",
+        "termsHelp": "Palikite tuščią, jei egzempliorius neskelbia sąlygų: puslapis ir nuoroda poraštėje rodomi tik tada, kai yra tekstas.",
+        "termsIt": "Turinys (italų k.)",
+        "termsEn": "Turinys (anglų k.)",
         "accessibilityTitle": "Prieinamumo deklaracija",
         "accessibilityIt": "Turinys (italų k.)",
         "accessibilityEn": "Turinys (anglų k.)",
@@ -4998,6 +5002,10 @@
         }
       }
     },
+    "terms": {
+      "metaTitle": "Naudojimo sąlygos",
+      "title": "Naudojimo sąlygos"
+    },
     "security": {
       "metaTitle": "Saugumas ir skaidrumas",
       "title": "Saugumas ir skaidrumas",
@@ -5504,6 +5512,7 @@
     "privacy": "Privatumo politika",
     "accessibility": "Prieinamumo deklaracija",
     "legalNotes": "Teisinės pastabos",
+    "terms": "Naudojimo sąlygos",
     "systemStatus": "Sistemos būsena",
     "transparency": "Saugumas ir skaidrumas",
     "serviceInventory": "Paslaugų inventorius",

@@ -4,6 +4,8 @@
 import { describe, it, expect } from 'vitest';
 import { HomePageMode, Prisma, VideoQuality, WaitingRoomEngine } from '@prisma/client';
 
+import { SERVER_MANAGED_SETTING_FIELDS } from '@/lib/settings/document-versions';
+
 import { updateSettingsSchema } from './site-settings';
 
 /**
@@ -77,7 +79,8 @@ describe('salvataggio di cio\' che si e\' appena letto', () => {
   it('ogni colonna delle impostazioni e\' accettata dallo schema o tolta dalla rotta', () => {
     // La GET restituisce la riga intera e il pannello la rimanda: una colonna
     // nuova dimenticata qui fa rifiutare ogni salvataggio (schema stretto).
-    const tolte = new Set(['id', 'updatedAt']);
+    // The route also drops the document versions, which only it raises.
+    const tolte = new Set<string>(['id', 'updatedAt', ...SERVER_MANAGED_SETTING_FIELDS]);
     const accettate = new Set(Object.keys(updateSettingsSchema.shape));
     const mancanti = Object.values(Prisma.SiteSettingScalarFieldEnum).filter(
       (c) => !tolte.has(c) && !accettate.has(c),

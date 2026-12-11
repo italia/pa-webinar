@@ -33,6 +33,7 @@ export const routing = defineRouting({
     '/calendar': { it: '/calendario', en: '/calendar' },
     '/accessibility': { it: '/accessibilita', en: '/accessibility' },
     '/legal-notice': { it: '/note-legali', en: '/legal-notice' },
+    '/terms': { it: '/termini-e-condizioni', en: '/terms' },
     '/privacy': '/privacy',
     '/privacy/my-data': { it: '/privacy/i-miei-dati', en: '/privacy/my-data' },
     '/privacy/my-data/erasure': { it: '/privacy/i-miei-dati/cancellazione', en: '/privacy/my-data/erasure' },

@@ -17,6 +17,8 @@ interface LegalDocumentPageProps {
   title: string;
   intro?: string;
   htmlContent?: string;
+  /** Language of `htmlContent` when it is not the page's (WCAG 3.1.2). */
+  htmlLang?: string;
   sections?: LegalDocumentSection[];
   noteTitle?: string;
   noteBody?: string;
@@ -30,6 +32,7 @@ export default function LegalDocumentPage({
   title,
   intro,
   htmlContent,
+  htmlLang,
   sections,
   noteTitle,
   noteBody,
@@ -47,7 +50,7 @@ export default function LegalDocumentPage({
           {htmlContent ? (
             <div className="card shadow-sm border-0" style={{ borderRadius: 8 }}>
               <div className="card-body p-4">
-                <div dangerouslySetInnerHTML={{ __html: htmlContent }} />
+                <div lang={htmlLang} dangerouslySetInnerHTML={{ __html: htmlContent }} />
               </div>
             </div>
           ) : (

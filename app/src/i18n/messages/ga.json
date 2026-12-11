@@ -2375,6 +2375,10 @@
         "privacyIt": "Ábhar (Iodáilis)",
         "privacyEn": "Ábhar (Béarla)",
         "privacyLabel": "Ábhar an fhógra phríobháideachais",
+        "termsTitle": "Téarmaí agus coinníollacha",
+        "termsHelp": "Fág folamh é mura bhfoilsíonn an t-ásc téarmaí: ní thaispeántar an leathanach ná an nasc sa bhuntásc ach nuair a bhíonn téacs ann.",
+        "termsIt": "Ábhar (Iodáilis)",
+        "termsEn": "Ábhar (Béarla)",
         "accessibilityTitle": "Ráiteas inrochtaineachta",
         "accessibilityIt": "Ábhar (Iodáilis)",
         "accessibilityEn": "Ábhar (Béarla)",
@@ -4998,6 +5002,10 @@
         }
       }
     },
+    "terms": {
+      "metaTitle": "Téarmaí agus coinníollacha",
+      "title": "Téarmaí agus coinníollacha"
+    },
     "security": {
       "metaTitle": "Slándáil agus trédhearcacht",
       "title": "Slándáil agus trédhearcacht",
@@ -5504,6 +5512,7 @@
     "privacy": "Beartas príobháideachta",
     "accessibility": "Ráiteas inrochtaineachta",
     "legalNotes": "Nótaí dlíthiúla",
+    "terms": "Téarmaí agus coinníollacha",
     "systemStatus": "Stádas an chórais",
     "transparency": "Slándáil agus trédhearcacht",
     "serviceInventory": "Fardal seirbhísí",

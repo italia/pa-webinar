@@ -109,6 +109,7 @@ const POSTO: Record<string, [SettingsTab, string]> = {
 const PER_LINGUA: Record<string, string> = {
   privacyPolicy: 'privacy',
   accessibility: 'accessibility',
+  termsAndConditions: 'terms',
 };
 const LINGUE_DEI_TESTI_LEGALI: Record<string, string> = { it: 'It', en: 'En' };
 

@@ -13,6 +13,7 @@ import {
   MARCHIO_INTERO_NEGATIVO,
 } from '@/lib/branding/marchio';
 import { useSettings } from '@/lib/settings-context';
+import { hasTerms } from '@/lib/settings/document-versions';
 
 interface FooterLink {
   title: string;
@@ -260,6 +261,12 @@ export default function PAFooter() {
                   <Link href="/legal-notice">{t('footer.legalNotes')}</Link>
                 </li>
               </>
+            )}
+            {/* The terms exist only when the instance wrote them. */}
+            {hasTerms(settings.termsAndConditions) && !scelti.has('/terms') && (
+              <li className="list-inline-item">
+                <Link href="/terms">{t('footer.terms')}</Link>
+              </li>
             )}
             {!scelti.has('/privacy/my-data') && (
               <li className="list-inline-item">
