@@ -42,6 +42,20 @@ function accedi(corpo: unknown, indirizzo = `10.3.0.${(ip += 1)}`) {
   return POST(request as unknown as NextRequest, { params: Promise.resolve({}) });
 }
 
+/** The failed sign-in rows as they end up: the created row with its last update. */
+function failureRows(): Array<Record<string, unknown>> {
+  const updates = prisma.adminAuditLog.update.mock.calls.map(
+    (c) => c[0] as { where: { id: string }; data: { details: string } },
+  );
+  return prisma.adminAuditLog.create.mock.calls
+    .map((c, i) => ({ id: `riga-${i + 1}`, data: c[0].data as Record<string, unknown> }))
+    .filter((r) => r.data.action === 'ADMIN_LOGIN_FAILED')
+    .map((r) => {
+      const last = updates.filter((u) => u.where.id === r.id).at(-1);
+      return { ip: r.data.ip, ...(JSON.parse(last?.data.details ?? (r.data.details as string)) as object) };
+    });
+}
+
 const cookieDi = (r: Response) => r.headers.get('set-cookie') ?? '';
 const tokenDi = (r: Response) => /admin_session=([^;]*)/.exec(cookieDi(r))?.[1] ?? '';
 const spieDeiLog = () => [
@@ -58,7 +72,8 @@ beforeEach(() => {
   process.env.ADMIN_API_KEY = CHIAVE;
   process.env.APP_SECRET = SEGRETO;
   delete process.env.TRUSTED_PROXY_HOPS;
-  prisma.adminAuditLog.create.mockResolvedValue({ id: 'riga-1' });
+  let created = 0;
+  prisma.adminAuditLog.create.mockImplementation(async () => ({ id: `riga-${(created += 1)}` }));
   resetSignInFailureBudget();
 });
 
@@ -188,10 +203,7 @@ describe('i tentativi', () => {
     // One row for the address, with the count of its five failures; the
     // blocked attempt never reaches the key.
     await flushSignInFailureWrites();
-    const created = prisma.adminAuditLog.create.mock.calls.map((c) => c[0].data);
-    expect(created).toHaveLength(1);
-    expect(created[0]).toMatchObject({ action: 'ADMIN_LOGIN_FAILED', ip: insistente });
-    expect(JSON.parse(created[0]!.details)).toMatchObject({ reason: 'invalid_key', count: 5 });
+    expect(failureRows()).toEqual([expect.objectContaining({ ip: insistente, reason: 'invalid_key', count: 5 })]);
   });
 
   it('un indirizzo fermato non ferma gli altri', async () => {
@@ -252,6 +264,8 @@ describe('la traccia dell’accesso', () => {
     expect(await riuscito.text()).not.toContain(CHIAVE);
     expect(await rifiutato.text()).not.toContain(CHIAVE);
     expect(cookieDi(riuscito)).not.toContain(CHIAVE);
+    await flushSignInFailureWrites();
+    expect(prisma.adminAuditLog.create).toHaveBeenCalledTimes(2);
     expect(JSON.stringify(prisma.adminAuditLog.create.mock.calls)).not.toContain(CHIAVE);
     expect(scrittoNeiLog()).not.toContain(CHIAVE);
   });
@@ -265,23 +279,42 @@ describe('failed sign-ins in the audit register', () => {
     for (let i = 0; i < 3; i += 1) await accedi({ key: 'sbagliata' }, '10.4.0.1');
     await accedi({ key: 'sbagliata' }, '10.4.0.2');
     await flushSignInFailureWrites();
-    expect(rows().map((r) => [r.ip, details(r).count])).toEqual([
+    expect(failureRows().map((r) => [r.ip, r.count])).toEqual([
       ['10.4.0.1', 3],
       ['10.4.0.2', 1],
     ]);
   });
 
-  it('an IPv6 /64 is one source, for the register and for the rate limit', async () => {
-    for (let i = 1; i <= 5; i += 1) {
+  it('an IPv6 /64 is one source in the register, and has a looser limit of its own', async () => {
+    // Twenty failures from rotating addresses: each address is under its own
+    // limit, the /64 reaches its own.
+    for (let i = 1; i <= 20; i += 1) {
       expect((await accedi({ key: 'sbagliata' }, `2001:db8:0:1::${i}`)).status).toBe(401);
     }
     expect((await accedi({ key: CHIAVE }, '2001:db8:0:1::99')).status).toBe(429);
+    // Another host of a different /64 is not affected.
+    expect((await accedi({ key: CHIAVE }, '2001:db8:0:2::1')).status).toBe(200);
     await flushSignInFailureWrites();
-    expect(rows()).toHaveLength(1);
-    expect(details(rows()[0]!)).toMatchObject({ count: 5 });
+    const failures = failureRows();
+    expect(failures).toHaveLength(1);
+    expect(failures[0]).toMatchObject({ count: 20 });
     // The prefix is not kept apart from the address: the 90-day scrub of the
     // address removes it too.
-    expect(rows()[0]!.details).not.toContain('2001');
+    expect(JSON.stringify(failures[0])).not.toContain('2001:db8:0:1::/64');
+  });
+
+  it('hosts that share a /64 keep their own five attempts', async () => {
+    for (let i = 0; i < 5; i += 1) await accedi({ key: 'sbagliata' }, '2001:db8:0:3::1');
+    expect((await accedi({ key: CHIAVE }, '2001:db8:0:3::1')).status).toBe(429);
+    expect((await accedi({ key: CHIAVE }, '2001:db8:0:3::2')).status).toBe(200);
+  });
+
+  it('a write that fails is tried again at the next round', async () => {
+    prisma.adminAuditLog.create.mockRejectedValueOnce(new Error('db down')).mockResolvedValue({ id: 'row-r' });
+    await accedi({ key: 'sbagliata' }, '10.8.0.1');
+    await flushSignInFailureWrites();
+    expect(prisma.adminAuditLog.create).toHaveBeenCalledTimes(2);
+    expect(details(rows()[1]!)).toMatchObject({ count: 1 });
   });
 
   it('past a hundred sources a minute the rest is counted in one row without an address', async () => {
@@ -291,14 +324,14 @@ describe('failed sign-ins in the audit register', () => {
     await flushSignInFailureWrites();
     expect(rows()).toHaveLength(101);
     expect(rows()[100]).toMatchObject({ action: 'ADMIN_LOGIN_FAILED', actorHash: 'instance-key', ip: null });
-    expect(details(rows()[100]!)).toMatchObject({ reason: 'over_limit', count: 3 });
+    expect(failureRows()[100]).toMatchObject({ reason: 'over_limit', count: 3 });
   });
 
-  it('the sign-in answers before the register is written, and a later count updates the same row', async () => {
+  it('a new row is written at once, and later counts update the same row', async () => {
     prisma.adminAuditLog.create.mockResolvedValue({ id: 'row-a' });
     prisma.adminAuditLog.update.mockResolvedValue({});
     expect((await accedi({ key: 'sbagliata' }, '10.7.0.1')).status).toBe(401);
-    expect(prisma.adminAuditLog.create).not.toHaveBeenCalled();
+    expect(prisma.adminAuditLog.create).toHaveBeenCalledTimes(1);
     await flushSignInFailureWrites();
     await accedi({ key: 'sbagliata' }, '10.7.0.1');
     await accedi({ key: 'sbagliata' }, '10.7.0.1');
@@ -317,7 +350,7 @@ describe('failed sign-ins in the audit register', () => {
       vi.setSystemTime(Date.now() + 61_000);
       await accedi({ key: 'sbagliata' }, '10.6.0.1');
       await flushSignInFailureWrites();
-      expect(rows().map((r) => [r.ip, details(r).count])).toEqual([
+      expect(failureRows().map((r) => [r.ip, r.count])).toEqual([
         ['10.6.0.1', 1],
         ['10.6.0.1', 1],
       ]);

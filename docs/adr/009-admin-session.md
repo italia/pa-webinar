@@ -164,7 +164,8 @@ control. Not chosen.
 
 ## Implementation notes
 
-- **Sign-in.** `app/src/app/api/admin/login/route.ts` rate-limits attempts per IP address and
+- **Sign-in.** `app/src/app/api/admin/login/route.ts` rate-limits attempts per IP address (and,
+  more loosely, per IPv6 /64, since one host can rotate addresses inside it) and
   compares the key with `constantTimeEqual` (`app/src/lib/auth/moderator.ts`), which hashes both
   values before `timingSafeEqual`. When `ADMIN_API_KEY` is empty or unset, every attempt gets 401
   `invalid_key`, so key sign-in is effectively off, and `app/src/instrumentation.ts` logs a start-up

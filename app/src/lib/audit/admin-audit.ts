@@ -122,8 +122,9 @@ export const INSTANCE_KEY_ACTOR = 'instance-key';
  * counts the failures of each source (an IPv4 address, or an IPv6 /64, since
  * one host can rotate addresses inside it) for up to this many sources, and
  * those of any further source in one summary row without an address
- * (`reason: over_limit`). One writer per replica stores the counts every few
- * seconds, one row at a time, and the sign-in does not wait for it. Failures
+ * (`reason: over_limit`). One writer per replica stores the counts, one row
+ * at a time: a new row at once, later counts every few seconds, and a failed
+ * write again at the next round. The sign-in does not wait for it. The counts
  * of the last seconds before a replica stops may be missing.
  */
 const SIGN_IN_FAILURE_SOURCES_PER_MINUTE = 100;
@@ -190,6 +191,8 @@ async function writeFailureRow(row: FailureRow): Promise<void> {
     }
     row.written = count;
   } catch (err) {
+    // Tried again at the next flush, a few seconds later.
+    dirtyRows.add(row);
     console.error('[admin-audit] failed to record failed sign-ins', {
       error: err instanceof Error ? err.message : String(err),
     });
@@ -257,7 +260,9 @@ export function logInstanceKeyFailure(request: Request, reason: string): void {
   }
   row.count += 1;
   dirtyRows.add(row);
-  scheduleFlush();
+  // A new row is written at once; later counts are merged every few seconds.
+  if (row.count === 1) startFlush();
+  else scheduleFlush();
 }
 
 /**
