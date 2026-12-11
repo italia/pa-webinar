@@ -119,14 +119,15 @@ async function primoAccessoAdmin(accountId: string) {
   expect(avvio.status).toBe(200);
   const { secret, uri } = (await avvio.json()) as { secret: string; uri: string };
   expect(uri).toMatch(/^otpauth:\/\/totp\//);
+  const setupCode = codice(secret);
   const conferma = await confermaSetup(
-    chiedi('/api/staff/mfa/setup', 'PUT', { code: codice(secret), via: 'sign-in' }) as never,
+    chiedi('/api/staff/mfa/setup', 'PUT', { code: setupCode, via: 'sign-in' }) as never,
     nessunParametro
   );
   expect(conferma.status).toBe(200);
   prendiCookie(conferma);
   const { recoveryCodes } = (await conferma.json()) as { recoveryCodes: string[] };
-  return { secret, recoveryCodes };
+  return { secret, recoveryCodes, setupCode };
 }
 
 describe('an administrator', () => {
@@ -326,12 +327,14 @@ describe('an administrator', () => {
 
   it('gives a code at the next sign-in; the same code does not open twice', async () => {
     const admin = await creaAccount('ADMIN');
-    const { secret } = await primoAccessoAdmin(admin.id);
+    const { secret, setupCode } = await primoAccessoAdmin(admin.id);
 
     expect(await usaLink(admin.id)).toBe('code');
-    // The code used for the setup belongs to a step already spent.
+    // The code used for the setup belongs to a step already spent. It is the
+    // same string, not a new one: across a 30-second boundary a new code
+    // would belong to the next step and rightly open.
     const ripetuto = await verificaCodice(
-      chiedi('/api/staff/mfa/verify', 'POST', { code: codice(secret) }) as never,
+      chiedi('/api/staff/mfa/verify', 'POST', { code: setupCode }) as never,
       nessunParametro
     );
     expect(ripetuto.status).toBe(401);
