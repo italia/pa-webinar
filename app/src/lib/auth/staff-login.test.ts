@@ -28,7 +28,12 @@ vi.mock('@/lib/crypto/pii', () => ({
   tryDecryptPII: (v: string | null) => (v?.startsWith('cifrato:') ? v.slice(8) : null),
 }));
 
-import { DURATA_LINK_MINUTI, consumaLinkAccesso, inviaLinkAccesso } from './staff-login';
+import {
+  DURATA_LINK_MINUTI,
+  consumaLinkAccesso,
+  inviaLinkAccesso,
+  recordSignIn,
+} from './staff-login';
 
 const account = { id: 'acc-1', email: 'cifrato:anna@example.com', name: 'cifrato:Anna' };
 
@@ -91,13 +96,23 @@ describe('invio del link', () => {
 describe('consumo del link', () => {
   const riga = { id: 't-1', accountId: 'acc-1', account: { active: true } };
 
-  it('un link valido apre la sessione e segna l’ultimo accesso', async () => {
+  it('a valid link is consumed without touching the account', async () => {
     prisma.staffLoginToken.findUnique.mockResolvedValue(riga);
     await expect(consumaLinkAccesso('token')).resolves.toBe('acc-1');
     expect(prisma.staffLoginToken.findUnique.mock.calls[0]![0].where).toEqual({
       tokenHash: createHash('sha256').update('token').digest('hex'),
     });
-    expect(prisma.staffAccount.update).toHaveBeenCalledOnce();
+    // The sign-in is recorded when the session is issued, after the second
+    // step for whoever needs one (recordSignIn).
+    expect(prisma.staffAccount.update).not.toHaveBeenCalled();
+  });
+
+  it('a completed sign-in moves the last sign-in and empties a deactivation notice', async () => {
+    await recordSignIn('acc-1');
+    expect(prisma.staffAccount.update).toHaveBeenCalledWith({
+      where: { id: 'acc-1' },
+      data: { lastLoginAt: expect.any(Date), deactivationNoticeAt: null },
+    });
   });
 
   it('il consumo controlla insieme uso e scadenza, in un colpo solo', async () => {

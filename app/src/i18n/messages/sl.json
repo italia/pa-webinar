@@ -4442,6 +4442,15 @@
       },
       "myData": "Svoje privolitve lahko kadar koli pregledate in prekličete na strani »Moji podatki« s tem e-poštnim naslovom.",
       "notYou": "Če te privolitve niste dali vi, jo lahko prekličete na isti strani."
+    },
+    "staffDeactivationNotice": {
+      "subject": "Vaš račun na {site} bo deaktiviran",
+      "heading": "Vaš račun bo deaktiviran",
+      "intro": "Pozdravljeni {name}, v skrbniško območje {site} se z vašim računom že dolgo ni nihče prijavil. Če se ne prijavite, bo deaktiviran {date}.",
+      "keep": "Da ostane aktiven, se je dovolj prijaviti pred tem datumom: zahtevajte povezavo za prijavo na spodnji strani.",
+      "contents": "Deaktivacija ničesar ne izbriše: vaši dogodki in njihova vsebina ostanejo, kot so, skrbnik pa lahko račun znova aktivira.",
+      "contact": "Če želite prejeti svojo vsebino, na primer ob prehodu k drugemu ponudniku, pišite na {email}.",
+      "cta": "Prijava"
     }
   },
   "home": {

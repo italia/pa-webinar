@@ -4442,6 +4442,15 @@
       },
       "myData": "Savas piekrišanas varat jebkurā laikā apskatīt un atsaukt lapā “Mani dati”, izmantojot šo e-pasta adresi.",
       "notYou": "Ja šo piekrišanu nedevāt jūs, varat to atsaukt tajā pašā lapā."
+    },
+    "staffDeactivationNotice": {
+      "subject": "Jūsu konts vietnē {site} tiks deaktivizēts",
+      "heading": "Jūsu konts tiks deaktivizēts",
+      "intro": "Labdien, {name}! Ar jūsu kontu jau sen neviens nav pieteicies {site} administrēšanas sadaļā. Ja nepieteiksieties, tas tiks deaktivizēts {date}.",
+      "keep": "Lai tas paliktu aktīvs, pietiek pieteikties pirms šī datuma: pieprasiet pieteikšanās saiti tālāk norādītajā lapā.",
+      "contents": "Deaktivizēšana neko neizdzēš: jūsu pasākumi un to saturs paliek nemainīgi, un administrators var kontu atkal aktivizēt.",
+      "contact": "Lai saņemtu savu saturu, piemēram, pārejot pie cita pakalpojumu sniedzēja, rakstiet uz {email}.",
+      "cta": "Pieteikties"
     }
   },
   "home": {

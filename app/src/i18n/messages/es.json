@@ -4442,6 +4442,15 @@
       },
       "myData": "Puedes ver tus consentimientos y retirarlos cuando quieras desde la página «Mis datos», con esta dirección de correo.",
       "notYou": "Si no diste tú este consentimiento, puedes retirarlo desde la misma página."
+    },
+    "staffDeactivationNotice": {
+      "subject": "Su cuenta en {site} va a ser desactivada",
+      "heading": "Su cuenta va a ser desactivada",
+      "intro": "Hola, {name}: hace mucho tiempo que nadie accede con su cuenta al área de administración de {site}. Si no accede, se desactivará el {date}.",
+      "keep": "Para mantenerla activa basta con acceder antes de esa fecha: solicite un enlace de acceso en la página de abajo.",
+      "contents": "La desactivación no borra nada: sus eventos y sus contenidos se quedan como están, y un administrador puede reactivar la cuenta.",
+      "contact": "Para recibir sus contenidos, por ejemplo al cambiar de proveedor, escriba a {email}.",
+      "cta": "Acceder"
     }
   },
   "home": {

@@ -4442,6 +4442,15 @@
       },
       "myData": "U kunt uw toestemmingen altijd bekijken en intrekken op de pagina ‘Mijn gegevens’, met dit e-mailadres.",
       "notYou": "Als u deze toestemming niet hebt gegeven, kunt u ze op dezelfde pagina intrekken."
+    },
+    "staffDeactivationNotice": {
+      "subject": "Uw account op {site} wordt gedeactiveerd",
+      "heading": "Uw account wordt gedeactiveerd",
+      "intro": "Hallo {name}, al lange tijd heeft niemand zich met uw account aangemeld in het beheergedeelte van {site}. Als u zich niet aanmeldt, wordt het op {date} gedeactiveerd.",
+      "keep": "Om het actief te houden, hoeft u zich alleen vóór die datum aan te melden: vraag een aanmeldlink aan op de pagina hieronder.",
+      "contents": "Deactivering verwijdert niets: uw evenementen en hun inhoud blijven zoals ze zijn, en een beheerder kan het account weer activeren.",
+      "contact": "Om uw inhoud te ontvangen, bijvoorbeeld bij een overstap naar een andere aanbieder, schrijft u naar {email}.",
+      "cta": "Aanmelden"
     }
   },
   "home": {

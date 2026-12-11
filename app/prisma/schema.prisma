@@ -2816,6 +2816,10 @@ model StaffAccount {
   // inattivita' (pulizia GDPR) conta anche da qui, altrimenti lo spegnerebbe
   // di nuovo al giro dopo.
   reactivatedAt DateTime? @map("reactivated_at")
+  // When the GDPR cleanup sent the notice that the account will be
+  // deactivated for inactivity: it is deactivated only once the notice is
+  // STAFF_INACTIVE_NOTICE_DAYS old. A sign-in or a reactivation empties it.
+  deactivationNoticeAt DateTime? @map("deactivation_notice_at")
 
   // Two-step sign-in (TOTP, RFC 6238; ADR-024). The secret is encrypted like
   // the personal data, and stays null until the person starts the setup.

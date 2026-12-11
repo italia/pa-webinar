@@ -19,6 +19,7 @@ import {
   staffActor,
   verifySecondStep,
 } from '@/lib/auth/staff-mfa';
+import { recordSignIn } from '@/lib/auth/staff-login';
 import { signStaffSession } from '@/lib/auth/staff-session';
 import {
   AppError,
@@ -66,6 +67,7 @@ export const POST = withErrorHandling(async (request) => {
     });
     throw new UnauthorizedError('invalid_code');
   }
+  await recordSignIn(account.id);
   await logAdminAction({
     request,
     action: 'STAFF_LOGIN',

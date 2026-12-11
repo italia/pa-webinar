@@ -4442,6 +4442,15 @@
       },
       "myData": "Hozzájárulásait bármikor megtekintheti és visszavonhatja a „Saját adataim” oldalon ezzel az e-mail-címmel.",
       "notYou": "Ha nem Ön adta ezt a hozzájárulást, ugyanazon az oldalon visszavonhatja."
+    },
+    "staffDeactivationNotice": {
+      "subject": "A(z) {site} fiókja inaktiválásra kerül",
+      "heading": "Fiókja inaktiválásra kerül",
+      "intro": "Kedves {name}! Fiókjával már régóta senki nem lépett be a(z) {site} adminisztrációs felületére. Ha nem lép be, a fiók {date} napon inaktiválásra kerül.",
+      "keep": "Ahhoz, hogy aktív maradjon, elég ezen időpont előtt belépnie: kérjen belépési linket az alábbi oldalon.",
+      "contents": "Az inaktiválás semmit sem töröl: eseményei és azok tartalma változatlanok maradnak, és egy adminisztrátor újra aktiválhatja a fiókot.",
+      "contact": "Ha meg szeretné kapni tartalmait, például szolgáltatóváltáskor, írjon a(z) {email} címre.",
+      "cta": "Belépés"
     }
   },
   "home": {

@@ -19,7 +19,7 @@ import { z } from 'zod';
 import { withErrorHandling, parseJsonBody } from '@/lib/api-handler';
 import { logAdminAction } from '@/lib/audit/admin-audit';
 import { setAdminSessionCookie } from '@/lib/auth/admin-session';
-import { consumaLinkAccesso } from '@/lib/auth/staff-login';
+import { consumaLinkAccesso, recordSignIn } from '@/lib/auth/staff-login';
 import {
   clearPendingMfaCookie,
   secondStepRequired,
@@ -63,6 +63,7 @@ export const POST = withErrorHandling(async (request) => {
     return response;
   }
 
+  await recordSignIn(accountId);
   await logAdminAction({
     request,
     action: 'STAFF_LOGIN',

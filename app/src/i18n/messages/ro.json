@@ -4442,6 +4442,15 @@
       },
       "myData": "Îți poți vedea consimțămintele și le poți retrage oricând din pagina „Datele mele”, cu această adresă de e-mail.",
       "notYou": "Dacă nu tu ai dat acest consimțământ, îl poți retrage din aceeași pagină."
+    },
+    "staffDeactivationNotice": {
+      "subject": "Contul dumneavoastră pe {site} va fi dezactivat",
+      "heading": "Contul dumneavoastră va fi dezactivat",
+      "intro": "Bună ziua, {name}: de mult timp nimeni nu s-a conectat cu contul dumneavoastră în zona de administrare a {site}. Dacă nu vă conectați, va fi dezactivat pe {date}.",
+      "keep": "Pentru a-l păstra activ, este suficient să vă conectați înainte de această dată: cereți un link de conectare pe pagina de mai jos.",
+      "contents": "Dezactivarea nu șterge nimic: evenimentele dumneavoastră și conținutul lor rămân așa cum sunt, iar un administrator poate reactiva contul.",
+      "contact": "Pentru a primi conținutul dumneavoastră, de exemplu la trecerea la alt furnizor, scrieți la {email}.",
+      "cta": "Conectare"
     }
   },
   "home": {

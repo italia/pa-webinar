@@ -100,6 +100,11 @@ describe('il link che vale', () => {
     expect(payload.role).toBe('organizer');
     expect(payload).toMatchObject({ sv: 0, mfa: false });
     expect(payload.exp! - payload.iat!).toBe(ADMIN_SESSION_TTL_SECONDS);
+    // A completed sign-in: last sign-in moved, deactivation notice emptied.
+    expect(prisma.staffAccount.update).toHaveBeenCalledWith({
+      where: { id: ACCOUNT_ID },
+      data: { lastLoginAt: expect.any(Date), deactivationNoticeAt: null },
+    });
   });
 
   it('an administrator gets the second step, not the session: setup the first time', async () => {
@@ -116,6 +121,8 @@ describe('il link che vale', () => {
     });
     expect(payload.role).toBeUndefined();
     expect(payload.exp! - payload.iat!).toBe(600);
+    // Not signed in yet: the account is not touched until the code.
+    expect(prisma.staffAccount.update).not.toHaveBeenCalled();
     // The pending token opens nothing.
     const cookies = { get: () => ({ value: pendingDi(r) }) } as unknown as Parameters<
       typeof getStaffSession

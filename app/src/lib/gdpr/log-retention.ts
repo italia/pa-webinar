@@ -65,5 +65,22 @@ export function staffInactiveDeactivateDays(): number {
   return days('STAFF_INACTIVE_DEACTIVATE_DAYS', STAFF_INACTIVE_DEACTIVATE_DAYS_DEFAULT);
 }
 
+/** Days before the deactivation in which the account is told about it. */
+const STAFF_INACTIVE_NOTICE_DAYS_DEFAULT = 45;
+
+/**
+ * How many days before deactivating an inactive staff account the GDPR
+ * cleanup emails its owner; the account is deactivated only once that notice
+ * is this old. `0` turns the notice off and deactivates at the threshold, as
+ * without it. A notice not shorter than the deactivation period itself would
+ * reach whoever skips a day: it is lowered to half of it.
+ */
+export function staffInactiveNoticeDays(deactivateDays: number): number {
+  const raw = process.env.STAFF_INACTIVE_NOTICE_DAYS;
+  if (raw !== undefined && raw.trim() === '0') return 0;
+  const notice = days('STAFF_INACTIVE_NOTICE_DAYS', STAFF_INACTIVE_NOTICE_DAYS_DEFAULT);
+  return notice < deactivateDays ? notice : Math.floor(deactivateDays / 2);
+}
+
 /** Le azioni del registro audit il cui dettaglio contiene nomi di persone. */
 export const AUDIT_ACTIONS_WITH_NAMES = ['POSTPROD_SPEAKER_MAP'] as const;

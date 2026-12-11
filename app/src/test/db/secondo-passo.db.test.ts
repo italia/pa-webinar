@@ -130,6 +130,40 @@ async function primoAccessoAdmin(accountId: string) {
 }
 
 describe('an administrator', () => {
+  it('counts as signed in, for inactivity, only once the second step is passed', async () => {
+    const admin = await creaAccount('ADMIN');
+    const lungoTempoFa = new Date('2025-01-01T00:00:00Z');
+    const segna = () =>
+      prisma.staffAccount.update({
+        where: { id: admin.id },
+        data: { lastLoginAt: lungoTempoFa, deactivationNoticeAt: lungoTempoFa },
+      });
+    const stato = () =>
+      prisma.staffAccount.findUniqueOrThrow({
+        where: { id: admin.id },
+        select: { lastLoginAt: true, deactivationNoticeAt: true },
+      });
+    await segna();
+    const { secret } = await primoAccessoAdmin(admin.id);
+    expect((await stato()).deactivationNoticeAt).toBeNull();
+    expect((await stato()).lastLoginAt!.getTime()).toBeGreaterThan(lungoTempoFa.getTime());
+
+    await segna();
+    expect(await usaLink(admin.id)).toBe('code');
+    // The link alone: nothing moves.
+    expect(await stato()).toEqual({
+      lastLoginAt: lungoTempoFa,
+      deactivationNoticeAt: lungoTempoFa,
+    });
+    const passo = await verificaCodice(
+      chiedi('/api/staff/mfa/verify', 'POST', { code: codice(secret, 30_000) }) as never,
+      nessunParametro
+    );
+    expect(passo.status).toBe(200);
+    expect((await stato()).deactivationNoticeAt).toBeNull();
+    expect((await stato()).lastLoginAt!.getTime()).toBeGreaterThan(lungoTempoFa.getTime());
+  });
+
   it('sets the app up at the first sign-in, and only then gets the session', async () => {
     const admin = await creaAccount('ADMIN');
     expect(await usaLink(admin.id)).toBe('setup');

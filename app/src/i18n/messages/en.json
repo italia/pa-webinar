@@ -4442,6 +4442,15 @@
       },
       "myData": "You can see your consents and withdraw them at any time from the “My data” page, with this email address.",
       "notYou": "If you did not give this consent, you can withdraw it from the same page."
+    },
+    "staffDeactivationNotice": {
+      "subject": "Your account on {site} will be deactivated",
+      "heading": "Your account will be deactivated",
+      "intro": "Hello {name}, nobody has signed in with your account to the administration area of {site} for a long time. Unless you sign in, it will be deactivated on {date}.",
+      "keep": "To keep it active, just sign in before that date: ask for a sign-in link on the page below.",
+      "contents": "Deactivation deletes nothing: your events and their contents stay as they are, and an administrator can reactivate the account.",
+      "contact": "To receive your contents, for example when moving to another provider, write to {email}.",
+      "cta": "Sign in"
     }
   },
   "home": {

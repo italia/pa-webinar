@@ -4442,6 +4442,15 @@
       },
       "myData": "Du kan altid se dine samtykker og trække dem tilbage på siden “Mine data” med denne e-mailadresse.",
       "notYou": "Hvis det ikke var dig, der gav dette samtykke, kan du trække det tilbage på samme side."
+    },
+    "staffDeactivationNotice": {
+      "subject": "Din konto på {site} bliver deaktiveret",
+      "heading": "Din konto bliver deaktiveret",
+      "intro": "Hej {name}, der er ikke nogen, der har logget ind med din konto i administrationsområdet på {site} i lang tid. Hvis du ikke logger ind, bliver den deaktiveret {date}.",
+      "keep": "For at holde den aktiv skal du blot logge ind før den dato: bed om et login-link på siden nedenfor.",
+      "contents": "Deaktivering sletter intet: dine arrangementer og deres indhold forbliver som de er, og en administrator kan genaktivere kontoen.",
+      "contact": "Hvis du vil have dit indhold udleveret, for eksempel ved skift til en anden udbyder, så skriv til {email}.",
+      "cta": "Log ind"
     }
   },
   "home": {

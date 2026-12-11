@@ -4442,6 +4442,15 @@
       },
       "myData": "Svoje privole možete u bilo kojem trenutku vidjeti i povući na stranici „Moji podaci” s ovom adresom e-pošte.",
       "notYou": "Ako ovu privolu niste dali vi, možete je povući na istoj stranici."
+    },
+    "staffDeactivationNotice": {
+      "subject": "Vaš račun na {site} bit će deaktiviran",
+      "heading": "Vaš račun bit će deaktiviran",
+      "intro": "Pozdrav {name}, vašim se računom već dugo nitko nije prijavio u administracijsko područje {site}. Ako se ne prijavite, bit će deaktiviran {date}.",
+      "keep": "Da ostane aktivan, dovoljno je prijaviti se prije tog datuma: zatražite poveznicu za prijavu na stranici u nastavku.",
+      "contents": "Deaktivacija ništa ne briše: vaša događanja i njihov sadržaj ostaju kakvi jesu, a administrator može ponovno aktivirati račun.",
+      "contact": "Ako želite primiti svoj sadržaj, primjerice pri prelasku na drugog pružatelja usluga, pišite na {email}.",
+      "cta": "Prijava"
     }
   },
   "home": {

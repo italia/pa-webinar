@@ -4442,6 +4442,15 @@
       },
       "myData": "Sie können Ihre Einwilligungen jederzeit auf der Seite „Meine Daten“ mit dieser E-Mail-Adresse einsehen und widerrufen.",
       "notYou": "Wenn Sie diese Einwilligung nicht erteilt haben, können Sie sie auf derselben Seite widerrufen."
+    },
+    "staffDeactivationNotice": {
+      "subject": "Ihr Konto bei {site} wird deaktiviert",
+      "heading": "Ihr Konto wird deaktiviert",
+      "intro": "Guten Tag {name}, mit Ihrem Konto hat sich seit Langem niemand im Verwaltungsbereich von {site} angemeldet. Wenn Sie sich nicht anmelden, wird es am {date} deaktiviert.",
+      "keep": "Damit es aktiv bleibt, genügt es, sich vor diesem Datum anzumelden: Fordern Sie auf der Seite unten einen Anmeldelink an.",
+      "contents": "Die Deaktivierung löscht nichts: Ihre Veranstaltungen und deren Inhalte bleiben unverändert, und eine Administratorin oder ein Administrator kann das Konto wieder aktivieren.",
+      "contact": "Um Ihre Inhalte zu erhalten, zum Beispiel für einen Anbieterwechsel, schreiben Sie an {email}.",
+      "cta": "Anmelden"
     }
   },
   "home": {

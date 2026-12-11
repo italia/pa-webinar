@@ -4442,6 +4442,15 @@
       },
       "myData": "Swoje zgody możesz w każdej chwili zobaczyć i wycofać na stronie „Moje dane”, podając ten adres e-mail.",
       "notYou": "Jeśli ta zgoda nie pochodzi od Ciebie, możesz ją wycofać na tej samej stronie."
+    },
+    "staffDeactivationNotice": {
+      "subject": "Twoje konto w {site} zostanie dezaktywowane",
+      "heading": "Twoje konto zostanie dezaktywowane",
+      "intro": "Dzień dobry {name}, od dawna nikt nie logował się na Twoje konto w panelu administracyjnym {site}. Jeśli się nie zalogujesz, zostanie ono dezaktywowane {date}.",
+      "keep": "Aby zachować je aktywne, wystarczy zalogować się przed tą datą: poproś o link do logowania na stronie poniżej.",
+      "contents": "Dezaktywacja niczego nie usuwa: Twoje wydarzenia i ich zawartość pozostają bez zmian, a administrator może ponownie aktywować konto.",
+      "contact": "Aby otrzymać swoje treści, na przykład przy zmianie dostawcy, napisz na adres {email}.",
+      "cta": "Zaloguj się"
     }
   },
   "home": {

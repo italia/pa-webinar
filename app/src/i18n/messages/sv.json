@@ -4442,6 +4442,15 @@
       },
       "myData": "Du kan när som helst se dina samtycken och återkalla dem på sidan ”Mina uppgifter” med den här e-postadressen.",
       "notYou": "Om det inte var du som gav samtycket kan du återkalla det på samma sida."
+    },
+    "staffDeactivationNotice": {
+      "subject": "Ditt konto på {site} kommer att inaktiveras",
+      "heading": "Ditt konto kommer att inaktiveras",
+      "intro": "Hej {name}, ingen har loggat in med ditt konto i administrationsdelen av {site} på länge. Om du inte loggar in inaktiveras det {date}.",
+      "keep": "För att behålla det aktivt räcker det att logga in före det datumet: begär en inloggningslänk på sidan nedan.",
+      "contents": "Inaktiveringen raderar ingenting: dina evenemang och deras innehåll finns kvar som de är, och en administratör kan återaktivera kontot.",
+      "contact": "För att få ut ditt innehåll, till exempel vid byte till en annan leverantör, skriv till {email}.",
+      "cta": "Logga in"
     }
   },
   "home": {

@@ -98,6 +98,13 @@ storage inside the cluster only through `networkPolicy.egress.extraRules`
 ([Network policies](../INFRASTRUCTURE.md#network-policies)); `networkPolicy.postprodWorker.enabled:
 false` leaves the worker as it was while you adjust the values.
 
+Some releases change what the GDPR cleanup does on its first run after the upgrade. From the release
+that notifies inactive staff accounts before deactivating them, an account already past
+`STAFF_INACTIVE_DEACTIVATE_DAYS` without a sign-in is no longer deactivated at the next run: it gets
+the notice first, and is deactivated `STAFF_INACTIVE_NOTICE_DAYS` later
+([Inactive accounts](../architecture/identity-and-access.md#inactive-accounts)). The first run sends
+one email to each of those accounts; `STAFF_INACTIVE_NOTICE_DAYS=0` keeps the previous behavior.
+
 Some releases add a check at start-up. From the release that checks the AI engine addresses, a portal
 in production does not start when `AI_VLLM_BASE_URL` or `AI_MT_BASE_URL` points outside the cluster,
 and the worker refuses those jobs. An installation that uses an external engine on purpose sets

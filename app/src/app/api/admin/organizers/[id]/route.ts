@@ -94,7 +94,9 @@ export const PATCH = withErrorHandling(async (request, context) => {
       where: { id },
       data: {
         ...(active !== undefined && { active }),
-        ...(active === true && !esiste.active && { reactivatedAt: new Date() }),
+        // A reactivation starts a new period, with its own notice.
+        ...(active === true &&
+          !esiste.active && { reactivatedAt: new Date(), deactivationNoticeAt: null }),
         ...(name !== undefined && { name: encryptPII(name) }),
         ...(role !== undefined && { role }),
         // A deactivation or a change of role closes the account's open

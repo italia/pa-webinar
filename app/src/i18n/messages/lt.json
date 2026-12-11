@@ -4442,6 +4442,15 @@
       },
       "myData": "Savo sutikimus bet kada galite peržiūrėti ir atšaukti puslapyje „Mano duomenys“, naudodami šį el. pašto adresą.",
       "notYou": "Jei šio sutikimo nedavėte jūs, galite jį atšaukti tame pačiame puslapyje."
+    },
+    "staffDeactivationNotice": {
+      "subject": "Jūsų paskyra svetainėje {site} bus išjungta",
+      "heading": "Jūsų paskyra bus išjungta",
+      "intro": "Sveiki, {name}, jau seniai niekas neprisijungė prie {site} administravimo srities su jūsų paskyra. Jei neprisijungsite, ji bus išjungta {date}.",
+      "keep": "Kad ji liktų aktyvi, pakanka prisijungti iki šios datos: paprašykite prisijungimo nuorodos toliau esančiame puslapyje.",
+      "contents": "Išjungus paskyrą niekas neištrinama: jūsų renginiai ir jų turinys lieka nepakitę, o administratorius gali paskyrą vėl įjungti.",
+      "contact": "Norėdami gauti savo turinį, pavyzdžiui, keisdami paslaugų teikėją, rašykite adresu {email}.",
+      "cta": "Prisijungti"
     }
   },
   "home": {

@@ -30,6 +30,7 @@ import {
   auditLogRetentionDays,
   emailOutboxRetentionDays,
   staffInactiveDeactivateDays,
+  staffInactiveNoticeDays,
 } from '@/lib/gdpr/log-retention';
 import { completaImprontaConcessioni } from '@/lib/events/grant-email-hash';
 import { deleteUnreferencedPersonPhotos } from '@/lib/events/person-photo-store';
@@ -40,6 +41,7 @@ import {
 } from '@/lib/captions/transcript';
 import { conservaProve, tipiDelleProveEsistenti } from '@/lib/gdpr/retained-consent-proofs';
 import { PREFISSO_RICEVUTA_CONSENSO } from '@/lib/email/outbox';
+import { deactivateInactiveAccounts, sendDeactivationNotices } from '@/lib/auth/staff-inactivity';
 
 /** Giorni senza iscrizioni dopo cui una foto profilo si cancella. */
 const PROFILE_PHOTO_GRACE_DAYS = 30;
@@ -802,27 +804,27 @@ export const GET = withErrorHandling(async (request) => {
   // riattivazione. A differenza della disattivazione a mano, i link da
   // moderatore dei suoi eventi non cambiano: chi conduce quegli eventi con il
   // link condiviso non deve perderlo per l'inattivita' di un altro.
+  // The owner is told first (lib/auth/staff-inactivity): an account is
+  // deactivated only once its notice is STAFF_INACTIVE_NOTICE_DAYS old.
   let staffDeactivated = 0;
+  let staffNoticesSent = 0;
   const staffDays = staffInactiveDeactivateDays();
   if (staffDays > 0) {
-    const staffCutoff = new Date(now.getTime() - staffDays * 86_400_000);
+    const noticeDays = staffInactiveNoticeDays(staffDays);
     try {
-      staffDeactivated = (
-        await prisma.staffAccount.updateMany({
-          where: {
-            active: true,
-            createdAt: { lt: staffCutoff },
-            AND: [
-              { OR: [{ lastLoginAt: null }, { lastLoginAt: { lt: staffCutoff } }] },
-              { OR: [{ reactivatedAt: null }, { reactivatedAt: { lt: staffCutoff } }] },
-            ],
-          },
-          data: { active: false },
-        })
-      ).count;
+      staffDeactivated = await deactivateInactiveAccounts(now, staffDays, noticeDays);
     } catch (err) {
       console.error('[cron/cleanup] Failed to deactivate inactive staff accounts:', err);
       failures.push('staff-accounts');
+    }
+    try {
+      const notices = await sendDeactivationNotices(now, staffDays, noticeDays);
+      staffNoticesSent = notices.sent;
+      // An account that is never told is never deactivated: say so.
+      if (notices.failed > 0) failures.push('staff-deactivation-notices');
+    } catch (err) {
+      console.error('[cron/cleanup] Failed to send staff deactivation notices:', err);
+      failures.push('staff-deactivation-notices');
     }
   }
 
@@ -987,6 +989,7 @@ export const GET = withErrorHandling(async (request) => {
       grantFingerprintsFilled,
       staffLoginLinksDeleted: staffLinks.count,
       staffAccountsDeactivated: staffDeactivated,
+      staffDeactivationNoticesSent: staffNoticesSent,
       emailOutboxDeleted: outboxDeleted,
       profilePhotosDeleted,
       personPhotosDeleted: personPhotosSwept,

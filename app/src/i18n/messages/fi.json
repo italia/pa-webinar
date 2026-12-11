@@ -4442,6 +4442,15 @@
       },
       "myData": "Voit katsoa suostumuksiasi ja perua ne milloin tahansa sivulla ”Omat tietoni” tällä sähköpostiosoitteella.",
       "notYou": "Jos et itse antanut tätä suostumusta, voit perua sen samalla sivulla."
+    },
+    "staffDeactivationNotice": {
+      "subject": "Tilisi palvelussa {site} poistetaan käytöstä",
+      "heading": "Tilisi poistetaan käytöstä",
+      "intro": "Hei {name}, kukaan ei ole kirjautunut tililläsi palvelun {site} ylläpitoalueelle pitkään aikaan. Jos et kirjaudu, tili poistetaan käytöstä {date}.",
+      "keep": "Jotta tili pysyy käytössä, riittää että kirjaudut ennen tätä päivää: pyydä kirjautumislinkki alla olevalta sivulta.",
+      "contents": "Käytöstä poistaminen ei poista mitään: tapahtumasi ja niiden sisältö säilyvät ennallaan, ja ylläpitäjä voi ottaa tilin uudelleen käyttöön.",
+      "contact": "Jos haluat saada sisältösi, esimerkiksi palveluntarjoajan vaihtuessa, kirjoita osoitteeseen {email}.",
+      "cta": "Kirjaudu"
     }
   },
   "home": {

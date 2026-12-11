@@ -4442,6 +4442,15 @@
       },
       "myData": "Is féidir leat do thoilithe a fheiceáil agus iad a tharraingt siar am ar bith ón leathanach “Mo shonraí”, leis an seoladh ríomhphoist seo.",
       "notYou": "Murar tusa a thug an toiliú seo, is féidir leat é a tharraingt siar ón leathanach céanna."
+    },
+    "staffDeactivationNotice": {
+      "subject": "Díghníomhófar do chuntas ar {site}",
+      "heading": "Díghníomhófar do chuntas",
+      "intro": "Dia duit {name}, níor shínigh aon duine isteach le do chuntas i limistéar riaracháin {site} le fada an lá. Mura síníonn tú isteach, díghníomhófar é ar {date}.",
+      "keep": "Chun é a choinneáil gníomhach, níl le déanamh ach síniú isteach roimh an dáta sin: iarr nasc sínithe isteach ar an leathanach thíos.",
+      "contents": "Ní scriosann díghníomhú aon rud: fanann d’imeachtaí agus a n-ábhar mar atá siad, agus is féidir le riarthóir an cuntas a athghníomhú.",
+      "contact": "Chun d’ábhar a fháil, mar shampla nuair a athraíonn tú soláthraí, scríobh chuig {email}.",
+      "cta": "Sínigh isteach"
     }
   },
   "home": {

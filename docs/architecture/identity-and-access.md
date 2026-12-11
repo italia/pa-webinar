@@ -215,6 +215,17 @@ Nobody acts on themselves. An administrator's account cannot demote, deactivate 
 
 Rotation covers only the events that the account owns. An administrator who leaves may also know the links of other events. Treat that situation like a leaked key: regenerate the links of the events that matter from **Moderator links**.
 
+### Inactive accounts
+
+The GDPR cleanup deactivates an account nobody has signed in with for `STAFF_INACTIVE_DEACTIVATE_DAYS` days (default 365), counted from the latest of its creation, its last sign-in and its last reactivation. A sign-in counts when the session is issued: opening the link alone, without the second step the account needs, is not one. Its owner is told first (`app/src/lib/auth/staff-inactivity.ts`):
+
+- Once the inactivity reaches the deactivation period minus `STAFF_INACTIVE_NOTICE_DAYS` (default 45), the account gets one email: the date of the deactivation, that signing in before it keeps the account, that deactivation deletes nothing, the instance's support address (**Support email** in the site settings) for getting the contents, when it is set, and a link to the sign-in page. The account records when it was sent (`deactivationNoticeAt`).
+- The account is deactivated only once its notice is `STAFF_INACTIVE_NOTICE_DAYS` old. An account past the threshold with no notice is told first, and deactivated once the notice is old enough.
+- A notice counts only for the window it was sent in. A sign-in or a reactivation empties the record, and a notice sent before the current window opened, for example under a shorter `STAFF_INACTIVE_DEACTIVATE_DAYS`, is replaced by a new one with the new date before any deactivation.
+- `STAFF_INACTIVE_NOTICE_DAYS=0` deactivates at the threshold with no notice. A notice not shorter than the deactivation period is lowered to half of it. `STAFF_INACTIVE_DEACTIVATE_DAYS=0` turns off both.
+
+Unlike **Deactivate** on the **Staff accounts** page, this deactivation does not rotate the moderator links of the account's events, which others may be using. The email is queued once per notice window, even if the run that queued it fails before recording it. A notice that fails to reach the mailbox still counts as sent.
+
 ## Sessions
 
 Every staff member uses the same cookie, `admin_session`.

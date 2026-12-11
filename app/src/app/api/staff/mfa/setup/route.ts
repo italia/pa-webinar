@@ -29,6 +29,7 @@ import {
   staffActor,
   startEnrolment,
 } from '@/lib/auth/staff-mfa';
+import { recordSignIn } from '@/lib/auth/staff-login';
 import { getStaffSession, signStaffSession } from '@/lib/auth/staff-session';
 import { otpauthUri } from '@/lib/auth/totp';
 import { tryDecryptPII } from '@/lib/crypto/pii';
@@ -117,6 +118,7 @@ export const PUT = withErrorHandling(async (request) => {
     actor: staffActor(account),
   });
   if (pending) {
+    await recordSignIn(account.id);
     await logAdminAction({
       request,
       action: 'STAFF_LOGIN',

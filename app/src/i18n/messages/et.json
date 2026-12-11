@@ -4442,6 +4442,15 @@
       },
       "myData": "Saate oma nõusolekuid igal ajal vaadata ja tagasi võtta lehel „Minu andmed“ selle e-posti aadressiga.",
       "notYou": "Kui te ei andnud seda nõusolekut ise, saate selle samal lehel tagasi võtta."
+    },
+    "staffDeactivationNotice": {
+      "subject": "Teie konto teenuses {site} deaktiveeritakse",
+      "heading": "Teie konto deaktiveeritakse",
+      "intro": "Tere, {name}! Teie kontoga pole keegi ammu teenuse {site} haldusalasse sisse loginud. Kui te sisse ei logi, deaktiveeritakse konto {date}.",
+      "keep": "Et konto aktiivsena hoida, piisab sisselogimisest enne seda kuupäeva: küsige sisselogimislinki allolevalt lehelt.",
+      "contents": "Deaktiveerimine ei kustuta midagi: teie üritused ja nende sisu jäävad alles, ja administraator saab konto uuesti aktiveerida.",
+      "contact": "Oma sisu saamiseks, näiteks teenusepakkuja vahetamisel, kirjutage aadressile {email}.",
+      "cta": "Logi sisse"
     }
   },
   "home": {

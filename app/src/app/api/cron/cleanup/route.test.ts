@@ -85,6 +85,14 @@ vi.mock('@/lib/storage/recordings', () => ({
 }));
 // L'impronta delle concessioni ha il suo test (lib/events/grant-email-hash).
 vi.mock('@/lib/events/grant-email-hash', () => ({ completaImprontaConcessioni: vi.fn(async () => 0) }));
+const avvisi = vi.hoisted(() =>
+  vi.fn(async (_now: Date, _days: number, _notice: number) => ({ sent: 0, failed: 0 }))
+);
+const disattiva = vi.hoisted(() => vi.fn(async (_now: Date, _days: number, _notice: number) => 0));
+vi.mock('@/lib/auth/staff-inactivity', () => ({
+  sendDeactivationNotices: avvisi,
+  deactivateInactiveAccounts: disattiva,
+}));
 vi.mock('@/lib/azure/blob-storage', () => ({
   deleteBlob: vi.fn(),
   isAzureConfigured: vi.fn(),
@@ -1360,19 +1368,46 @@ describe('GET /api/cron/cleanup', () => {
     expect(JSON.parse(row.details)).toEqual({ auditLogRowsDeleted: 2 });
   });
 
-  it('disattiva gli account dello staff senza accesso da oltre un anno', async () => {
+  it('disattiva gli account dello staff senza accesso da oltre un anno, dopo l\'avviso', async () => {
     stubEventQueries({});
-    await runCleanup();
-    const call = db.staffAccount.updateMany.mock.calls[0]?.[0] as {
-      where: { active: boolean; createdAt: { lt: Date }; AND: Array<{ OR: Array<Record<string, unknown>> }> };
-      data: { active: boolean };
-    };
-    expect(call.where.active).toBe(true);
-    expect(call.data).toEqual({ active: false });
-    expect(Date.now() - call.where.createdAt.lt.getTime()).toBeGreaterThanOrEqual(365 * 86_400_000 - 1000);
-    // Conta anche la riattivazione: un account appena riattivato non si spegne.
-    expect(JSON.stringify(call.where.AND)).toContain('reactivatedAt');
-    expect(JSON.stringify(call.where.AND)).toContain('lastLoginAt');
+    disattiva.mockResolvedValueOnce(1);
+    expect(await (await runCleanup()).json()).toMatchObject({ staffAccountsDeactivated: 1 });
+    // The rules (inactivity, a current notice 45 days old) are in
+    // lib/auth/staff-inactivity, with their tests.
+    expect(disattiva).toHaveBeenCalledWith(expect.any(Date), 365, 45);
+    expect(avvisi).toHaveBeenCalledWith(expect.any(Date), 365, 45);
+  });
+
+  it('with STAFF_INACTIVE_NOTICE_DAYS=0 deactivates at the threshold, with no notice', async () => {
+    process.env.STAFF_INACTIVE_NOTICE_DAYS = '0';
+    try {
+      stubEventQueries({});
+      await runCleanup();
+      expect(disattiva).toHaveBeenCalledWith(expect.any(Date), 365, 0);
+      expect(avvisi).toHaveBeenCalledWith(expect.any(Date), 365, 0);
+    } finally {
+      delete process.env.STAFF_INACTIVE_NOTICE_DAYS;
+    }
+  });
+
+  it('counts the notices sent, and a failure of theirs fails the run without stopping it', async () => {
+    stubEventQueries({});
+    avvisi.mockResolvedValueOnce({ sent: 2, failed: 0 });
+    expect(await (await runCleanup()).json()).toMatchObject({ staffDeactivationNoticesSent: 2 });
+    avvisi.mockRejectedValueOnce(new Error('db down'));
+    const res = await runCleanup();
+    expect(await res.json()).toMatchObject({
+      ok: false,
+      failures: ['staff-deactivation-notices'],
+      staffDeactivationNoticesSent: 0,
+    });
+    // One account failed, the others went: reported, with the count.
+    avvisi.mockResolvedValueOnce({ sent: 1, failed: 1 });
+    expect(await (await runCleanup()).json()).toMatchObject({
+      ok: false,
+      failures: ['staff-deactivation-notices'],
+      staffDeactivationNoticesSent: 1,
+    });
   });
 
   it('non disattiva nessun account con STAFF_INACTIVE_DEACTIVATE_DAYS=0', async () => {
@@ -1380,7 +1415,8 @@ describe('GET /api/cron/cleanup', () => {
     try {
       stubEventQueries({});
       await runCleanup();
-      expect(db.staffAccount.updateMany).not.toHaveBeenCalled();
+      expect(disattiva).not.toHaveBeenCalled();
+      expect(avvisi).not.toHaveBeenCalled();
     } finally {
       delete process.env.STAFF_INACTIVE_DEACTIVATE_DAYS;
     }
@@ -1410,6 +1446,7 @@ describe('GET /api/cron/cleanup', () => {
       grantFingerprintsFilled: 0,
       staffLoginLinksDeleted: 0,
       staffAccountsDeactivated: 0,
+      staffDeactivationNoticesSent: 0,
       emailOutboxDeleted: 0,
       emailOutboxScrubbed: 0,
       auditLogRowsScrubbed: 0,

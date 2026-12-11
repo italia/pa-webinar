@@ -4442,6 +4442,15 @@
       },
       "myData": "Tista' tara l-kunsensi tiegħek u tirtirahom meta trid mill-paġna “Id-data tiegħi”, b'dan l-indirizz tal-email.",
       "notYou": "Jekk ma tajtx int dan il-kunsens, tista' tirtirah mill-istess paġna."
+    },
+    "staffDeactivationNotice": {
+      "subject": "Il-kont tiegħek fuq {site} se jiġi diżattivat",
+      "heading": "Il-kont tiegħek se jiġi diżattivat",
+      "intro": "Bongu {name}, ilu żmien twil li ħadd ma daħal bil-kont tiegħek fiż-żona tal-amministrazzjoni ta’ {site}. Jekk ma tidħolx, se jiġi diżattivat {date}.",
+      "keep": "Biex iżżommu attiv, biżżejjed tidħol qabel dik id-data: itlob link tad-dħul mill-paġna hawn taħt.",
+      "contents": "Id-diżattivazzjoni ma tħassar xejn: l-avvenimenti tiegħek u l-kontenut tagħhom jibqgħu kif inhuma, u amministratur jista’ jerġa’ jattiva l-kont.",
+      "contact": "Biex tirċievi l-kontenut tiegħek, pereżempju meta tibdel il-fornitur, ikteb lil {email}.",
+      "cta": "Idħol"
     }
   },
   "home": {

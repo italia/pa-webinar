@@ -4442,6 +4442,15 @@
       },
       "myData": "Své souhlasy můžete kdykoli zobrazit a odvolat na stránce „Moje údaje“ pomocí této e-mailové adresy.",
       "notYou": "Pokud jste tento souhlas neudělili vy, můžete jej odvolat na téže stránce."
+    },
+    "staffDeactivationNotice": {
+      "subject": "Váš účet na {site} bude deaktivován",
+      "heading": "Váš účet bude deaktivován",
+      "intro": "Dobrý den {name}, do administrace {site} se s vaším účtem už dlouho nikdo nepřihlásil. Pokud se nepřihlásíte, bude deaktivován {date}.",
+      "keep": "Aby zůstal aktivní, stačí se před tímto datem přihlásit: požádejte o přihlašovací odkaz na stránce níže.",
+      "contents": "Deaktivace nic nemaže: vaše akce a jejich obsah zůstanou tak, jak jsou, a administrátor může účet znovu aktivovat.",
+      "contact": "Chcete-li získat svůj obsah, například při přechodu k jinému poskytovateli, napište na {email}.",
+      "cta": "Přihlásit se"
     }
   },
   "home": {

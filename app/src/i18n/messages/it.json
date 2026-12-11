@@ -4652,6 +4652,15 @@
       },
       "myData": "Puoi vedere i tuoi consensi e ritirarli quando vuoi dalla pagina «I miei dati», con questo indirizzo email.",
       "notYou": "Se questo consenso non l'hai dato tu, puoi ritirarlo dalla stessa pagina."
+    },
+    "staffDeactivationNotice": {
+      "subject": "Il tuo account su {site} sta per essere disattivato",
+      "heading": "Il tuo account sta per essere disattivato",
+      "intro": "Ciao {name}, da molto tempo nessuno entra con il tuo account nell’area di amministrazione di {site}. Se non entri, verrà disattivato {date}.",
+      "keep": "Per tenerlo attivo basta entrare prima di quella data: chiedi un link di accesso dalla pagina qui sotto.",
+      "contents": "La disattivazione non cancella nulla: i tuoi eventi e i loro contenuti restano come sono, e un amministratore può riattivare l’account.",
+      "contact": "Per ricevere i tuoi contenuti, ad esempio per il passaggio a un altro fornitore, scrivi a {email}.",
+      "cta": "Entra"
     }
   },
   "home": {
