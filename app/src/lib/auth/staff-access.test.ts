@@ -114,6 +114,36 @@ describe('rotte dell’amministrazione', () => {
   });
 });
 
+/**
+ * The staff's own routes outside the area: signing in and the second step
+ * (ADR-024). Each says who reaches it; the ones open to organizers are so on
+ * purpose, because they act only on the caller's own account.
+ */
+const STAFF_ROUTES: Record<string, string> = {
+  'api/staff/login-link/route.ts': 'public: asks for a sign-in link by email',
+  'api/staff/login-link/verify/route.ts': 'public: the one-time link is the credential',
+  'api/staff/mfa/verify/route.ts': 'the pending step of a sign-in link, for its own account',
+  'api/staff/mfa/setup/route.ts': 'organizer or administrator: sets up the app of their own account',
+  'api/staff/mfa/route.ts': 'organizer or administrator: the state of their own second step; only an organizer turns it off',
+  'api/staff/mfa/recovery-codes/route.ts': 'organizer or administrator: new recovery codes for their own account',
+};
+
+describe('the staff’s own routes', () => {
+  const routes = file(path.join(APP, 'api/staff'), 'route.ts').map(rel).sort();
+
+  it('every route is listed with who reaches it', () => {
+    expect(routes).toEqual(Object.keys(STAFF_ROUTES).sort());
+  });
+
+  it('the ones with a staff guard are the second-step routes of the own account', () => {
+    const guarded = routes.filter((r) => GUARDIE_STAFF.test(readFileSync(path.join(APP, r), 'utf-8')));
+    expect(guarded).toEqual([
+      'api/staff/mfa/recovery-codes/route.ts',
+      'api/staff/mfa/route.ts',
+    ]);
+  });
+});
+
 describe('pagine dell’amministrazione', () => {
   const pagine = file(path.join(APP, '[locale]/admin'), 'page.tsx');
 

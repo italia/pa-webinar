@@ -19,6 +19,7 @@ import {
   PUT as confermaSetup,
 } from '@/app/api/staff/mfa/setup/route';
 import { POST as verificaCodice } from '@/app/api/staff/mfa/verify/route';
+import { signInstanceKeySession } from '@/lib/auth/instance-key';
 import { getStaffSession } from '@/lib/auth/staff-session';
 import { verifySecondStep } from '@/lib/auth/staff-mfa';
 import { base32Decode, totp } from '@/lib/auth/totp';
@@ -76,8 +77,9 @@ async function creaAccount(role: 'ADMIN' | 'ORGANIZER') {
   });
 }
 
-/** Uses a fresh login link of the account, as the email would. */
-async function usaLink(accountId: string) {
+/** Uses a fresh login link of the account, as the email would; with
+ *  `keepCookies`, in a browser that still holds its earlier session. */
+async function usaLink(accountId: string, keepCookies = false) {
   const token = randomBytes(32).toString('base64url');
   await prisma.staffLoginToken.create({
     data: {
@@ -86,7 +88,7 @@ async function usaLink(accountId: string) {
       expiresAt: new Date(Date.now() + 60_000),
     },
   });
-  biscotti.clear();
+  if (!keepCookies) biscotti.clear();
   const r = await apriLink(
     chiedi('/api/staff/login-link/verify', 'POST', { token }) as never,
     nessunParametro
@@ -181,6 +183,39 @@ describe('an administrator', () => {
     expect(salvati.recoveryCodeHashes.join()).not.toContain(
       recoveryCodes[0]!.replace(/-/g, '')
     );
+  });
+
+  it('sets the app up for their own account in a browser that still holds another session', async () => {
+    // The first install: the instance key creates the administrator, who
+    // opens the link in the same browser. Then the same with an organizer
+    // signed in there.
+    for (const earlier of ['key', 'organizer'] as const) {
+      biscotti.clear();
+      if (earlier === 'key') {
+        process.env.ADMIN_API_KEY ??= 'test-instance-key-long-enough-for-the-checks';
+        biscotti.set('admin_session', await signInstanceKeySession());
+      } else {
+        await entraCome('ORGANIZER');
+      }
+      const before = await sessione();
+      const admin = await creaAccount('ADMIN');
+      expect(await usaLink(admin.id, true)).toBe('setup');
+      const avvio = await avviaSetup(chiedi('/api/staff/mfa/setup') as never, nessunParametro);
+      expect(avvio.status).toBe(200);
+      const { secret } = (await avvio.json()) as { secret: string };
+      const conferma = await confermaSetup(
+        chiedi('/api/staff/mfa/setup', 'PUT', { code: codice(secret) }) as never,
+        nessunParametro
+      );
+      expect(conferma.status).toBe(200);
+      prendiCookie(conferma);
+      expect(await sessione()).toMatchObject({ role: 'admin', accountId: admin.id, mfa: true });
+      // The earlier session's account, if any, has no second step turned on.
+      if (before?.accountId) {
+        const other = await prisma.staffAccount.findUnique({ where: { id: before.accountId } });
+        expect(other?.totpEnabledAt).toBeNull();
+      }
+    }
   });
 
   it('gives a code at the next sign-in; the same code does not open twice', async () => {

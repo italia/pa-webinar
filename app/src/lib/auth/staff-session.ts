@@ -33,10 +33,18 @@ import { secondStepRequired } from './staff-mfa';
  * state riviste per l'organizzatore continuano a rifiutarlo.
  */
 export type StaffSession =
-  | { role: 'admin'; accountId: string | null }
+  | {
+      role: 'admin';
+      accountId: string | null;
+      /** For an account: the version and second step of the verified token. */
+      sessionVersion?: number;
+      mfa?: boolean;
+    }
   | {
       role: 'organizer';
       accountId: string;
+      sessionVersion?: number;
+      mfa?: boolean;
       /** L'impronta dell'indirizzo dell'account: riconosce le concessioni da
        *  organizzatore con lo stesso indirizzo (`eventScope`). */
       emailHash: string;
@@ -102,9 +110,10 @@ export const getStaffSession = cache(async function getStaffSession(
   if (secondStepRequired({ role: account.role, totpEnabledAt: account.totpEnabledAt ?? null }) && payload.mfa !== true) {
     return null;
   }
+  const factors = { sessionVersion: account.sessionVersion ?? 0, mfa: payload.mfa === true };
   return account.role === 'ADMIN'
-    ? { role: 'admin', accountId: account.id }
-    : { role: 'organizer', accountId: account.id, emailHash: account.emailHash };
+    ? { role: 'admin', accountId: account.id, ...factors }
+    : { role: 'organizer', accountId: account.id, emailHash: account.emailHash, ...factors };
 });
 
 /**

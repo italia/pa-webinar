@@ -155,6 +155,9 @@ describe('il link che vale', () => {
       role: 'organizer',
       accountId: ACCOUNT_ID,
       emailHash: 'impronta-dell-indirizzo',
+      sessionVersion: 0,
+      // An organizer without the second step signs in with the link alone.
+      mfa: false,
     });
   });
 

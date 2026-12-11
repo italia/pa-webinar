@@ -168,6 +168,20 @@ describe('il ruolo del nuovo token', () => {
     await atteso401();
   });
 
+  it('a promotion that lands during the refresh does not reach the new token', async () => {
+    // The session is checked against the account as it was; an administrator
+    // then promotes it (version 1). The new token keeps what was verified, so
+    // it closes at its next request instead of carrying the promotion with
+    // no second step.
+    prisma.staffAccount.findUnique
+      .mockResolvedValueOnce(account('ORGANIZER', { sessionVersion: 0 }))
+      .mockResolvedValue(account('ADMIN', { sessionVersion: 1 }));
+    barattolo.sessione = await firma({ role: 'organizer', sv: 0, mfa: false }, { soggetto: ACCOUNT_ID });
+    const token = await nuovoToken(await rinnova());
+    expect(token).toMatchObject({ role: 'organizer', sv: 0, mfa: false, sub: ACCOUNT_ID });
+    expect(prisma.staffAccount.findUnique).toHaveBeenCalledTimes(1);
+  });
+
   it('l’organizzatore resta organizzatore', async () => {
     barattolo.sessione = await firma({ role: 'organizer' }, { soggetto: ACCOUNT_ID });
     const token = await nuovoToken(await rinnova());

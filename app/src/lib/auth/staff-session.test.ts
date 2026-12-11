@@ -107,7 +107,12 @@ describe('la sessione rilegge l’account (ADR-014)', () => {
   it('un account amministratore è admin con il suo nome', async () => {
     findUnique.mockResolvedValue({ id: ID, active: true, role: 'ADMIN' });
     const token = await signStaffSession({ id: ID, role: 'ADMIN' }, { mfa: true });
-    expect(await getStaffSession(cookiesCon(token))).toEqual({ role: 'admin', accountId: ID });
+    expect(await getStaffSession(cookiesCon(token))).toEqual({
+      role: 'admin',
+      accountId: ID,
+      sessionVersion: 0,
+      mfa: true,
+    });
   });
 
   it('il ruolo viene dall’account, non dal token: un admin declassato è organizzatore', async () => {
@@ -117,6 +122,8 @@ describe('la sessione rilegge l’account (ADR-014)', () => {
       role: 'organizer',
       accountId: ID,
       emailHash: 'hash-x',
+      sessionVersion: 0,
+      mfa: true,
     });
   });
 

@@ -228,8 +228,10 @@ What each credential is, and how long it lives, is covered in [Identity, access 
 The `admin_session` cookie is `HttpOnly` and `SameSite=Lax`. It is set by these routes:
 
 - `POST /api/admin/login`, with the instance API key in a JSON body;
-- `POST /api/staff/login-link/verify`, with the token from a one-time sign-in link;
-- `POST /api/admin/refresh`, which renews it.
+- `POST /api/staff/login-link/verify`, with the token from a one-time sign-in link, for an account with no second step;
+- `POST /api/staff/mfa/verify` and `PUT /api/staff/mfa/setup`, which complete the second step after the link ([The second step](identity-and-access.md#the-second-step));
+- `DELETE /api/staff/mfa`, which turns an organizer's second step off and signs the session again;
+- `POST /api/admin/refresh`, which renews an account's session. A session of the instance key lasts 8 hours and is not renewed.
 
 No route accepts the instance API key as a bearer. Scripts sign in once and reuse the cookie:
 

@@ -25,9 +25,7 @@ import { withErrorHandling } from '@/lib/api-handler';
 import { UnauthorizedError, AppError } from '@/lib/errors';
 import { requireAppSecretKey } from '@/lib/auth/app-secret';
 import { setAdminSessionCookie } from '@/lib/auth/admin-session';
-import { secondStepRequired } from '@/lib/auth/staff-mfa';
 import { getStaffSession, signStaffSession } from '@/lib/auth/staff-session';
-import { prisma } from '@/lib/db';
 
 export const dynamic = 'force-dynamic';
 
@@ -45,20 +43,22 @@ export const POST = withErrorHandling(async (_request) => {
     return NextResponse.json({ success: true, renewed: false });
   }
 
-  // Il ruolo del nuovo token e' quello dell'account adesso: un rinnovo dopo
-  // una nomina o un declassamento allinea anche il middleware. The version
-  // and the second step are carried over: getStaffSession accepted this
-  // session, so it holds the current version and, where the account needs
-  // it, a passed second step.
-  const account = await prisma.staffAccount.findUnique({
-    where: { id: session.accountId },
-    select: { id: true, role: true, sessionVersion: true, totpEnabledAt: true },
-  });
-  if (!account) throw new UnauthorizedError();
+  // The new token carries what getStaffSession verified in this one: the
+  // role, the version and whether the second step was passed. Nothing is
+  // read again, so a promotion, demotion or deactivation that lands during
+  // the refresh raises the version past the new token, which closes at its
+  // next request as the old one would (ADR-024).
   let token: string;
   try {
     requireAppSecretKey();
-    token = await signStaffSession(account, { mfa: secondStepRequired(account) });
+    token = await signStaffSession(
+      {
+        id: session.accountId,
+        role: session.role === 'admin' ? 'ADMIN' : 'ORGANIZER',
+        sessionVersion: session.sessionVersion ?? 0,
+      },
+      { mfa: session.mfa === true }
+    );
   } catch {
     throw new AppError('server_misconfigured', 500, 'INTERNAL_ERROR');
   }

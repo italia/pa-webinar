@@ -59,7 +59,8 @@ the second step. `getStaffSession` re-reads the account on every request, as bef
 refuses a session whose version is not the account's, and the session of an account that needs a
 second step when `mfa` is not set. The version is raised by a deactivation, a change of role, a reset
 of the second step and an organizer turning it off. Every session opened before closes on its next
-request. The refresh carries both values over.
+request. The refresh signs again exactly what it verified, both values and the role, without reading
+the account a second time: a change that lands during the refresh is not carried into the new token.
 
 Turning the second step on closes, through `mfa`, the sessions the account had opened without it. The
 session in use continues, re-signed with the step passed.

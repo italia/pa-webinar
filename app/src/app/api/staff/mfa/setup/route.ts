@@ -44,21 +44,25 @@ import { getSettings } from '@/lib/settings';
 
 export const dynamic = 'force-dynamic';
 
-/** Who is setting it up, and whether through the pending token. */
+/**
+ * Who is setting it up, and whether through the pending token. The pending
+ * step of a sign-in link comes first: the browser may still hold another
+ * session, of the instance key or of another account, and the setup is for
+ * the account that is signing in.
+ */
 async function enrolling() {
   const cookieStore = await cookies();
+  const signingIn = await pendingAccount(cookieStore);
+  if (signingIn) return { account: signingIn, pending: true };
   const session = await getStaffSession(cookieStore);
-  if (session?.accountId) {
-    const account = await prisma.staffAccount.findUnique({
-      where: { id: session.accountId },
-      select: MFA_ACCOUNT_SELECT,
-    });
-    if (account) return { account, pending: false };
-  }
-  if (session) throw new AppError('no_account', 400, 'BAD_REQUEST');
-  const account = await pendingAccount(cookieStore);
+  if (!session) throw new UnauthorizedError('mfa_expired');
+  if (!session.accountId) throw new AppError('no_account', 400, 'BAD_REQUEST');
+  const account = await prisma.staffAccount.findUnique({
+    where: { id: session.accountId },
+    select: MFA_ACCOUNT_SELECT,
+  });
   if (!account) throw new UnauthorizedError('mfa_expired');
-  return { account, pending: true };
+  return { account, pending: false };
 }
 
 export const POST = withErrorHandling(async () => {
