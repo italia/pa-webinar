@@ -1186,6 +1186,11 @@ A values file that sets `_custom_config_js` replaces that text: copy it in full 
 `values.yaml` and add your lines after it. The chart reads the result: it sets `RECORDING_VOICE_EXCLUSION`
 and `RECORDING_PARTICIPANT_VOICE` for the portal only when the text still carries the logic, and the
 portal reads from them what the video can hold (`partecipantiNelVideo`).
+With Jibri on (`jitsi-meet.jibri.enabled`, also with `useExternalJibri`), a replaced text without
+`config.hiddenFromRecorderFeatureEnabled = true` stops the render: participants who do not lead the
+event would appear in the recorded video with their face and name. Carry the chart's text over, or, if
+participants may appear on purpose, declare it with `jitsi.participantsMayAppearInVideo: true`; the
+portal then tells them so in every consent text.
 The web tier is stateless, but the restart happens on every upgrade: plan upgrades between events
 ([Upgrades and rollback](operations/upgrades.md)).
 

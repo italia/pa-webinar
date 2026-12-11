@@ -2032,6 +2032,45 @@ deve_fallire "durata dei controlli di Jibri con uno spazio" "global.jibri.callSt
 deve_fallire "opzioni della JVM di Jibri senza i controlli" "JAVA_TOOL_OPTIONS" \
   --set jitsi-meet.jibri.enabled=true \
   --set-string 'jitsi-meet.jibri.extraEnvs.JAVA_TOOL_OPTIONS=-Djibri.api.http.external-api-host=0.0.0.0'
+# Participants out of the recorded video: with Jibri, a conference text that
+# replaces the chart's without the hidden-from-recorder feature stops the
+# render, an empty one too, unless the operator declares that participants may
+# appear. The declaration renders, and the portal is told (no
+# RECORDING_VOICE_EXCLUSION). Without Jibri there is no composite video, and an
+# external Jitsi is not the chart's to check.
+deve_fallire "Jibri with a conference text that drops the recorder exclusion" "hiddenFromRecorderFeatureEnabled" \
+  --set jitsi-meet.jibri.enabled=true \
+  --set-string 'jitsi-meet.web.custom.configs._custom_config_js=config.p2p = { enabled: false };'
+deve_fallire "Jibri with an empty conference text" "jitsi.participantsMayAppearInVideo" \
+  --set jitsi-meet.jibri.enabled=true \
+  --set-string 'jitsi-meet.web.custom.configs._custom_config_js='
+deve_fallire "external Jibri with a conference text that drops the recorder exclusion" "hiddenFromRecorderFeatureEnabled" \
+  --set jitsi-meet.jibri.enabled=true --set jitsi-meet.jibri.useExternalJibri=true \
+  --set-string 'jitsi-meet.web.custom.configs._custom_config_js=// own lines'
+if ! reso_dichiarato=$(helm template videocall "$CHART" -n videocall "${comuni[@]}" \
+    -f "$CHART/examples/values-simple.yaml" --set jitsi-meet.jibri.enabled=true \
+    --set jitsi.participantsMayAppearInVideo=true \
+    --set-string 'jitsi-meet.web.custom.configs._custom_config_js=// own lines' 2>"$OUT/guardia.err"); then
+  errore "participants declared in the video: render fails: $(head -2 "$OUT/guardia.err" | tr '\n' ' ')"
+elif grep -q -- '- name: RECORDING_VOICE_EXCLUSION$' <<<"$reso_dichiarato"; then
+  errore "participants declared in the video: RECORDING_VOICE_EXCLUSION still set"
+fi
+{
+  printf 'jitsi-meet:\n  web:\n    custom:\n      configs:\n        _custom_config_js: |\n'
+  printf '%s\nconfig.p2p = { enabled: false };\n' "$testo_chart" | sed 's/^/          /'
+} >"$OUT/testo-esteso.yaml"
+if ! reso_testo_esteso=$(helm template videocall "$CHART" -n videocall "${comuni[@]}" \
+    -f "$CHART/examples/values-simple.yaml" --set jitsi-meet.jibri.enabled=true \
+    -f "$OUT/testo-esteso.yaml" 2>"$OUT/guardia.err"); then
+  errore "chart's conference text with lines added after it: render fails: $(head -2 "$OUT/guardia.err" | tr '\n' ' ')"
+elif ! grep -q -- '- name: RECORDING_PARTICIPANT_VOICE$' <<<"$reso_testo_esteso"; then
+  errore "chart's conference text with lines added after it: RECORDING_PARTICIPANT_VOICE missing"
+fi
+if ! helm template videocall "$CHART" -n videocall "${comuni[@]}" \
+    -f "$CHART/examples/values-simple.yaml" \
+    --set-string 'jitsi-meet.web.custom.configs._custom_config_js=// own lines' >/dev/null 2>"$OUT/guardia.err"; then
+  errore "conference text replaced without Jibri: render fails: $(head -2 "$OUT/guardia.err" | tr '\n' ' ')"
+fi
 
 echo
 if [ "$fallimenti" -gt 0 ]; then

@@ -761,3 +761,36 @@ niente.
 {{- end -}}
 {{- end -}}
 {{- end -}}
+
+{{- /*
+Participants out of the recorded video.
+
+The chart's conference text (`jitsi-meet.web.custom.configs._custom_config_js`)
+turns on Jitsi's hidden-from-recorder feature, so Jibri's session shows only the
+people who lead the event. A values file that sets `_custom_config_js` replaces
+that text as a whole, and keeping the operator's own lines while losing the
+feature is easy to miss: the portal then learns from the missing
+RECORDING_VOICE_EXCLUSION that participants can appear in the video, and its
+texts say so, but nothing stops the upgrade.
+
+So with composite recording (Jibri, in the cluster or external, on the chart's
+Jitsi) a replaced text without the feature stops the render, unless the
+operator declares on purpose that participants may appear in the video with
+`jitsi.participantsMayAppearInVideo: true`. The deployment reads the same text
+to set RECORDING_VOICE_EXCLUSION (`pa-webinar.recorderExclusionConfigured`).
+*/}}
+{{- define "pa-webinar.recorderExclusionConfigured" -}}
+{{- $text := toString (dig "web" "custom" "configs" "_custom_config_js" "" (index .Values "jitsi-meet" | default dict)) -}}
+{{- if contains "hiddenFromRecorderFeatureEnabled" $text -}}true{{- end -}}
+{{- end -}}
+
+{{- define "pa-webinar.validateRecorderExclusion" -}}
+{{- $jm := index .Values "jitsi-meet" | default dict -}}
+{{- if and .Values.jitsi.enabled (dig "jibri" "enabled" false $jm) -}}
+{{- if not (include "pa-webinar.recorderExclusionConfigured" .) -}}
+{{- if not (dig "participantsMayAppearInVideo" false (.Values.jitsi | default dict)) -}}
+{{- fail "jitsi-meet.jibri.enabled records the composite video, but jitsi-meet.web.custom.configs._custom_config_js replaces the chart's conference text without config.hiddenFromRecorderFeatureEnabled = true: participants who do not lead the event could appear in the recorded video with their face and name. Copy the chart's text from values.yaml (jitsi-meet.web.custom.configs._custom_config_js) into your own, before your lines. If participants may appear in the video on purpose, declare it with jitsi.participantsMayAppearInVideo=true." -}}
+{{- end -}}
+{{- end -}}
+{{- end -}}
+{{- end -}}

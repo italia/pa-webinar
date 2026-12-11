@@ -251,6 +251,21 @@ docker buildx imagetools inspect ghcr.io/italia/pa-webinar-postprod-worker-cpu:d
 
 A pod that is running shows the digest it actually pulled in `.status.containerStatuses[*].imageID`.
 
+### A replaced conference text
+
+If your values file sets `jitsi-meet.web.custom.configs._custom_config_js` and Jibri is on, the chart
+checks that the text still turns on the hidden-from-recorder feature that keeps participants out of the
+recorded video. When it does not, the render stops before anything changes, with a message that names
+the line to restore. Choose one of the two:
+
+- copy the chart's text from `values.yaml` into your own, before your lines. The portal then promises
+  that participants never appear in the video, and Jibri's session keeps that promise;
+- set `jitsi.participantsMayAppearInVideo: true` if participants may appear in the video on purpose.
+  The portal tells them so in the registration form, the waiting room and the privacy sheet.
+
+The check runs on `helm template` and on a dry run, so you see it before the upgrade window
+([Reading the dry run](#reading-the-dry-run)).
+
 ## The upgrade procedure
 
 <a id="the-drift-safe-procedure"></a>The values of a running installation are whatever its last

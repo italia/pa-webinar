@@ -863,6 +863,14 @@ jitsi:
   # chiavi da fissare.
   requirePinnedCredentials: false
 
+  # Declares that participants who do not lead the event may appear in the
+  # recorded video. With Jibri on, the render stops when a values file replaces
+  # `jitsi-meet.web.custom.configs._custom_config_js` without the chart's
+  # hidden-from-recorder feature, which keeps them out; set this to true only
+  # when that is intended. The portal then tells participants that they can
+  # appear in the video (RECORDING_VOICE_EXCLUSION stays unset).
+  participantsMayAppearInVideo: false
+
   # Indirizzo dell'API REST del bridge (/colibri/stats) letto dall'applicazione
   # per stato e metriche. Vuoto = il Service del sottochart se espone la porta
   # 8080 (`jvb.service.extraPorts`), altrimenti un Service reso da questo chart.
