@@ -2796,6 +2796,20 @@ model StaffAccount {
   // di nuovo al giro dopo.
   reactivatedAt DateTime? @map("reactivated_at")
 
+  // Two-step sign-in (TOTP, RFC 6238; ADR-024). The secret is encrypted like
+  // the personal data, and stays null until the person starts the setup.
+  totpSecret         String?   @map("totp_secret")
+  // When the setup was confirmed with a first code: from then on every
+  // sign-in asks for a code. Null = no second step.
+  totpEnabledAt      DateTime? @map("totp_enabled_at")
+  // The last time step accepted: a code is never accepted twice.
+  totpLastStep       BigInt?   @map("totp_last_step")
+  // SHA-256 of the recovery codes not used yet, each good once.
+  recoveryCodeHashes String[]  @default([]) @map("recovery_code_hashes")
+  // Raised to close every open session of the account: deactivation, a
+  // change of role, a reset of the second step.
+  sessionVersion     Int       @default(0) @map("session_version")
+
   events        Event[]           @relation("EventCreatedBy")
   loginTokens   StaffLoginToken[]
   glossaryTerms GlossaryTerm[]    @relation("GlossaryTermCreatedBy")

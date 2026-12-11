@@ -2,17 +2,14 @@
 // SPDX-FileCopyrightText: 2026 Dipartimento per la Trasformazione Digitale
 
 import { NextResponse, type NextRequest } from 'next/server';
-import { SignJWT } from 'jose';
 
 import { withErrorHandling, parseJsonBody } from '@/lib/api-handler';
 import { UnauthorizedError, AppError, RateLimitError } from '@/lib/errors';
 import { constantTimeEqual } from '@/lib/auth/moderator';
 import { requireAppSecretKey } from '@/lib/auth/app-secret';
+import { signInstanceKeySession } from '@/lib/auth/instance-key';
 import { failureSource, logAdminAction, logInstanceKeyFailure } from '@/lib/audit/admin-audit';
-import {
-  ADMIN_SESSION_TTL_SECONDS,
-  setAdminSessionCookie,
-} from '@/lib/auth/admin-session';
+import { setAdminSessionCookie } from '@/lib/auth/admin-session';
 import { getClientIp, rateLimit, rateLimitReached } from '@/lib/rate-limit';
 
 /** Sign-in attempts a minute for a whole IPv6 /64. */
@@ -52,18 +49,15 @@ export const POST = withErrorHandling(async (request: NextRequest) => {
     throw new UnauthorizedError('invalid_key');
   }
 
-  let secret: Uint8Array;
+  // A fixed lifetime with no renewal, bound to the key: changing the key
+  // closes the session (lib/auth/instance-key).
+  let token: string;
   try {
-    secret = requireAppSecretKey();
+    requireAppSecretKey();
+    token = await signInstanceKeySession();
   } catch {
     throw new AppError('server_misconfigured', 500, 'INTERNAL_ERROR');
   }
-
-  const token = await new SignJWT({ role: 'admin' })
-    .setProtectedHeader({ alg: 'HS256' })
-    .setIssuedAt()
-    .setExpirationTime(`${ADMIN_SESSION_TTL_SECONDS}s`)
-    .sign(secret);
 
   await logAdminAction({ request, action: 'ADMIN_LOGIN' });
 

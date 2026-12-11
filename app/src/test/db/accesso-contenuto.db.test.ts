@@ -41,6 +41,7 @@ import { hashEmail } from '@/lib/crypto/pii';
 import { prisma } from '@/lib/db';
 import { presencePassCookieName } from '@/lib/recording/presence-pass';
 import { issueViewingToken, viewingCookieName } from '@/lib/recording/viewing';
+import { withSessionFactors } from '@/test/staff-session';
 
 import { biscotti } from './biscotti';
 import {
@@ -66,7 +67,7 @@ const conSlug = (param: string) => ({ params: Promise.resolve({ param }) });
 async function entraConLaChiave(): Promise<void> {
   biscotti.set(
     'admin_session',
-    await new SignJWT({ role: 'admin' })
+    await new SignJWT(withSessionFactors({ role: 'admin' }))
       .setProtectedHeader({ alg: 'HS256' })
       .setIssuedAt()
       .setExpirationTime('1h')

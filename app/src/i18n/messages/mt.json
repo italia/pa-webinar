@@ -110,7 +110,8 @@
     "roleAdmin": "Amministratur",
     "roleOrganizer": "Organizzatur",
     "instanceKey": "Ċavetta tal-istanza",
-    "signOutFailed": "Il-ħruġ ma rnexxiex: erġa' pprova."
+    "signOutFailed": "Il-ħruġ ma rnexxiex: erġa' pprova.",
+    "accountSecurity": "Sigurtà tal-kont"
   },
   "header": {
     "followUs": "Segwina fuq"
@@ -890,7 +891,15 @@
       "demoteMessage": "{name} jitlef minnufih l-aċċess għas-settings u għall-avvenimenti tal-oħrajn, u jara biss tiegħu.",
       "demote": "Erġa’ lura għal organizzatur",
       "you": "int",
-      "selfLocked": "Il-kont tiegħek jimmaniġġjah amministratur ieħor"
+      "selfLocked": "Il-kont tiegħek jimmaniġġjah amministratur ieħor",
+      "colMfa": "It-tieni pass",
+      "mfaOn": "Mixgħul",
+      "mfaOff": "Mitfi",
+      "mfaReset": "Erġa’ ssettja t-tieni pass",
+      "mfaResetFor": "Erġa’ ssettja t-tieni pass ta’ {name}",
+      "mfaResetTitle": "Terġa’ tissettja t-tieni pass?",
+      "mfaResetMessage": "{name} joħroġ minn kullimkien u fid-dħul li jmiss jerġa’ jissettja l-app tal-awtentikazzjoni (obbligatorju għall-amministraturi). Użah meta l-persuna tilfet l-app u l-kodiċijiet ta’ rkupru.",
+      "mfaResetDone": "It-tieni pass ġie ssettjat mill-ġdid"
     },
     "fileOrUrl": {
       "choose": "Agħżel mit-tagħmir",
@@ -4306,6 +4315,50 @@
         "LEGACY": "Pubblikazzjoni importata",
         "UNCATALOGED": "Mhux ikkatalogat"
       }
+    },
+    "mfa": {
+      "codeTitle": "Kodiċi ta’ verifika",
+      "codeIntro": "Daħħal il-kodiċi ta’ 6 ċifri li turi l-app tal-awtentikazzjoni tiegħek.",
+      "codeLabel": "Kodiċi",
+      "recoveryLabel": "Kodiċi ta’ rkupru",
+      "recoveryIntro": "Daħħal wieħed mill-kodiċijiet ta’ rkupru li ssejvjajt meta xgħelt it-tieni pass. Kull kodiċi jaħdem darba.",
+      "useRecovery": "Uża kodiċi ta’ rkupru",
+      "useApp": "Uża l-app tal-awtentikazzjoni",
+      "verify": "Ivverifika",
+      "verifying": "Qed jiċċekkja…",
+      "invalidCode": "Il-kodiċi mhuwiex validu. Iċċekkja l-ħin fuq it-telefon tiegħek u erġa’ pprova.",
+      "tooMany": "Wisq tentattivi. Stenna minuta u erġa’ pprova.",
+      "expired": "Id-dħul skada. Itlob link ġdid.",
+      "actionError": "L-azzjoni ma rnexxietx. Erġa’ pprova.",
+      "loadError": "L-istat tal-kont ma setax jitgħabba.",
+      "setupTitle": "Ixgħel it-tieni pass",
+      "setupIntro": "L-amministraturi jikkonfermaw kull dħul b’kodiċi minn app tal-awtentikazzjoni fuq it-telefon tagħhom (kwalunkwe app li toħloq kodiċijiet TOTP tajba).",
+      "setupStep1": "Żid il-kont mal-app: iftaħ il-link fuq it-telefon, jew ikteb iċ-ċavetta bl-idejn.",
+      "openInApp": "Iftaħ fl-app tal-awtentikazzjoni",
+      "secretLabel": "Ċavetta biex tiktibha bl-idejn",
+      "setupStep2": "Daħħal il-kodiċi li turi l-app, biex tikkonferma.",
+      "confirm": "Ikkonferma",
+      "setupFailed": "Is-setup ma setax jibda. Erġa’ tella’ l-paġna u erġa’ pprova.",
+      "codesTitle": "Kodiċijiet ta’ rkupru",
+      "codesIntro": "Żomm dawn il-kodiċijiet f’post sigur, ’il bogħod mit-telefon. Jekk titlef l-app, kull wieħed jiftaħ iż-żona darba. Jintwerew biss issa.",
+      "copy": "Ikkopja l-kodiċijiet",
+      "copied": "Il-kodiċijiet ġew ikkupjati",
+      "codesSaved": "Issejvjajthom, kompli",
+      "accountTitle": "Sigurtà tal-kont",
+      "accountIntro": "It-tieni pass jipproteġi l-kont jekk xi ħadd jikseb link tad-dħul.",
+      "statusOn": "It-tieni pass mixgħul",
+      "statusOff": "It-tieni pass mitfi",
+      "requiredForAdmins": "Obbligatorju għall-amministraturi. Jekk titlef l-app u l-kodiċijiet ta’ rkupru, amministratur ieħor jista’ jerġa’ jissettjah.",
+      "optionalForOrganizers": "Fakultattiv għall-organizzaturi.",
+      "recoveryLeft": "Kodiċijiet ta’ rkupru li fadal: {n}",
+      "turnOn": "Ixgħel",
+      "turnOff": "Itfi",
+      "turnOffIntro": "Daħħal kodiċi attwali mill-app biex titfi t-tieni pass. Is-sessjonijiet miftuħa l-oħra tal-kont tiegħek jingħalqu.",
+      "turnedOff": "It-tieni pass intefa",
+      "newCodes": "Kodiċijiet ġodda ta’ rkupru",
+      "newCodesIntro": "Daħħal kodiċi attwali mill-app. Il-kodiċijiet ta’ rkupru ta’ qabel ma jibqgħux jaħdmu.",
+      "instanceKey": "Dħalt biċ-ċavetta tal-istanza: m’hemm l-ebda kont x’tipproteġi. Sessjoni miftuħa biċ-ċavetta ddum 8 sigħat u ma tiġġeddidx.",
+      "cancel": "Ikkanċella"
     }
   },
   "email": {

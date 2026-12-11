@@ -33,6 +33,7 @@ const ESENZIONI_ADMIN: Record<string, string> = {
   '/admin': 'ingresso: rimanda all’elenco degli eventi',
   '/admin/login': 'accesso: ci porta il middleware',
   '/admin/access': 'atterraggio del link monouso arrivato per email',
+  '/admin/account': 'reached from the user menu, by whoever signed in with an account',
   '/admin/calendar': 'indirizzo di prima: rimanda alla vista calendario di «Tutti gli eventi»',
 };
 

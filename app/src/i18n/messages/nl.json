@@ -110,7 +110,8 @@
     "roleAdmin": "Beheerder",
     "roleOrganizer": "Organisator",
     "instanceKey": "Instantiesleutel",
-    "signOutFailed": "Afmelden mislukt: probeer het opnieuw."
+    "signOutFailed": "Afmelden mislukt: probeer het opnieuw.",
+    "accountSecurity": "Accountbeveiliging"
   },
   "header": {
     "followUs": "Volg ons op"
@@ -890,7 +891,15 @@
       "demoteMessage": "{name} verliest meteen de toegang tot de instellingen en tot de evenementen van anderen en ziet alleen nog de eigen evenementen.",
       "demote": "Terugzetten naar organisator",
       "you": "u",
-      "selfLocked": "Uw account wordt beheerd door een andere beheerder"
+      "selfLocked": "Uw account wordt beheerd door een andere beheerder",
+      "colMfa": "Tweede stap",
+      "mfaOn": "Aan",
+      "mfaOff": "Uit",
+      "mfaReset": "Tweede stap opnieuw instellen",
+      "mfaResetFor": "Tweede stap van {name} opnieuw instellen",
+      "mfaResetTitle": "Tweede stap opnieuw instellen?",
+      "mfaResetMessage": "{name} wordt overal afgemeld en stelt bij de volgende aanmelding de authenticatie-app opnieuw in (verplicht voor beheerders). Gebruik dit als de persoon de app en de herstelcodes kwijt is.",
+      "mfaResetDone": "Tweede stap opnieuw ingesteld"
     },
     "fileOrUrl": {
       "choose": "Kiezen op apparaat",
@@ -4306,6 +4315,50 @@
         "LEGACY": "Geïmporteerde publicatie",
         "UNCATALOGED": "Niet gecatalogiseerd"
       }
+    },
+    "mfa": {
+      "codeTitle": "Verificatiecode",
+      "codeIntro": "Voer de 6-cijferige code in die je authenticatie-app toont.",
+      "codeLabel": "Code",
+      "recoveryLabel": "Herstelcode",
+      "recoveryIntro": "Voer een van de herstelcodes in die je hebt bewaard toen je de tweede stap inschakelde. Elke code werkt één keer.",
+      "useRecovery": "Een herstelcode gebruiken",
+      "useApp": "De authenticatie-app gebruiken",
+      "verify": "Controleren",
+      "verifying": "Bezig met controleren…",
+      "invalidCode": "De code is niet geldig. Controleer de tijd op je telefoon en probeer het opnieuw.",
+      "tooMany": "Te veel pogingen. Wacht een minuut en probeer het opnieuw.",
+      "expired": "De aanmelding is verlopen. Vraag een nieuwe link aan.",
+      "actionError": "De actie is mislukt. Probeer het opnieuw.",
+      "loadError": "De status van het account kon niet worden geladen.",
+      "setupTitle": "De tweede stap inschakelen",
+      "setupIntro": "Beheerders bevestigen elke aanmelding met een code uit een authenticatie-app op hun telefoon (elke app die TOTP-codes maakt, volstaat).",
+      "setupStep1": "Voeg het account toe aan de app: open de link op je telefoon of typ de sleutel met de hand.",
+      "openInApp": "Openen in de authenticatie-app",
+      "secretLabel": "Sleutel om met de hand te typen",
+      "setupStep2": "Voer ter bevestiging de code in die de app toont.",
+      "confirm": "Bevestigen",
+      "setupFailed": "Het instellen kon niet starten. Laad de pagina opnieuw en probeer het nogmaals.",
+      "codesTitle": "Herstelcodes",
+      "codesIntro": "Bewaar deze codes op een veilige plek, niet bij je telefoon. Als je de app kwijtraakt, opent elke code de omgeving één keer. Ze worden alleen nu getoond.",
+      "copy": "Codes kopiëren",
+      "copied": "Codes gekopieerd",
+      "codesSaved": "Bewaard, doorgaan",
+      "accountTitle": "Accountbeveiliging",
+      "accountIntro": "De tweede stap beschermt het account als iemand een aanmeldlink in handen krijgt.",
+      "statusOn": "Tweede stap ingeschakeld",
+      "statusOff": "Tweede stap uitgeschakeld",
+      "requiredForAdmins": "Verplicht voor beheerders. Als je de app en de herstelcodes kwijtraakt, kan een andere beheerder hem opnieuw instellen.",
+      "optionalForOrganizers": "Optioneel voor organisatoren.",
+      "recoveryLeft": "Resterende herstelcodes: {n}",
+      "turnOn": "Inschakelen",
+      "turnOff": "Uitschakelen",
+      "turnOffIntro": "Voer een actuele code uit de app in om de tweede stap uit te schakelen. De andere open sessies van je account worden gesloten.",
+      "turnedOff": "Tweede stap uitgeschakeld",
+      "newCodes": "Nieuwe herstelcodes",
+      "newCodesIntro": "Voer een actuele code uit de app in. De vorige herstelcodes werken dan niet meer.",
+      "instanceKey": "Je bent aangemeld met de instantiesleutel: er is geen account om te beschermen. Een sessie die met de sleutel is geopend, duurt 8 uur en wordt niet verlengd.",
+      "cancel": "Annuleren"
     }
   },
   "email": {

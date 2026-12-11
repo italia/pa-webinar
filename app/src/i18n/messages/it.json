@@ -110,7 +110,8 @@
     "roleAdmin": "Amministratore",
     "roleOrganizer": "Organizzatore",
     "instanceKey": "Chiave dell'istanza",
-    "signOutFailed": "Uscita non riuscita: riprova."
+    "signOutFailed": "Uscita non riuscita: riprova.",
+    "accountSecurity": "Sicurezza dell’account"
   },
   "header": {
     "followUs": "Seguici su"
@@ -1100,7 +1101,15 @@
       "demoteMessage": "{name} perderà subito l'accesso alle impostazioni e agli eventi degli altri, e vedrà solo i propri.",
       "demote": "Riporta a organizzatore",
       "you": "tu",
-      "selfLocked": "Il tuo account si gestisce da un altro amministratore"
+      "selfLocked": "Il tuo account si gestisce da un altro amministratore",
+      "colMfa": "Secondo passaggio",
+      "mfaOn": "Attivo",
+      "mfaOff": "Non attivo",
+      "mfaReset": "Azzera il secondo passaggio",
+      "mfaResetFor": "Azzera il secondo passaggio di {name}",
+      "mfaResetTitle": "Azzerare il secondo passaggio?",
+      "mfaResetMessage": "{name} esce da tutte le sessioni e al prossimo accesso configura di nuovo l’app di autenticazione (obbligatoria per chi amministra). Serve quando la persona ha perso l’app e i codici di recupero.",
+      "mfaResetDone": "Secondo passaggio azzerato"
     },
     "fileOrUrl": {
       "choose": "Scegli dal dispositivo",
@@ -4516,6 +4525,50 @@
         "LEGACY": "Pubblicazione importata",
         "UNCATALOGED": "Non catalogato"
       }
+    },
+    "mfa": {
+      "codeTitle": "Codice di verifica",
+      "codeIntro": "Inserisci il codice di 6 cifre che mostra l’app di autenticazione.",
+      "codeLabel": "Codice",
+      "recoveryLabel": "Codice di recupero",
+      "recoveryIntro": "Inserisci uno dei codici di recupero salvati quando hai attivato il secondo passaggio. Ogni codice vale una volta.",
+      "useRecovery": "Usa un codice di recupero",
+      "useApp": "Usa l’app di autenticazione",
+      "verify": "Verifica",
+      "verifying": "Verifica in corso…",
+      "invalidCode": "Il codice non è valido. Controlla l’ora del telefono e riprova.",
+      "tooMany": "Troppi tentativi. Aspetta un minuto e riprova.",
+      "expired": "L’accesso è scaduto. Chiedi un nuovo link.",
+      "actionError": "L’operazione non è riuscita. Riprova.",
+      "loadError": "Non è stato possibile leggere lo stato dell’account.",
+      "setupTitle": "Attiva il secondo passaggio",
+      "setupIntro": "Chi amministra conferma ogni accesso con un codice dell’app di autenticazione sul telefono (va bene qualsiasi app che generi codici TOTP).",
+      "setupStep1": "Aggiungi l’account all’app: apri il link sul telefono o scrivi la chiave a mano.",
+      "openInApp": "Apri nell’app di autenticazione",
+      "secretLabel": "Chiave da scrivere a mano",
+      "setupStep2": "Inserisci il codice che mostra l’app, per confermare.",
+      "confirm": "Conferma",
+      "setupFailed": "Non è stato possibile avviare l’attivazione. Ricarica la pagina e riprova.",
+      "codesTitle": "Codici di recupero",
+      "codesIntro": "Conserva questi codici in un posto sicuro, lontano dal telefono. Se perdi l’app, ciascuno apre l’area una volta. Sono mostrati solo adesso.",
+      "copy": "Copia i codici",
+      "copied": "Codici copiati",
+      "codesSaved": "Li ho salvati, continua",
+      "accountTitle": "Sicurezza dell’account",
+      "accountIntro": "Il secondo passaggio protegge l’account se qualcuno entra in possesso di un link di accesso.",
+      "statusOn": "Secondo passaggio attivo",
+      "statusOff": "Secondo passaggio non attivo",
+      "requiredForAdmins": "Obbligatorio per chi amministra. Se perdi l’app e i codici di recupero, un’altra persona che amministra può azzerarlo.",
+      "optionalForOrganizers": "Facoltativo per chi organizza.",
+      "recoveryLeft": "Codici di recupero rimasti: {n}",
+      "turnOn": "Attiva",
+      "turnOff": "Disattiva",
+      "turnOffIntro": "Inserisci un codice attuale dell’app per disattivare il secondo passaggio. Le altre sessioni aperte del tuo account si chiudono.",
+      "turnedOff": "Secondo passaggio disattivato",
+      "newCodes": "Nuovi codici di recupero",
+      "newCodesIntro": "Inserisci un codice attuale dell’app. I codici di recupero precedenti smettono di funzionare.",
+      "instanceKey": "Sei entrato con la chiave dell’istanza: non c’è un account da proteggere. La sessione con la chiave dura 8 ore e non si rinnova.",
+      "cancel": "Annulla"
     }
   },
   "email": {

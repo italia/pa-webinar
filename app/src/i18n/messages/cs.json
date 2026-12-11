@@ -110,7 +110,8 @@
     "roleAdmin": "Správce",
     "roleOrganizer": "Organizátor",
     "instanceKey": "Klíč instance",
-    "signOutFailed": "Odhlášení se nezdařilo: zkuste to znovu."
+    "signOutFailed": "Odhlášení se nezdařilo: zkuste to znovu.",
+    "accountSecurity": "Zabezpečení účtu"
   },
   "header": {
     "followUs": "Sledujte nás na"
@@ -890,7 +891,15 @@
       "demoteMessage": "{name} okamžitě ztratí přístup k nastavení a k událostem ostatních a uvidí jen své vlastní.",
       "demote": "Vrátit na organizátora",
       "you": "vy",
-      "selfLocked": "Váš účet spravuje jiný administrátor"
+      "selfLocked": "Váš účet spravuje jiný administrátor",
+      "colMfa": "Druhý krok",
+      "mfaOn": "Zapnuto",
+      "mfaOff": "Vypnuto",
+      "mfaReset": "Obnovit druhý krok",
+      "mfaResetFor": "Obnovit druhý krok uživatele {name}",
+      "mfaResetTitle": "Obnovit druhý krok?",
+      "mfaResetMessage": "{name} bude všude odhlášen a při příštím přihlášení znovu nastaví ověřovací aplikaci (povinné pro správce). Použijte, když osoba ztratila aplikaci i záchranné kódy.",
+      "mfaResetDone": "Druhý krok obnoven"
     },
     "fileOrUrl": {
       "choose": "Vybrat ze zařízení",
@@ -4306,6 +4315,50 @@
         "LEGACY": "Importovaná publikace",
         "UNCATALOGED": "Nezařazeno"
       }
+    },
+    "mfa": {
+      "codeTitle": "Ověřovací kód",
+      "codeIntro": "Zadejte 6místný kód, který zobrazuje vaše ověřovací aplikace.",
+      "codeLabel": "Kód",
+      "recoveryLabel": "Záchranný kód",
+      "recoveryIntro": "Zadejte jeden ze záchranných kódů, které jste si uložili při zapnutí druhého kroku. Každý kód platí jednou.",
+      "useRecovery": "Použít záchranný kód",
+      "useApp": "Použít ověřovací aplikaci",
+      "verify": "Ověřit",
+      "verifying": "Ověřuje se…",
+      "invalidCode": "Kód není platný. Zkontrolujte čas v telefonu a zkuste to znovu.",
+      "tooMany": "Příliš mnoho pokusů. Počkejte minutu a zkuste to znovu.",
+      "expired": "Přihlášení vypršelo. Požádejte o nový odkaz.",
+      "actionError": "Akce se nezdařila. Zkuste to znovu.",
+      "loadError": "Stav účtu se nepodařilo načíst.",
+      "setupTitle": "Zapnout druhý krok",
+      "setupIntro": "Správci potvrzují každé přihlášení kódem z ověřovací aplikace v telefonu (stačí jakákoli aplikace, která vytváří kódy TOTP).",
+      "setupStep1": "Přidejte účet do aplikace: otevřete odkaz v telefonu nebo zadejte klíč ručně.",
+      "openInApp": "Otevřít v ověřovací aplikaci",
+      "secretLabel": "Klíč k ručnímu zadání",
+      "setupStep2": "Pro potvrzení zadejte kód, který aplikace zobrazuje.",
+      "confirm": "Potvrdit",
+      "setupFailed": "Nastavení se nepodařilo spustit. Načtěte stránku znovu a zkuste to znovu.",
+      "codesTitle": "Záchranné kódy",
+      "codesIntro": "Uložte tyto kódy na bezpečné místo mimo telefon. Pokud aplikaci ztratíte, každý z nich jednou otevře oblast. Zobrazují se jen nyní.",
+      "copy": "Kopírovat kódy",
+      "copied": "Kódy zkopírovány",
+      "codesSaved": "Uložil jsem je, pokračovat",
+      "accountTitle": "Zabezpečení účtu",
+      "accountIntro": "Druhý krok chrání účet, pokud někdo získá přihlašovací odkaz.",
+      "statusOn": "Druhý krok zapnut",
+      "statusOff": "Druhý krok vypnut",
+      "requiredForAdmins": "Povinné pro správce. Pokud ztratíte aplikaci i záchranné kódy, jiný správce jej může obnovit.",
+      "optionalForOrganizers": "Volitelné pro organizátory.",
+      "recoveryLeft": "Zbývající záchranné kódy: {n}",
+      "turnOn": "Zapnout",
+      "turnOff": "Vypnout",
+      "turnOffIntro": "Pro vypnutí druhého kroku zadejte aktuální kód z aplikace. Ostatní otevřené relace vašeho účtu se zavřou.",
+      "turnedOff": "Druhý krok vypnut",
+      "newCodes": "Nové záchranné kódy",
+      "newCodesIntro": "Zadejte aktuální kód z aplikace. Předchozí záchranné kódy přestanou fungovat.",
+      "instanceKey": "Přihlásili jste se klíčem instance: není zde žádný účet k ochraně. Relace otevřená klíčem trvá 8 hodin a neprodlužuje se.",
+      "cancel": "Zrušit"
     }
   },
   "email": {

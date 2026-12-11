@@ -110,7 +110,8 @@
     "roleAdmin": "Administrateur",
     "roleOrganizer": "Organisateur",
     "instanceKey": "Clé de l'instance",
-    "signOutFailed": "La déconnexion a échoué : réessayez."
+    "signOutFailed": "La déconnexion a échoué : réessayez.",
+    "accountSecurity": "Sécurité du compte"
   },
   "header": {
     "followUs": "Suivez-nous sur"
@@ -890,7 +891,15 @@
       "demoteMessage": "{name} perdra immédiatement l’accès aux paramètres et aux événements des autres, et ne verra que les siens.",
       "demote": "Repasser en organisateur",
       "you": "vous",
-      "selfLocked": "Votre compte est géré par un autre administrateur"
+      "selfLocked": "Votre compte est géré par un autre administrateur",
+      "colMfa": "Deuxième étape",
+      "mfaOn": "Activée",
+      "mfaOff": "Désactivée",
+      "mfaReset": "Réinitialiser la deuxième étape",
+      "mfaResetFor": "Réinitialiser la deuxième étape de {name}",
+      "mfaResetTitle": "Réinitialiser la deuxième étape ?",
+      "mfaResetMessage": "{name} sera déconnecté partout et configurera à nouveau l’application d’authentification à la prochaine connexion (obligatoire pour les administrateurs). À utiliser lorsque la personne a perdu l’application et les codes de secours.",
+      "mfaResetDone": "Deuxième étape réinitialisée"
     },
     "fileOrUrl": {
       "choose": "Choisir sur l'appareil",
@@ -4306,6 +4315,50 @@
         "LEGACY": "Publication importée",
         "UNCATALOGED": "Non catalogué"
       }
+    },
+    "mfa": {
+      "codeTitle": "Code de vérification",
+      "codeIntro": "Saisissez le code à 6 chiffres affiché par votre application d’authentification.",
+      "codeLabel": "Code",
+      "recoveryLabel": "Code de secours",
+      "recoveryIntro": "Saisissez l’un des codes de secours enregistrés lors de l’activation de la deuxième étape. Chaque code ne sert qu’une fois.",
+      "useRecovery": "Utiliser un code de secours",
+      "useApp": "Utiliser l’application d’authentification",
+      "verify": "Vérifier",
+      "verifying": "Vérification…",
+      "invalidCode": "Le code n’est pas valide. Vérifiez l’heure de votre téléphone et réessayez.",
+      "tooMany": "Trop de tentatives. Attendez une minute et réessayez.",
+      "expired": "La connexion a expiré. Demandez un nouveau lien.",
+      "actionError": "L’opération a échoué. Réessayez.",
+      "loadError": "Impossible de charger l’état du compte.",
+      "setupTitle": "Activer la deuxième étape",
+      "setupIntro": "Les administrateurs confirment chaque connexion avec un code d’une application d’authentification sur leur téléphone (toute application générant des codes TOTP convient).",
+      "setupStep1": "Ajoutez le compte à l’application : ouvrez le lien sur votre téléphone ou saisissez la clé à la main.",
+      "openInApp": "Ouvrir dans l’application d’authentification",
+      "secretLabel": "Clé à saisir à la main",
+      "setupStep2": "Saisissez le code affiché par l’application pour confirmer.",
+      "confirm": "Confirmer",
+      "setupFailed": "L’activation n’a pas pu démarrer. Rechargez la page et réessayez.",
+      "codesTitle": "Codes de secours",
+      "codesIntro": "Conservez ces codes en lieu sûr, loin de votre téléphone. Si vous perdez l’application, chacun ouvre l’espace une fois. Ils ne sont affichés que maintenant.",
+      "copy": "Copier les codes",
+      "copied": "Codes copiés",
+      "codesSaved": "Je les ai enregistrés, continuer",
+      "accountTitle": "Sécurité du compte",
+      "accountIntro": "La deuxième étape protège le compte si quelqu’un obtient un lien de connexion.",
+      "statusOn": "Deuxième étape activée",
+      "statusOff": "Deuxième étape désactivée",
+      "requiredForAdmins": "Obligatoire pour les administrateurs. Si vous perdez l’application et les codes de secours, un autre administrateur peut la réinitialiser.",
+      "optionalForOrganizers": "Facultative pour les organisateurs.",
+      "recoveryLeft": "Codes de secours restants : {n}",
+      "turnOn": "Activer",
+      "turnOff": "Désactiver",
+      "turnOffIntro": "Saisissez un code actuel de l’application pour désactiver la deuxième étape. Les autres sessions ouvertes de votre compte seront fermées.",
+      "turnedOff": "Deuxième étape désactivée",
+      "newCodes": "Nouveaux codes de secours",
+      "newCodesIntro": "Saisissez un code actuel de l’application. Les anciens codes de secours ne fonctionneront plus.",
+      "instanceKey": "Vous êtes connecté avec la clé de l’instance : il n’y a pas de compte à protéger. Une session ouverte avec la clé dure 8 heures et n’est pas renouvelée.",
+      "cancel": "Annuler"
     }
   },
   "email": {

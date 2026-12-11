@@ -67,6 +67,8 @@ export const routing = defineRouting({
     '/admin/organizers': { it: '/admin/organizzatori', en: '/admin/organizers' },
     // L'atterraggio del link d'accesso mandato per email (ADR-014).
     '/admin/access': { it: '/admin/accesso', en: '/admin/access' },
+    // The signed-in account's own security (ADR-024).
+    '/admin/account': { it: '/admin/account', en: '/admin/account' },
     '/admin/gdpr-audit': { it: '/admin/gdpr-audit', en: '/admin/gdpr-audit' },
     '/admin/recording-removals': { it: '/admin/rimozioni-video', en: '/admin/recording-removals' },
     '/admin/recording-removals/[id]': {

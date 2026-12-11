@@ -110,7 +110,8 @@
     "roleAdmin": "Správca",
     "roleOrganizer": "Organizátor",
     "instanceKey": "Kľúč inštancie",
-    "signOutFailed": "Odhlásenie zlyhalo: skúste to znova."
+    "signOutFailed": "Odhlásenie zlyhalo: skúste to znova.",
+    "accountSecurity": "Zabezpečenie účtu"
   },
   "header": {
     "followUs": "Sledujte nás na"
@@ -890,7 +891,15 @@
       "demoteMessage": "{name} okamžite stratí prístup k nastaveniam a k podujatiam ostatných a uvidí iba svoje.",
       "demote": "Vrátiť na organizátora",
       "you": "vy",
-      "selfLocked": "Váš účet spravuje iný administrátor"
+      "selfLocked": "Váš účet spravuje iný administrátor",
+      "colMfa": "Druhý krok",
+      "mfaOn": "Zapnutý",
+      "mfaOff": "Vypnutý",
+      "mfaReset": "Obnoviť druhý krok",
+      "mfaResetFor": "Obnoviť druhý krok používateľa {name}",
+      "mfaResetTitle": "Obnoviť druhý krok?",
+      "mfaResetMessage": "{name} bude všade odhlásený a pri ďalšom prihlásení znova nastaví overovaciu aplikáciu (povinné pre správcov). Použite, keď osoba stratila aplikáciu aj záchranné kódy.",
+      "mfaResetDone": "Druhý krok obnovený"
     },
     "fileOrUrl": {
       "choose": "Vybrať zo zariadenia",
@@ -4306,6 +4315,50 @@
         "LEGACY": "Importovaná publikácia",
         "UNCATALOGED": "Nezaradené"
       }
+    },
+    "mfa": {
+      "codeTitle": "Overovací kód",
+      "codeIntro": "Zadajte 6-miestny kód, ktorý zobrazuje vaša overovacia aplikácia.",
+      "codeLabel": "Kód",
+      "recoveryLabel": "Záchranný kód",
+      "recoveryIntro": "Zadajte jeden zo záchranných kódov, ktoré ste si uložili pri zapnutí druhého kroku. Každý kód platí raz.",
+      "useRecovery": "Použiť záchranný kód",
+      "useApp": "Použiť overovaciu aplikáciu",
+      "verify": "Overiť",
+      "verifying": "Overuje sa…",
+      "invalidCode": "Kód nie je platný. Skontrolujte čas v telefóne a skúste to znova.",
+      "tooMany": "Príliš veľa pokusov. Počkajte minútu a skúste to znova.",
+      "expired": "Prihlásenie vypršalo. Požiadajte o nový odkaz.",
+      "actionError": "Akcia zlyhala. Skúste to znova.",
+      "loadError": "Stav účtu sa nepodarilo načítať.",
+      "setupTitle": "Zapnúť druhý krok",
+      "setupIntro": "Správcovia potvrdzujú každé prihlásenie kódom z overovacej aplikácie v telefóne (stačí ľubovoľná aplikácia, ktorá vytvára kódy TOTP).",
+      "setupStep1": "Pridajte účet do aplikácie: otvorte odkaz v telefóne alebo zadajte kľúč ručne.",
+      "openInApp": "Otvoriť v overovacej aplikácii",
+      "secretLabel": "Kľúč na ručné zadanie",
+      "setupStep2": "Na potvrdenie zadajte kód, ktorý zobrazuje aplikácia.",
+      "confirm": "Potvrdiť",
+      "setupFailed": "Nastavenie sa nepodarilo spustiť. Znova načítajte stránku a skúste to znova.",
+      "codesTitle": "Záchranné kódy",
+      "codesIntro": "Uložte tieto kódy na bezpečné miesto mimo telefónu. Ak aplikáciu stratíte, každý z nich raz otvorí oblasť. Zobrazujú sa len teraz.",
+      "copy": "Kopírovať kódy",
+      "copied": "Kódy skopírované",
+      "codesSaved": "Uložil som ich, pokračovať",
+      "accountTitle": "Zabezpečenie účtu",
+      "accountIntro": "Druhý krok chráni účet, ak niekto získa prihlasovací odkaz.",
+      "statusOn": "Druhý krok zapnutý",
+      "statusOff": "Druhý krok vypnutý",
+      "requiredForAdmins": "Povinné pre správcov. Ak stratíte aplikáciu aj záchranné kódy, iný správca ho môže obnoviť.",
+      "optionalForOrganizers": "Voliteľné pre organizátorov.",
+      "recoveryLeft": "Zostávajúce záchranné kódy: {n}",
+      "turnOn": "Zapnúť",
+      "turnOff": "Vypnúť",
+      "turnOffIntro": "Na vypnutie druhého kroku zadajte aktuálny kód z aplikácie. Ostatné otvorené relácie vášho účtu sa zatvoria.",
+      "turnedOff": "Druhý krok vypnutý",
+      "newCodes": "Nové záchranné kódy",
+      "newCodesIntro": "Zadajte aktuálny kód z aplikácie. Predchádzajúce záchranné kódy prestanú fungovať.",
+      "instanceKey": "Prihlásili ste sa kľúčom inštancie: nie je tu žiadny účet na ochranu. Relácia otvorená kľúčom trvá 8 hodín a nepredlžuje sa.",
+      "cancel": "Zrušiť"
     }
   },
   "email": {

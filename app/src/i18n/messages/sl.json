@@ -110,7 +110,8 @@
     "roleAdmin": "Skrbnik",
     "roleOrganizer": "Organizator",
     "instanceKey": "Ključ namestitve",
-    "signOutFailed": "Odjava ni uspela: poskusite znova."
+    "signOutFailed": "Odjava ni uspela: poskusite znova.",
+    "accountSecurity": "Varnost računa"
   },
   "header": {
     "followUs": "Sledite nam na"
@@ -890,7 +891,15 @@
       "demoteMessage": "{name} bo takoj izgubil dostop do nastavitev in dogodkov drugih ter bo videl samo svoje.",
       "demote": "Vrni med organizatorje",
       "you": "vi",
-      "selfLocked": "Vaš račun upravlja drug administrator"
+      "selfLocked": "Vaš račun upravlja drug administrator",
+      "colMfa": "Drugi korak",
+      "mfaOn": "Vklopljen",
+      "mfaOff": "Izklopljen",
+      "mfaReset": "Ponastavi drugi korak",
+      "mfaResetFor": "Ponastavi drugi korak za {name}",
+      "mfaResetTitle": "Ponastavim drugi korak?",
+      "mfaResetMessage": "{name} bo povsod odjavljen in bo ob naslednji prijavi znova nastavil aplikacijo za preverjanje pristnosti (obvezno za skrbnike). Uporabite, ko je oseba izgubila aplikacijo in obnovitvene kode.",
+      "mfaResetDone": "Drugi korak ponastavljen"
     },
     "fileOrUrl": {
       "choose": "Izberi v napravi",
@@ -4306,6 +4315,50 @@
         "LEGACY": "Uvožena objava",
         "UNCATALOGED": "Nekatalogizirano"
       }
+    },
+    "mfa": {
+      "codeTitle": "Potrditvena koda",
+      "codeIntro": "Vnesite 6-mestno kodo, ki jo prikazuje vaša aplikacija za preverjanje pristnosti.",
+      "codeLabel": "Koda",
+      "recoveryLabel": "Obnovitvena koda",
+      "recoveryIntro": "Vnesite eno od obnovitvenih kod, ki ste jih shranili ob vklopu drugega koraka. Vsaka koda velja enkrat.",
+      "useRecovery": "Uporabi obnovitveno kodo",
+      "useApp": "Uporabi aplikacijo za preverjanje pristnosti",
+      "verify": "Preveri",
+      "verifying": "Preverjanje…",
+      "invalidCode": "Koda ni veljavna. Preverite čas na telefonu in poskusite znova.",
+      "tooMany": "Preveč poskusov. Počakajte minuto in poskusite znova.",
+      "expired": "Prijava je potekla. Zahtevajte novo povezavo.",
+      "actionError": "Dejanje ni uspelo. Poskusite znova.",
+      "loadError": "Stanja računa ni bilo mogoče naložiti.",
+      "setupTitle": "Vklopi drugi korak",
+      "setupIntro": "Skrbniki vsako prijavo potrdijo s kodo iz aplikacije za preverjanje pristnosti na telefonu (ustreza katera koli aplikacija, ki ustvarja kode TOTP).",
+      "setupStep1": "Dodajte račun v aplikacijo: odprite povezavo na telefonu ali ključ vnesite ročno.",
+      "openInApp": "Odpri v aplikaciji za preverjanje pristnosti",
+      "secretLabel": "Ključ za ročni vnos",
+      "setupStep2": "Za potrditev vnesite kodo, ki jo prikazuje aplikacija.",
+      "confirm": "Potrdi",
+      "setupFailed": "Nastavitve ni bilo mogoče začeti. Znova naložite stran in poskusite znova.",
+      "codesTitle": "Obnovitvene kode",
+      "codesIntro": "Te kode shranite na varno mesto, ločeno od telefona. Če izgubite aplikacijo, vsaka enkrat odpre območje. Prikazane so samo zdaj.",
+      "copy": "Kopiraj kode",
+      "copied": "Kode kopirane",
+      "codesSaved": "Shranil sem jih, nadaljuj",
+      "accountTitle": "Varnost računa",
+      "accountIntro": "Drugi korak ščiti račun, če nekdo pride do povezave za prijavo.",
+      "statusOn": "Drugi korak vklopljen",
+      "statusOff": "Drugi korak izklopljen",
+      "requiredForAdmins": "Obvezno za skrbnike. Če izgubite aplikacijo in obnovitvene kode, ga lahko ponastavi drug skrbnik.",
+      "optionalForOrganizers": "Neobvezno za organizatorje.",
+      "recoveryLeft": "Preostale obnovitvene kode: {n}",
+      "turnOn": "Vklopi",
+      "turnOff": "Izklopi",
+      "turnOffIntro": "Za izklop drugega koraka vnesite trenutno kodo iz aplikacije. Druge odprte seje vašega računa se zaprejo.",
+      "turnedOff": "Drugi korak izklopljen",
+      "newCodes": "Nove obnovitvene kode",
+      "newCodesIntro": "Vnesite trenutno kodo iz aplikacije. Prejšnje obnovitvene kode prenehajo delovati.",
+      "instanceKey": "Prijavili ste se s ključem instance: ni računa, ki bi ga bilo treba zaščititi. Seja, odprta s ključem, traja 8 ur in se ne podaljša.",
+      "cancel": "Prekliči"
     }
   },
   "email": {

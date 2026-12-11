@@ -32,6 +32,7 @@ vi.mock('next/headers', () => ({
 }));
 
 import { verifyJoinPassword } from '@/lib/auth/password';
+import { withSessionFactors } from '@/test/staff-session';
 
 import { POST } from './route';
 
@@ -48,7 +49,7 @@ function firma(
   claims: Record<string, unknown>,
   opzioni: { segreto?: string; soggetto?: string } = {}
 ) {
-  const jwt = new SignJWT(claims)
+  const jwt = new SignJWT(withSessionFactors(claims, opzioni.soggetto))
     .setProtectedHeader({ alg: 'HS256' })
     .setIssuedAt()
     .setExpirationTime('1h');

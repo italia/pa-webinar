@@ -110,7 +110,8 @@
     "roleAdmin": "Administrator",
     "roleOrganizer": "Organizator",
     "instanceKey": "Cheia instanței",
-    "signOutFailed": "Deconectarea a eșuat: încearcă din nou."
+    "signOutFailed": "Deconectarea a eșuat: încearcă din nou.",
+    "accountSecurity": "Securitatea contului"
   },
   "header": {
     "followUs": "Urmăriți-ne pe"
@@ -890,7 +891,15 @@
       "demoteMessage": "{name} va pierde imediat accesul la setări și la evenimentele celorlalți și le va vedea doar pe ale sale.",
       "demote": "Readu la organizator",
       "you": "tu",
-      "selfLocked": "Contul tău este gestionat de un alt administrator"
+      "selfLocked": "Contul tău este gestionat de un alt administrator",
+      "colMfa": "Al doilea pas",
+      "mfaOn": "Activat",
+      "mfaOff": "Dezactivat",
+      "mfaReset": "Resetează al doilea pas",
+      "mfaResetFor": "Resetează al doilea pas pentru {name}",
+      "mfaResetTitle": "Resetați al doilea pas?",
+      "mfaResetMessage": "{name} va fi deconectat peste tot și la următoarea autentificare va configura din nou aplicația de autentificare (obligatoriu pentru administratori). Folosiți când persoana a pierdut aplicația și codurile de recuperare.",
+      "mfaResetDone": "Al doilea pas a fost resetat"
     },
     "fileOrUrl": {
       "choose": "Alegeți de pe dispozitiv",
@@ -4306,6 +4315,50 @@
         "LEGACY": "Publicație importată",
         "UNCATALOGED": "Necatalogat"
       }
+    },
+    "mfa": {
+      "codeTitle": "Cod de verificare",
+      "codeIntro": "Introduceți codul de 6 cifre afișat de aplicația de autentificare.",
+      "codeLabel": "Cod",
+      "recoveryLabel": "Cod de recuperare",
+      "recoveryIntro": "Introduceți unul dintre codurile de recuperare salvate la activarea celui de-al doilea pas. Fiecare cod este valabil o dată.",
+      "useRecovery": "Folosește un cod de recuperare",
+      "useApp": "Folosește aplicația de autentificare",
+      "verify": "Verifică",
+      "verifying": "Se verifică…",
+      "invalidCode": "Codul nu este valid. Verificați ora telefonului și încercați din nou.",
+      "tooMany": "Prea multe încercări. Așteptați un minut și încercați din nou.",
+      "expired": "Autentificarea a expirat. Cereți un link nou.",
+      "actionError": "Operațiunea a eșuat. Încercați din nou.",
+      "loadError": "Starea contului nu a putut fi încărcată.",
+      "setupTitle": "Activează al doilea pas",
+      "setupIntro": "Administratorii confirmă fiecare autentificare cu un cod dintr-o aplicație de autentificare de pe telefon (orice aplicație care generează coduri TOTP este potrivită).",
+      "setupStep1": "Adăugați contul în aplicație: deschideți linkul pe telefon sau introduceți cheia manual.",
+      "openInApp": "Deschide în aplicația de autentificare",
+      "secretLabel": "Cheie de introdus manual",
+      "setupStep2": "Pentru confirmare, introduceți codul afișat de aplicație.",
+      "confirm": "Confirmă",
+      "setupFailed": "Configurarea nu a putut porni. Reîncărcați pagina și încercați din nou.",
+      "codesTitle": "Coduri de recuperare",
+      "codesIntro": "Păstrați aceste coduri într-un loc sigur, departe de telefon. Dacă pierdeți aplicația, fiecare deschide zona o dată. Sunt afișate doar acum.",
+      "copy": "Copiază codurile",
+      "copied": "Coduri copiate",
+      "codesSaved": "Le-am salvat, continuă",
+      "accountTitle": "Securitatea contului",
+      "accountIntro": "Al doilea pas protejează contul dacă cineva obține un link de autentificare.",
+      "statusOn": "Al doilea pas activat",
+      "statusOff": "Al doilea pas dezactivat",
+      "requiredForAdmins": "Obligatoriu pentru administratori. Dacă pierdeți aplicația și codurile de recuperare, un alt administrator îl poate reseta.",
+      "optionalForOrganizers": "Opțional pentru organizatori.",
+      "recoveryLeft": "Coduri de recuperare rămase: {n}",
+      "turnOn": "Activează",
+      "turnOff": "Dezactivează",
+      "turnOffIntro": "Introduceți un cod actual din aplicație pentru a dezactiva al doilea pas. Celelalte sesiuni deschise ale contului vor fi închise.",
+      "turnedOff": "Al doilea pas dezactivat",
+      "newCodes": "Coduri de recuperare noi",
+      "newCodesIntro": "Introduceți un cod actual din aplicație. Codurile de recuperare anterioare nu mai funcționează.",
+      "instanceKey": "V-ați autentificat cu cheia instanței: nu există niciun cont de protejat. O sesiune deschisă cu cheia durează 8 ore și nu se reînnoiește.",
+      "cancel": "Anulează"
     }
   },
   "email": {

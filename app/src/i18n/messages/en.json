@@ -110,7 +110,8 @@
     "roleAdmin": "Administrator",
     "roleOrganizer": "Organizer",
     "instanceKey": "Instance key",
-    "signOutFailed": "Sign-out failed: please try again."
+    "signOutFailed": "Sign-out failed: please try again.",
+    "accountSecurity": "Account security"
   },
   "header": {
     "followUs": "Follow us on"
@@ -890,7 +891,15 @@
       "demoteMessage": "{name} will immediately lose access to settings and other people's events, and will see only their own.",
       "demote": "Change to organiser",
       "you": "you",
-      "selfLocked": "Your account is managed by another administrator"
+      "selfLocked": "Your account is managed by another administrator",
+      "colMfa": "Second step",
+      "mfaOn": "On",
+      "mfaOff": "Off",
+      "mfaReset": "Reset second step",
+      "mfaResetFor": "Reset the second step of {name}",
+      "mfaResetTitle": "Reset the second step?",
+      "mfaResetMessage": "{name} will be signed out everywhere and will set up the authenticator app again at the next sign-in (required for administrators). Use it when the person lost the app and the recovery codes.",
+      "mfaResetDone": "Second step reset"
     },
     "fileOrUrl": {
       "choose": "Choose from device",
@@ -4306,6 +4315,50 @@
         "LEGACY": "Imported publication",
         "UNCATALOGED": "Not cataloged"
       }
+    },
+    "mfa": {
+      "codeTitle": "Verification code",
+      "codeIntro": "Enter the 6-digit code shown by your authenticator app.",
+      "codeLabel": "Code",
+      "recoveryLabel": "Recovery code",
+      "recoveryIntro": "Enter one of the recovery codes you saved when you turned on the second step. Each code works once.",
+      "useRecovery": "Use a recovery code",
+      "useApp": "Use the authenticator app",
+      "verify": "Verify",
+      "verifying": "Checking…",
+      "invalidCode": "The code is not valid. Check the time on your phone and try again.",
+      "tooMany": "Too many attempts. Wait a minute and try again.",
+      "expired": "The sign-in has expired. Ask for a new link.",
+      "actionError": "The action failed. Try again.",
+      "loadError": "The account state could not be loaded.",
+      "setupTitle": "Turn on the second step",
+      "setupIntro": "Administrators confirm every sign-in with a code from an authenticator app on their phone (any app that makes TOTP codes will do).",
+      "setupStep1": "Add the account to the app: open the link on your phone, or type the key by hand.",
+      "openInApp": "Open in the authenticator app",
+      "secretLabel": "Key to type by hand",
+      "setupStep2": "Enter the code the app shows, to confirm.",
+      "confirm": "Confirm",
+      "setupFailed": "The setup could not start. Reload the page and try again.",
+      "codesTitle": "Recovery codes",
+      "codesIntro": "Keep these codes somewhere safe, away from your phone. If you lose the app, each one opens the area once. They are shown only now.",
+      "copy": "Copy the codes",
+      "copied": "Codes copied",
+      "codesSaved": "I saved them, continue",
+      "accountTitle": "Account security",
+      "accountIntro": "The second step protects the account if someone gets hold of a sign-in link.",
+      "statusOn": "Second step on",
+      "statusOff": "Second step off",
+      "requiredForAdmins": "Required for administrators. If you lose the app and the recovery codes, another administrator can reset it.",
+      "optionalForOrganizers": "Optional for organizers.",
+      "recoveryLeft": "Recovery codes left: {n}",
+      "turnOn": "Turn on",
+      "turnOff": "Turn off",
+      "turnOffIntro": "Enter a current code from the app to turn the second step off. Your account’s other open sessions will close.",
+      "turnedOff": "Second step turned off",
+      "newCodes": "New recovery codes",
+      "newCodesIntro": "Enter a current code from the app. The previous recovery codes stop working.",
+      "instanceKey": "You signed in with the instance key: there is no account to protect. A session opened with the key lasts 8 hours and is not renewed.",
+      "cancel": "Cancel"
     }
   },
   "email": {

@@ -25,6 +25,8 @@ interface Riga {
   active: boolean;
   createdAt: string;
   lastLoginAt: string | null;
+  /** The second sign-in step is on (ADR-024). */
+  mfaEnabled: boolean;
   eventCount: number;
 }
 
@@ -115,6 +117,23 @@ export default function OrganizersManagement() {
       return;
     }
     toast.success(t('updated'));
+    await carica();
+  }
+
+  async function azzeraSecondoPasso(r: Riga) {
+    const ok = await confirm({
+      title: t('mfaResetTitle'),
+      message: t('mfaResetMessage', { name: r.name }),
+      confirmLabel: t('mfaReset'),
+      danger: true,
+    });
+    if (!ok) return;
+    const res = await fetch(`/api/admin/organizers/${r.id}/mfa-reset`, { method: 'POST' });
+    if (!res.ok) {
+      toast.error(t('actionError'));
+      return;
+    }
+    toast.success(t('mfaResetDone'));
     await carica();
   }
 
@@ -254,6 +273,7 @@ export default function OrganizersManagement() {
                   <th scope="col">{t('role')}</th>
                   <th scope="col">{t('events')}</th>
                   <th scope="col">{t('lastLogin')}</th>
+                  <th scope="col">{t('colMfa')}</th>
                   <th scope="col">{t('status')}</th>
                   <th scope="col">
                     <span className="visually-hidden">{t('actions')}</span>
@@ -296,6 +316,7 @@ export default function OrganizersManagement() {
                             })
                           : t('never')}
                       </td>
+                      <td>{r.mfaEnabled ? t('mfaOn') : t('mfaOff')}</td>
                       <td>
                         <span
                           className={`badge ${r.active ? 'bg-success' : 'bg-secondary'}`}
@@ -310,6 +331,18 @@ export default function OrganizersManagement() {
                           <span className="small text-secondary">{t('selfLocked')}</span>
                         ) : (
                           <>
+                            {r.mfaEnabled && (
+                              <Button
+                                size="xs"
+                                color="secondary"
+                                outline
+                                className="me-2"
+                                onClick={() => azzeraSecondoPasso(r)}
+                                aria-label={t('mfaResetFor', { name: r.name })}
+                              >
+                                {t('mfaReset')}
+                              </Button>
+                            )}
                             {r.active && (
                               <Button
                                 size="xs"

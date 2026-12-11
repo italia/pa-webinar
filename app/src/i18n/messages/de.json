@@ -110,7 +110,8 @@
     "roleAdmin": "Administrator",
     "roleOrganizer": "Organisator",
     "instanceKey": "Instanzschlüssel",
-    "signOutFailed": "Abmelden fehlgeschlagen: bitte erneut versuchen."
+    "signOutFailed": "Abmelden fehlgeschlagen: bitte erneut versuchen.",
+    "accountSecurity": "Kontosicherheit"
   },
   "header": {
     "followUs": "Folgen Sie uns auf"
@@ -890,7 +891,15 @@
       "demoteMessage": "{name} verliert sofort den Zugriff auf die Einstellungen und auf die Veranstaltungen anderer und sieht nur noch die eigenen.",
       "demote": "Auf Veranstaltende zurückstufen",
       "you": "Sie",
-      "selfLocked": "Ihr Konto wird von einer anderen administrierenden Person verwaltet"
+      "selfLocked": "Ihr Konto wird von einer anderen administrierenden Person verwaltet",
+      "colMfa": "Zweiter Schritt",
+      "mfaOn": "Ein",
+      "mfaOff": "Aus",
+      "mfaReset": "Zweiten Schritt zurücksetzen",
+      "mfaResetFor": "Zweiten Schritt von {name} zurücksetzen",
+      "mfaResetTitle": "Zweiten Schritt zurücksetzen?",
+      "mfaResetMessage": "{name} wird überall abgemeldet und richtet die Authentifizierungs-App bei der nächsten Anmeldung neu ein (Pflicht für Administratorinnen und Administratoren). Verwenden Sie dies, wenn die Person die App und die Wiederherstellungscodes verloren hat.",
+      "mfaResetDone": "Zweiter Schritt zurückgesetzt"
     },
     "fileOrUrl": {
       "choose": "Vom Gerät auswählen",
@@ -4306,6 +4315,50 @@
         "LEGACY": "Importierte Veröffentlichung",
         "UNCATALOGED": "Nicht katalogisiert"
       }
+    },
+    "mfa": {
+      "codeTitle": "Bestätigungscode",
+      "codeIntro": "Geben Sie den 6-stelligen Code aus Ihrer Authentifizierungs-App ein.",
+      "codeLabel": "Code",
+      "recoveryLabel": "Wiederherstellungscode",
+      "recoveryIntro": "Geben Sie einen der Wiederherstellungscodes ein, die Sie beim Einschalten des zweiten Schritts gespeichert haben. Jeder Code gilt einmal.",
+      "useRecovery": "Wiederherstellungscode verwenden",
+      "useApp": "Authentifizierungs-App verwenden",
+      "verify": "Prüfen",
+      "verifying": "Wird geprüft…",
+      "invalidCode": "Der Code ist ungültig. Prüfen Sie die Uhrzeit Ihres Telefons und versuchen Sie es erneut.",
+      "tooMany": "Zu viele Versuche. Warten Sie eine Minute und versuchen Sie es erneut.",
+      "expired": "Die Anmeldung ist abgelaufen. Fordern Sie einen neuen Link an.",
+      "actionError": "Der Vorgang ist fehlgeschlagen. Versuchen Sie es erneut.",
+      "loadError": "Der Status des Kontos konnte nicht geladen werden.",
+      "setupTitle": "Zweiten Schritt einschalten",
+      "setupIntro": "Administratorinnen und Administratoren bestätigen jede Anmeldung mit einem Code aus einer Authentifizierungs-App auf dem Telefon (jede App, die TOTP-Codes erzeugt, ist geeignet).",
+      "setupStep1": "Fügen Sie das Konto der App hinzu: Öffnen Sie den Link auf dem Telefon oder geben Sie den Schlüssel von Hand ein.",
+      "openInApp": "In der Authentifizierungs-App öffnen",
+      "secretLabel": "Schlüssel zur Eingabe von Hand",
+      "setupStep2": "Geben Sie zur Bestätigung den Code ein, den die App anzeigt.",
+      "confirm": "Bestätigen",
+      "setupFailed": "Die Einrichtung konnte nicht starten. Laden Sie die Seite neu und versuchen Sie es erneut.",
+      "codesTitle": "Wiederherstellungscodes",
+      "codesIntro": "Bewahren Sie diese Codes sicher und getrennt vom Telefon auf. Wenn Sie die App verlieren, öffnet jeder Code den Bereich einmal. Sie werden nur jetzt angezeigt.",
+      "copy": "Codes kopieren",
+      "copied": "Codes kopiert",
+      "codesSaved": "Gespeichert, weiter",
+      "accountTitle": "Kontosicherheit",
+      "accountIntro": "Der zweite Schritt schützt das Konto, wenn jemand an einen Anmeldelink gelangt.",
+      "statusOn": "Zweiter Schritt eingeschaltet",
+      "statusOff": "Zweiter Schritt ausgeschaltet",
+      "requiredForAdmins": "Pflicht für Administratorinnen und Administratoren. Wenn Sie die App und die Wiederherstellungscodes verlieren, kann eine andere Person mit Administratorrechten ihn zurücksetzen.",
+      "optionalForOrganizers": "Freiwillig für Organisierende.",
+      "recoveryLeft": "Verbleibende Wiederherstellungscodes: {n}",
+      "turnOn": "Einschalten",
+      "turnOff": "Ausschalten",
+      "turnOffIntro": "Geben Sie einen aktuellen Code aus der App ein, um den zweiten Schritt auszuschalten. Die anderen offenen Sitzungen Ihres Kontos werden geschlossen.",
+      "turnedOff": "Zweiter Schritt ausgeschaltet",
+      "newCodes": "Neue Wiederherstellungscodes",
+      "newCodesIntro": "Geben Sie einen aktuellen Code aus der App ein. Die bisherigen Wiederherstellungscodes funktionieren dann nicht mehr.",
+      "instanceKey": "Sie haben sich mit dem Instanzschlüssel angemeldet: Es gibt kein Konto zu schützen. Eine mit dem Schlüssel geöffnete Sitzung dauert 8 Stunden und wird nicht verlängert.",
+      "cancel": "Abbrechen"
     }
   },
   "email": {

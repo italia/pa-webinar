@@ -110,7 +110,8 @@
     "roleAdmin": "Administrator",
     "roleOrganizer": "Arrangør",
     "instanceKey": "Instansnøgle",
-    "signOutFailed": "Log ud mislykkedes: prøv igen."
+    "signOutFailed": "Log ud mislykkedes: prøv igen.",
+    "accountSecurity": "Kontosikkerhed"
   },
   "header": {
     "followUs": "Følg os på"
@@ -890,7 +891,15 @@
       "demoteMessage": "{name} mister straks adgangen til indstillingerne og til andres arrangementer og ser kun sine egne.",
       "demote": "Skift til arrangør",
       "you": "dig",
-      "selfLocked": "Din konto administreres af en anden administrator"
+      "selfLocked": "Din konto administreres af en anden administrator",
+      "colMfa": "Andet trin",
+      "mfaOn": "Til",
+      "mfaOff": "Fra",
+      "mfaReset": "Nulstil andet trin",
+      "mfaResetFor": "Nulstil andet trin for {name}",
+      "mfaResetTitle": "Nulstil andet trin?",
+      "mfaResetMessage": "{name} logges ud overalt og opsætter godkendelsesappen igen ved næste log-ind (påkrævet for administratorer). Brug det, når personen har mistet appen og gendannelseskoderne.",
+      "mfaResetDone": "Andet trin er nulstillet"
     },
     "fileOrUrl": {
       "choose": "Vælg fra enheden",
@@ -4306,6 +4315,50 @@
         "LEGACY": "Importeret publikation",
         "UNCATALOGED": "Ikke katalogiseret"
       }
+    },
+    "mfa": {
+      "codeTitle": "Bekræftelseskode",
+      "codeIntro": "Indtast den 6-cifrede kode, som din godkendelsesapp viser.",
+      "codeLabel": "Kode",
+      "recoveryLabel": "Gendannelseskode",
+      "recoveryIntro": "Indtast en af de gendannelseskoder, du gemte, da du slog andet trin til. Hver kode virker én gang.",
+      "useRecovery": "Brug en gendannelseskode",
+      "useApp": "Brug godkendelsesappen",
+      "verify": "Bekræft",
+      "verifying": "Kontrollerer…",
+      "invalidCode": "Koden er ikke gyldig. Kontrollér klokkeslættet på din telefon, og prøv igen.",
+      "tooMany": "For mange forsøg. Vent et minut, og prøv igen.",
+      "expired": "Log-ind er udløbet. Bed om et nyt link.",
+      "actionError": "Handlingen mislykkedes. Prøv igen.",
+      "loadError": "Kontoens status kunne ikke indlæses.",
+      "setupTitle": "Slå andet trin til",
+      "setupIntro": "Administratorer bekræfter hvert log-ind med en kode fra en godkendelsesapp på telefonen (enhver app, der laver TOTP-koder, kan bruges).",
+      "setupStep1": "Føj kontoen til appen: åbn linket på telefonen, eller skriv nøglen i hånden.",
+      "openInApp": "Åbn i godkendelsesappen",
+      "secretLabel": "Nøgle til at skrive i hånden",
+      "setupStep2": "Indtast koden, som appen viser, for at bekræfte.",
+      "confirm": "Bekræft",
+      "setupFailed": "Opsætningen kunne ikke starte. Genindlæs siden, og prøv igen.",
+      "codesTitle": "Gendannelseskoder",
+      "codesIntro": "Opbevar disse koder et sikkert sted, adskilt fra telefonen. Hvis du mister appen, åbner hver kode området én gang. De vises kun nu.",
+      "copy": "Kopiér koderne",
+      "copied": "Koderne er kopieret",
+      "codesSaved": "Jeg har gemt dem, fortsæt",
+      "accountTitle": "Kontosikkerhed",
+      "accountIntro": "Andet trin beskytter kontoen, hvis nogen får fat i et log-ind-link.",
+      "statusOn": "Andet trin er slået til",
+      "statusOff": "Andet trin er slået fra",
+      "requiredForAdmins": "Påkrævet for administratorer. Hvis du mister appen og gendannelseskoderne, kan en anden administrator nulstille det.",
+      "optionalForOrganizers": "Valgfrit for arrangører.",
+      "recoveryLeft": "Resterende gendannelseskoder: {n}",
+      "turnOn": "Slå til",
+      "turnOff": "Slå fra",
+      "turnOffIntro": "Indtast en aktuel kode fra appen for at slå andet trin fra. Kontoens andre åbne sessioner lukkes.",
+      "turnedOff": "Andet trin er slået fra",
+      "newCodes": "Nye gendannelseskoder",
+      "newCodesIntro": "Indtast en aktuel kode fra appen. De tidligere gendannelseskoder holder op med at virke.",
+      "instanceKey": "Du er logget ind med instansnøglen: der er ingen konto at beskytte. En session åbnet med nøglen varer 8 timer og forlænges ikke.",
+      "cancel": "Annuller"
     }
   },
   "email": {

@@ -110,7 +110,8 @@
     "roleAdmin": "Administrator",
     "roleOrganizer": "Organizator",
     "instanceKey": "Klucz instancji",
-    "signOutFailed": "Wylogowanie nie powiodło się: spróbuj ponownie."
+    "signOutFailed": "Wylogowanie nie powiodło się: spróbuj ponownie.",
+    "accountSecurity": "Bezpieczeństwo konta"
   },
   "header": {
     "followUs": "Obserwuj nas na"
@@ -890,7 +891,15 @@
       "demoteMessage": "{name} natychmiast straci dostęp do ustawień i wydarzeń innych osób i będzie widzieć tylko własne.",
       "demote": "Przywróć rolę organizatora",
       "you": "ty",
-      "selfLocked": "Twoim kontem zarządza inny administrator"
+      "selfLocked": "Twoim kontem zarządza inny administrator",
+      "colMfa": "Drugi krok",
+      "mfaOn": "Włączony",
+      "mfaOff": "Wyłączony",
+      "mfaReset": "Zresetuj drugi krok",
+      "mfaResetFor": "Zresetuj drugi krok użytkownika {name}",
+      "mfaResetTitle": "Zresetować drugi krok?",
+      "mfaResetMessage": "{name} zostanie wylogowany wszędzie i przy następnym logowaniu ponownie skonfiguruje aplikację uwierzytelniającą (obowiązkowe dla administratorów). Użyj, gdy osoba straciła aplikację i kody odzyskiwania.",
+      "mfaResetDone": "Drugi krok zresetowany"
     },
     "fileOrUrl": {
       "choose": "Wybierz z urządzenia",
@@ -4306,6 +4315,50 @@
         "LEGACY": "Zaimportowana publikacja",
         "UNCATALOGED": "Nieskatalogowane"
       }
+    },
+    "mfa": {
+      "codeTitle": "Kod weryfikacyjny",
+      "codeIntro": "Wpisz 6-cyfrowy kod wyświetlany przez aplikację uwierzytelniającą.",
+      "codeLabel": "Kod",
+      "recoveryLabel": "Kod odzyskiwania",
+      "recoveryIntro": "Wpisz jeden z kodów odzyskiwania zapisanych przy włączaniu drugiego kroku. Każdy kod działa raz.",
+      "useRecovery": "Użyj kodu odzyskiwania",
+      "useApp": "Użyj aplikacji uwierzytelniającej",
+      "verify": "Sprawdź",
+      "verifying": "Sprawdzanie…",
+      "invalidCode": "Kod jest nieprawidłowy. Sprawdź godzinę w telefonie i spróbuj ponownie.",
+      "tooMany": "Zbyt wiele prób. Odczekaj minutę i spróbuj ponownie.",
+      "expired": "Logowanie wygasło. Poproś o nowy link.",
+      "actionError": "Operacja nie powiodła się. Spróbuj ponownie.",
+      "loadError": "Nie udało się wczytać stanu konta.",
+      "setupTitle": "Włącz drugi krok",
+      "setupIntro": "Administratorzy potwierdzają każde logowanie kodem z aplikacji uwierzytelniającej w telefonie (wystarczy dowolna aplikacja generująca kody TOTP).",
+      "setupStep1": "Dodaj konto do aplikacji: otwórz link w telefonie lub wpisz klucz ręcznie.",
+      "openInApp": "Otwórz w aplikacji uwierzytelniającej",
+      "secretLabel": "Klucz do wpisania ręcznie",
+      "setupStep2": "Wpisz kod wyświetlany przez aplikację, aby potwierdzić.",
+      "confirm": "Potwierdź",
+      "setupFailed": "Nie udało się rozpocząć konfiguracji. Odśwież stronę i spróbuj ponownie.",
+      "codesTitle": "Kody odzyskiwania",
+      "codesIntro": "Przechowuj te kody w bezpiecznym miejscu, z dala od telefonu. Jeśli stracisz aplikację, każdy z nich otworzy obszar jeden raz. Są wyświetlane tylko teraz.",
+      "copy": "Kopiuj kody",
+      "copied": "Kody skopiowane",
+      "codesSaved": "Zapisałem je, dalej",
+      "accountTitle": "Bezpieczeństwo konta",
+      "accountIntro": "Drugi krok chroni konto, jeśli ktoś zdobędzie link do logowania.",
+      "statusOn": "Drugi krok włączony",
+      "statusOff": "Drugi krok wyłączony",
+      "requiredForAdmins": "Obowiązkowy dla administratorów. Jeśli stracisz aplikację i kody odzyskiwania, inny administrator może go zresetować.",
+      "optionalForOrganizers": "Opcjonalny dla organizatorów.",
+      "recoveryLeft": "Pozostałe kody odzyskiwania: {n}",
+      "turnOn": "Włącz",
+      "turnOff": "Wyłącz",
+      "turnOffIntro": "Wpisz aktualny kod z aplikacji, aby wyłączyć drugi krok. Pozostałe otwarte sesje Twojego konta zostaną zamknięte.",
+      "turnedOff": "Drugi krok wyłączony",
+      "newCodes": "Nowe kody odzyskiwania",
+      "newCodesIntro": "Wpisz aktualny kod z aplikacji. Poprzednie kody odzyskiwania przestaną działać.",
+      "instanceKey": "Zalogowano kluczem instancji: nie ma konta do ochrony. Sesja otwarta kluczem trwa 8 godzin i nie jest przedłużana.",
+      "cancel": "Anuluj"
     }
   },
   "email": {

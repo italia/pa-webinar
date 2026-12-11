@@ -33,6 +33,7 @@ import {
   ADMIN_COOKIE_MAX_AGE_SECONDS,
   ADMIN_SESSION_TTL_SECONDS,
 } from '@/lib/auth/admin-session';
+import { withSessionFactors } from '@/test/staff-session';
 
 import { POST } from './route';
 
@@ -44,7 +45,7 @@ function firma(
   claims: Record<string, unknown>,
   opzioni: { segreto?: string; soggetto?: string; scade?: string | number } = {}
 ) {
-  const jwt = new SignJWT(claims)
+  const jwt = new SignJWT(withSessionFactors(claims, opzioni.soggetto))
     .setProtectedHeader({ alg: 'HS256' })
     .setIssuedAt()
     .setExpirationTime(opzioni.scade ?? '1h');
@@ -142,15 +143,29 @@ describe('cosa si rinnova', () => {
 });
 
 describe('il ruolo del nuovo token', () => {
-  it('la chiave dell’istanza resta senza account', async () => {
+  it('a session opened with the instance key is not renewed: no cookie, same expiry', async () => {
     barattolo.sessione = await firma({ role: 'admin' });
     const r = await rinnova();
     expect(r.status).toBe(200);
-    await expect(r.json()).resolves.toEqual({ success: true });
-    const token = await nuovoToken(r);
-    expect(token.role).toBe('admin');
-    expect(token.sub).toBeUndefined();
+    await expect(r.json()).resolves.toEqual({ success: true, renewed: false });
+    expect(r.headers.get('set-cookie')).toBeNull();
     expect(prisma.staffAccount.findUnique).not.toHaveBeenCalled();
+  });
+
+  it('the session version and the passed second step carry over', async () => {
+    prisma.staffAccount.findUnique.mockResolvedValue(account('ADMIN', { sessionVersion: 3 }));
+    barattolo.sessione = await firma({ role: 'admin', sv: 3 }, { soggetto: ACCOUNT_ID });
+    const token = await nuovoToken(await rinnova());
+    expect(token).toMatchObject({ role: 'admin', sv: 3, mfa: true, sub: ACCOUNT_ID });
+  });
+
+  it('a closed session (older version) or an administrator without the second step is 401', async () => {
+    prisma.staffAccount.findUnique.mockResolvedValue(account('ADMIN', { sessionVersion: 4 }));
+    barattolo.sessione = await firma({ role: 'admin', sv: 3 }, { soggetto: ACCOUNT_ID });
+    await atteso401();
+    prisma.staffAccount.findUnique.mockResolvedValue(account('ADMIN'));
+    barattolo.sessione = await firma({ role: 'admin', mfa: false }, { soggetto: ACCOUNT_ID });
+    await atteso401();
   });
 
   it('l’organizzatore resta organizzatore', async () => {
@@ -177,11 +192,7 @@ describe('il ruolo del nuovo token', () => {
 });
 
 describe('il rinnovo', () => {
-  it('riparte dalla durata piena, sia per la chiave sia per un account', async () => {
-    barattolo.sessione = await firma({ role: 'admin' }, { scade: '5m' });
-    const chiave = await nuovoToken(await rinnova());
-    expect(chiave.exp! - chiave.iat!).toBe(ADMIN_SESSION_TTL_SECONDS);
-
+  it('riparte dalla durata piena per un account', async () => {
     barattolo.sessione = await firma(
       { role: 'organizer' },
       { soggetto: ACCOUNT_ID, scade: '5m' }
@@ -191,7 +202,7 @@ describe('il rinnovo', () => {
   });
 
   it('il cookie resta HttpOnly e SameSite, e Secure in produzione', async () => {
-    barattolo.sessione = await firma({ role: 'admin' });
+    barattolo.sessione = await firma({ role: 'organizer' }, { soggetto: ACCOUNT_ID });
     const cookie = (await rinnova()).headers.get('set-cookie') ?? '';
     expect(cookie).toMatch(/;\s*HttpOnly/i);
     expect(cookie).toMatch(/;\s*SameSite=lax/i);

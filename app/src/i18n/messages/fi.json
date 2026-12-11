@@ -110,7 +110,8 @@
     "roleAdmin": "Ylläpitäjä",
     "roleOrganizer": "Järjestäjä",
     "instanceKey": "Instanssin avain",
-    "signOutFailed": "Uloskirjautuminen epäonnistui: yritä uudelleen."
+    "signOutFailed": "Uloskirjautuminen epäonnistui: yritä uudelleen.",
+    "accountSecurity": "Tilin suojaus"
   },
   "header": {
     "followUs": "Seuraa meitä"
@@ -890,7 +891,15 @@
       "demoteMessage": "{name} menettää heti pääsyn asetuksiin ja muiden tapahtumiin ja näkee vain omansa.",
       "demote": "Palauta järjestäjäksi",
       "you": "sinä",
-      "selfLocked": "Tiliäsi hallinnoi toinen ylläpitäjä"
+      "selfLocked": "Tiliäsi hallinnoi toinen ylläpitäjä",
+      "colMfa": "Toinen vaihe",
+      "mfaOn": "Käytössä",
+      "mfaOff": "Ei käytössä",
+      "mfaReset": "Nollaa toinen vaihe",
+      "mfaResetFor": "Nollaa käyttäjän {name} toinen vaihe",
+      "mfaResetTitle": "Nollataanko toinen vaihe?",
+      "mfaResetMessage": "{name} kirjataan ulos kaikkialta, ja hän ottaa todennussovelluksen uudelleen käyttöön seuraavalla kirjautumisella (pakollinen ylläpitäjille). Käytä, kun henkilö on kadottanut sovelluksen ja palautuskoodit.",
+      "mfaResetDone": "Toinen vaihe nollattu"
     },
     "fileOrUrl": {
       "choose": "Valitse laitteelta",
@@ -4306,6 +4315,50 @@
         "LEGACY": "Tuotu julkaisu",
         "UNCATALOGED": "Luetteloimaton"
       }
+    },
+    "mfa": {
+      "codeTitle": "Vahvistuskoodi",
+      "codeIntro": "Anna todennussovelluksesi näyttämä 6-numeroinen koodi.",
+      "codeLabel": "Koodi",
+      "recoveryLabel": "Palautuskoodi",
+      "recoveryIntro": "Anna jokin palautuskoodeista, jotka tallensit ottaessasi toisen vaiheen käyttöön. Kukin koodi toimii kerran.",
+      "useRecovery": "Käytä palautuskoodia",
+      "useApp": "Käytä todennussovellusta",
+      "verify": "Vahvista",
+      "verifying": "Tarkistetaan…",
+      "invalidCode": "Koodi ei kelpaa. Tarkista puhelimen kellonaika ja yritä uudelleen.",
+      "tooMany": "Liian monta yritystä. Odota minuutti ja yritä uudelleen.",
+      "expired": "Kirjautuminen on vanhentunut. Pyydä uusi linkki.",
+      "actionError": "Toiminto epäonnistui. Yritä uudelleen.",
+      "loadError": "Tilin tilaa ei voitu ladata.",
+      "setupTitle": "Ota toinen vaihe käyttöön",
+      "setupIntro": "Ylläpitäjät vahvistavat jokaisen kirjautumisen puhelimen todennussovelluksen koodilla (mikä tahansa TOTP-koodeja tuottava sovellus käy).",
+      "setupStep1": "Lisää tili sovellukseen: avaa linkki puhelimessa tai kirjoita avain käsin.",
+      "openInApp": "Avaa todennussovelluksessa",
+      "secretLabel": "Käsin kirjoitettava avain",
+      "setupStep2": "Vahvista antamalla sovelluksen näyttämä koodi.",
+      "confirm": "Vahvista",
+      "setupFailed": "Käyttöönottoa ei voitu aloittaa. Lataa sivu uudelleen ja yritä uudelleen.",
+      "codesTitle": "Palautuskoodit",
+      "codesIntro": "Säilytä nämä koodit turvallisessa paikassa erillään puhelimesta. Jos kadotat sovelluksen, kukin koodi avaa alueen kerran. Ne näytetään vain nyt.",
+      "copy": "Kopioi koodit",
+      "copied": "Koodit kopioitu",
+      "codesSaved": "Tallensin ne, jatka",
+      "accountTitle": "Tilin suojaus",
+      "accountIntro": "Toinen vaihe suojaa tiliä, jos joku saa haltuunsa kirjautumislinkin.",
+      "statusOn": "Toinen vaihe käytössä",
+      "statusOff": "Toinen vaihe ei käytössä",
+      "requiredForAdmins": "Pakollinen ylläpitäjille. Jos kadotat sovelluksen ja palautuskoodit, toinen ylläpitäjä voi nollata sen.",
+      "optionalForOrganizers": "Vapaaehtoinen järjestäjille.",
+      "recoveryLeft": "Palautuskoodeja jäljellä: {n}",
+      "turnOn": "Ota käyttöön",
+      "turnOff": "Poista käytöstä",
+      "turnOffIntro": "Poista toinen vaihe käytöstä antamalla sovelluksen nykyinen koodi. Tilisi muut avoimet istunnot suljetaan.",
+      "turnedOff": "Toinen vaihe poistettu käytöstä",
+      "newCodes": "Uudet palautuskoodit",
+      "newCodesIntro": "Anna sovelluksen nykyinen koodi. Aiemmat palautuskoodit lakkaavat toimimasta.",
+      "instanceKey": "Kirjauduit instanssin avaimella: suojattavaa tiliä ei ole. Avaimella avattu istunto kestää 8 tuntia eikä sitä uusita.",
+      "cancel": "Peruuta"
     }
   },
   "email": {

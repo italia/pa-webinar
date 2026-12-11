@@ -371,6 +371,8 @@ The values below come from the route files. To list every call site with its val
 | Sign-in with the instance API key | `POST /api/admin/login` | IP / IPv6 /64 | 5 / 20 per minute |
 | Staff sign-in link request | `POST /api/staff/login-link` | IP / address with IP / address alone | 5 per minute / 3 per 10 minutes / 20 per hour |
 | Staff sign-in link check | `POST /api/staff/login-link/verify` | IP | 10 per minute |
+| Second sign-in step: code check | `POST /api/staff/mfa/verify` | IP / account | 10 / 5 per minute |
+| Second sign-in step: setup, turning off, new recovery codes | `PUT /api/staff/mfa/setup`, `DELETE /api/staff/mfa`, `POST /api/staff/mfa/recovery-codes` | account | 5 per minute |
 | Event and instant-call creation | `POST /api/events`, `POST /api/events/instant` | IP | 5 and 10 per minute |
 | Registration. With invitation-only registration, this call can also resend the link of an address that is already registered | `POST /api/events/{slug}/registrations` | IP | 10 per minute |
 | Personal link resend | `POST …/registrations/resend` | IP | 5 per minute |
@@ -537,6 +539,7 @@ When the in-cluster Redis is enabled, the Bitnami Redis subchart renders its own
   - changes made through a moderator link, such as editing the event, deleting the video or editing the event glossary, with the seat that made them and never the token;
   - each retention run that removed something (`RETENTION_PURGE`, `AI_RETENTION_PURGE`), with the counts only;
   - each approval of AI outputs for the public and each withdrawal (`AI_OUTPUT_APPROVE`, `AI_OUTPUT_APPROVAL_WITHDRAW`), with the outputs touched;
+  - the second sign-in step of the staff: each wrong code (`STAFF_MFA_FAILED`, with the kind of attempt), each setup (`STAFF_MFA_ENABLED`), each turning off (`STAFF_MFA_DISABLED`), reset by an administrator (`STAFF_MFA_RESET`) and replacement of the recovery codes (`STAFF_RECOVERY_CODES_REPLACED`). The sign-in row (`STAFF_LOGIN`) says which second step was used;
   - the life of each AI job: start (`POSTPROD_JOB_STARTED`) and one outcome (`POSTPROD_JOB_DONE` or `POSTPROD_JOB_FAILED`, never with the error text). A recording job's outcome names the model and version of the output that completed it; an event job (report, text translation, removal from a recording) is done when its result is delivered, and the delivery records it with the model. Human corrections of AI outputs are recorded by the editors that save them.
 - **Retention of the register.** The GDPR cleanup deletes rows older than `AUDIT_LOG_RETENTION_DAYS` (default 365; `0` keeps them) and empties the IP address and the user agent after `AUDIT_LOG_PERSONAL_DATA_RETENTION_DAYS` (default 90). A row is never deleted before its personal fields are emptied: the longer of the two periods applies. On an installation upgraded from a release that kept every row, the first cleanup run after the upgrade deletes the rows older than the period: set the variable before upgrading if the register must stay longer.
 - **GDPR operations.** Deletions, exports and consents are recorded per event, with counts and no personal data, in `gdpr_audit_logs` (model `GdprAuditLog`). The withdrawal of an address-book entry with no registrations has a row with no event.

@@ -110,7 +110,8 @@
     "roleAdmin": "Riarthóir",
     "roleOrganizer": "Eagraí",
     "instanceKey": "Eochair an chóipe",
-    "signOutFailed": "Theip ar shíniú amach: bain triail eile as."
+    "signOutFailed": "Theip ar shíniú amach: bain triail eile as.",
+    "accountSecurity": "Slándáil an chuntais"
   },
   "header": {
     "followUs": "Lean sinn ar"
@@ -890,7 +891,15 @@
       "demoteMessage": "Caillfidh {name} rochtain láithreach ar na socruithe agus ar imeachtaí daoine eile, agus ní bheidh ach a n-imeachtaí féin le feiceáil.",
       "demote": "Fill ar eagraí",
       "you": "tusa",
-      "selfLocked": "Is riarthóir eile a bhainistíonn do chuntas"
+      "selfLocked": "Is riarthóir eile a bhainistíonn do chuntas",
+      "colMfa": "An dara céim",
+      "mfaOn": "Ar siúl",
+      "mfaOff": "Múchta",
+      "mfaReset": "Athshocraigh an dara céim",
+      "mfaResetFor": "Athshocraigh an dara céim do {name}",
+      "mfaResetTitle": "An dara céim a athshocrú?",
+      "mfaResetMessage": "Sínítear {name} amach i ngach áit agus socróidh sé nó sí an aip fíordheimhnithe arís ag an gcéad síniú isteach eile (riachtanach do riarthóirí). Úsáid é nuair a chaill an duine an aip agus na cóid aisghabhála.",
+      "mfaResetDone": "An dara céim athshocraithe"
     },
     "fileOrUrl": {
       "choose": "Roghnaigh ón ngléas",
@@ -4306,6 +4315,50 @@
         "LEGACY": "Foilseachán iompórtáilte",
         "UNCATALOGED": "Gan chatalógú"
       }
+    },
+    "mfa": {
+      "codeTitle": "Cód fíoraithe",
+      "codeIntro": "Cuir isteach an cód 6 dhigit a thaispeánann d’aip fíordheimhnithe.",
+      "codeLabel": "Cód",
+      "recoveryLabel": "Cód aisghabhála",
+      "recoveryIntro": "Cuir isteach ceann de na cóid aisghabhála a shábháil tú nuair a chuir tú an dara céim ar siúl. Oibríonn gach cód uair amháin.",
+      "useRecovery": "Úsáid cód aisghabhála",
+      "useApp": "Úsáid an aip fíordheimhnithe",
+      "verify": "Fíoraigh",
+      "verifying": "Á sheiceáil…",
+      "invalidCode": "Níl an cód bailí. Seiceáil an t-am ar do ghuthán agus bain triail eile as.",
+      "tooMany": "An iomarca iarrachtaí. Fan nóiméad agus bain triail eile as.",
+      "expired": "Tá an síniú isteach imithe in éag. Iarr nasc nua.",
+      "actionError": "Theip ar an ngníomh. Bain triail eile as.",
+      "loadError": "Níorbh fhéidir staid an chuntais a lódáil.",
+      "setupTitle": "Cuir an dara céim ar siúl",
+      "setupIntro": "Deimhníonn riarthóirí gach síniú isteach le cód ó aip fíordheimhnithe ar a nguthán (déanfaidh aon aip a chruthaíonn cóid TOTP an gnó).",
+      "setupStep1": "Cuir an cuntas leis an aip: oscail an nasc ar do ghuthán, nó clóscríobh an eochair de láimh.",
+      "openInApp": "Oscail san aip fíordheimhnithe",
+      "secretLabel": "Eochair le clóscríobh de láimh",
+      "setupStep2": "Cuir isteach an cód a thaispeánann an aip, chun deimhniú.",
+      "confirm": "Deimhnigh",
+      "setupFailed": "Níorbh fhéidir an socrú a thosú. Athlódáil an leathanach agus bain triail eile as.",
+      "codesTitle": "Cóid aisghabhála",
+      "codesIntro": "Coinnigh na cóid seo in áit shábháilte, i bhfad ó do ghuthán. Má chailleann tú an aip, osclaíonn gach ceann an limistéar uair amháin. Ní thaispeántar iad ach anois.",
+      "copy": "Cóipeáil na cóid",
+      "copied": "Cóid cóipeáilte",
+      "codesSaved": "Shábháil mé iad, lean ar aghaidh",
+      "accountTitle": "Slándáil an chuntais",
+      "accountIntro": "Cosnaíonn an dara céim an cuntas má fhaigheann duine éigin greim ar nasc sínithe isteach.",
+      "statusOn": "An dara céim ar siúl",
+      "statusOff": "An dara céim múchta",
+      "requiredForAdmins": "Riachtanach do riarthóirí. Má chailleann tú an aip agus na cóid aisghabhála, is féidir le riarthóir eile í a athshocrú.",
+      "optionalForOrganizers": "Roghnach d’eagraithe.",
+      "recoveryLeft": "Cóid aisghabhála fágtha: {n}",
+      "turnOn": "Cuir ar siúl",
+      "turnOff": "Múch",
+      "turnOffIntro": "Cuir isteach cód reatha ón aip chun an dara céim a mhúchadh. Dúnfar na seisiúin oscailte eile de do chuntas.",
+      "turnedOff": "An dara céim múchta",
+      "newCodes": "Cóid aisghabhála nua",
+      "newCodesIntro": "Cuir isteach cód reatha ón aip. Stopfaidh na cóid aisghabhála roimhe seo ag obair.",
+      "instanceKey": "Shínigh tú isteach le heochair na suiteála: níl aon chuntas le cosaint. Maireann seisiún a osclaíodh leis an eochair 8 n-uaire an chloig agus ní athnuaitear é.",
+      "cancel": "Cealaigh"
     }
   },
   "email": {

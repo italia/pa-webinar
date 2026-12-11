@@ -28,6 +28,8 @@ vi.mock('next/headers', () => ({
   }),
 }));
 
+import { withSessionFactors } from '@/test/staff-session';
+
 import { POST } from './route';
 
 const SEGRETO = 'segreto-di-prova-della-sessione-abbastanza-lungo';
@@ -38,7 +40,7 @@ function firma(
   claims: Record<string, unknown>,
   opzioni: { segreto?: string; soggetto?: string; scade?: string | number } = {}
 ) {
-  const jwt = new SignJWT(claims)
+  const jwt = new SignJWT(withSessionFactors(claims, opzioni.soggetto))
     .setProtectedHeader({ alg: 'HS256' })
     .setIssuedAt()
     .setExpirationTime(opzioni.scade ?? '1h');

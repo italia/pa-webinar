@@ -42,7 +42,7 @@ flowchart LR
         direction TB
         KEY["Instance API key<br/>ADMIN_API_KEY<br/>durable, shared"]:::durable
         LINK["One-time sign-in link<br/>20 min, single use"]:::short
-        SESS["admin_session cookie<br/>6 h JWT, sliding"]:::short
+        SESS["admin_session cookie<br/>6 h JWT, sliding<br/>(key: 8 h, fixed)"]:::short
         MODL["Primary moderator link<br/>durable UUID, rotatable"]:::durable
         GRANT["Named grant<br/>MODERATOR or SPEAKER<br/>durable, revocable"]:::revocable
         ACC["Access token<br/>+ event_access cookie<br/>ends with the registration"]:::revocable
@@ -93,7 +93,7 @@ The dotted edge from the session matters. Core edits to an event made from the a
 
 | Credential | Obtained | Carried as | Lifetime | Ended by |
 |---|---|---|---|---|
-| Instance API key (`ADMIN_API_KEY`) | Set by the operator in the environment or the chart's secret | JSON body of `POST /api/admin/login`, once, to obtain a session. No route accepts it as a bearer | Until the operator changes it | Changing the secret. Sessions already opened with it survive: see [Sessions](#sessions) |
+| Instance API key (`ADMIN_API_KEY`) | Set by the operator in the environment or the chart's secret | JSON body of `POST /api/admin/login`, once, to obtain a session. No route accepts it as a bearer | Until the operator changes it | Changing the secret, which also closes the sessions opened with it: see [Sessions](#sessions) |
 | Staff account, role `ADMIN` or `ORGANIZER` (`StaffAccount`) | Created by an administrator on **Staff accounts** | Never carried directly. It is the identity behind the one-time link and the session | Until deleted | **Deactivate** or **Delete**, effective on the next request |
 | One-time sign-in link (`StaffLoginToken`) | Emailed on request, on account creation, or by an administrator | `?t=` on `/admin/access`, then JSON body of `POST /api/staff/login-link/verify` | 20 minutes, single use | Use, expiry, or deactivation of the account (unused links are deleted) |
 | Staff session (`admin_session` cookie) | Minted at sign-in | HttpOnly cookie | 6-hour JWT, slid while in use. The cookie itself lasts 24 hours | Logout, expiry, account deactivation, `APP_SECRET` change |
@@ -135,7 +135,7 @@ On `/admin/login`, the **Sign in with the instance key** section posts `{ "key":
 
 - compares the key with `ADMIN_API_KEY` in constant time and answers 401 `invalid_key` on a mismatch;
 - is rate-limited per IP address (limits are listed in [Security architecture](security.md));
-- signs a JWT with `{ "role": "admin" }` and **no subject**, because the key has no owner;
+- signs a JWT with `{ "role": "admin", "kf": … }` and **no subject**, because the key has no owner. `kf` is a fingerprint of the key (an HMAC keyed with `APP_SECRET`, `app/src/lib/auth/instance-key.ts`): the session holds only while the configured key is the one it was opened with. It lasts 8 hours and is never renewed;
 - writes an `ADMIN_LOGIN` row to the audit log and sets the cookie.
 
 Automation signs in the same way and then uses the cookie. No route accepts the key as a bearer. The key's intended uses are the first sign-in of a new installation (to create the first named administrators), emergencies, and scripts. After named administrators exist, the key can stay in a safe.
@@ -168,8 +168,13 @@ sequenceDiagram
     S->>API: Open the link: the page renders,<br/>nothing is consumed
     S->>API: Click Sign in: POST /api/staff/login-link/verify
     API->>DB: Atomic update where usedAt is null<br/>and expiresAt is in the future
+    alt Administrator, or organizer with the second step on
+        API-->>S: next code or setup, Set-Cookie staff_mfa_pending (10 min)
+        S->>API: POST /api/staff/mfa/verify {code}, or the setup
+        API->>DB: Store the step the code matched
+    end
     API->>DB: Audit row STAFF_LOGIN, actor admin:id or organizer:id
-    API-->>S: Set-Cookie admin_session (role and sub, 6 h)
+    API-->>S: Set-Cookie admin_session (role, sub, sv, mfa; 6 h)
     loop Every later request
         S->>API: Request with admin_session
         API->>DB: Re-read the account: active? which role?
@@ -186,13 +191,22 @@ The details that make this safe:
 - **Delivery through the outbox.** The email goes through `enqueueEmail()` and the email-outbox job, in the language of the page that asked for it (or of the administrator who sent it). Languages and fallbacks are in [Email and calendar](email.md).
 - **Housekeeping.** Requesting a new link does not invalidate an earlier unused one, which stays valid until it expires. The daily GDPR cleanup deletes link rows one day after they were used or expired ([Scheduled and background jobs](background-jobs.md)).
 
+### The second step
+
+After the link, every administrator, and an organizer who turned it on, gives a six-digit code from an authenticator app (TOTP) or one of their recovery codes ([ADR-024](../adr/024-staff-second-step-and-revocable-sessions.md)). The link then answers `next: "code"` (or `next: "setup"` for an administrator who has no app yet) and sets only a pending cookie, `staff_mfa_pending`: a 10-minute JWT with the account and its session version, which opens nothing. `POST /api/staff/mfa/verify` with a valid code turns it into the session.
+
+- **Setup.** `POST /api/staff/mfa/setup` creates a secret, stored encrypted, and returns it with an `otpauth://` link; `PUT` confirms it with a first code from the app and returns ten recovery codes, shown once and stored as SHA-256. An administrator does this at the first sign-in; an organizer from **Account security** (`/admin/account`, in the user menu), where they can also turn it off with a current code (`DELETE /api/staff/mfa`). Administrators cannot turn it off.
+- **One use per code.** The step a code matched is stored with a conditional update: the same code, or one of an earlier step, is refused even when two requests race. A recovery code is removed by the statement that checks it. New recovery codes replace the old ones (`POST /api/staff/mfa/recovery-codes`, with a current code).
+- **Limits.** Five codes a minute per account, from any address, and ten per address ([Security architecture](security.md)).
+- **Lost app.** On **Staff accounts**, **Reset second step** (`POST /api/admin/organizers/{id}/mfa-reset`) clears it and closes the account's sessions. An administrator cannot reset their own.
+
 ### Managing staff accounts
 
 The **Staff accounts** page (`/admin/organizers`), a top-level entry of the admin menu under **Staff and access**, is for administrators only. It lists every account with its role, state, last sign-in and number of owned events. From there an administrator can:
 
 - **Add an account**: name, email address and role (`ORGANIZER` by default, or `ADMIN`), then **Add**. **Send the sign-in link now** is on by default, so a sign-in link goes out right away unless the administrator clears it. The account exists even if sending fails, and the link can be sent again from its row.
-- **Make administrator**, after a confirmation step, or demote an administrator with **Change to organiser**. The change applies on the account's next request and is logged as `STAFF_ROLE_CHANGE`.
-- **Deactivate** an account. On its next request the session stops working. Unused sign-in links are deleted, and the primary moderator link of every event the account owns is rotated. **Reactivate** lets the account sign in again with a new link; the rotated moderator links stay rotated.
+- **Make administrator**, after a confirmation step, or demote an administrator with **Change to organiser**. The change closes the account's open sessions and is logged as `STAFF_ROLE_CHANGE`: a promoted organizer signs in again, with the second step.
+- **Deactivate** an account. Its open sessions close on their next request. Unused sign-in links are deleted, and the primary moderator link of every event the account owns is rotated. **Reactivate** lets the account sign in again with a new link; the rotated moderator links stay rotated.
 - **Delete** an account. The same rotation happens. The account's events are not deleted: `createdById` becomes null, so they return to the administration.
 - Send a new sign-in link with the row's **Send link** button (`POST /api/admin/organizers/{id}/invite`).
 
@@ -207,18 +221,19 @@ Every staff member uses the same cookie, `admin_session`.
 | Property | Value | Source |
 |---|---|---|
 | Format | HS256 JWT signed with `APP_SECRET` | `app/src/lib/auth/staff-session.ts`, `app/src/app/api/admin/login/route.ts` |
-| Payload | `role` (`admin` or `organizer`). Account sessions also carry `sub` = the account id. Key sessions have no `sub` | same |
-| Token lifetime | 6 hours (`ADMIN_SESSION_TTL_SECONDS`) | `app/src/lib/auth/admin-session.ts` |
+| Payload | `role` (`admin` or `organizer`). Account sessions also carry `sub` = the account id, `sv` = the account's session version and `mfa` = whether the sign-in passed the second step. Key sessions have no `sub` and carry `kf`, the fingerprint of the key | same, `app/src/lib/auth/instance-key.ts` |
+| Token lifetime | 6 hours (`ADMIN_SESSION_TTL_SECONDS`) for an account, sliding; 8 hours from sign-in for the key (`INSTANCE_KEY_SESSION_SECONDS`), never renewed | `app/src/lib/auth/admin-session.ts`, `app/src/lib/auth/instance-key.ts` |
 | Cookie | `HttpOnly`, `SameSite=Lax`, `Path=/`, `Secure` when `NODE_ENV=production`, `Max-Age` 24 hours (`ADMIN_COOKIE_MAX_AGE_SECONDS`) | same |
 
-**Sliding while in use.** `AdminSessionKeepAlive` calls `POST /api/admin/refresh` every 10 minutes, but only while the tab is visible and there was activity in the previous 30 minutes. The intervals are set in `app/src/components/admin/admin-session-keepalive.tsx`. The refresh re-mints the token with the account's current role, so the role in the token catches up after a promotion or a demotion. It writes no audit row. A workstation left unattended stops refreshing and decays to the 6-hour ceiling. The cookie outlives the token only so that an expired session remains recognizable as expired. A cookie that holds an expired token grants nothing.
+**Sliding while in use.** `AdminSessionKeepAlive` calls `POST /api/admin/refresh` every 10 minutes, but only while the tab is visible and there was activity in the previous 30 minutes. The intervals are set in `app/src/components/admin/admin-session-keepalive.tsx`. The refresh re-mints the token with the account's current role, so the role in the token catches up after a promotion or a demotion, and carries the session version and the second step over. A key session is not renewed: the refresh answers `renewed: false` and sets nothing. It writes no audit row. A workstation left unattended stops refreshing and decays to the 6-hour ceiling. The cookie outlives the token only so that an expired session remains recognizable as expired. A cookie that holds an expired token grants nothing.
 
-**The role comes from the account.** `getStaffSession` verifies the signature. For an account session it then reads the `StaffAccount` row on every request, once per request because the call is memoized, and uses that row's `active` flag and `role`. For account sessions, the role inside the token is used by only one component: the middleware, which cannot read the database and only decides whether a page under `/admin` may render at all. A key session has no account to re-read, so its token's `role: "admin"` is its whole identity.
+**The role comes from the account.** `getStaffSession` verifies the signature. For an account session it then reads the `StaffAccount` row on every request, once per request because the call is memoized, and uses that row's `active` flag and `role`. It refuses the session when `sv` is not the account's `sessionVersion`, and when the account needs a second step (every administrator, an organizer who turned it on) and `mfa` is not set. For account sessions, the role inside the token is used by only one component: the middleware, which cannot read the database and only decides whether a page under `/admin` may render at all. A key session has no account to re-read: it holds while its `kf` matches the configured key.
 
 **Ending a session.** `POST /api/admin/logout` always clears the cookie in that browser, and writes `ADMIN_LOGOUT` only for a valid session. The token is not blocklisted, so a copy of it stays valid until it expires. What cuts a session short depends on its kind:
 
-- An **account session** ends as soon as the account is deactivated or deleted, and loses administrator rights as soon as it is demoted, because the role and state are re-read on every request.
-- A **key session** survives a change of `ADMIN_API_KEY`: the key is checked only at sign-in, and the refresh keeps extending the session while it is in use. Only a change of `APP_SECRET` ends every session at once.
+- An **account session** ends on its next request when the account is deactivated, deleted or changes role, when an administrator resets its second step and when an organizer turns the second step off: each raises the account's `sessionVersion`. Turning the second step on ends the account's sessions opened without it.
+- A **key session** ends when `ADMIN_API_KEY` changes or is removed, and 8 hours after sign-in in any case.
+- A change of `APP_SECRET` ends every session at once.
 
 ## Where authorization is enforced
 

@@ -96,9 +96,9 @@ state. The full stance and its limits are in
   who only runs their own events cannot be given less. [ADR-014](014-organizer-role.md) adds that
   lesser role.
 - **Key sessions cannot be revoked one at a time.** Logout clears the cookie in one browser but does
-  not blocklist the token. Changing `ADMIN_API_KEY` refuses new sign-ins with the old key, but it does
-  not end the sessions already open, and the refresh keeps extending a session that is in use. Only
-  changing `APP_SECRET` ends every session at once. That change also voids the other cookies and values that `APP_SECRET`
+  not blocklist the token. Changing `ADMIN_API_KEY` ends every key session
+  ([ADR-024](024-staff-second-step-and-revocable-sessions.md)); changing `APP_SECRET` ends every
+  session at once. That change also voids the other cookies and values that `APP_SECRET`
   signs ([keys behind the credentials](../architecture/identity-and-access.md#keys-behind-the-credentials)).
 - **The CSRF defense follows `SameSite` rules.** Browsers decide "same site" by the registrable
   domain, so a sibling host on the portal's domain, such as the conference host, is inside the
@@ -120,6 +120,9 @@ of OAuth and CSRF tokens all stand as decided here. Later records added people t
   can act under their own names. The key remains for the first sign-in of a new installation, for
   emergencies and for automation. For account sessions, the role is read from the account on every
   request, not from the token.
+- [ADR-024](024-staff-second-step-and-revocable-sessions.md) binds the key session to the key it was
+  opened with and gives it a fixed 8-hour lifetime with no refresh, adds a second sign-in step for
+  administrators, and lets account sessions be closed through a session version.
 
 ## Alternatives considered
 
@@ -183,7 +186,7 @@ control. Not chosen.
   key sign-in then fails with 500 `server_misconfigured`.
 - **Refresh and logout.** `AdminSessionKeepAlive` (`app/src/components/admin/admin-session-keepalive.tsx`)
   calls `POST /api/admin/refresh` while the tab is visible and in use. The refresh re-mints the token
-  with the session's current role and writes no audit row. `POST /api/admin/logout` clears the cookie
+  of an account session with its current role and writes no audit row; a key session is not renewed. `POST /api/admin/logout` clears the cookie
   and writes `ADMIN_LOGOUT`.
 - **Page gate.** `app/src/middleware.ts` applies to pages only, because its matcher excludes `/api`.
   Under `/{locale}/admin` it verifies the signature and expiry, admits the roles `admin` and
@@ -213,3 +216,4 @@ control. Not chosen.
 - [ADR-003: Moderators and speakers by magic link, no accounts](003-moderator-magic-links.md)
 - [ADR-014: The organizer role](014-organizer-role.md)
 - [ADR-015: Named administrators alongside the instance key](015-named-administrators.md)
+- [ADR-024: A second sign-in step for staff, and sessions that can be closed](024-staff-second-step-and-revocable-sessions.md)

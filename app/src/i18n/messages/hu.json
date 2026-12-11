@@ -110,7 +110,8 @@
     "roleAdmin": "Adminisztrátor",
     "roleOrganizer": "Szervező",
     "instanceKey": "Példánykulcs",
-    "signOutFailed": "A kijelentkezés nem sikerült: próbálja újra."
+    "signOutFailed": "A kijelentkezés nem sikerült: próbálja újra.",
+    "accountSecurity": "Fiókbiztonság"
   },
   "header": {
     "followUs": "Kövessen minket"
@@ -890,7 +891,15 @@
       "demoteMessage": "{name} azonnal elveszíti a hozzáférést a beállításokhoz és mások eseményeihez, és csak a sajátjait látja.",
       "demote": "Visszaállítás szervezővé",
       "you": "Ön",
-      "selfLocked": "Fiókját egy másik adminisztrátor kezeli"
+      "selfLocked": "Fiókját egy másik adminisztrátor kezeli",
+      "colMfa": "Második lépés",
+      "mfaOn": "Be",
+      "mfaOff": "Ki",
+      "mfaReset": "Második lépés visszaállítása",
+      "mfaResetFor": "{name} második lépésének visszaállítása",
+      "mfaResetTitle": "Visszaállítja a második lépést?",
+      "mfaResetMessage": "{name} mindenhol kijelentkezik, és a következő bejelentkezéskor újra beállítja a hitelesítő alkalmazást (adminisztrátoroknak kötelező). Akkor használja, ha a személy elveszítette az alkalmazást és a helyreállítási kódokat.",
+      "mfaResetDone": "A második lépés visszaállítva"
     },
     "fileOrUrl": {
       "choose": "Kiválasztás az eszközről",
@@ -4306,6 +4315,50 @@
         "LEGACY": "Importált közzététel",
         "UNCATALOGED": "Nincs katalogizálva"
       }
+    },
+    "mfa": {
+      "codeTitle": "Ellenőrző kód",
+      "codeIntro": "Adja meg a hitelesítő alkalmazás által mutatott 6 jegyű kódot.",
+      "codeLabel": "Kód",
+      "recoveryLabel": "Helyreállítási kód",
+      "recoveryIntro": "Adja meg a második lépés bekapcsolásakor elmentett helyreállítási kódok egyikét. Minden kód egyszer érvényes.",
+      "useRecovery": "Helyreállítási kód használata",
+      "useApp": "Hitelesítő alkalmazás használata",
+      "verify": "Ellenőrzés",
+      "verifying": "Ellenőrzés…",
+      "invalidCode": "A kód érvénytelen. Ellenőrizze a telefon óráját, és próbálja újra.",
+      "tooMany": "Túl sok próbálkozás. Várjon egy percet, és próbálja újra.",
+      "expired": "A bejelentkezés lejárt. Kérjen új hivatkozást.",
+      "actionError": "A művelet nem sikerült. Próbálja újra.",
+      "loadError": "A fiók állapotát nem sikerült betölteni.",
+      "setupTitle": "A második lépés bekapcsolása",
+      "setupIntro": "Az adminisztrátorok minden bejelentkezést a telefonjukon lévő hitelesítő alkalmazás kódjával erősítenek meg (bármely TOTP-kódokat előállító alkalmazás megfelel).",
+      "setupStep1": "Adja hozzá a fiókot az alkalmazáshoz: nyissa meg a hivatkozást a telefonon, vagy írja be kézzel a kulcsot.",
+      "openInApp": "Megnyitás a hitelesítő alkalmazásban",
+      "secretLabel": "Kézzel beírandó kulcs",
+      "setupStep2": "A megerősítéshez adja meg az alkalmazás által mutatott kódot.",
+      "confirm": "Megerősítés",
+      "setupFailed": "A beállítást nem sikerült elindítani. Töltse be újra az oldalt, és próbálja újra.",
+      "codesTitle": "Helyreállítási kódok",
+      "codesIntro": "Tartsa ezeket a kódokat biztonságos helyen, a telefontól távol. Ha elveszíti az alkalmazást, mindegyik egyszer megnyitja a felületet. Csak most jelennek meg.",
+      "copy": "Kódok másolása",
+      "copied": "Kódok másolva",
+      "codesSaved": "Elmentettem, tovább",
+      "accountTitle": "Fiókbiztonság",
+      "accountIntro": "A második lépés védi a fiókot, ha valaki hozzájut egy bejelentkezési hivatkozáshoz.",
+      "statusOn": "A második lépés be van kapcsolva",
+      "statusOff": "A második lépés ki van kapcsolva",
+      "requiredForAdmins": "Az adminisztrátoroknak kötelező. Ha elveszíti az alkalmazást és a helyreállítási kódokat, egy másik adminisztrátor visszaállíthatja.",
+      "optionalForOrganizers": "A szervezőknek választható.",
+      "recoveryLeft": "Hátralévő helyreállítási kódok: {n}",
+      "turnOn": "Bekapcsolás",
+      "turnOff": "Kikapcsolás",
+      "turnOffIntro": "A második lépés kikapcsolásához adjon meg egy aktuális kódot az alkalmazásból. A fiók többi nyitott munkamenete bezárul.",
+      "turnedOff": "A második lépés kikapcsolva",
+      "newCodes": "Új helyreállítási kódok",
+      "newCodesIntro": "Adjon meg egy aktuális kódot az alkalmazásból. A korábbi helyreállítási kódok érvényüket vesztik.",
+      "instanceKey": "A példány kulcsával jelentkezett be: nincs védendő fiók. A kulccsal nyitott munkamenet 8 óráig tart, és nem hosszabbodik meg.",
+      "cancel": "Mégse"
     }
   },
   "email": {

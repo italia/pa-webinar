@@ -117,6 +117,16 @@ export default function MenuUtente({ staff }: { staff: StaffIntestazione }) {
                 </Link>
               </li>
             )}
+            {/* The account's own security: there is no account behind the
+                instance key. */}
+            {staff.nome !== null && (
+              <li>
+                <Link href="/admin/account" className="dropdown-item list-item" onClick={chiudi}>
+                  <Icon icon="it-locked" size="sm" className="me-2" />
+                  <span>{t('accountSecurity')}</span>
+                </Link>
+              </li>
+            )}
             <li>
               <button type="button" className="dropdown-item list-item" onClick={esci}>
                 <Icon icon="it-logout" size="sm" className="me-2" />

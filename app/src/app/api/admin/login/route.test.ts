@@ -25,10 +25,8 @@ vi.mock('@/lib/rate-limit', async (importActual) => {
   return { ...actual, rateLimit: vi.fn(actual.rateLimit) };
 });
 
-import {
-  ADMIN_COOKIE_MAX_AGE_SECONDS,
-  ADMIN_SESSION_TTL_SECONDS,
-} from '@/lib/auth/admin-session';
+import { ADMIN_COOKIE_MAX_AGE_SECONDS } from '@/lib/auth/admin-session';
+import { INSTANCE_KEY_SESSION_SECONDS, instanceKeyFingerprint } from '@/lib/auth/instance-key';
 import { getStaffSession } from '@/lib/auth/staff-session';
 import { flushSignInFailureWrites, resetSignInFailureBudget } from '@/lib/audit/admin-audit';
 import { rateLimit } from '@/lib/rate-limit';
@@ -102,7 +100,9 @@ describe('chi entra', () => {
     expect(protectedHeader.alg).toBe('HS256');
     expect(payload.role).toBe('admin');
     expect(payload.sub).toBeUndefined();
-    expect(payload.exp! - payload.iat!).toBe(ADMIN_SESSION_TTL_SECONDS);
+    // A fixed lifetime, bound to the key it was opened with (ADR-024).
+    expect(payload.exp! - payload.iat!).toBe(INSTANCE_KEY_SESSION_SECONDS);
+    expect(payload.kf).toBe(instanceKeyFingerprint());
   });
 
   it('la sessione e’ quella che il resto dell’area riconosce', async () => {
@@ -114,6 +114,19 @@ describe('chi entra', () => {
       role: 'admin',
       accountId: null,
     });
+  });
+
+  it('changing the key closes the sessions opened with the old one', async () => {
+    const token = tokenDi(await accedi({ key: CHIAVE }));
+    const cookies = { get: () => ({ value: token }) } as unknown as Parameters<
+      typeof getStaffSession
+    >[0];
+    process.env.ADMIN_API_KEY = `${CHIAVE}-nuova`;
+    await expect(getStaffSession(cookies)).resolves.toBeNull();
+    delete process.env.ADMIN_API_KEY;
+    await expect(getStaffSession(cookies)).resolves.toBeNull();
+    process.env.ADMIN_API_KEY = CHIAVE;
+    await expect(getStaffSession(cookies)).resolves.toEqual({ role: 'admin', accountId: null });
   });
 
   it('a similar key is not enough: no cookie, and a failed attempt without the key', async () => {

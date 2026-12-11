@@ -110,7 +110,8 @@
     "roleAdmin": "Administraator",
     "roleOrganizer": "Korraldaja",
     "instanceKey": "Eksemplari võti",
-    "signOutFailed": "Väljalogimine ebaõnnestus: proovi uuesti."
+    "signOutFailed": "Väljalogimine ebaõnnestus: proovi uuesti.",
+    "accountSecurity": "Konto turvalisus"
   },
   "header": {
     "followUs": "Jälgige meid"
@@ -890,7 +891,15 @@
       "demoteMessage": "{name} kaotab kohe juurdepääsu seadetele ja teiste üritustele ning näeb ainult enda omi.",
       "demote": "Muuda korraldajaks",
       "you": "sina",
-      "selfLocked": "Sinu kontot haldab teine administraator"
+      "selfLocked": "Sinu kontot haldab teine administraator",
+      "colMfa": "Teine samm",
+      "mfaOn": "Sees",
+      "mfaOff": "Väljas",
+      "mfaReset": "Lähtesta teine samm",
+      "mfaResetFor": "Lähtesta kasutaja {name} teine samm",
+      "mfaResetTitle": "Kas lähtestada teine samm?",
+      "mfaResetMessage": "{name} logitakse kõikjalt välja ja järgmisel sisselogimisel seadistab ta autentimisrakenduse uuesti (administraatoritele kohustuslik). Kasutage, kui inimene on kaotanud rakenduse ja taastekoodid.",
+      "mfaResetDone": "Teine samm lähtestatud"
     },
     "fileOrUrl": {
       "choose": "Valige seadmest",
@@ -4306,6 +4315,50 @@
         "LEGACY": "Imporditud väljaanne",
         "UNCATALOGED": "Kataloogimata"
       }
+    },
+    "mfa": {
+      "codeTitle": "Kinnituskood",
+      "codeIntro": "Sisestage autentimisrakenduse näidatud 6-kohaline kood.",
+      "codeLabel": "Kood",
+      "recoveryLabel": "Taastekood",
+      "recoveryIntro": "Sisestage üks taastekoodidest, mille salvestasite teise sammu sisselülitamisel. Iga kood kehtib üks kord.",
+      "useRecovery": "Kasuta taastekoodi",
+      "useApp": "Kasuta autentimisrakendust",
+      "verify": "Kontrolli",
+      "verifying": "Kontrollimine…",
+      "invalidCode": "Kood ei kehti. Kontrollige telefoni kellaaega ja proovige uuesti.",
+      "tooMany": "Liiga palju katseid. Oodake minut ja proovige uuesti.",
+      "expired": "Sisselogimine on aegunud. Küsige uus link.",
+      "actionError": "Toiming ebaõnnestus. Proovige uuesti.",
+      "loadError": "Konto olekut ei õnnestunud laadida.",
+      "setupTitle": "Lülita teine samm sisse",
+      "setupIntro": "Administraatorid kinnitavad iga sisselogimise telefoni autentimisrakenduse koodiga (sobib iga rakendus, mis loob TOTP-koode).",
+      "setupStep1": "Lisage konto rakendusse: avage link telefonis või sisestage võti käsitsi.",
+      "openInApp": "Ava autentimisrakenduses",
+      "secretLabel": "Käsitsi sisestatav võti",
+      "setupStep2": "Kinnitamiseks sisestage rakenduse näidatud kood.",
+      "confirm": "Kinnita",
+      "setupFailed": "Seadistamist ei õnnestunud alustada. Laadige leht uuesti ja proovige uuesti.",
+      "codesTitle": "Taastekoodid",
+      "codesIntro": "Hoidke neid koode turvalises kohas, telefonist eraldi. Kui kaotate rakenduse, avab iga kood ala ühe korra. Neid näidatakse ainult praegu.",
+      "copy": "Kopeeri koodid",
+      "copied": "Koodid kopeeritud",
+      "codesSaved": "Salvestasin, jätka",
+      "accountTitle": "Konto turvalisus",
+      "accountIntro": "Teine samm kaitseb kontot, kui keegi saab kätte sisselogimislingi.",
+      "statusOn": "Teine samm on sees",
+      "statusOff": "Teine samm on väljas",
+      "requiredForAdmins": "Administraatoritele kohustuslik. Kui kaotate rakenduse ja taastekoodid, saab teine administraator selle lähtestada.",
+      "optionalForOrganizers": "Korraldajatele vabatahtlik.",
+      "recoveryLeft": "Alles jäänud taastekoodid: {n}",
+      "turnOn": "Lülita sisse",
+      "turnOff": "Lülita välja",
+      "turnOffIntro": "Teise sammu väljalülitamiseks sisestage rakenduse praegune kood. Teie konto teised avatud seansid suletakse.",
+      "turnedOff": "Teine samm on välja lülitatud",
+      "newCodes": "Uued taastekoodid",
+      "newCodesIntro": "Sisestage rakenduse praegune kood. Varasemad taastekoodid lakkavad toimimast.",
+      "instanceKey": "Logisite sisse eksemplari võtmega: kaitstavat kontot ei ole. Võtmega avatud seanss kestab 8 tundi ja seda ei pikendata.",
+      "cancel": "Tühista"
     }
   },
   "email": {

@@ -32,6 +32,7 @@ export const GET = withErrorHandling(async () => {
       active: true,
       createdAt: true,
       lastLoginAt: true,
+      totpEnabledAt: true,
       _count: { select: { events: true } },
     },
   });
@@ -46,6 +47,7 @@ export const GET = withErrorHandling(async () => {
       active: r.active,
       createdAt: r.createdAt.toISOString(),
       lastLoginAt: r.lastLoginAt?.toISOString() ?? null,
+      mfaEnabled: r.totpEnabledAt !== null,
       eventCount: r._count.events,
     })),
   });

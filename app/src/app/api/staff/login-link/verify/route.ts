@@ -5,6 +5,10 @@
  * POST /api/staff/login-link/verify — consuma il link e apre la sessione
  * dell'account dello staff, organizzatore o amministratore (ADR-014).
  *
+ * Who needs a second step (ADR-024) gets a pending token instead of the
+ * session, and `next` says what the page asks for: `code`, or `setup` for an
+ * administrator with no authenticator app yet; `done` means signed in.
+ *
  * POST e non GET: il link nella email apre una pagina che chiede un clic, e
  * solo quel clic arriva qui. Un filtro antispam che visita il link non
  * brucia l'accesso.
@@ -16,6 +20,7 @@ import { withErrorHandling, parseJsonBody } from '@/lib/api-handler';
 import { logAdminAction } from '@/lib/audit/admin-audit';
 import { setAdminSessionCookie } from '@/lib/auth/admin-session';
 import { consumaLinkAccesso } from '@/lib/auth/staff-login';
+import { secondStepRequired, setPendingMfaCookie, signPendingMfa } from '@/lib/auth/staff-mfa';
 import { signStaffSession } from '@/lib/auth/staff-session';
 import { prisma } from '@/lib/db';
 import { RateLimitError, ValidationError } from '@/lib/errors';
@@ -39,17 +44,27 @@ export const POST = withErrorHandling(async (request) => {
 
   const account = await prisma.staffAccount.findUnique({
     where: { id: accountId },
-    select: { id: true, role: true },
+    select: { id: true, role: true, sessionVersion: true, totpEnabledAt: true },
   });
   // Eliminato fra il consumo del link e questa lettura: stessa risposta.
   if (!account) throw new ValidationError('invalid_link');
+
+  // An administrator, and an organizer who turned it on, give a code too
+  // (ADR-024): the link opens only the pending step. An administrator who
+  // has no authenticator app yet sets one up now.
+  if (secondStepRequired(account)) {
+    const response = NextResponse.json({ ok: true, next: account.totpEnabledAt ? 'code' : 'setup' });
+    setPendingMfaCookie(response, await signPendingMfa(account));
+    return response;
+  }
+
   await logAdminAction({
     request,
     action: 'STAFF_LOGIN',
     target: accountId,
-    actor: `${account.role === 'ADMIN' ? 'admin' : 'organizer'}:${accountId}`,
+    actor: `organizer:${accountId}`,
   });
-  const response = NextResponse.json({ ok: true });
-  setAdminSessionCookie(response, await signStaffSession(account));
+  const response = NextResponse.json({ ok: true, next: 'done' });
+  setAdminSessionCookie(response, await signStaffSession(account, { mfa: false }));
   return response;
 });

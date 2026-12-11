@@ -13,6 +13,8 @@ import { isUuid } from '@/lib/events/event-param';
 
 import { requireAppSecretKey, tryGetAppSecret } from './app-secret';
 import { ADMIN_SESSION_TTL_SECONDS } from './admin-session';
+import { instanceKeyFingerprint } from './instance-key';
+import { secondStepRequired } from './staff-mfa';
 
 /**
  * Chi sta usando l'area di amministrazione (ADR-014).
@@ -53,7 +55,15 @@ export type StaffSession =
 const leggiAccount = cache(async (id: string) =>
   prisma.staffAccount.findUnique({
     where: { id },
-    select: { id: true, active: true, role: true, emailHash: true, name: true },
+    select: {
+      id: true,
+      active: true,
+      role: true,
+      emailHash: true,
+      name: true,
+      sessionVersion: true,
+      totpEnabledAt: true,
+    },
   }),
 );
 
@@ -65,22 +75,33 @@ export const getStaffSession = cache(async function getStaffSession(
   const token = cookies.get('admin_session')?.value;
   if (!token) return null;
 
-  let payload: { role?: unknown; sub?: unknown };
+  let payload: { role?: unknown; sub?: unknown; sv?: unknown; mfa?: unknown; kf?: unknown };
   try {
     ({ payload } = await jwtVerify(token, new TextEncoder().encode(appSecret)));
   } catch {
     return null;
   }
 
-  // La chiave dell'istanza: nessun account dietro.
+  // The instance key: no account behind it. The session holds only while the
+  // key it was opened with is the configured one (lib/auth/instance-key).
   if (typeof payload.sub !== 'string') {
-    return payload.role === 'admin' ? { role: 'admin', accountId: null } : null;
+    if (payload.role !== 'admin') return null;
+    const kf = instanceKeyFingerprint();
+    return kf !== null && payload.kf === kf ? { role: 'admin', accountId: null } : null;
   }
   if (payload.role !== 'admin' && payload.role !== 'organizer') return null;
   if (!isUuid(payload.sub)) return null;
 
   const account = await leggiAccount(payload.sub);
   if (!account?.active) return null;
+  // Deactivation, a change of role or a reset of the second step raise the
+  // version and close every session opened before (ADR-024).
+  if ((typeof payload.sv === 'number' ? payload.sv : 0) !== (account.sessionVersion ?? 0)) return null;
+  // An administrator, and an organizer who turned the second step on, hold a
+  // session only if it was opened with a code.
+  if (secondStepRequired({ role: account.role, totpEnabledAt: account.totpEnabledAt ?? null }) && payload.mfa !== true) {
+    return null;
+  }
   return account.role === 'ADMIN'
     ? { role: 'admin', accountId: account.id }
     : { role: 'organizer', accountId: account.id, emailHash: account.emailHash };
@@ -89,12 +110,18 @@ export const getStaffSession = cache(async function getStaffSession(
 /**
  * Un token di sessione per un account dello staff. Il ruolo nel token serve
  * solo al middleware, che non legge il database; chi decide e' l'account.
+ * The token carries the account's session version and whether the sign-in
+ * passed the second step (`mfa`): `getStaffSession` checks both.
  */
-export async function signStaffSession(account: {
-  id: string;
-  role: StaffRole;
-}): Promise<string> {
-  return new SignJWT({ role: account.role === 'ADMIN' ? 'admin' : 'organizer' })
+export async function signStaffSession(
+  account: { id: string; role: StaffRole; sessionVersion?: number },
+  factors: { mfa: boolean }
+): Promise<string> {
+  return new SignJWT({
+    role: account.role === 'ADMIN' ? 'admin' : 'organizer',
+    sv: account.sessionVersion ?? 0,
+    mfa: factors.mfa,
+  })
     .setProtectedHeader({ alg: 'HS256' })
     .setSubject(account.id)
     .setIssuedAt()

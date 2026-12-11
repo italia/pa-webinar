@@ -110,7 +110,8 @@
     "roleAdmin": "Administrators",
     "roleOrganizer": "Organizators",
     "instanceKey": "Instances atslēga",
-    "signOutFailed": "Iziešana neizdevās: mēģiniet vēlreiz."
+    "signOutFailed": "Iziešana neizdevās: mēģiniet vēlreiz.",
+    "accountSecurity": "Konta drošība"
   },
   "header": {
     "followUs": "Sekojiet mums"
@@ -890,7 +891,15 @@
       "demoteMessage": "{name} nekavējoties zaudēs piekļuvi iestatījumiem un citu pasākumiem un redzēs tikai savus.",
       "demote": "Atgriezt organizatora lomu",
       "you": "jūs",
-      "selfLocked": "Jūsu kontu pārvalda cits administrators"
+      "selfLocked": "Jūsu kontu pārvalda cits administrators",
+      "colMfa": "Otrais solis",
+      "mfaOn": "Ieslēgts",
+      "mfaOff": "Izslēgts",
+      "mfaReset": "Atiestatīt otro soli",
+      "mfaResetFor": "Atiestatīt lietotāja {name} otro soli",
+      "mfaResetTitle": "Vai atiestatīt otro soli?",
+      "mfaResetMessage": "{name} tiks izrakstīts visur un nākamajā pieteikšanās reizē atkārtoti iestatīs autentifikācijas lietotni (obligāti administratoriem). Izmantojiet, ja persona ir pazaudējusi lietotni un atkopšanas kodus.",
+      "mfaResetDone": "Otrais solis atiestatīts"
     },
     "fileOrUrl": {
       "choose": "Izvēlēties no ierīces",
@@ -4306,6 +4315,50 @@
         "LEGACY": "Importēta publikācija",
         "UNCATALOGED": "Nav katalogizēts"
       }
+    },
+    "mfa": {
+      "codeTitle": "Verifikācijas kods",
+      "codeIntro": "Ievadiet 6 ciparu kodu, ko rāda jūsu autentifikācijas lietotne.",
+      "codeLabel": "Kods",
+      "recoveryLabel": "Atkopšanas kods",
+      "recoveryIntro": "Ievadiet vienu no atkopšanas kodiem, ko saglabājāt, ieslēdzot otro soli. Katrs kods derīgs vienu reizi.",
+      "useRecovery": "Izmantot atkopšanas kodu",
+      "useApp": "Izmantot autentifikācijas lietotni",
+      "verify": "Pārbaudīt",
+      "verifying": "Notiek pārbaude…",
+      "invalidCode": "Kods nav derīgs. Pārbaudiet laiku tālrunī un mēģiniet vēlreiz.",
+      "tooMany": "Pārāk daudz mēģinājumu. Pagaidiet minūti un mēģiniet vēlreiz.",
+      "expired": "Pieteikšanās ir beigusies. Pieprasiet jaunu saiti.",
+      "actionError": "Darbība neizdevās. Mēģiniet vēlreiz.",
+      "loadError": "Konta stāvokli neizdevās ielādēt.",
+      "setupTitle": "Ieslēgt otro soli",
+      "setupIntro": "Administratori apstiprina katru pieteikšanos ar kodu no autentifikācijas lietotnes tālrunī (der jebkura lietotne, kas veido TOTP kodus).",
+      "setupStep1": "Pievienojiet kontu lietotnei: atveriet saiti tālrunī vai ierakstiet atslēgu manuāli.",
+      "openInApp": "Atvērt autentifikācijas lietotnē",
+      "secretLabel": "Manuāli ievadāmā atslēga",
+      "setupStep2": "Lai apstiprinātu, ievadiet kodu, ko rāda lietotne.",
+      "confirm": "Apstiprināt",
+      "setupFailed": "Iestatīšanu neizdevās sākt. Pārlādējiet lapu un mēģiniet vēlreiz.",
+      "codesTitle": "Atkopšanas kodi",
+      "codesIntro": "Glabājiet šos kodus drošā vietā, atsevišķi no tālruņa. Ja pazaudējat lietotni, katrs kods vienu reizi atver sadaļu. Tie tiek rādīti tikai tagad.",
+      "copy": "Kopēt kodus",
+      "copied": "Kodi nokopēti",
+      "codesSaved": "Esmu tos saglabājis, turpināt",
+      "accountTitle": "Konta drošība",
+      "accountIntro": "Otrais solis aizsargā kontu, ja kāds iegūst pieteikšanās saiti.",
+      "statusOn": "Otrais solis ieslēgts",
+      "statusOff": "Otrais solis izslēgts",
+      "requiredForAdmins": "Obligāts administratoriem. Ja pazaudējat lietotni un atkopšanas kodus, cits administrators to var atiestatīt.",
+      "optionalForOrganizers": "Pēc izvēles organizatoriem.",
+      "recoveryLeft": "Atlikušie atkopšanas kodi: {n}",
+      "turnOn": "Ieslēgt",
+      "turnOff": "Izslēgt",
+      "turnOffIntro": "Lai izslēgtu otro soli, ievadiet pašreizējo kodu no lietotnes. Pārējās jūsu konta atvērtās sesijas tiks aizvērtas.",
+      "turnedOff": "Otrais solis izslēgts",
+      "newCodes": "Jauni atkopšanas kodi",
+      "newCodesIntro": "Ievadiet pašreizējo kodu no lietotnes. Iepriekšējie atkopšanas kodi vairs nedarbosies.",
+      "instanceKey": "Jūs pieteicāties ar instances atslēgu: nav konta, ko aizsargāt. Ar atslēgu atvērta sesija ilgst 8 stundas un netiek pagarināta.",
+      "cancel": "Atcelt"
     }
   },
   "email": {

@@ -110,7 +110,8 @@
     "roleAdmin": "Administratorius",
     "roleOrganizer": "Organizatorius",
     "instanceKey": "Egzemplioriaus raktas",
-    "signOutFailed": "Atsijungti nepavyko: bandykite dar kartą."
+    "signOutFailed": "Atsijungti nepavyko: bandykite dar kartą.",
+    "accountSecurity": "Paskyros sauga"
   },
   "header": {
     "followUs": "Sekite mus"
@@ -890,7 +891,15 @@
       "demoteMessage": "{name} iš karto neteks prieigos prie nustatymų ir kitų asmenų renginių ir matys tik savo.",
       "demote": "Grąžinti organizatoriaus vaidmenį",
       "you": "jūs",
-      "selfLocked": "Jūsų paskyrą valdo kitas administratorius"
+      "selfLocked": "Jūsų paskyrą valdo kitas administratorius",
+      "colMfa": "Antrasis žingsnis",
+      "mfaOn": "Įjungtas",
+      "mfaOff": "Išjungtas",
+      "mfaReset": "Atstatyti antrąjį žingsnį",
+      "mfaResetFor": "Atstatyti naudotojo {name} antrąjį žingsnį",
+      "mfaResetTitle": "Atstatyti antrąjį žingsnį?",
+      "mfaResetMessage": "{name} bus atjungtas visur ir kito prisijungimo metu iš naujo nustatys autentifikavimo programėlę (privaloma administratoriams). Naudokite, kai asmuo prarado programėlę ir atkūrimo kodus.",
+      "mfaResetDone": "Antrasis žingsnis atstatytas"
     },
     "fileOrUrl": {
       "choose": "Pasirinkti iš įrenginio",
@@ -4306,6 +4315,50 @@
         "LEGACY": "Importuota publikacija",
         "UNCATALOGED": "Nekatalogizuota"
       }
+    },
+    "mfa": {
+      "codeTitle": "Patvirtinimo kodas",
+      "codeIntro": "Įveskite 6 skaitmenų kodą, kurį rodo jūsų autentifikavimo programėlė.",
+      "codeLabel": "Kodas",
+      "recoveryLabel": "Atkūrimo kodas",
+      "recoveryIntro": "Įveskite vieną iš atkūrimo kodų, kuriuos išsaugojote įjungdami antrąjį žingsnį. Kiekvienas kodas galioja vieną kartą.",
+      "useRecovery": "Naudoti atkūrimo kodą",
+      "useApp": "Naudoti autentifikavimo programėlę",
+      "verify": "Tikrinti",
+      "verifying": "Tikrinama…",
+      "invalidCode": "Kodas negalioja. Patikrinkite telefono laiką ir bandykite dar kartą.",
+      "tooMany": "Per daug bandymų. Palaukite minutę ir bandykite dar kartą.",
+      "expired": "Prisijungimas baigėsi. Paprašykite naujos nuorodos.",
+      "actionError": "Veiksmas nepavyko. Bandykite dar kartą.",
+      "loadError": "Nepavyko įkelti paskyros būsenos.",
+      "setupTitle": "Įjungti antrąjį žingsnį",
+      "setupIntro": "Administratoriai kiekvieną prisijungimą patvirtina kodu iš telefono autentifikavimo programėlės (tinka bet kuri programėlė, kurianti TOTP kodus).",
+      "setupStep1": "Pridėkite paskyrą prie programėlės: atidarykite nuorodą telefone arba įveskite raktą ranka.",
+      "openInApp": "Atidaryti autentifikavimo programėlėje",
+      "secretLabel": "Ranka įvedamas raktas",
+      "setupStep2": "Norėdami patvirtinti, įveskite programėlės rodomą kodą.",
+      "confirm": "Patvirtinti",
+      "setupFailed": "Nepavyko pradėti nustatymo. Įkelkite puslapį iš naujo ir bandykite dar kartą.",
+      "codesTitle": "Atkūrimo kodai",
+      "codesIntro": "Laikykite šiuos kodus saugioje vietoje, atskirai nuo telefono. Jei prarasite programėlę, kiekvienas kodas vieną kartą atvers sritį. Jie rodomi tik dabar.",
+      "copy": "Kopijuoti kodus",
+      "copied": "Kodai nukopijuoti",
+      "codesSaved": "Išsaugojau, tęsti",
+      "accountTitle": "Paskyros sauga",
+      "accountIntro": "Antrasis žingsnis apsaugo paskyrą, jei kas nors gauna prisijungimo nuorodą.",
+      "statusOn": "Antrasis žingsnis įjungtas",
+      "statusOff": "Antrasis žingsnis išjungtas",
+      "requiredForAdmins": "Privaloma administratoriams. Jei prarasite programėlę ir atkūrimo kodus, kitas administratorius gali jį atstatyti.",
+      "optionalForOrganizers": "Neprivaloma organizatoriams.",
+      "recoveryLeft": "Likę atkūrimo kodai: {n}",
+      "turnOn": "Įjungti",
+      "turnOff": "Išjungti",
+      "turnOffIntro": "Norėdami išjungti antrąjį žingsnį, įveskite dabartinį programėlės kodą. Kitos atviros jūsų paskyros sesijos bus uždarytos.",
+      "turnedOff": "Antrasis žingsnis išjungtas",
+      "newCodes": "Nauji atkūrimo kodai",
+      "newCodesIntro": "Įveskite dabartinį programėlės kodą. Ankstesni atkūrimo kodai nustos veikti.",
+      "instanceKey": "Prisijungėte egzemplioriaus raktu: nėra paskyros, kurią reikėtų apsaugoti. Raktu atidaryta sesija trunka 8 valandas ir nepratęsiama.",
+      "cancel": "Atšaukti"
     }
   },
   "email": {

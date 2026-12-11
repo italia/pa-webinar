@@ -110,7 +110,8 @@
     "roleAdmin": "Administrator",
     "roleOrganizer": "Organizator",
     "instanceKey": "Ključ instance",
-    "signOutFailed": "Odjava nije uspjela: pokušajte ponovno."
+    "signOutFailed": "Odjava nije uspjela: pokušajte ponovno.",
+    "accountSecurity": "Sigurnost računa"
   },
   "header": {
     "followUs": "Pratite nas na"
@@ -890,7 +891,15 @@
       "demoteMessage": "{name} odmah gubi pristup postavkama i tuđim događajima te će vidjeti samo svoje.",
       "demote": "Vrati na organizatora",
       "you": "vi",
-      "selfLocked": "Vašim računom upravlja drugi administrator"
+      "selfLocked": "Vašim računom upravlja drugi administrator",
+      "colMfa": "Drugi korak",
+      "mfaOn": "Uključen",
+      "mfaOff": "Isključen",
+      "mfaReset": "Poništi drugi korak",
+      "mfaResetFor": "Poništi drugi korak za {name}",
+      "mfaResetTitle": "Poništiti drugi korak?",
+      "mfaResetMessage": "{name} bit će odjavljen posvuda i pri sljedećoj prijavi ponovno će postaviti aplikaciju za autentifikaciju (obvezno za administratore). Upotrijebite kad je osoba izgubila aplikaciju i kodove za oporavak.",
+      "mfaResetDone": "Drugi korak poništen"
     },
     "fileOrUrl": {
       "choose": "Odaberi s uređaja",
@@ -4306,6 +4315,50 @@
         "LEGACY": "Uvezena objava",
         "UNCATALOGED": "Nekatalogizirano"
       }
+    },
+    "mfa": {
+      "codeTitle": "Kontrolni kod",
+      "codeIntro": "Unesite šesteroznamenkasti kod koji prikazuje vaša aplikacija za autentifikaciju.",
+      "codeLabel": "Kod",
+      "recoveryLabel": "Kod za oporavak",
+      "recoveryIntro": "Unesite jedan od kodova za oporavak koje ste spremili pri uključivanju drugog koraka. Svaki kod vrijedi jednom.",
+      "useRecovery": "Upotrijebi kod za oporavak",
+      "useApp": "Upotrijebi aplikaciju za autentifikaciju",
+      "verify": "Provjeri",
+      "verifying": "Provjera…",
+      "invalidCode": "Kod nije valjan. Provjerite vrijeme na telefonu i pokušajte ponovno.",
+      "tooMany": "Previše pokušaja. Pričekajte minutu i pokušajte ponovno.",
+      "expired": "Prijava je istekla. Zatražite novu poveznicu.",
+      "actionError": "Radnja nije uspjela. Pokušajte ponovno.",
+      "loadError": "Stanje računa nije moguće učitati.",
+      "setupTitle": "Uključi drugi korak",
+      "setupIntro": "Administratori potvrđuju svaku prijavu kodom iz aplikacije za autentifikaciju na telefonu (odgovara bilo koja aplikacija koja stvara TOTP kodove).",
+      "setupStep1": "Dodajte račun u aplikaciju: otvorite poveznicu na telefonu ili ključ upišite ručno.",
+      "openInApp": "Otvori u aplikaciji za autentifikaciju",
+      "secretLabel": "Ključ za ručni unos",
+      "setupStep2": "Za potvrdu unesite kod koji prikazuje aplikacija.",
+      "confirm": "Potvrdi",
+      "setupFailed": "Postavljanje nije moguće pokrenuti. Ponovno učitajte stranicu i pokušajte ponovno.",
+      "codesTitle": "Kodovi za oporavak",
+      "codesIntro": "Čuvajte ove kodove na sigurnom mjestu, odvojeno od telefona. Ako izgubite aplikaciju, svaki jednom otvara područje. Prikazuju se samo sada.",
+      "copy": "Kopiraj kodove",
+      "copied": "Kodovi kopirani",
+      "codesSaved": "Spremio sam ih, nastavi",
+      "accountTitle": "Sigurnost računa",
+      "accountIntro": "Drugi korak štiti račun ako netko dođe do poveznice za prijavu.",
+      "statusOn": "Drugi korak uključen",
+      "statusOff": "Drugi korak isključen",
+      "requiredForAdmins": "Obvezno za administratore. Ako izgubite aplikaciju i kodove za oporavak, drugi administrator ga može poništiti.",
+      "optionalForOrganizers": "Neobvezno za organizatore.",
+      "recoveryLeft": "Preostali kodovi za oporavak: {n}",
+      "turnOn": "Uključi",
+      "turnOff": "Isključi",
+      "turnOffIntro": "Za isključivanje drugog koraka unesite trenutačni kod iz aplikacije. Ostale otvorene sesije vašeg računa bit će zatvorene.",
+      "turnedOff": "Drugi korak isključen",
+      "newCodes": "Novi kodovi za oporavak",
+      "newCodesIntro": "Unesite trenutačni kod iz aplikacije. Prethodni kodovi za oporavak prestaju vrijediti.",
+      "instanceKey": "Prijavili ste se ključem instance: nema računa koji treba zaštititi. Sesija otvorena ključem traje 8 sati i ne produljuje se.",
+      "cancel": "Odustani"
     }
   },
   "email": {

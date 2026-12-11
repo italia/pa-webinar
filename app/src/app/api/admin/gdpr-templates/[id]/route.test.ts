@@ -61,7 +61,7 @@ async function entra(role: 'ADMIN' | 'ORGANIZER') {
     role,
     emailHash: 'impronta-account',
   });
-  sessione.cookie = await signStaffSession({ id: ACCOUNT, role });
+  sessione.cookie = await signStaffSession({ id: ACCOUNT, role }, { mfa: true });
 }
 
 const nessunTocco = () => {

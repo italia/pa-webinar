@@ -86,7 +86,7 @@ export const PATCH = withErrorHandling(async (request, context) => {
   }
   const esiste = await prisma.staffAccount.findUnique({
     where: { id },
-    select: { id: true, active: true },
+    select: { id: true, active: true, role: true },
   });
   if (!esiste) throw new NotFoundError('Organizer');
   await prisma.$transaction(async (tx) => {
@@ -97,6 +97,12 @@ export const PATCH = withErrorHandling(async (request, context) => {
         ...(active === true && !esiste.active && { reactivatedAt: new Date() }),
         ...(name !== undefined && { name: encryptPII(name) }),
         ...(role !== undefined && { role }),
+        // A deactivation or a change of role closes the account's open
+        // sessions (ADR-024): a promoted organizer signs in again, with the
+        // second step an administrator must have.
+        ...((active === false || (role !== undefined && role !== esiste.role)) && {
+          sessionVersion: { increment: 1 },
+        }),
       },
     });
     if (active === false) {

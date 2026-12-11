@@ -33,6 +33,7 @@ vi.mock('next/headers', () => ({
 
 import { signStaffSession } from '@/lib/auth/staff-session';
 import { decryptPII, encryptPII, hashEmail } from '@/lib/crypto/pii';
+import { withSessionFactors } from '@/test/staff-session';
 
 import { GET, POST } from './route';
 
@@ -45,7 +46,7 @@ let conto: { id: string; active: boolean; role: string; emailHash: string; name:
 let impronteUsate: Set<string>;
 
 function entraConLaChiave() {
-  return new SignJWT({ role: 'admin' })
+  return new SignJWT(withSessionFactors({ role: 'admin' }))
     .setProtectedHeader({ alg: 'HS256' })
     .setExpirationTime('1h')
     .sign(new TextEncoder().encode(SEGRETO));
@@ -91,6 +92,7 @@ function riga(extra: Record<string, unknown> = {}) {
     active: true,
     createdAt: new Date('2026-10-02T08:00:00Z'),
     lastLoginAt: null,
+    totpEnabledAt: null,
     _count: { events: 3 },
     ...extra,
   };
@@ -144,7 +146,7 @@ describe.each(['elenca', 'crea'] as const)('%s: chi entra', (azione) => {
   it('un organizzatore e’ 401', async () => {
     conto = { ...conto, role: 'ORGANIZER' };
     biscotti.set('admin_session', {
-      value: await signStaffSession({ id: ACCOUNT, role: 'ORGANIZER' }),
+      value: await signStaffSession({ id: ACCOUNT, role: 'ORGANIZER' }, { mfa: true }),
     });
     expect((await azioni[azione]()).status).toBe(401);
     nulla();
@@ -153,7 +155,7 @@ describe.each(['elenca', 'crea'] as const)('%s: chi entra', (azione) => {
   it('il ruolo si rilegge dal conto, non dal token', async () => {
     conto = { ...conto, role: 'ORGANIZER' };
     biscotti.set('admin_session', {
-      value: await signStaffSession({ id: ACCOUNT, role: 'ADMIN' }),
+      value: await signStaffSession({ id: ACCOUNT, role: 'ADMIN' }, { mfa: true }),
     });
     expect((await azioni[azione]()).status).toBe(401);
     nulla();
@@ -162,7 +164,7 @@ describe.each(['elenca', 'crea'] as const)('%s: chi entra', (azione) => {
   it('un amministratore disattivato e’ 401 subito', async () => {
     conto = { ...conto, active: false };
     biscotti.set('admin_session', {
-      value: await signStaffSession({ id: ACCOUNT, role: 'ADMIN' }),
+      value: await signStaffSession({ id: ACCOUNT, role: 'ADMIN' }, { mfa: true }),
     });
     expect((await azioni[azione]()).status).toBe(401);
     nulla();
@@ -184,6 +186,7 @@ describe('l’elenco', () => {
           active: true,
           createdAt: '2026-10-02T08:00:00.000Z',
           lastLoginAt: null,
+          mfaEnabled: false,
           eventCount: 3,
         },
       ],
@@ -193,7 +196,7 @@ describe('l’elenco', () => {
 
   it('dice all’amministratore con un conto qual e’ la sua riga', async () => {
     biscotti.set('admin_session', {
-      value: await signStaffSession({ id: ACCOUNT, role: 'ADMIN' }),
+      value: await signStaffSession({ id: ACCOUNT, role: 'ADMIN' }, { mfa: true }),
     });
     await expect((await elenca()).json()).resolves.toMatchObject({ selfId: ACCOUNT });
   });

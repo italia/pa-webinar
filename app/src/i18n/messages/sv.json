@@ -110,7 +110,8 @@
     "roleAdmin": "Administratör",
     "roleOrganizer": "Arrangör",
     "instanceKey": "Instansnyckel",
-    "signOutFailed": "Utloggningen misslyckades: försök igen."
+    "signOutFailed": "Utloggningen misslyckades: försök igen.",
+    "accountSecurity": "Kontosäkerhet"
   },
   "header": {
     "followUs": "Följ oss på"
@@ -890,7 +891,15 @@
       "demoteMessage": "{name} förlorar genast åtkomsten till inställningarna och till andras evenemang och ser bara sina egna.",
       "demote": "Ändra till arrangör",
       "you": "du",
-      "selfLocked": "Ditt konto hanteras av en annan administratör"
+      "selfLocked": "Ditt konto hanteras av en annan administratör",
+      "colMfa": "Andra steget",
+      "mfaOn": "På",
+      "mfaOff": "Av",
+      "mfaReset": "Återställ andra steget",
+      "mfaResetFor": "Återställ andra steget för {name}",
+      "mfaResetTitle": "Återställa andra steget?",
+      "mfaResetMessage": "{name} loggas ut överallt och konfigurerar autentiseringsappen på nytt vid nästa inloggning (obligatoriskt för administratörer). Använd det när personen har tappat bort appen och återställningskoderna.",
+      "mfaResetDone": "Andra steget har återställts"
     },
     "fileOrUrl": {
       "choose": "Välj från enheten",
@@ -4306,6 +4315,50 @@
         "LEGACY": "Importerad publicering",
         "UNCATALOGED": "Inte katalogiserat"
       }
+    },
+    "mfa": {
+      "codeTitle": "Verifieringskod",
+      "codeIntro": "Ange den 6-siffriga koden som din autentiseringsapp visar.",
+      "codeLabel": "Kod",
+      "recoveryLabel": "Återställningskod",
+      "recoveryIntro": "Ange en av återställningskoderna som du sparade när du slog på det andra steget. Varje kod fungerar en gång.",
+      "useRecovery": "Använd en återställningskod",
+      "useApp": "Använd autentiseringsappen",
+      "verify": "Verifiera",
+      "verifying": "Kontrollerar…",
+      "invalidCode": "Koden är inte giltig. Kontrollera tiden i telefonen och försök igen.",
+      "tooMany": "För många försök. Vänta en minut och försök igen.",
+      "expired": "Inloggningen har gått ut. Be om en ny länk.",
+      "actionError": "Åtgärden misslyckades. Försök igen.",
+      "loadError": "Kontots status kunde inte läsas in.",
+      "setupTitle": "Slå på det andra steget",
+      "setupIntro": "Administratörer bekräftar varje inloggning med en kod från en autentiseringsapp i telefonen (alla appar som skapar TOTP-koder fungerar).",
+      "setupStep1": "Lägg till kontot i appen: öppna länken i telefonen eller skriv in nyckeln för hand.",
+      "openInApp": "Öppna i autentiseringsappen",
+      "secretLabel": "Nyckel att skriva för hand",
+      "setupStep2": "Ange koden som appen visar för att bekräfta.",
+      "confirm": "Bekräfta",
+      "setupFailed": "Konfigurationen kunde inte starta. Läs in sidan igen och försök igen.",
+      "codesTitle": "Återställningskoder",
+      "codesIntro": "Förvara koderna på ett säkert ställe, skilt från telefonen. Om du tappar bort appen öppnar varje kod området en gång. De visas bara nu.",
+      "copy": "Kopiera koderna",
+      "copied": "Koderna har kopierats",
+      "codesSaved": "Jag har sparat dem, fortsätt",
+      "accountTitle": "Kontosäkerhet",
+      "accountIntro": "Det andra steget skyddar kontot om någon får tag i en inloggningslänk.",
+      "statusOn": "Andra steget är på",
+      "statusOff": "Andra steget är av",
+      "requiredForAdmins": "Obligatoriskt för administratörer. Om du tappar bort appen och återställningskoderna kan en annan administratör återställa det.",
+      "optionalForOrganizers": "Valfritt för arrangörer.",
+      "recoveryLeft": "Återstående återställningskoder: {n}",
+      "turnOn": "Slå på",
+      "turnOff": "Stäng av",
+      "turnOffIntro": "Ange en aktuell kod från appen för att stänga av det andra steget. Kontots andra öppna sessioner stängs.",
+      "turnedOff": "Andra steget har stängts av",
+      "newCodes": "Nya återställningskoder",
+      "newCodesIntro": "Ange en aktuell kod från appen. De tidigare återställningskoderna slutar fungera.",
+      "instanceKey": "Du loggade in med instansnyckeln: det finns inget konto att skydda. En session som öppnats med nyckeln varar i 8 timmar och förnyas inte.",
+      "cancel": "Avbryt"
     }
   },
   "email": {

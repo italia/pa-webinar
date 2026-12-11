@@ -110,7 +110,8 @@
     "roleAdmin": "Administrador",
     "roleOrganizer": "Organizador",
     "instanceKey": "Clave de la instancia",
-    "signOutFailed": "No se ha podido cerrar la sesión: inténtalo de nuevo."
+    "signOutFailed": "No se ha podido cerrar la sesión: inténtalo de nuevo.",
+    "accountSecurity": "Seguridad de la cuenta"
   },
   "header": {
     "followUs": "Síganos en"
@@ -890,7 +891,15 @@
       "demoteMessage": "{name} perderá de inmediato el acceso a la configuración y a los eventos de los demás, y solo verá los suyos.",
       "demote": "Volver a organizador",
       "you": "tú",
-      "selfLocked": "Tu cuenta la gestiona otro administrador"
+      "selfLocked": "Tu cuenta la gestiona otro administrador",
+      "colMfa": "Segundo paso",
+      "mfaOn": "Activado",
+      "mfaOff": "Desactivado",
+      "mfaReset": "Restablecer el segundo paso",
+      "mfaResetFor": "Restablecer el segundo paso de {name}",
+      "mfaResetTitle": "¿Restablecer el segundo paso?",
+      "mfaResetMessage": "{name} saldrá de todas las sesiones y volverá a configurar la aplicación de autenticación en el próximo acceso (obligatorio para quienes administran). Úsalo cuando la persona haya perdido la aplicación y los códigos de recuperación.",
+      "mfaResetDone": "Segundo paso restablecido"
     },
     "fileOrUrl": {
       "choose": "Elegir del dispositivo",
@@ -4306,6 +4315,50 @@
         "LEGACY": "Publicación importada",
         "UNCATALOGED": "Sin catalogar"
       }
+    },
+    "mfa": {
+      "codeTitle": "Código de verificación",
+      "codeIntro": "Introduce el código de 6 dígitos que muestra tu aplicación de autenticación.",
+      "codeLabel": "Código",
+      "recoveryLabel": "Código de recuperación",
+      "recoveryIntro": "Introduce uno de los códigos de recuperación que guardaste al activar el segundo paso. Cada código sirve una vez.",
+      "useRecovery": "Usar un código de recuperación",
+      "useApp": "Usar la aplicación de autenticación",
+      "verify": "Verificar",
+      "verifying": "Comprobando…",
+      "invalidCode": "El código no es válido. Comprueba la hora del teléfono y vuelve a intentarlo.",
+      "tooMany": "Demasiados intentos. Espera un minuto y vuelve a intentarlo.",
+      "expired": "El acceso ha caducado. Pide un enlace nuevo.",
+      "actionError": "La operación ha fallado. Vuelve a intentarlo.",
+      "loadError": "No se ha podido cargar el estado de la cuenta.",
+      "setupTitle": "Activar el segundo paso",
+      "setupIntro": "Quienes administran confirman cada acceso con un código de una aplicación de autenticación en el teléfono (sirve cualquier aplicación que genere códigos TOTP).",
+      "setupStep1": "Añade la cuenta a la aplicación: abre el enlace en el teléfono o escribe la clave a mano.",
+      "openInApp": "Abrir en la aplicación de autenticación",
+      "secretLabel": "Clave para escribir a mano",
+      "setupStep2": "Introduce el código que muestra la aplicación para confirmar.",
+      "confirm": "Confirmar",
+      "setupFailed": "No se ha podido iniciar la activación. Recarga la página y vuelve a intentarlo.",
+      "codesTitle": "Códigos de recuperación",
+      "codesIntro": "Guarda estos códigos en un lugar seguro, lejos del teléfono. Si pierdes la aplicación, cada uno abre el área una vez. Solo se muestran ahora.",
+      "copy": "Copiar los códigos",
+      "copied": "Códigos copiados",
+      "codesSaved": "Los he guardado, continuar",
+      "accountTitle": "Seguridad de la cuenta",
+      "accountIntro": "El segundo paso protege la cuenta si alguien obtiene un enlace de acceso.",
+      "statusOn": "Segundo paso activado",
+      "statusOff": "Segundo paso desactivado",
+      "requiredForAdmins": "Obligatorio para quienes administran. Si pierdes la aplicación y los códigos de recuperación, otra persona administradora puede restablecerlo.",
+      "optionalForOrganizers": "Opcional para quienes organizan.",
+      "recoveryLeft": "Códigos de recuperación restantes: {n}",
+      "turnOn": "Activar",
+      "turnOff": "Desactivar",
+      "turnOffIntro": "Introduce un código actual de la aplicación para desactivar el segundo paso. Las demás sesiones abiertas de tu cuenta se cerrarán.",
+      "turnedOff": "Segundo paso desactivado",
+      "newCodes": "Nuevos códigos de recuperación",
+      "newCodesIntro": "Introduce un código actual de la aplicación. Los códigos de recuperación anteriores dejarán de funcionar.",
+      "instanceKey": "Has entrado con la clave de la instancia: no hay ninguna cuenta que proteger. Una sesión abierta con la clave dura 8 horas y no se renueva.",
+      "cancel": "Cancelar"
     }
   },
   "email": {
