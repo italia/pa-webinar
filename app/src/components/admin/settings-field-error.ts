@@ -100,6 +100,7 @@ const POSTO: Record<string, [SettingsTab, string]> = {
   aiMaxConcurrentJobs: ['postprod', 'aiMaxConcurrentJobs'],
   aiJobMaxAttempts: ['postprod', 'aiJobMaxAttempts'],
   aiArtifactRetentionDays: ['postprod', 'aiArtifactRetentionDays'],
+  aiOutputsRequireApproval: ['postprod', 'aiOutputsRequireApproval'],
 };
 
 /**

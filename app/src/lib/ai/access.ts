@@ -31,6 +31,11 @@
  *     accompagnano il video. Con la pipeline spenta, solo la trascrizione dai
  *     sottotitoli (`soloSottotitoli`), non quella fatta dall'AI.
  *
+ * Human review: while `SiteSetting.aiOutputsRequireApproval` is on, whoever
+ * is not the staff of the event (or, in an instant call, in the room) gets
+ * only the outputs a person approved (`soloApprovati`). The staff sees
+ * everything, to review it.
+ *
  * In tutti i casi di rifiuto torna 404 — non vogliamo distinguere
  * "evento non esiste" da "trascrizione ritirata", per non leakare
  * informazioni operative.
@@ -47,7 +52,10 @@ export interface PostprodAccessOk {
   ambito: 'tutto' | 'trascrizione';
   /** Vale solo la trascrizione dai sottotitoli live (la pipeline AI e' spenta). */
   soloSottotitoli: boolean;
+  /** Only outputs a person approved (`PostprodArtifact.approvedAt`). */
+  soloApprovati: boolean;
 }
+
 
 export async function assertPostprodAccessible(
   slug: string,
@@ -57,7 +65,7 @@ export async function assertPostprodAccessible(
   const [site, event] = await Promise.all([
     prisma.siteSetting.findUnique({
       where: { id: 'singleton' },
-      select: { aiPipelineEnabled: true },
+      select: { aiPipelineEnabled: true, aiOutputsRequireApproval: true },
     }),
     prisma.event.findUnique({
       where: { slug },
@@ -92,5 +100,7 @@ export async function assertPostprodAccessible(
     eventId: event.id,
     ambito: (event.recordingPublished || anteprima) && aiAccesa ? 'tutto' : 'trascrizione',
     soloSottotitoli: !aiAccesa,
+    // Settings never saved: the column's default, approval required.
+    soloApprovati: accesso !== 'staff' && accesso !== 'presente' && (site?.aiOutputsRequireApproval ?? true),
   };
 }

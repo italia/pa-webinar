@@ -101,9 +101,9 @@ export const GET = withErrorHandling(async (_request, context) => {
       artifacts: {
         orderBy: [{ type: 'asc' }, { language: 'asc' }],
         select: {
-          type: true, language: true, sizeBytes: true, mimeType: true,
+          id: true, type: true, language: true, sizeBytes: true, mimeType: true,
           blobKey: true, inlineBody: true, modelId: true, modelVersion: true,
-          watermarkType: true, createdAt: true,
+          watermarkType: true, createdAt: true, approvedAt: true,
         },
       },
       tracks: {
@@ -211,6 +211,7 @@ export const GET = withErrorHandling(async (_request, context) => {
       createdAt: j.createdAt.toISOString(),
     })),
     artifacts: rec.artifacts.map((a) => ({
+      id: a.id,
       type: a.type,
       language: a.language,
       sizeBytes: realSize(a.blobKey, a.sizeBytes),
@@ -220,6 +221,7 @@ export const GET = withErrorHandling(async (_request, context) => {
       modelVersion: a.modelVersion,
       watermark: a.watermarkType,
       createdAt: a.createdAt.toISOString(),
+      approvedAt: a.approvedAt?.toISOString() ?? null,
     })),
     storageFiles: storageFiles
       .map((f) => ({ key: f.key, sizeBytes: f.sizeBytes }))

@@ -1750,6 +1750,10 @@ model SiteSetting {
   // (default — artifacts vanish with the event). >0 = override (e.g.
   // 730 for "verbale come atto pubblico").
   aiArtifactRetentionDays Int     @default(0) @map("ai_artifact_retention_days")
+  // AI outputs reach the public only once a person approved them. On by
+  // default; an installation that turns it off states why in its own
+  // documentation.
+  aiOutputsRequireApproval Boolean @default(true) @map("ai_outputs_require_approval")
   // Multilingual disclosure text shown on the waiting room when an
   // event opts into AI postprod. JSONB so editable per-locale.
   // Default empty → frontend falls back to a generic i18n string.
@@ -2652,6 +2656,14 @@ model PostprodArtifact {
   // `original`: per un verbale pubblico le due versioni devono restare
   // distinguibili, non sovrapposte.
   revisedAt DateTime? @map("revised_at")
+
+  // Human review before the output reaches the public (AgID guidelines on
+  // AI in public administration). Null = not approved: the public routes do
+  // not serve it while SiteSetting.aiOutputsRequireApproval is on; the staff
+  // of the event always sees it. A new run of the pipeline clears both.
+  // approvedByStaffId is null for an approval with the instance key.
+  approvedAt        DateTime? @map("approved_at")
+  approvedByStaffId String?   @map("approved_by_staff_id") @db.Uuid
 
   recording Recording   @relation(fields: [recordingId], references: [id], onDelete: Cascade)
   job       PostprodJob @relation(fields: [jobId], references: [id], onDelete: Cascade)

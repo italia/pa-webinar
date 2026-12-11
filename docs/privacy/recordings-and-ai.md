@@ -771,6 +771,11 @@ where the rule is enforced. See
   `postEventPublic` on an event with a declared destination
   ([Recording destination](#recording-destination)).
 
+  With **AI outputs require approval** on (`aiOutputsRequireApproval`, the
+  default), each output must also have been approved by a person who may
+  publish the event's content; until then it is not served
+  ([Human review](../POSTPROD.md#human-review)).
+
   With only the transcript published (`transcriptPublished`), or with the AI
   switch off and a transcript from captions kept, the public reaches the
   transcript text in its source language and its `.txt` and `.srt` downloads,

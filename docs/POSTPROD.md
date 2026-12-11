@@ -1049,7 +1049,7 @@ for their fields; deletion and retention are described in
 | `recordings` (`Recording`) | One capture, one-to-one with a call session: source key, status, run counter, `consentSnapshot`, `pipelineSnapshot`, `retentionUntil`, `mediaStartedAt`, `transcriptConsentRule` |
 | `recording_tracks` (`RecordingTrack`) | One per-participant audio track session: participant id, encrypted display name, key, start offset, `audioPurgedAt` |
 | `postprod_jobs` (`PostprodJob`) | The queue: kind, status, attempts, lease, `idempotencyKey`, `dependsOnId`, `lastError` |
-| `postprod_artifacts` (`PostprodArtifact`) | One output per `(recording, type, language)`: key, size, MIME type, encrypted inline copy, `contentHash` (SHA-256), `isSynthetic`, `watermarkType`, model id and version, `revisedAt` |
+| `postprod_artifacts` (`PostprodArtifact`) | One output per `(recording, type, language)`: key, size, MIME type, encrypted inline copy, `contentHash` (SHA-256), `isSynthetic`, `watermarkType`, model id and version, `revisedAt`, and the approval for the public (`approvedAt`, `approvedByStaffId`, [Human review](#human-review)) |
 | `postprod_original_bodies` (`PostprodOriginalBody`) | The machine version of a transcript, copied byte for byte (still encrypted) at its first manual correction |
 | `speakers` (`Speaker`) | One speaker label per recording: display name in plain text, optional link to an address-book `Person`, total speaking time |
 | `glossary_terms` (`GlossaryTerm`) | The [glossary](#glossary): instance terms (no event) and event terms, each with its forms to correct, reading, pronunciations, fixed translations and meaning |
@@ -1113,6 +1113,7 @@ erDiagram
     boolean isSynthetic
     string watermarkType
     datetime revisedAt
+    datetime approvedAt
   }
   POSTPROD_ORIGINAL_BODY {
     uuid artifactId FK
@@ -1502,6 +1503,7 @@ this table gives only their effect on the pipeline.
 | `aiMaxConcurrentJobs` | **Parallel jobs** | Upper bound on concurrent workers, reached only when that many jobs are runnable at once ([The orchestrator](#the-orchestrator)) |
 | `aiJobMaxAttempts` | **Attempts before failure** | Attempt cap per job ([Retries and backoff](#retries-and-backoff)) |
 | `aiArtifactRetentionDays` | **Artifact retention (days)** | `0` sets no site-wide cap: outputs stay with their recording, published or not, until it is deleted or its period (`recordingDeleteAfterDays`) ends. A positive value makes the daily retention job delete every artifact older than that many days, published recordings included ([Recordings, voice data and AI outputs](privacy/recordings-and-ai.md#retention-regimes)) |
+| `aiOutputsRequireApproval` | **AI outputs require approval** | On by default: the public endpoints serve only approved outputs ([Human review](#human-review)). It changes nothing in the pipeline itself |
 | `aiConsentDisclosure` | **AI notice in the waiting room** | Per-language text. On the privacy sheet of an event, in the form and the waiting room, it replaces the sentences on summary, translation and dubbing; on an instant call, which has no sheet, it replaces the waiting room's AI notice. Empty uses the built-in text |
 
 ### Per-event settings
@@ -1620,6 +1622,7 @@ their own events ([ADR-014](adr/014-organizer-role.md)).
 | Transcript edit | Rewrites the segments, then the source VTT and the speaking times. A summary or translation that runs afterwards reads the corrected text, because the claim first writes the revised transcript to storage; an archive does the same with the source VTT. Dubbing follows its translation. Outputs already produced stay as they are | `POSTPROD_TRANSCRIPT_EDIT`, or `POSTPROD_TRANSCRIPT_REDACT` with erasure |
 | Summary edit | Rewrites the summary of one language | `POSTPROD_SUMMARY_EDIT` |
 | Synced slides | Shows or hides the slides beside the video and sets the alignment correction (`Recording.slidesEnabled`, `slidesOffsetSec`) | `POSTPROD_SLIDES_UPDATE` |
+| **Approve**, **Approve all**, **Withdraw approval** | Sets or clears the approval of one output, or of every output of the recording, for the public ([Human review](#human-review)) | `AI_OUTPUT_APPROVE`, `AI_OUTPUT_APPROVAL_WITHDRAW` |
 
 All actions write to the administration audit log. All of them except the
 recording list require the administrator or the organizer who created the
@@ -1630,6 +1633,10 @@ event. Semantics worth knowing:
   Cancel prevents further jobs from being claimed.
 - **Cancel before Re-run after a failure.** Otherwise the old run's `PENDING`
   jobs keep the new run from completing ([Recording status](#recording-status)).
+- **A new output needs a new approval.** Every output that a run registers
+  again, a removal regenerates or **Update from captions** rebuilds arrives
+  unapproved, even when the previous version was approved
+  ([Human review](#human-review)).
 - **Re-run replaces manual work.** When the new run registers its transcript,
   the corrected version is replaced, `revisedAt` is cleared and the preserved
   machine version of the previous run is deleted. Correct the transcript after
@@ -1658,6 +1665,32 @@ erasure rewrites the stored transcript, subtitle and plain-text files at once. A
 been corrected is marked `certainMachineOrigin = false`, shown as **Origin not
 certain**. The data-subject rights flow is described in
 [Privacy and data protection](GDPR.md).
+
+### Human review
+
+When the site setting **AI outputs require approval**
+(`aiOutputsRequireApproval`, on by default) is on, an AI output reaches the
+public only after a person has approved it. The **Overview** tab of the
+recording page lists each output with its state, and offers **Approve** and
+**Withdraw approval** per output and **Approve all**
+(`PUT /api/admin/postprod/recordings/<id>/approval`). Only who may publish the
+event's content decides: the organizers of the event, or an administrator with
+a recorded exception ([Who can see recording content](privacy/recordings-and-ai.md#who-can-see-recording-content)).
+Each change writes one audit row with the outputs it touched.
+
+The approval is stored on the output (`PostprodArtifact.approvedAt`,
+`approvedByStaffId`), so it follows the version a person looked at: a new run,
+a removal or a rebuild from captions registers a new version without it.
+Approval does not replace publication: an approved output stays private until
+the event publishes its video or transcript ([Public experience](#public-experience)).
+The staff who manage the event and the participants who attended it see the
+outputs before approval, as before publication.
+
+On upgrade, the migration that adds the setting approves the outputs that were
+already public, those of events with a published video and the transcripts of
+events with a published transcript, and writes one audit row
+(`AI_OUTPUT_APPROVE`, actor `system:migration`) with their count. The other
+outputs wait for a person.
 
 ## Removal from a recording
 
@@ -1823,6 +1856,11 @@ transcript also when it is published on its own. Every public endpoint under
   `postEventPublicUntil` has not passed. A recording reserved to registrants on
   an event with a declared destination does not need `postEventPublic`
   ([Recording](architecture/recording.md#states-of-the-events-video)).
+
+With **AI outputs require approval** on, the public and the registrants see
+only approved outputs ([Human review](#human-review)): an output waiting for
+approval is treated as absent, and a recording whose transcript is not
+approved is not chosen for the transcript and the downloads.
 
 With the audience `REGISTRANTS`, the caller must also prove a registration, and
 the staff who manage the event pass in any case. The same `404` covers every case, so the endpoints do not reveal why an

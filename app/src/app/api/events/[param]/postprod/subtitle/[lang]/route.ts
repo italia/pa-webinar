@@ -29,6 +29,7 @@ import { NotFoundError } from '@/lib/errors';
 import { presignArtifactDownload, isPostprodStorageConfigured } from '@/lib/storage/postprod';
 import { tryDecryptPII } from '@/lib/crypto/pii';
 import { assertPostprodAccessible } from '@/lib/ai/access';
+import { filtroApprovati } from '@/lib/ai/approval';
 
 export const dynamic = 'force-dynamic';
 
@@ -41,7 +42,7 @@ const ALLOWED_TYPES = [
 export const GET = withErrorHandling(async (request, context) => {
   const { param: slug, lang } = (await (context as { params: Promise<{ param: string; lang: string }> }).params);
 
-  const { eventId, ambito } = await assertPostprodAccessible(slug);
+  const { eventId, ambito, soloApprovati } = await assertPostprodAccessible(slug);
   // Sottotitoli e doppiaggio accompagnano il video pubblicato, con la pipeline
   // AI accesa (lib/ai/access).
   if (ambito !== 'tutto') throw new NotFoundError('Postprod');
@@ -51,6 +52,7 @@ export const GET = withErrorHandling(async (request, context) => {
       type: { in: ALLOWED_TYPES },
       language: lang.toLowerCase(),
       recording: { eventId },
+      ...filtroApprovati(soloApprovati),
     },
     orderBy: { createdAt: 'desc' },
     select: {

@@ -83,6 +83,7 @@ beforeEach(() => {
     eventId: 'ev-1',
     ambito: 'tutto',
     soloSottotitoli: false,
+    soloApprovati: false,
   });
   registrazionePubblica.mockResolvedValue('rec-1');
   registrazione([artefatto('TRANSCRIPT_JSON', null, TRASCRIZIONE)]);
@@ -111,6 +112,7 @@ describe('accesso', () => {
       eventId: 'ev-1',
       ambito: 'trascrizione',
       soloSottotitoli: true,
+      soloApprovati: false,
     });
     expect((await scarica('summary.md')).status).toBe(404);
   });
@@ -120,6 +122,7 @@ describe('accesso', () => {
       eventId: 'ev-1',
       ambito: 'trascrizione',
       soloSottotitoli: true,
+      soloApprovati: false,
     });
     expect((await scarica('transcript.txt', '?lang=en')).status).toBe(404);
   });

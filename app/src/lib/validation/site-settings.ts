@@ -132,6 +132,7 @@ export const updateSettingsSchema = z.object({
   aiMaxConcurrentJobs: z.number().int().min(1).max(20).optional(),
   aiJobMaxAttempts: z.number().int().min(1).max(20).optional(),
   aiArtifactRetentionDays: z.number().int().min(0).max(3650).optional(),
+  aiOutputsRequireApproval: z.boolean().optional(),
   aiConsentDisclosure: z.record(z.string(), z.string().max(2000)).optional(),
   // Spenta, nessun evento propone la rubrica.
   addressBookEnabled: z.boolean().optional(),

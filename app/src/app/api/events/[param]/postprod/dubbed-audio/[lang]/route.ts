@@ -21,6 +21,7 @@ import {
   presignArtifactDownload,
 } from '@/lib/storage/postprod';
 import { assertPostprodAccessible } from '@/lib/ai/access';
+import { filtroApprovati } from '@/lib/ai/approval';
 
 export const dynamic = 'force-dynamic';
 
@@ -29,7 +30,7 @@ export const GET = withErrorHandling(async (_request, context) => {
     context as { params: Promise<{ param: string; lang: string }> }
   ).params);
 
-  const { eventId, ambito } = await assertPostprodAccessible(slug, 'sintesi');
+  const { eventId, ambito, soloApprovati } = await assertPostprodAccessible(slug, 'sintesi');
   // Sottotitoli e doppiaggio accompagnano il video pubblicato, con la pipeline
   // AI accesa (lib/ai/access).
   if (ambito !== 'tutto') throw new NotFoundError('Postprod');
@@ -39,6 +40,7 @@ export const GET = withErrorHandling(async (_request, context) => {
       type: 'DUBBED_AUDIO',
       language: lang.toLowerCase(),
       recording: { eventId },
+      ...filtroApprovati(soloApprovati),
     },
     orderBy: { createdAt: 'desc' },
     select: { blobKey: true },

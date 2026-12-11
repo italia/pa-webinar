@@ -507,7 +507,11 @@ export async function costruisciTrascrizioneDaiSottotitoli(eventId: string): Pro
       modelVersion: null,
     };
     if (artefatto) {
-      await tx.postprodArtifact.update({ where: { id: artefatto.id }, data: dati });
+      // Built again: a person approves the new text before the public sees it.
+      await tx.postprodArtifact.update({
+        where: { id: artefatto.id },
+        data: { ...dati, approvedAt: null, approvedByStaffId: null },
+      });
     } else {
       await tx.postprodArtifact.create({
         data: { ...dati, recordingId, type: 'TRANSCRIPT_JSON', language: null },
@@ -547,7 +551,10 @@ export async function registrazionePubblica(
   eventId: string,
   soloSottotitoli: boolean,
   db: Prisma.TransactionClient | typeof prisma = prisma,
+  /** Only a transcript a person approved counts (lib/ai/access). */
+  soloApprovati = false,
 ): Promise<string | null> {
+  const approvata = soloApprovati ? { approvedAt: { not: null } } : {};
   const fatta = { status: { in: ['POSTPROD_DONE', 'POSTPROD_PARTIAL'] as RecordingStatus[] } };
   if (!soloSottotitoli) {
     const ai = await db.recording.findFirst({
@@ -558,6 +565,7 @@ export async function registrazionePubblica(
           some: {
             type: 'TRANSCRIPT_JSON',
             OR: [{ modelId: null }, { modelId: { not: CAPTIONS_TRANSCRIPT_MODEL } }],
+            ...approvata,
           },
         },
       },
@@ -567,7 +575,7 @@ export async function registrazionePubblica(
     if (ai) return ai.id;
   }
   const dai = await db.recording.findFirst({
-    where: { eventId, artifacts: { some: { type: 'TRANSCRIPT_JSON', modelId: CAPTIONS_TRANSCRIPT_MODEL } } },
+    where: { eventId, artifacts: { some: { type: 'TRANSCRIPT_JSON', modelId: CAPTIONS_TRANSCRIPT_MODEL, ...approvata } } },
     // A pari, quella con il video (blobKey non vuota) prima.
     orderBy: [{ blobKey: 'desc' }, { createdAt: 'desc' }],
     select: { id: true },

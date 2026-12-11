@@ -36,6 +36,9 @@ const ROTTE_CONTENUTO: Record<string, Record<string, string>> = {
     GET: 'la trascrizione da correggere',
     PUT: 'la correzione della trascrizione',
   },
+  'api/admin/postprod/recordings/[id]/approval/route.ts': {
+    PUT: 'approves the AI outputs for the public',
+  },
   'api/admin/postprod/recordings/[id]/summary/route.ts': {
     GET: 'la sintesi',
     PUT: 'la correzione della sintesi',

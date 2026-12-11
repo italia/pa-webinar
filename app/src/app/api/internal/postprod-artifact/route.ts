@@ -174,6 +174,9 @@ export const POST = withErrorHandling(async (request) => {
           // La macchina ha riparlato: questa versione non è più la revisione
           // manuale di nulla.
           revisedAt: null,
+          // Nor has a person approved it: a new run needs a new approval.
+          approvedAt: null,
+          approvedByStaffId: null,
         },
       });
       // E il testo originale conservato apparteneva alla corsa PRECEDENTE:

@@ -45,6 +45,17 @@ export default function PostprodTab({ settings, updateField }: TabProps) {
         <small className="text-muted d-block mt-1">{t('pipelineEnabledHelp')}</small>
       </div>
 
+      <div className="mb-4">
+        <ToggleSwitch
+          label={t('outputsRequireApproval')}
+          checked={settings.aiOutputsRequireApproval ?? true}
+          onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+            updateField('aiOutputsRequireApproval', e.target.checked)
+          }
+        />
+        <small className="text-muted d-block mt-1">{t('outputsRequireApprovalHelp')}</small>
+      </div>
+
       {/* Nota tempistica: pipeline solo post-evento, no live captioning.
           Idem niente <Icon>: l'alert.alert-warning ne ha già una. */}
       <div className="alert alert-warning" role="note" style={{ fontSize: '0.88rem' }}>

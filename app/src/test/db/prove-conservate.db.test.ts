@@ -1145,6 +1145,23 @@ describe('chi conduce nei sottotitoli e nelle trascrizioni', () => {
     await senzaRelatrice(recordingId);
   });
 
+  it('a transcript built again waits for a new approval', async () => {
+    const evento = await creaEvento(RECENTE);
+    await conDueVoci(evento.id);
+    const recordingId = await costruita(evento.id);
+    await prisma.postprodArtifact.updateMany({
+      where: { recordingId, type: 'TRANSCRIPT_JSON' },
+      data: { approvedAt: new Date() },
+    });
+    await frase(evento.id, 'ospite-sala', 'Ospite', 3);
+    expect(await costruita(evento.id)).toBe(recordingId);
+    const artefatto = await prisma.postprodArtifact.findFirstOrThrow({
+      where: { recordingId, type: 'TRANSCRIPT_JSON' },
+      select: { approvedAt: true },
+    });
+    expect(artefatto.approvedAt).toBeNull();
+  });
+
   it('una costruzione successiva non riporta nome e frasi', async () => {
     const evento = await creaEvento(RECENTE);
     const { emailHash } = await conDueVoci(evento.id);

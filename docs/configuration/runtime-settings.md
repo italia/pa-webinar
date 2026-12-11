@@ -336,6 +336,7 @@ Defaults are those of `app/prisma/schema.prisma`.
 | `aiJobMaxAttempts` | **Attempts before failure** | `5` | 1 to 20 | After this many attempts, a job is marked failed for good |
 | `aiArtifactRetentionDays` | **Artifact retention (days)** | `0` | 0 to 3650 | `0` sets no site-wide limit: artifacts stay with their recording until it is deleted or its period ends. `N` > 0 adds a rule: the post-production retention job deletes every artifact older than `N` days, those of published recordings included. It can shorten retention, never extend it |
 | `aiConsentDisclosure` | **AI notice in the waiting room** | empty | text per language | The notice shown in the waiting room of an event with AI options. A language with no text gets the built-in notice |
+| `aiOutputsRequireApproval` | **AI outputs require approval** | `true` | on or off | On, an AI output reaches the public only after a person who may publish the event's content approves it ([Human review](../POSTPROD.md#human-review)). Off, the publication of the event is the only gate |
 
 The engine values select what the worker runs; the endpoints, models and credentials behind them are
 deployment configuration, described in [AI post-production](../POSTPROD.md). The chart runs the

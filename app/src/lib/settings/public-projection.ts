@@ -90,7 +90,7 @@ export const PUBLIC_SETTING_FIELDS = [
   'eventGracePeriodMinutes', 'eventOvertimeEmptyMinutes',
   'aiPipelineEnabled', 'aiDefaultTargetLocales', 'aiLlmProvider',
   'aiAsrProvider', 'aiTtsEngine', 'aiMaxConcurrentJobs', 'aiJobMaxAttempts',
-  'aiArtifactRetentionDays', 'aiConsentDisclosure',
+  'aiArtifactRetentionDays', 'aiConsentDisclosure', 'aiOutputsRequireApproval',
   'updatedAt',
 ] as const;
 

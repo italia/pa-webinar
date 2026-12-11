@@ -40,6 +40,7 @@ import { prisma } from '@/lib/db';
 import { NotFoundError, ValidationError } from '@/lib/errors';
 import { tryDecryptPII } from '@/lib/crypto/pii';
 import { assertPostprodAccessible } from '@/lib/ai/access';
+import { filtroApprovati } from '@/lib/ai/approval';
 import { registrazionePubblica } from '@/lib/captions/transcript';
 import { locales } from '@/i18n/config';
 
@@ -148,7 +149,7 @@ export const GET = withErrorHandling(async (request, context) => {
 
   // Access policy: same as the sibling transcript / subtitle endpoints
   // (kill-switch + recordingPublished + postEventPublic + window).
-  const { eventId, ambito, soloSottotitoli } = await assertPostprodAccessible(
+  const { eventId, ambito, soloSottotitoli, soloApprovati } = await assertPostprodAccessible(
     slug,
     fmt === 'summary.md' ? 'sintesi' : 'trascrizione',
   );
@@ -159,7 +160,7 @@ export const GET = withErrorHandling(async (request, context) => {
   const requestedLang = (url.searchParams.get('lang') ?? '').toLowerCase().trim();
 
   // Prima la trascrizione AI, poi quella dai sottotitoli (lib/captions/transcript).
-  const scelta = await registrazionePubblica(eventId, soloSottotitoli);
+  const scelta = await registrazionePubblica(eventId, soloSottotitoli, undefined, soloApprovati);
   if (!scelta) throw new NotFoundError('Transcript');
   const recording = await prisma.recording.findUnique({
     where: { id: scelta },
@@ -167,6 +168,7 @@ export const GET = withErrorHandling(async (request, context) => {
       id: true,
       sourceLanguage: true,
       artifacts: {
+        where: filtroApprovati(soloApprovati),
         select: {
           type: true,
           language: true,

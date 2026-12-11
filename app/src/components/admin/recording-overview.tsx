@@ -24,6 +24,7 @@ import useSWR from 'swr';
 import { useFormatter, useTranslations, useLocale } from 'next-intl';
 
 import { SkeletonLines } from '@/components/ui/skeleton';
+import { useToast } from '@/components/ui/toast';
 import PipelineProvenance, {
   type PipelineSnapshot,
 } from '@/components/events/pipeline-provenance';
@@ -72,12 +73,15 @@ interface Details {
     createdAt: string;
   }>;
   artifacts: Array<{
+    id: string;
     type: string;
     language: string | null;
     sizeBytes: number | null;
     blobKey: string;
     modelId: string | null;
     watermark: string | null;
+    /** When a person approved it for the public; null = not approved. */
+    approvedAt: string | null;
   }>;
   storageFiles: Array<{ key: string; sizeBytes: number | null }>;
   llm: { perLanguage: Record<string, Metrics>; model: string | null };
@@ -122,6 +126,100 @@ function Kpi({ label, value, sub }: { label: string; value: string; sub?: string
       <div className="small text-secondary text-uppercase" style={{ fontSize: '0.68rem', letterSpacing: 0.4 }}>{label}</div>
       {sub && <div className="small text-secondary" style={{ fontSize: '0.72rem' }}>{sub}</div>}
     </div>
+  );
+}
+
+/**
+ * Human review: the outputs reach the public only once approved (when the
+ * installation requires it, lib/ai/access). One by one, or all together.
+ */
+function ApprovalSection({
+  recordingId,
+  artifacts,
+  onChange,
+}: {
+  recordingId: string;
+  artifacts: Details['artifacts'];
+  onChange: () => Promise<unknown>;
+}) {
+  const t = useTranslations('admin.postprod.ov');
+  const toast = useToast();
+  const [busy, setBusy] = useState(false);
+  const pending = artifacts.filter((a) => !a.approvedAt).length;
+
+  async function send(body: { approved: boolean; artifactIds?: string[] }) {
+    setBusy(true);
+    try {
+      const r = await fetch(`/api/admin/postprod/recordings/${recordingId}/approval`, {
+        method: 'PUT',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+      if (!r.ok) {
+        toast.error(t('approvalFailed'));
+        return;
+      }
+      toast.success(body.approved ? t('approvalDone') : t('approvalWithdrawn'));
+      await onChange();
+    } catch {
+      toast.error(t('approvalFailed'));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <section className="mb-4" aria-labelledby="ov-approval-title">
+      <h6 id="ov-approval-title" className="fw-semibold mb-2">{t('approvalTitle')}</h6>
+      <p className="small text-secondary mb-2">{t('approvalIntro')}</p>
+      <div className="d-flex flex-wrap align-items-center gap-2 mb-2">
+        <span className="small">{t('approvalPending', { n: pending })}</span>
+        <button
+          type="button"
+          className="btn btn-primary btn-sm"
+          disabled={busy || pending === 0}
+          onClick={() => void send({ approved: true })}
+        >
+          {t('approveAll')}
+        </button>
+      </div>
+      <div className="table-responsive">
+        <table className="table table-sm align-middle mb-0">
+          <thead>
+            <tr className="small text-secondary">
+              <th>{t('colOutput')}</th>
+              <th>{t('colLang')}</th>
+              <th>{t('colStatus')}</th>
+              <th><span className="visually-hidden">{t('colAction')}</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            {artifacts.map((a) => (
+              <tr key={a.id}>
+                <td><code className="small">{a.type}</code></td>
+                <td className="text-uppercase small">{a.language ?? '–'}</td>
+                <td>
+                  <span className={`badge ${a.approvedAt ? 'bg-success' : 'bg-secondary'}`}>
+                    {a.approvedAt ? t('approved') : t('notApproved')}
+                  </span>
+                </td>
+                <td className="text-end">
+                  <button
+                    type="button"
+                    className="btn btn-outline-primary btn-sm"
+                    disabled={busy}
+                    onClick={() => void send({ approved: !a.approvedAt, artifactIds: [a.id] })}
+                  >
+                    {a.approvedAt ? t('withdrawApproval') : t('approve')}
+                  </button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
   );
 }
 
@@ -225,6 +323,10 @@ export default function RecordingOverview({ recordingId }: { recordingId: string
           </tbody>
         </table>
       </div>
+
+      {data.contenuto !== false && artifacts.length > 0 && (
+        <ApprovalSection recordingId={recordingId} artifacts={artifacts} onChange={() => mutate()} />
+      )}
 
       {/* ── Player dub ────────────────────────────────────── */}
       <h6 className="fw-semibold mb-2">{t('dubTitle')}</h6>

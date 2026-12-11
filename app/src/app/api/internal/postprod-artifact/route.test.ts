@@ -99,6 +99,17 @@ describe('POST /api/internal/postprod-artifact — trascrizione AI dopo quella d
     expect(ordine(tx.speaker.deleteMany)).toBeLessThan(ordine(tx.speaker.upsert));
   });
 
+  it('a new run of an output clears its approval: a person approves the new version', async () => {
+    tx.postprodArtifact.findFirst.mockResolvedValue({ id: 'art-1', modelId: 'whisperx' });
+    await invia();
+    expect(tx.postprodArtifact.update).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { id: 'art-1' },
+        data: expect.objectContaining({ approvedAt: null, approvedByStaffId: null, revisedAt: null }),
+      }),
+    );
+  });
+
   it('una nuova corsa della pipeline non tocca i nomi messi dallo staff', async () => {
     tx.postprodArtifact.findFirst.mockResolvedValue({ id: 'art-1', modelId: 'whisperx' });
     await invia();
