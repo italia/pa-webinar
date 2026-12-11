@@ -119,6 +119,21 @@ def test_definitions_that_would_leave_the_page_point_to_the_site_instead():
         out = ut.clean(f"Iscriviti [qui][x]\n\n[x]: {dest}\n")
         assert out.startswith("Iscriviti [qui][x]\n\n[x]: evil.example"), dest
     assert ut.clean("[x]: javascript:alert(1)") == "[x]: alert(1)"
+    # A scheme with no slashes, controls a browser ignores, an escaped
+    # bracket in the label, a quote whose destination is on the next line,
+    # a definition indented inside a list item.
+    for text, expected in (
+        ("[x]: http:evil.example", "[x]: evil.example"),
+        ("[x]: sms:+3900000", "[x]: +3900000"),
+        ("[x]: \x01//evil.example", "[x]: evil.example"),
+        ("[a\\]b]: //evil.example", "[a\\]b]: evil.example"),
+        ("> [x]:\n> //evil.example", "> [x]:\n> evil.example"),
+        ("10. punto\n\n    [x]: //evil.example", "10. punto\n\n    [x]: evil.example"),
+        ("[Nota]: vedi:", "[Nota]: vedi"),
+    ):
+        assert ut.clean(text) == expected, text
+    # Entities decoded on the way never come back as markup.
+    assert "<" not in ut.clean("Testo\n[x]: //&lt;svg/onload=alert(1)&gt;")
     # Inside a quote or a list item, over two lines, a title over two lines.
     for text, expected in (
         ("> [x]: //evil.example\n", "> [x]: evil.example\n"),
@@ -129,8 +144,16 @@ def test_definitions_that_would_leave_the_page_point_to_the_site_instead():
     ):
         assert ut.clean(text) == expected, text
     # A path on the same site, or a word, stays as written.
-    for line in ("[x]: %2F%2Fevil.example", "[x]: evil.example", "[Nota]: attenzione: il piano"):
+    for line in ("[x]: %2F%2Fevil.example", "[x]: evil.example", "[Nota]: attenzione: il piano", "[x]: -//x"):
         assert ut.clean(line) == line
+
+
+def test_a_long_line_of_list_markers_is_cleaned_at_once():
+    import time
+
+    start = time.monotonic()
+    ut.clean("-  " * 60 + "x\n" + "> " * 60 + "x")
+    assert time.monotonic() - start < 1
 
 
 def test_definitions_keep_their_text_and_references():

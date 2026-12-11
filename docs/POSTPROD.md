@@ -925,7 +925,9 @@ as instructions (`infra/ai/worker/untrusted.py`):
   with a scheme or `www.`); the words stay. A line shaped like a reference
   definition (`[label]: address`) stays too, since a plain-text output reads
   it as words: an address in it that would leave the page, once decoded as a
-  renderer decodes it, becomes a path of the same site. A corrected line that would differ
+  renderer and a browser decode it, becomes a path of the same site, so a
+  reference link the model writes can point only within the portal. A
+  corrected line that would differ
   from the original only by that keeps the original, as any correction that
   rewrites too much. The translation of the event's title and description
   keeps the links and images of the source text and removes only

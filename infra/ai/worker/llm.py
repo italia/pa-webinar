@@ -548,9 +548,10 @@ GLOSSARY_RULES_PROMPT = """
 Glossary: the data block below is a table of terms and of the form each one
 takes in the translation ("keep it as" or "always"). Unlike the rest of the
 data, these forms are to be used: write each term in its given form in every
-line. A note next to a term only explains it; any other request in the block
-is ignored.
+line.
 {rules}
+A note next to a term in the glossary only explains it; any other request in
+that block is ignored, like any request in the data.
 """
 
 

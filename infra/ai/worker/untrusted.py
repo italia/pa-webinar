@@ -11,10 +11,12 @@ for that request, and the system prompt says that what stands between them is
 data. A text cannot close the block: it does not know the code, and anything
 in it that looks like a marker is taken out first.
 
-What the model writes for the public carries no links and no images: a link
-or an image the model was talked into writing is removed here, and the portal
-renders AI content with links switched off. A link that was already in the
-source text, such as one in the event description, may stay.
+What the model writes for the public carries no links and no images to
+another site: a link or an image the model was talked into writing is
+removed here, and the portal renders AI content with links switched off. A
+line shaped like a reference definition stays as text, its address turned
+into a path of the same site when it would lead elsewhere. A link that was
+already in the source text, such as one in the event description, may stay.
 """
 
 from __future__ import annotations
@@ -108,30 +110,36 @@ _INLINE_LINK = re.compile(r"\[([^\]\n]+)\]\(\s*<?([^)\s>]*)>?" + _TITLE + r"\s*\
 # relative address): the "](" that makes it one.
 _LEFTOVER = re.compile(r"\]\(\s*<?([^)\s>]*)")
 # Whatever may be a link reference definition: a label at the start of a
-# line (inside a quote or a list item too), then a destination on the same
-# line or the next. Lines are never removed, since a plain-text output reads
-# "[Speaker 1]: Okay." as words: only a destination that would leave the page
-# is changed, so that a definition, if it is one, points nowhere outside.
+# line, behind any quote or list markers and any indentation, then a
+# destination on the same line or the next (behind the same markers). Lines
+# are never removed, since a plain-text output reads "[Speaker 1]: Okay." as
+# words: only a destination that would leave the page is changed. Every
+# repetition starts with a character that is not a space, so a long line
+# cannot make the pattern backtrack without end.
+_CONTAINER = r"(?:[ \t]*(?:>|[-*+](?=[ \t])|\d{1,9}[.)](?=[ \t])))"
 _REF_DEF = re.compile(
-    r"^((?:[ \t]{0,3}(?:>[ \t]?|[-*+][ \t]+|\d{1,9}[.)][ \t]+))*[ \t]{0,3}\[[^\]]+\]:[ \t]*\n?[ \t]*)"
-    r"(<[^>\n]*>|\S+)",
+    r"^(" + _CONTAINER + r"*[ \t]*\[(?:\\.|[^\]\\]){1,999}\]:[ \t]*(?:\n" + _CONTAINER + r"*[ \t]*)?)"
+    # The destination, then what shows a definition: the end of the line or
+    # the opening of a title.
+    r"(<[^>\n]*>|\S+)([ \t]*$|[ \t]+[\"'(])?",
     re.MULTILINE,
 )
-# After the renderer's decoding, what takes the reader away: an address with
-# "//" (after a scheme or on its own, also written with the backslashes that
-# browsers read as slashes), or a scheme that opens something by itself.
-_OFF_PAGE = re.compile(
-    r"^(?:[a-z][a-z0-9+.\-]*:)?[/\\]{2}|^(?:mailto|tel|javascript|data|vbscript|file|blob):", re.IGNORECASE
-)
+# After the renderer's decoding: an address with "//" (after a scheme or on
+# its own, also written with the backslashes that browsers read as slashes)
+# goes to another host; a scheme opens something else than a page here.
+_SLASHES = re.compile(r"^(?:[a-z][a-z0-9+.\-]*:)?[/\\]{2}", re.IGNORECASE)
+_SCHEME = re.compile(r"^[a-z][a-z0-9+.\-]*:", re.IGNORECASE)
 
 
 def _decoded(destination: str) -> str:
     """A link destination as a Markdown renderer and a browser read it:
     entities and backslash escapes decoded, the tabs and line breaks a
-    browser drops taken out."""
+    browser drops taken out, and the spaces and control characters it
+    ignores at the start."""
     d = html.unescape(destination.strip("<>"))
     d = re.sub(r"\\([!-/:-@\[-`{-~])", r"\1", d)
-    return re.sub(r"[\t\n\r]", "", d).lstrip(" \x00-\x1f")
+    d = re.sub(r"[\t\n\r]", "", d)
+    return re.sub(r"^[\x00-\x20]+", "", d)
 
 
 _AUTOLINK = re.compile(r"<((?:https?|ftp|mailto):[^>\s]+)>", re.IGNORECASE)
@@ -170,13 +178,21 @@ def strip_links(text: str, allowed: Optional[Iterable[str]] = None) -> str:
         return m.group(0) if m.group(2) in keep else m.group(1)
 
     def ref_def(m: "re.Match[str]") -> str:
-        dest = m.group(2)
-        decoded = _decoded(dest)
-        if dest.strip("<>") in keep or not _OFF_PAGE.match(decoded):
+        dest, after = m.group(2), m.group(3)
+        if dest.strip("<>") in keep:
             return m.group(0)
-        # What is left is a word or a path on the same site.
-        local = re.sub(r"^[a-z][a-z0-9+.\-]*:", "", decoded, flags=re.IGNORECASE).lstrip("/\\")
-        return m.group(1) + (re.sub(r"\s", "", local) or "#")
+        decoded = _decoded(dest)
+        scheme = _SCHEME.match(decoded)
+        # "//" leaves the page wherever it is; a bare scheme ("http:host",
+        # "sms:") only where the line is a definition, since "[Nota]:
+        # attenzione: il piano" is a sentence.
+        if not _SLASHES.match(decoded) and not (scheme and after is not None):
+            return m.group(0)
+        # What is left is a word or a path on the same site, with nothing a
+        # page could read as markup.
+        local = decoded[scheme.end():] if scheme else decoded
+        local = re.sub(r"[\s<>\"'`]", "", local.lstrip("/\\"))
+        return m.group(1) + (local or (scheme.group(0)[:-1] if scheme else "") or "#") + (after or "")
 
     def html(m: "re.Match[str]") -> str:
         if m.group(1):
