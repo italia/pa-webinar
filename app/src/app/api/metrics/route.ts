@@ -5,7 +5,9 @@ import { NextResponse } from 'next/server';
 
 import { withErrorHandling } from '@/lib/api-handler';
 import { UnauthorizedError } from '@/lib/errors';
+import { refreshPostprodGauges } from '@/lib/ai/metrics';
 import { prisma } from '@/lib/db';
+import { refreshEmailOutboxGauges } from '@/lib/email/outbox-metrics';
 import { constantTimeEqual } from '@/lib/auth/moderator';
 import { readJvbSnapshot } from '@/lib/jvb-snapshot';
 import { fetchColibriStats } from '@/lib/status/bridge';
@@ -83,6 +85,9 @@ export const GET = withErrorHandling(async (request) => {
       _count: { id: true },
     }),
     refreshJvbGauges(),
+    // On every scrape, so that every replica reports the same queue state.
+    refreshPostprodGauges(),
+    refreshEmailOutboxGauges(),
   ]);
 
   activeEventsGauge.set(liveCount);

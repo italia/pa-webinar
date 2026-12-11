@@ -23,6 +23,7 @@
  */
 
 import { AzureStorageProvider, type AzureProviderConfig } from './azure-provider';
+import { countStorageErrors } from './error-count';
 import { S3StorageProvider, type S3ProviderConfig } from './s3-provider';
 import type { StorageProvider } from './provider';
 import { resolveProviderType, type StorageDomain } from './provider-type';
@@ -97,7 +98,7 @@ function buildProvider(domain: Domain): StorageProvider | null {
     const config = azureConfigFor(domain);
     if (!config) return null;
     try {
-      return new AzureStorageProvider(config);
+      return countStorageErrors(new AzureStorageProvider(config), domain);
     } catch (e) {
       console.error(`[storage/${domain}] azure init:`, e instanceof Error ? e.message : e);
       return null;
@@ -107,7 +108,7 @@ function buildProvider(domain: Domain): StorageProvider | null {
   const config = s3ConfigFor(domain);
   if (!config) return null;
   try {
-    return new S3StorageProvider(config);
+    return countStorageErrors(new S3StorageProvider(config), domain);
   } catch (e) {
     console.error(`[storage/${domain}] s3 init:`, e instanceof Error ? e.message : e);
     return null;

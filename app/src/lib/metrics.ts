@@ -221,6 +221,43 @@ export const postprodArtifactBytesTotal = new client.Counter({
   registers: [register],
 });
 
+// How long the oldest runnable job has been waiting: PENDING, due, and with
+// its dependency done. Recomputed from the database on each scrape, so every
+// replica reports the same value.
+export const postprodOldestPendingSeconds = new client.Gauge({
+  name: 'eventi_postprod_oldest_pending_seconds',
+  help: 'Seconds the oldest runnable post-production job has waited since it was due; 0 when none waits',
+  registers: [register],
+});
+
+// The email outbox, recomputed from the database on each scrape.
+export const emailOutboxPendingGauge = new client.Gauge({
+  name: 'eventi_email_outbox_pending',
+  help: 'Emails waiting in the outbox (PENDING), due or not',
+  registers: [register],
+});
+
+export const emailOutboxOldestDueSeconds = new client.Gauge({
+  name: 'eventi_email_outbox_oldest_due_seconds',
+  help: 'Seconds the oldest due email has waited past its next attempt; 0 when none is due',
+  registers: [register],
+});
+
+export const emailOutboxFailedGauge = new client.Gauge({
+  name: 'eventi_email_outbox_failed',
+  help: 'Emails the outbox gave up on (FAILED) and still holds',
+  registers: [register],
+});
+
+// Object storage calls that failed, counted by the provider wrapper in
+// lib/storage/index.ts. Per pod: sum across replicas.
+export const storageErrorsTotal = new client.Counter({
+  name: 'eventi_storage_errors_total',
+  help: 'Object storage operations that failed',
+  labelNames: ['domain', 'operation'] as const,
+  registers: [register],
+});
+
 export { register };
 
 export async function getAppProcessMetrics(): Promise<{

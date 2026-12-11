@@ -284,7 +284,8 @@ argomenti_profilo() {
     # a richiesta, con il motore di traduzione su CPU e la NetworkPolicy, e
     # senza il worker senza GPU.
     postprod)
-      printf '%s\n' --set postprod.enabled=true --set postprod.vllm.autoscale=true ;;
+      printf '%s\n' --set postprod.enabled=true --set postprod.vllm.autoscale=true \
+        --set metrics.prometheusRule.enabled=true ;;
     postprod-mt)
       printf '%s\n' --set postprod.enabled=true --set postprod.vllm.autoscale=true \
         --set postprod.mt.enabled=true --set networkPolicy.enabled=true ;;
