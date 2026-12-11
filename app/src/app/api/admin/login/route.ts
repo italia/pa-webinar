@@ -34,7 +34,7 @@ export const POST = withErrorHandling(async (request: NextRequest) => {
   const adminKey = process.env.ADMIN_API_KEY;
   if (!adminKey || !constantTimeEqual(key, adminKey)) {
     // Recorded without the key that was tried: a near miss would leak it.
-    await logInstanceKeyFailure(request, adminKey ? 'invalid_key' : 'key_not_configured');
+    logInstanceKeyFailure(request, adminKey ? 'invalid_key' : 'key_not_configured');
     throw new UnauthorizedError('invalid_key');
   }
 

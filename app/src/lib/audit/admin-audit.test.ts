@@ -9,6 +9,7 @@ vi.mock('@/lib/db', () => ({ prisma: { adminAuditLog: { create } } }));
 
 import {
   changedFields,
+  failureSource,
   logAdminAction,
   logPostprodJob,
   logRetentionPurge,
@@ -41,6 +42,17 @@ describe('changedFields', () => {
     expect(changedFields({ a: null as string | null }, { a: undefined }, ['a'])).toEqual(
       {}
     );
+  });
+});
+
+describe('failureSource', () => {
+  it('keeps an IPv4 address and reduces IPv6 to its /64', () => {
+    expect(failureSource('198.51.100.7')).toBe('198.51.100.7');
+    expect(failureSource('2001:db8::1')).toBe('2001:db8:0:0::/64');
+    expect(failureSource('2001:db8:0:1:aaaa::5')).toBe('2001:db8:0:1::/64');
+    expect(failureSource('2001:0db8:00a0:0001:1:2:3:4')).toBe('2001:db8:a0:1::/64');
+    expect(failureSource('::1')).toBe('0:0:0:0::/64');
+    expect(failureSource('unknown')).toBe('unknown');
   });
 });
 

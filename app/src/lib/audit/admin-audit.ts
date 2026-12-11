@@ -117,72 +117,135 @@ export const SYSTEM_ACTOR = {
 export const INSTANCE_KEY_ACTOR = 'instance-key';
 
 /**
- * Failed instance-key sign-ins need no authentication, so their rows are
- * bounded per replica and per minute. The first failure from each address
- * gets its own row, for up to this many addresses; every other failure of
- * that minute is counted in one summary row (`reason: over_limit`), written
- * at the first one and updated with the count as more arrive, so the count
- * survives a restart and does not wait for later traffic.
+ * Failed instance-key sign-ins need no authentication, so what they write is
+ * bounded by the number of sources, not of requests. In each minute, each
+ * replica keeps one row per source (an IPv4 address, or an IPv6 /64, since a
+ * single host can rotate addresses inside one) with the count of its
+ * failures, for up to this many sources; the failures of any further source
+ * are counted in one summary row without an address (`reason: over_limit`).
+ * A row is written at its first failure and rewritten as its count grows,
+ * with at most one write in progress per row, and the request does not wait
+ * for the register.
  */
-const SIGN_IN_FAILURE_ADDRESSES_PER_MINUTE = 100;
+const SIGN_IN_FAILURE_SOURCES_PER_MINUTE = 100;
+
+interface FailureRow {
+  count: number;
+  written: number;
+  rowId: string | null;
+  writing: Promise<void> | null;
+  data: { ip: string | null; userAgent: string | null; reason: string; source?: string };
+}
 
 interface SignInFailureWindow {
   start: number;
-  addresses: Set<string>;
-  overflow: number;
-  overflowRowId: string | null;
-  writes: Promise<void>;
+  sources: Map<string, FailureRow>;
+  overflow: FailureRow | null;
 }
 
-const newWindow = (start: number): SignInFailureWindow => ({
-  start,
-  addresses: new Set(),
-  overflow: 0,
-  overflowRowId: null,
-  writes: Promise.resolve(),
-});
-
-let signInFailures = newWindow(0);
+let signInFailures: SignInFailureWindow = { start: 0, sources: new Map(), overflow: null };
+const inFlight = new Set<Promise<void>>();
 
 /** For tests: start from an empty minute. */
 export function resetSignInFailureBudget(): void {
-  signInFailures = newWindow(0);
+  signInFailures = { start: 0, sources: new Map(), overflow: null };
 }
 
-async function writeOverflow(window: SignInFailureWindow, count: number): Promise<void> {
-  const details = JSON.stringify({ reason: 'over_limit', count, since: new Date(window.start).toISOString() });
-  try {
-    if (window.overflowRowId) {
-      await prisma.adminAuditLog.update({ where: { id: window.overflowRowId }, data: { details } });
-    } else {
-      const row = await prisma.adminAuditLog.create({
-        data: { actorHash: INSTANCE_KEY_ACTOR, action: 'ADMIN_LOGIN_FAILED', target: null, ip: null, userAgent: null, details },
-        select: { id: true },
+/** For tests: wait for the register writes still in progress. */
+export async function flushSignInFailureWrites(): Promise<void> {
+  while (inFlight.size > 0) await Promise.all([...inFlight]);
+}
+
+/** The source a failure is counted under: IPv4 as is, IPv6 by its /64. */
+export function failureSource(ip: string): string {
+  if (!ip.includes(':')) return ip;
+  const [head = '', tail] = ip.split('::');
+  const left = head ? head.split(':') : [];
+  const right = tail !== undefined && tail !== '' ? tail.split(':') : [];
+  const groups = [...left, ...Array<string>(Math.max(0, 8 - left.length - right.length)).fill('0'), ...right];
+  return `${groups.slice(0, 4).map((g) => g.replace(/^0+(?=.)/, '')).join(':')}::/64`;
+}
+
+function scheduleWrite(window: SignInFailureWindow, row: FailureRow): void {
+  if (row.writing) return;
+  const run = (async () => {
+    while (row.written < row.count) {
+      const count = row.count;
+      const details = JSON.stringify({
+        reason: row.data.reason,
+        count,
+        since: new Date(window.start).toISOString(),
+        ...(row.data.source && { source: row.data.source }),
       });
-      window.overflowRowId = row.id;
+      try {
+        if (row.rowId) {
+          await prisma.adminAuditLog.update({ where: { id: row.rowId }, data: { details } });
+        } else {
+          const created = await prisma.adminAuditLog.create({
+            data: {
+              actorHash: INSTANCE_KEY_ACTOR,
+              action: 'ADMIN_LOGIN_FAILED',
+              target: null,
+              ip: row.data.ip,
+              userAgent: row.data.userAgent,
+              details,
+            },
+            select: { id: true },
+          });
+          row.rowId = created.id;
+        }
+        row.written = count;
+      } catch (err) {
+        console.error('[admin-audit] failed to record failed sign-ins', {
+          error: err instanceof Error ? err.message : String(err),
+        });
+        return;
+      }
     }
-  } catch (err) {
-    console.error('[admin-audit] failed to record sign-in failures over the limit', {
-      error: err instanceof Error ? err.message : String(err),
-    });
-  }
+  })().finally(() => {
+    row.writing = null;
+    inFlight.delete(run);
+  });
+  row.writing = run;
+  inFlight.add(run);
 }
 
-export async function logInstanceKeyFailure(request: Request, reason: string): Promise<void> {
+export function logInstanceKeyFailure(request: Request, reason: string): void {
   const now = Date.now();
-  if (now - signInFailures.start >= 60_000) signInFailures = newWindow(now);
-  const window = signInFailures;
-  const address = getClientIp(request);
-  if (!window.addresses.has(address) && window.addresses.size < SIGN_IN_FAILURE_ADDRESSES_PER_MINUTE) {
-    window.addresses.add(address);
-    await logAdminAction({ request, action: 'ADMIN_LOGIN_FAILED', actor: INSTANCE_KEY_ACTOR, details: { reason } });
-    return;
+  if (now - signInFailures.start >= 60_000) {
+    signInFailures = { start: now, sources: new Map(), overflow: null };
   }
-  window.overflow += 1;
-  const count = window.overflow;
-  // One write at a time, so the row is created once and its count only grows.
-  window.writes = window.writes.then(() => writeOverflow(window, count));
-  await window.writes;
+  const window = signInFailures;
+  const ip = getClientIp(request);
+  const source = failureSource(ip);
+  let row = window.sources.get(source);
+  if (!row && window.sources.size < SIGN_IN_FAILURE_SOURCES_PER_MINUTE) {
+    row = {
+      count: 0,
+      written: 0,
+      rowId: null,
+      writing: null,
+      data: {
+        ip,
+        userAgent: request.headers.get('user-agent'),
+        reason,
+        ...(source !== ip && { source }),
+      },
+    };
+    window.sources.set(source, row);
+  }
+  if (!row) {
+    window.overflow ??= {
+      count: 0,
+      written: 0,
+      rowId: null,
+      writing: null,
+      data: { ip: null, userAgent: null, reason: 'over_limit' },
+    };
+    row = window.overflow;
+  }
+  row.count += 1;
+  scheduleWrite(window, row);
 }
 
 /**
