@@ -596,7 +596,7 @@ The secrets that sign or check these credentials are listed below. The complete 
 |---|---|---|
 | `APP_SECRET`, at least 32 characters; verification fails closed otherwise | `admin_session`, `event_access_*`, `join_granted_*`. It also signs data-subject request links, address-book opt-out tokens, registration entry links and chat attachment tokens ([Other signed links](#other-signed-links)), and it is the HMAC key of every stored email hash | Signs every staff member out, voids every event cookie and voids any outstanding signed link, including the entry links already emailed for invitation-only registration. Email hashes computed afterwards no longer match the stored ones, so staff accounts, registrations and address-book entries stop being found by email address |
 | `JITSI_JWT_SECRET` | Jitsi JWTs (Prosody verifies them with the same value) | Tokens already issued stop verifying. Change it together with Prosody's `JWT_APP_SECRET` |
-| `ADMIN_API_KEY` | The instance key exchange | New key sign-ins need the new value. Existing sessions continue |
+| `ADMIN_API_KEY` | The instance key exchange | New key sign-ins need the new value. Sessions opened with the old key close, because they are bound to it; staff account sessions continue |
 | `CRON_API_KEY` | Machine calls | Every consumer must change at the same time |
 | `METRICS_API_KEY` | Metrics scrapes | Change it in the app and in the Secret the ServiceMonitor reads (`metrics.bearerTokenSecret`) together |
 | `RECORDING_WEBHOOK_SECRET` | Recording webhook signatures | The finalize script must use the same value |

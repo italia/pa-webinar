@@ -984,6 +984,32 @@ store, from the same moment. The state archive in a backup (`stato.tar`) is neve
 script: it holds the keys and the files to reinstall with. The drill that proves your backups restore
 is in [Restore drill](../install/checklists.md#restore-drill).
 
+### Recovery objectives
+
+How much an installation can lose (the recovery point objective, RPO) and how long it can stay down
+(the recovery time objective, RTO) are the administration's to set, by how critical its events are.
+The platform decides what each part contributes:
+
+| Part | How it comes back | What can be lost |
+|---|---|---|
+| Database | `scripts/backup.sh`, the chart's nightly dump (`backup.enabled`, off by default; `backup.schedule` 03:30 UTC, `backup.retention` 7 dumps) or the managed database's own backups | Everything written since the last copy that survived: with the nightly dump alone, up to a day |
+| Keys and installation files | The state folder and the vault copy of the keys | Nothing, if they are kept with every backup: without `PII_ENCRYPTION_KEY` and `APP_SECRET` the database cannot be read or searched |
+| Object store (recordings, files, AI outputs) | `--include-storage` for a store on a volume of the cluster, the provider's versioning or copies otherwise | What was uploaded since its last copy; a database older than the store leaves recordings to review under **Orphans** |
+| Redis | Not backed up: rebuilt empty | The live state of rooms running at that moment (timer, reaction counters, presence), which expires anyway |
+| Model weights | Downloaded again, pinned by revision and checksum, or seeded from the models volume | Nothing; the AI pipeline waits until they are back |
+| Jitsi credentials | The pinned values in your values files ([Pin the generated credentials](#pin-the-generated-credentials)) | Nothing, if pinned |
+
+- **To shorten the RPO**, run the dump more often (`backup.schedule`) or use a database with
+  point-in-time recovery, and copy each dump off the cluster as soon as it is taken.
+  `backup.retention` counts dumps, not days: with a dump every hour, a week back takes
+  `retention: 168`, and leaving it at 7 keeps only the last seven hours.
+- **The RTO** is the time to reinstall the chart when the cluster is lost, plus the restore of the
+  database and the files, plus the installation check. Measure it: the
+  [restore drill](../install/checklists.md#restore-drill) records how long it took, and that time,
+  not an estimate, is the RTO to declare.
+- **Avoid events during the window.** A restore refuses while an event is live, and what a live
+  event writes after the backup is lost.
+
 ### Making the `:dev` components roll back
 
 From 0.13.0 each release publishes the recorder bot, the recorder controller and the AI

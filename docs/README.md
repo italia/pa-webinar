@@ -52,7 +52,7 @@ flowchart LR
   subgraph PRIV["Privacy, security and compliance"]
     direction TB
     GDPR["GDPR.md<br/>personal data"]:::risk
-    PRIVD["privacy/<br/>recordings and AI,<br/>notice checklist"]:::risk
+    PRIVD["privacy/<br/>recordings and AI, AI compliance,<br/>notice checklist"]:::risk
     SEC["SECURITY.md<br/>reporting, supply chain"]:::risk
     LIC["THIRD-PARTY-LICENSES.md<br/>license policy"]:::risk
   end
@@ -123,6 +123,7 @@ For the IT staff who install and run an installation. Start with [Installing PA 
 | [Setting up recording](operations/recording-setup.md) | Which values turn on composite video (Jibri), per-speaker audio (the recorder bot), or both, and how to check that each works. |
 | [Monitoring and health](operations/monitoring.md) | Health probes, the status pages, metrics and their authentication, alert rules, Grafana dashboards and logs. |
 | [Troubleshooting](operations/troubleshooting.md) | Symptom, cause and fix for problems on running installations, with a quick-reference table. |
+| [Incident response](operations/incident-response.md) | Detecting an incident, rating its severity, the platform's switches to contain it, playbooks for an exposed key, a taken-over staff account and a wrong AI output, keeping the evidence, notification and the review afterwards. |
 
 ### Configure it
 
@@ -220,6 +221,8 @@ For controllers, DPOs, security reviewers and anyone who handles a vulnerability
 | [Privacy and data protection](GDPR.md) | Personal data in PA Webinar: controller and processor roles, the data inventory and retention table, the consent model and its proofs, the daily GDPR cleanup, data-subject rights, the address book, cookies, logs, audit trails and the consent texts. |
 | [Recordings, voice data and AI outputs](privacy/recordings-and-ai.md) | The privacy side of recording, per-participant audio and AI post-production: what is captured, voice-data minimization, retention regimes, editing and erasure, and legal bases. |
 | [Accessibility](ACCESSIBILITY.md) | What the project checks for WCAG 2.1 AA and how, the known non-conformities, and how an administration writes its own accessibility statement. |
+| [AI compliance profile](privacy/ai-compliance.md) | Each AI function with its engine and output, the project's reading of its AI Act classification, transparency, human oversight, data flows, and what stays with the administration. It is not legal advice. |
+| [Reviewing AI outputs](privacy/reviewing-ai-outputs.md) | For the staff who approve transcripts, summaries, translations and dubbing: what the AI gets wrong, what to check in each output, and what to do when something is wrong. |
 | [Privacy notice checklist for controllers](privacy/privacy-notice-checklist.md) | The platform facts a controller's privacy notice has to cover, each mapped to the setting that controls it, and the settings to review before the first public event. It is not legal advice. |
 | [Security policy](../SECURITY.md) | How to report a vulnerability privately, which versions are supported, what the maintainers commit to, and the supply-chain and CI controls: runner isolation, pinned actions, token permissions, dependency updates, scanners, SBOMs and the secrets policy. |
 | [Security architecture](architecture/security.md) | The application's own security controls and their limits. |
@@ -263,7 +266,8 @@ Each of these files sits next to the code it describes.
 | How do I try PA Webinar on my workstation? | [Try PA Webinar on minikube](install/minikube.md) |
 | How do I install PA Webinar on one server of my own? | [Install with one command](install/k3s.md#install-with-one-command) |
 | What do I check before, during and after an installation? | [Checklists](install/checklists.md) |
-| How do I back up and restore an installation? | [Backup and restore](install/k3s.md#backup-and-restore) and [Restore a backup](operations/upgrades.md#restore-a-backup) |
+| How do I back up and restore an installation? | [Backup and restore](install/k3s.md#backup-and-restore), [Restore a backup](operations/upgrades.md#restore-a-backup) and [Recovery objectives](operations/upgrades.md#recovery-objectives) |
+| What do we do when something goes wrong? | [Incident response](operations/incident-response.md) |
 | How many participants can one bridge carry? | [Load testing: reference measurements](LOAD-TESTING.md#reference-measurements) and [Scaling: sizing](architecture/scaling.md#sizing-from-an-event-to-a-number-of-bridges) |
 | Which ports must the firewall open? | [Infrastructure reference: ports and firewall](INFRASTRUCTURE.md#ports-and-firewall) |
 | How do I install on Kubernetes? | The guide for your platform, from [Installing PA Webinar](install/README.md#choose-a-platform), and [Deploying with Helm: install walkthroughs](DEPLOYMENT.md#install-walkthroughs) for any other cluster |
@@ -279,6 +283,7 @@ Each of these files sits next to the code it describes.
 | How do I put our logo and colors on the portal? | [Branding and white-labeling](configuration/branding.md) |
 | How long is personal data kept, and what deletes it? | [Privacy: data inventory and retention](GDPR.md#data-inventory-and-retention) |
 | What must our privacy notice say? | [Privacy notice checklist](privacy/privacy-notice-checklist.md) |
+| What does the AI Act ask of us? | [AI compliance profile](privacy/ai-compliance.md) |
 | Who can watch a recording reserved for registrants? | [Recording: states of the event's video](architecture/recording.md#states-of-the-events-video) |
 | What do we need for our accessibility statement? | [Accessibility](ACCESSIBILITY.md#writing-the-administrations-statement) |
 | How do I report a vulnerability? | [Security policy: reporting a vulnerability](../SECURITY.md#reporting-a-vulnerability) |

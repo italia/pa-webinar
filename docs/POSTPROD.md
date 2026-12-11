@@ -1803,6 +1803,8 @@ While a new version waits, the public sees no version of that output: an
 event whose published transcript is replaced by a new one shows no transcript
 until a person approves it.
 
+What to check before approving is in [Reviewing AI outputs](privacy/reviewing-ai-outputs.md).
+
 Approval does not replace publication: an approved output stays private until
 the event publishes its video or transcript ([Public experience](#public-experience)).
 The staff who manage the event see the outputs before approval, on the public
