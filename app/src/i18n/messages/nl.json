@@ -770,6 +770,11 @@
       "reconnecting": "Opnieuw verbinden…",
       "done": "Klaar: je verschijnt nu als ‘{nickname}’.",
       "doneRemoved": "Klaar: de bijnaam is verwijderd."
+    },
+    "consentEmail": {
+      "label": "Uw e-mailadres, om toestemming te geven",
+      "help": "We sturen u een bevestiging. Met dit adres trekt u de toestemming in wanneer u wilt op de pagina ‘Mijn gegevens’. Bij de toestemming bewaren we alleen een vingerafdruk van het adres; het adres zelf dient alleen om de bevestiging te versturen.",
+      "missing": "Vul een geldig e-mailadres in om toestemming te geven, of geef ze niet."
     }
   },
   "qa": {
@@ -4422,6 +4427,21 @@
       "codeLabel": "De code is:",
       "instructions": "Vul hem in op de pagina Mijn gegevens waarvandaan u het verzoek hebt gedaan. Hij is {minutes, plural, one {# minuut} other {# minuten}} geldig.",
       "ignore": "Als u het verzoek niet hebt gedaan, negeer deze e-mail dan: zonder de code verandert er niets. Deel de code met niemand."
+    },
+    "consentReceipt": {
+      "subject": "Uw toestemmingen voor ‘{event}’",
+      "heading": "Uw toestemmingen zijn gewijzigd",
+      "intro": "Voor het evenement ‘{event}’, {date} om {time}:",
+      "given": "gegeven: {consent}",
+      "withdrawn": "ingetrokken: {consent}",
+      "kinds": {
+        "recording": "opname van het evenement",
+        "transcription": "transcriptie van uw bijdragen",
+        "publication": "publicatie van de video en de teksten",
+        "futureCommunications": "nieuws over komende evenementen"
+      },
+      "myData": "U kunt uw toestemmingen altijd bekijken en intrekken op de pagina ‘Mijn gegevens’, met dit e-mailadres.",
+      "notYou": "Als u deze toestemming niet hebt gegeven, kunt u ze op dezelfde pagina intrekken."
     }
   },
   "home": {
@@ -4952,8 +4972,8 @@
       },
       "proofWithdrawEndsPublication": "Ook de publicatie van dit evenement eindigt, als die op deze toestemming steunt.",
       "proofWithdrawHost": "Oudere transcripties op basis van de ondertitels herkennen de moderatoren niet: daarin blijven uw zinnen en uw naam staan, en om die te laten verwijderen, moet u schrijven naar de verwerkingsverantwoordelijke.",
-      "roomProofsTitle": "Toestemmingen gegeven als moderator van een evenement",
-      "roomProofsIntro": "De toestemmingen voor opname en transcriptie die u hebt gegeven toen u met een rol in het evenement de zaal binnenkwam. In het venster Toestemmingen van de zaal trekt u die van de huidige binnenkomst in en, met uw medewerkersaccount, ook die van eerdere binnenkomsten; voor de overige, en na afloop van het evenement, blijft de verwijdering van uw gegevens over.",
+      "roomProofsTitle": "Toestemmingen gegeven in de zaal zonder inschrijving",
+      "roomProofsIntro": "De toestemmingen die u gaf toen u de zaal binnenkwam zonder inschrijving: als leiding van het evenement, of als gast met dit e-mailadres. De nog geldende trekt u hier in, zoals in het venster ‘Toestemmingen’ van de zaal.",
       "addressBookTitle": "Evenementenadresboek",
       "addressBookIntro": "U hebt ervoor gekozen in het adresboek te blijven om voor vergelijkbare evenementen te worden uitgenodigd. We bewaren deze gegevens tot {date}, tenzij u uw toestemming intrekt of opnieuw geeft.",
       "addressBookOptOut": "Verwijder mijn gegevens uit het adresboek",
@@ -6122,7 +6142,9 @@
     "startEarlyYes": "Nu starten",
     "startEarlyNo": "Wachten op het geplande tijdstip",
     "anonymousNameHelp": "Bij dit evenement is het publiek anoniem: anderen zien niet je naam, maar een pseudoniem met een code.",
-    "registeredNameHelp": "Dit is de naam waarmee je je hebt ingeschreven: zo verschijn je in de ruimte."
+    "registeredNameHelp": "Dit is de naam waarmee je je hebt ingeschreven: zo verschijn je in de ruimte.",
+    "consentEmailRequired": "Vul uw e-mailadres in om toestemming te geven, of haal het vinkje weg.",
+    "roomOpenConsentEmailMissing": "De zaal is open: vul uw e-mailadres in om toestemming te geven, of haal het vinkje weg."
   },
   "recording": {
     "management": "Video-opname",

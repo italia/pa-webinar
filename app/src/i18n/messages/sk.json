@@ -770,6 +770,11 @@
       "reconnecting": "Opätovné pripájanie…",
       "done": "Hotovo: teraz sa zobrazujete ako „{nickname}“.",
       "doneRemoved": "Hotovo: prezývka bola odstránená."
+    },
+    "consentEmail": {
+      "label": "Váš e-mail na udelenie súhlasu",
+      "help": "Pošleme vám potvrdenie. S touto adresou súhlas kedykoľvek odvoláte na stránke „Moje údaje“. K súhlasu uchovávame len odtlačok adresy; samotná adresa slúži len na odoslanie potvrdenia.",
+      "missing": "Zadajte platnú e-mailovú adresu, ak chcete udeliť súhlas, alebo ho neudeľujte."
     }
   },
   "qa": {
@@ -4422,6 +4427,21 @@
       "codeLabel": "Kód je:",
       "instructions": "Zadajte ho na stránke Moje údaje, z ktorej ste žiadosť odoslali. Platí {minutes, plural, one {# minúta} few {# minúty} other {# minút}}.",
       "ignore": "Ak ste žiadosť neodoslali vy, tento e-mail ignorujte: bez kódu sa nič nezmení. Kód nikomu neprezrádzajte."
+    },
+    "consentReceipt": {
+      "subject": "Vaše súhlasy k podujatiu „{event}“",
+      "heading": "Vaše súhlasy sa zmenili",
+      "intro": "Podujatie „{event}“, {date} o {time}:",
+      "given": "udelený: {consent}",
+      "withdrawn": "odvolaný: {consent}",
+      "kinds": {
+        "recording": "záznam podujatia",
+        "transcription": "prepis vašich vystúpení",
+        "publication": "zverejnenie videa a textov",
+        "futureCommunications": "novinky o ďalších podujatiach"
+      },
+      "myData": "Svoje súhlasy môžete kedykoľvek zobraziť a odvolať na stránke „Moje údaje“ pomocou tejto e-mailovej adresy.",
+      "notYou": "Ak ste tento súhlas neudelili vy, môžete ho odvolať na tej istej stránke."
     }
   },
   "home": {
@@ -4952,8 +4972,8 @@
       },
       "proofWithdrawEndsPublication": "Končí aj zverejnenie tohto podujatia, ak sa opiera o tento súhlas.",
       "proofWithdrawHost": "Staršie prepisy z titulkov nerozpoznávajú moderátorov: vaše vety a vaše meno v nich zostávajú a ak ich chcete odstrániť, musíte napísať prevádzkovateľovi osobných údajov.",
-      "roomProofsTitle": "Súhlasy udelené pri moderovaní podujatia",
-      "roomProofsIntro": "Súhlasy so záznamom a s prepisom, ktoré ste udelili pri vstupe do miestnosti s rolou na podujatí. V okne „Súhlasy“ v miestnosti odvoláte súhlasy z aktuálneho vstupu a so svojím účtom tímu aj súhlasy z predchádzajúcich vstupov; pri ostatných a po skončení podujatia zostáva vymazanie vašich údajov.",
+      "roomProofsTitle": "Súhlasy udelené v miestnosti bez registrácie",
+      "roomProofsIntro": "Súhlasy, ktoré ste udelili pri vstupe do miestnosti bez registrácie: pri vedení podujatia alebo ako hosť s touto e-mailovou adresou. Tie, ktoré ešte platia, tu odvoláte, rovnako ako v okne „Súhlasy“ v miestnosti.",
       "addressBookTitle": "Adresár podujatí",
       "addressBookIntro": "Rozhodli ste sa zostať v adresári, aby ste boli pozývaní na podobné podujatia. Tieto údaje uchovávame do {date}, pokiaľ súhlas neodvoláte alebo ho neudelíte znova.",
       "addressBookOptOut": "Odstrániť moje údaje z adresára",
@@ -6122,7 +6142,9 @@
     "startEarlyYes": "Spustiť teraz",
     "startEarlyNo": "Počkať na plánovaný čas",
     "anonymousNameHelp": "Na tomto podujatí je publikum anonymné: ostatní neuvidia vaše meno, ale pseudonym s kódom.",
-    "registeredNameHelp": "Je to meno, pod ktorým ste sa zaregistrovali: tak sa zobrazíte v miestnosti."
+    "registeredNameHelp": "Je to meno, pod ktorým ste sa zaregistrovali: tak sa zobrazíte v miestnosti.",
+    "consentEmailRequired": "Ak chcete udeliť súhlas, zadajte svoj e-mail, alebo zrušte začiarknutie.",
+    "roomOpenConsentEmailMissing": "Miestnosť je otvorená: ak chcete udeliť súhlas, zadajte svoj e-mail, alebo zrušte začiarknutie."
   },
   "recording": {
     "management": "Videozáznam",

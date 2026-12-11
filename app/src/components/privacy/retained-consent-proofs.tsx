@@ -10,7 +10,9 @@ import { Button, Card, CardBody } from 'design-react-kit';
 import { getLocalized, type LocalizedField } from '@/lib/utils/locale';
 
 export interface ProvaConservataVista {
-  id: string;
+  /** The kept proof's id; for a room proof, its `roomProofId`, shared by its
+   *  publication row, and null where it cannot be withdrawn any more. */
+  id: string | null;
   eventId: string;
   kind: 'recording' | 'transcription' | 'publication';
   role: 'registrant' | 'guest' | 'host';
@@ -39,9 +41,16 @@ export interface ProvaConservataVista {
 export default function RetainedConsentProofs({
   token,
   prove,
+  variante = 'conservate',
+  onRitirata,
 }: {
   token: string;
   prove: readonly ProvaConservataVista[];
+  /** The kept proofs of deleted registrations, or the room proofs in force
+   *  given without a registration (lib/gdpr/consent-proofs `idProvaDiSala`). */
+  variante?: 'conservate' | 'sala';
+  /** After a withdrawal: the page reads the data again. */
+  onRitirata?: () => void;
 }) {
   const t = useTranslations('gdpr.export');
   const tl = useTranslations('live.consents');
@@ -49,6 +58,11 @@ export default function RetainedConsentProofs({
   const format = useFormatter();
   const locale = useLocale();
   const [righe, setRighe] = useState(prove);
+  // The page read the data again: the rows are those.
+  useEffect(() => setRighe(prove), [prove]);
+  // Room rows share their proof's id with its publication row: a row is its
+  // kind, id and place.
+  const chiave = (p: ProvaConservataVista, i: number) => `${p.kind}:${p.id ?? ''}:${i}`;
   const [conferma, setConferma] = useState<string | null>(null);
   const [inCorso, setInCorso] = useState(false);
   const [errore, setErrore] = useState<string | null>(null);
@@ -76,7 +90,7 @@ export default function RetainedConsentProofs({
   const titolo = (prova: ProvaConservataVista) =>
     getLocalized(prova.event.title as LocalizedField, locale);
 
-  const ritira = async (prova: ProvaConservataVista) => {
+  const ritira = async (prova: ProvaConservataVista, chiaveAperta: string) => {
     setInCorso(true);
     setErrore(null);
     // Vuota, cosi' anche un esito uguale al precedente cambia il testo e si
@@ -86,7 +100,11 @@ export default function RetainedConsentProofs({
       const res = await fetch('/api/gdpr/consents', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ token, proofId: prova.id, consent: prova.kind }),
+        body: JSON.stringify(
+          variante === 'sala'
+            ? { token, roomProofId: prova.id, consent: prova.kind }
+            : { token, proofId: prova.id, consent: prova.kind }
+        ),
       });
       // Il token dura un'ora: riprovare non serve, ci vuole un link nuovo.
       if (res.status === 401) return setErrore(t('linkInvalid'));
@@ -105,9 +123,15 @@ export default function RetainedConsentProofs({
           ? json.withdrawnProofIds.filter((id): id is string => typeof id === 'string')
           : []),
       ]);
+      // A room proof's publication row ends with it; the publication alone
+      // leaves the consent it rides on. The page reads the rest again.
+      const finita = (r: ProvaConservataVista) =>
+        r.id !== null &&
+        ritirate.has(r.id) &&
+        (variante !== 'sala' || prova.kind !== 'publication' || r.kind === 'publication');
       const adesso = new Date().toISOString();
       const tipi = (['recording', 'transcription', 'publication'] as const).filter((k) =>
-        righe.some((r) => ritirate.has(r.id) && r.kind === k)
+        righe.some((r) => finita(r) && r.kind === k)
       );
       const consensi = (tipi.length > 0 ? tipi : [prova.kind])
         .map((k) => tl(`${k}.title`))
@@ -116,9 +140,10 @@ export default function RetainedConsentProofs({
         `${titolo(prova)} · ${consensi}: ${t('consentWithdrawnOn', { date: data(adesso) })}`
       );
       setRighe((prima) =>
-        prima.map((r) => (ritirate.has(r.id) ? { ...r, withdrawnAt: adesso } : r))
+        prima.map((r) => (finita(r) ? { ...r, withdrawnAt: adesso } : r))
       );
-      chiudiConferma(prova.id);
+      chiudiConferma(chiaveAperta);
+      onRitirata?.();
     } catch {
       setErrore(tl('error'));
     } finally {
@@ -134,19 +159,21 @@ export default function RetainedConsentProofs({
       style={{ borderRadius: 8, border: '1px solid #e8e8e8' }}
     >
       <CardBody className="p-4">
-        <h2 className="h5 mb-1">{t('proofsTitle')}</h2>
+        <h2 className="h5 mb-1">
+          {t(variante === 'sala' ? 'roomProofsTitle' : 'proofsTitle')}
+        </h2>
         <p className="text-muted mb-3" style={{ fontSize: '0.9rem' }}>
-          {t('proofsIntro')}
+          {t(variante === 'sala' ? 'roomProofsIntro' : 'proofsIntro')}
         </p>
         <ul className="list-unstyled mb-0" style={{ fontSize: '0.9rem' }}>
-          {righe.map((p) => (
-            <li key={p.id} className="mb-3">
+          {righe.map((p, i) => (
+            <li key={chiave(p, i)} className="mb-3">
               <div
                 className="fw-semibold"
                 tabIndex={-1}
                 ref={(elemento) => {
-                  if (elemento) titoli.current.set(p.id, elemento);
-                  else titoli.current.delete(p.id);
+                  if (elemento) titoli.current.set(chiave(p, i), elemento);
+                  else titoli.current.delete(chiave(p, i));
                 }}
               >
                 {titolo(p)}
@@ -164,9 +191,10 @@ export default function RetainedConsentProofs({
                 )}
                 {p.superseded && <> · {t('proofSuperseded')}</>}
               </div>
-              {!p.withdrawnAt &&
+              {p.id !== null &&
+                !p.withdrawnAt &&
                 !p.superseded &&
-                (conferma === p.id ? (
+                (conferma === chiave(p, i) ? (
                   <div
                     className="d-flex flex-wrap align-items-center gap-2 mt-1"
                     role="group"
@@ -193,7 +221,7 @@ export default function RetainedConsentProofs({
                       color="danger"
                       size="sm"
                       disabled={inCorso}
-                      onClick={() => void ritira(p)}
+                      onClick={() => void ritira(p, chiave(p, i))}
                     >
                       {tl('confirm')}
                     </Button>
@@ -202,7 +230,7 @@ export default function RetainedConsentProofs({
                       outline
                       size="sm"
                       disabled={inCorso}
-                      onClick={() => chiudiConferma(p.id)}
+                      onClick={() => chiudiConferma(chiave(p, i))}
                     >
                       {tc('cancel')}
                     </Button>
@@ -213,7 +241,7 @@ export default function RetainedConsentProofs({
                     color="primary"
                     outline
                     size="sm"
-                    onClick={() => setConferma(p.id)}
+                    onClick={() => setConferma(chiave(p, i))}
                   >
                     {tl('withdraw')}
                   </Button>

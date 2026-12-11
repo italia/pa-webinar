@@ -48,10 +48,12 @@ import { POST as invia } from '@/app/api/admin/recording-removals/[id]/submit/ro
 import { GET as persone } from '@/app/api/admin/recording-removals/people/route';
 import { POST as creaDalloStaff } from '@/app/api/admin/recording-removals/route';
 import { POST as chiediDaIMieiDati } from '@/app/api/gdpr/recording-removal/route';
+import { POST as consensiDaIMieiDati } from '@/app/api/gdpr/consents/route';
+import { POST as cancellaIMieiDati } from '@/app/api/gdpr/erasure/route';
 import { POST as reclama } from '@/app/api/internal/postprod-claim/route';
 import { POST as avanza } from '@/app/api/internal/postprod-progress/route';
 import { POST as consegna } from '@/app/api/internal/recording-redaction/route';
-import { encryptPII } from '@/lib/crypto/pii';
+import { encryptPII, hashEmail } from '@/lib/crypto/pii';
 import { prisma } from '@/lib/db';
 import { issueGdprToken } from '@/lib/gdpr/request-token';
 import { derogaPerRimozione } from '@/lib/recording/redaction/access';
@@ -856,5 +858,177 @@ describe('dal video al video ripulito', () => {
     expect((await prisma.recordingTrack.findMany()).map((t) => t.participantId)).toEqual([
       'ep-altro',
     ]);
+  });
+});
+
+describe('a withdrawal opens the removal', () => {
+  const nessuno = { params: Promise.resolve({}) };
+
+  it('withdrawing from one\'s own data asks the recording made to take the person out, once', async () => {
+    const { iscrizione, registrazione } = await scena();
+    await prisma.registration.update({
+      where: { id: iscrizione.id },
+      data: { consentRecording: true, consentMultitrack: true },
+    });
+    const token = issueGdprToken('consents', iscrizione.emailHash);
+    const ritira = (consent: string) =>
+      consensiDaIMieiDati(
+        richiesta('/api/gdpr/consents', 'POST', {
+          token,
+          registrationId: iscrizione.id,
+          consent,
+        }) as never,
+        nessuno as never
+      );
+    expect((await ritira('transcription')).status).toBe(200);
+    const [r] = await prisma.recordingRedactionRequest.findMany();
+    expect(r).toMatchObject({
+      recordingId: registrazione.id,
+      registrationId: iscrizione.id,
+      source: 'self-service',
+      status: 'OPEN',
+      endpointIds: ['ep-persona'],
+    });
+    // The second withdrawal finds the request open: no other one.
+    expect((await ritira('recording')).status).toBe(200);
+    expect(await prisma.recordingRedactionRequest.count()).toBe(1);
+    // Nor does the request from the page.
+    const chiesta = await chiediDaIMieiDati(
+      richiesta('/api/gdpr/recording-removal', 'POST', {
+        token,
+        registrationId: iscrizione.id,
+      }) as never,
+      nessuno
+    );
+    expect(await chiesta.json()).toEqual({ requested: 0 });
+  });
+
+  it('a registrant who never entered the room has nothing to take out', async () => {
+    const { evento } = await scena();
+    const assente = await creaIscrizione(evento.id);
+    await prisma.registration.update({
+      where: { id: assente.id },
+      data: { consentRecording: true },
+    });
+    const res = await consensiDaIMieiDati(
+      richiesta('/api/gdpr/consents', 'POST', {
+        token: issueGdprToken('consents', assente.emailHash),
+        registrationId: assente.id,
+        consent: 'recording',
+      }) as never,
+      nessuno as never
+    );
+    expect(res.status).toBe(200);
+    expect(await prisma.recordingRedactionRequest.count()).toBe(0);
+  });
+
+  describe('a guest who gave a consent with an address', () => {
+    const INDIRIZZO_OSPITE = 'ospite@example.org';
+    const POSTO = `guest-${randomUUID()}`;
+    async function ospite() {
+      const s = await scena();
+      await prisma.roomOccupant.create({
+        data: {
+          eventId: s.evento.id,
+          endpointId: 'ep-ospite',
+          seatId: POSTO,
+          joinedAt: secondi(200),
+          leftAt: secondi(300),
+        },
+      });
+      const prova = await prisma.recordingConsent.create({
+        data: {
+          eventId: s.evento.id,
+          jitsiUserId: POSTO,
+          displayName: encryptPII('Ospite'),
+          emailHash: hashEmail(INDIRIZZO_OSPITE),
+          consentedAt: secondi(200),
+        },
+      });
+      return { ...s, prova };
+    }
+
+    it('withdraws it from their own data days later, and the recording made is asked too', async () => {
+      const { registrazione, prova } = await ospite();
+      const token = issueGdprToken('consents', hashEmail(INDIRIZZO_OSPITE));
+      const res = await consensiDaIMieiDati(
+        richiesta('/api/gdpr/consents', 'POST', {
+          token,
+          roomProofId: `recording:${prova.id}`,
+          consent: 'recording',
+        }) as never,
+        nessuno as never
+      );
+      expect(res.status).toBe(200);
+      expect((await prisma.recordingConsent.findUnique({ where: { id: prova.id } }))!.withdrawnAt).not.toBeNull();
+      const [r] = await prisma.recordingRedactionRequest.findMany();
+      expect(r).toMatchObject({
+        recordingId: registrazione.id,
+        registrationId: null,
+        emailHash: hashEmail(INDIRIZZO_OSPITE),
+        seatIds: [POSTO],
+        endpointIds: ['ep-ospite'],
+      });
+      // The page's own request finds it open.
+      const chiesta = await chiediDaIMieiDati(
+        richiesta('/api/gdpr/recording-removal', 'POST', {
+          token,
+          eventId: registrazione.eventId,
+        }) as never,
+        nessuno
+      );
+      expect(await chiesta.json()).toEqual({ requested: 0 });
+    });
+
+    it('a guest whom nothing ties to the recording is told so, and no request is made', async () => {
+      const { evento } = await scena();
+      // A proof with the address, on a seat that never reached the bridge.
+      await prisma.recordingConsent.create({
+        data: {
+          eventId: evento.id,
+          jitsiUserId: `guest-${randomUUID()}`,
+          displayName: encryptPII('Ospite'),
+          emailHash: hashEmail(INDIRIZZO_OSPITE),
+          consentedAt: secondi(200),
+        },
+      });
+      const res = await chiediDaIMieiDati(
+        richiesta('/api/gdpr/recording-removal', 'POST', {
+          token: issueGdprToken('consents', hashEmail(INDIRIZZO_OSPITE)),
+          eventId: evento.id,
+        }) as never,
+        nessuno
+      );
+      expect(res.status).toBe(404);
+      expect(await prisma.recordingRedactionRequest.count()).toBe(0);
+    });
+
+    it('someone else\'s address does not reach the proof', async () => {
+      const { prova } = await ospite();
+      const res = await consensiDaIMieiDati(
+        richiesta('/api/gdpr/consents', 'POST', {
+          token: issueGdprToken('consents', hashEmail('altro@example.org')),
+          roomProofId: `recording:${prova.id}`,
+          consent: 'recording',
+        }) as never,
+        nessuno as never
+      );
+      expect(res.status).toBe(404);
+      expect((await prisma.recordingConsent.findUnique({ where: { id: prova.id } }))!.withdrawnAt).toBeNull();
+    });
+
+    it('the erasure by the address fingerprint reaches the guest\'s proofs', async () => {
+      const { prova } = await ospite();
+      const res = await cancellaIMieiDati(
+        richiesta(
+          `/api/gdpr/erasure?t=${encodeURIComponent(issueGdprToken('erasure', hashEmail(INDIRIZZO_OSPITE)))}`,
+          'POST',
+          {}
+        ) as never,
+        nessuno as never
+      );
+      expect(res.status).toBe(200);
+      expect(await prisma.recordingConsent.findUnique({ where: { id: prova.id } })).toBeNull();
+    });
   });
 });

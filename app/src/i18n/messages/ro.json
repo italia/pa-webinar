@@ -770,6 +770,11 @@
       "reconnecting": "Reconectare…",
       "done": "Gata: acum apari ca „{nickname}”.",
       "doneRemoved": "Gata: porecla a fost eliminată."
+    },
+    "consentEmail": {
+      "label": "E-mailul tău, pentru a-ți da consimțământul",
+      "help": "Îți trimitem o confirmare. Cu această adresă îți retragi consimțământul oricând din pagina „Datele mele”. Împreună cu consimțământul păstrăm doar o amprentă a adresei; adresa în sine servește doar la trimiterea confirmării.",
+      "missing": "Introdu o adresă de e-mail validă pentru a-ți da consimțământul, sau nu-l da."
     }
   },
   "qa": {
@@ -4422,6 +4427,21 @@
       "codeLabel": "Codul este:",
       "instructions": "Scrie-l în pagina Datele mele de pe care ai făcut cererea. Este valabil {minutes, plural, one {# minut} few {# minute} other {# de minute}}.",
       "ignore": "Dacă nu tu ai făcut cererea, ignoră acest e-mail: fără cod nu se schimbă nimic. Nu da codul nimănui."
+    },
+    "consentReceipt": {
+      "subject": "Consimțămintele tale pentru „{event}”",
+      "heading": "Consimțămintele tale s-au schimbat",
+      "intro": "Pentru evenimentul „{event}”, {date} la {time}:",
+      "given": "dat: {consent}",
+      "withdrawn": "retras: {consent}",
+      "kinds": {
+        "recording": "înregistrarea evenimentului",
+        "transcription": "transcrierea intervențiilor tale",
+        "publication": "publicarea videoclipului și a textelor",
+        "futureCommunications": "noutăți despre evenimentele următoare"
+      },
+      "myData": "Îți poți vedea consimțămintele și le poți retrage oricând din pagina „Datele mele”, cu această adresă de e-mail.",
+      "notYou": "Dacă nu tu ai dat acest consimțământ, îl poți retrage din aceeași pagină."
     }
   },
   "home": {
@@ -4952,8 +4972,8 @@
       },
       "proofWithdrawEndsPublication": "Se încheie și publicarea acestui eveniment, dacă se sprijină pe acest consimțământ.",
       "proofWithdrawHost": "Transcrierile mai vechi din subtitrări nu îi recunosc pe moderatori: acolo rămân frazele și numele dumneavoastră, iar pentru a le elimina trebuie să scrieți operatorului de date.",
-      "roomProofsTitle": "Consimțăminte date la conducerea unui eveniment",
-      "roomProofsIntro": "Consimțămintele la înregistrare și la transcriere pe care le-ați dat intrând în sală cu un rol în eveniment. Din fereastra „Consimțăminte” a sălii se retrag cele ale intrării în curs și, cu contul dumneavoastră de personal, și cele ale intrărilor anterioare; pentru celelalte, și după încheierea evenimentului, rămâne ștergerea datelor dumneavoastră.",
+      "roomProofsTitle": "Consimțăminte date în sală fără înscriere",
+      "roomProofsIntro": "Consimțămintele pe care le-ai dat intrând în sală fără înscriere: conducând evenimentul sau ca invitat cu această adresă de e-mail. Le retragi de aici pe cele încă în vigoare, ca din fereastra „Consimțăminte” a sălii.",
       "addressBookTitle": "Agenda de evenimente",
       "addressBookIntro": "Ați ales să rămâneți în agendă, pentru a fi invitat la evenimente similare. Păstrăm aceste date până la {date}, cu excepția cazului în care vă retrageți consimțământul sau dați un nou consimțământ.",
       "addressBookOptOut": "Elimină-mi datele din agendă",
@@ -6122,7 +6142,9 @@
     "startEarlyYes": "Pornește acum",
     "startEarlyNo": "Așteaptă ora planificată",
     "anonymousNameHelp": "La acest eveniment publicul este anonim: ceilalți nu îți văd numele, ci un pseudonim cu un cod.",
-    "registeredNameHelp": "Este numele cu care te-ai înscris: așa vei apărea în sală."
+    "registeredNameHelp": "Este numele cu care te-ai înscris: așa vei apărea în sală.",
+    "consentEmailRequired": "Pentru a-ți da consimțământul, introdu e-mailul, sau debifează caseta.",
+    "roomOpenConsentEmailMissing": "Sala este deschisă: pentru a-ți da consimțământul, introdu e-mailul, sau debifează caseta."
   },
   "recording": {
     "management": "Înregistrare video",

@@ -4,6 +4,8 @@
 import type { NextRequest } from 'next/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import type * as RicevutaModulo from '@/lib/email/consent-receipt';
+
 const mocks = vi.hoisted(() => ({
   findFirst: vi.fn(),
   ritiraConsensi: vi.fn(async () => ({ registrazione: true, trascrizione: true })),
@@ -12,9 +14,25 @@ const mocks = vi.hoisted(() => ({
   applicaSpuntaInAttesa: vi.fn(async () => true),
   verifyGdprToken: vi.fn(),
   daiConsenso: vi.fn(async (): Promise<string> => 'dato'),
+  registrationFindUnique: vi.fn(),
+  eventFindUnique: vi.fn(),
+  provaDiSala: vi.fn(),
+  titolare: vi.fn(),
+  ricevuta: vi.fn(async () => true),
 }));
 
-vi.mock('@/lib/db', () => ({ prisma: { registration: { findFirst: mocks.findFirst } } }));
+vi.mock('@/lib/db', () => ({
+  prisma: {
+    registration: { findFirst: mocks.findFirst, findUnique: mocks.registrationFindUnique },
+    event: { findUnique: mocks.eventFindUnique },
+  },
+}));
+vi.mock('@/lib/gdpr/consent-proofs', () => ({ provaDiSalaDellaPersona: mocks.provaDiSala }));
+vi.mock('@/lib/email/consent-receipt', async (orig) => ({
+  ...(await orig<typeof RicevutaModulo>()),
+  titolareDeiPosti: mocks.titolare,
+  ricevutaAlTitolare: mocks.ricevuta,
+}));
 vi.mock('@/lib/persons/spunta-in-attesa', () => ({
   applicaSpuntaInAttesa: mocks.applicaSpuntaInAttesa,
 }));
@@ -59,6 +77,18 @@ beforeEach(() => {
   mocks.ritiraProvaConservata.mockResolvedValue(['p1']);
   mocks.applicaSpuntaInAttesa.mockResolvedValue(true);
   mocks.daiConsenso.mockResolvedValue('dato');
+  mocks.registrationFindUnique.mockResolvedValue({
+    locale: 'de',
+    event: { id: 'evento-1', title: { it: 'Evento' }, timezone: 'Europe/Rome' },
+  });
+  mocks.eventFindUnique.mockResolvedValue({
+    id: 'evento-1',
+    title: { it: 'Evento' },
+    timezone: 'Europe/Rome',
+  });
+  mocks.provaDiSala.mockResolvedValue(null);
+  mocks.titolare.mockResolvedValue(null);
+  mocks.ricevuta.mockResolvedValue(true);
 });
 afterEach(() => vi.unstubAllEnvs());
 
@@ -410,6 +440,132 @@ describe('POST /api/gdpr/consents', () => {
       const res = await richiesta({ proofId: PROVA, consent: 'recording', give: true });
       expect(res.status).toBe(422);
       expect(mocks.daiConsenso).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('the receipt', () => {
+    it('a consent given from one\'s own data sends it to the registration, in its language', async () => {
+      const res = await richiesta({
+        registrationId: ISCRIZIONE,
+        consent: 'transcription',
+        give: true,
+        transcriptionText: 'multitrack',
+      });
+      expect(res.status).toBe(200);
+      expect(mocks.ricevuta).toHaveBeenCalledWith(
+        { registrationId: ISCRIZIONE },
+        expect.objectContaining({
+          locale: 'de',
+          changes: [{ consent: 'transcription', given: true }],
+        })
+      );
+    });
+
+    it('the recording given with the publication of a public video lists both', async () => {
+      await richiesta({
+        registrationId: ISCRIZIONE,
+        consent: 'recording',
+        give: true,
+        recordingDestination: 'PUBLIC',
+        recordingVersion: 2,
+        publication: true,
+      });
+      expect(mocks.ricevuta).toHaveBeenCalledWith(
+        { registrationId: ISCRIZIONE },
+        expect.objectContaining({
+          changes: [
+            { consent: 'recording', given: true },
+            { consent: 'publication', given: true },
+          ],
+        })
+      );
+    });
+
+    it('a receipt that cannot be prepared leaves the answer to the change', async () => {
+      mocks.registrationFindUnique.mockRejectedValueOnce(new Error('db down'));
+      const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+      const res = await richiesta({
+        registrationId: ISCRIZIONE,
+        consent: 'transcription',
+        give: true,
+        transcriptionText: 'multitrack',
+      });
+      expect(res.status).toBe(200);
+      expect(mocks.ricevuta).not.toHaveBeenCalled();
+      log.mockRestore();
+    });
+
+    it('a consent not given sends nothing', async () => {
+      mocks.daiConsenso.mockResolvedValue('nonOfferto');
+      await richiesta({
+        registrationId: ISCRIZIONE,
+        consent: 'transcription',
+        give: true,
+        transcriptionText: 'multitrack',
+      });
+      expect(mocks.ricevuta).not.toHaveBeenCalled();
+    });
+
+    it('a withdrawal lists what it ended', async () => {
+      await richiesta({ registrationId: ISCRIZIONE, consent: 'recording' });
+      expect(mocks.ricevuta).toHaveBeenCalledWith(
+        { registrationId: ISCRIZIONE },
+        expect.objectContaining({
+          changes: [
+            { consent: 'recording', given: false },
+            { consent: 'transcription', given: false },
+          ],
+        })
+      );
+    });
+
+    it('future communications: only when something was withdrawn', async () => {
+      await richiesta({ registrationId: ISCRIZIONE, consent: 'futureCommunications' });
+      expect(mocks.ricevuta).toHaveBeenCalledWith(
+        { registrationId: ISCRIZIONE },
+        expect.objectContaining({ changes: [{ consent: 'futureCommunications', given: false }] })
+      );
+      mocks.ricevuta.mockClear();
+      mocks.ritiraComunicazioni.mockResolvedValue(false);
+      await richiesta({ registrationId: ISCRIZIONE, consent: 'futureCommunications' });
+      expect(mocks.ricevuta).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('a room proof given without a registration', () => {
+    const ID = 'recording:33333333-3333-4333-8333-333333333333';
+
+    it('is withdrawn from the person\'s seats, as from the room, if it carries their fingerprint', async () => {
+      mocks.provaDiSala.mockResolvedValue({ eventId: 'evento-1', posti: ['guest-a', 'guest-b'] });
+      mocks.titolare.mockResolvedValue({ eventModeratorId: 'g1', locale: 'it' });
+      const res = await richiesta({ roomProofId: ID, consent: 'recording' });
+      expect(res.status).toBe(200);
+      expect(mocks.provaDiSala).toHaveBeenCalledWith('impronta', ID);
+      expect(mocks.titolare).toHaveBeenCalledWith('evento-1', ['guest-a', 'guest-b']);
+      expect(mocks.ritiraConsensi).toHaveBeenCalledWith(
+        'evento-1',
+        ['guest-a', 'guest-b'],
+        expect.objectContaining({ registrazione: true, pubblicazione: false }),
+        expect.any(Date),
+        { origine: 'self-service' }
+      );
+      // A grant's address is known: the receipt goes there.
+      expect(mocks.ricevuta).toHaveBeenCalledWith(
+        { eventModeratorId: 'g1', locale: 'it' },
+        expect.objectContaining({ locale: 'it' })
+      );
+    });
+
+    it('someone else\'s proof is not found', async () => {
+      const res = await richiesta({ roomProofId: ID, consent: 'recording' });
+      expect(res.status).toBe(404);
+      expect(mocks.ritiraConsensi).not.toHaveBeenCalled();
+    });
+
+    it('an id that is not a room proof\'s is refused before any lookup', async () => {
+      const res = await richiesta({ roomProofId: 'recording:nope', consent: 'recording' });
+      expect(res.status).toBe(422);
+      expect(mocks.provaDiSala).not.toHaveBeenCalled();
     });
   });
 });

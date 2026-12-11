@@ -12,12 +12,15 @@
  *     termini): dipende dalla persona, e va detto cosa manca e dove. I
  *     consensi non trattengono mai dall'entrare: la casella non e' un
  *     consenso, e' la condizione per entrare senza un'iscrizione propria.
+ *     A consent ticked by whoever has no registration, grant or account
+ *     needs the address it goes with (lib/live/consent-email): without it,
+ *     the form asks the address or the box unticked. Refusing needs nothing.
  *
  * Pura, cosi' la regola si verifica senza montare il componente.
  */
 
 /** Cio' che, a sala aperta, trattiene ancora dall'entrare: un campo del modulo. */
-export type BloccoModulo = 'name' | 'acknowledgement';
+export type BloccoModulo = 'name' | 'consentEmail' | 'acknowledgement';
 
 export interface StatoIngressoInput {
   /** L'evento e' avviato (LIVE). */
@@ -34,6 +37,8 @@ export interface StatoIngressoInput {
    *  False for a registrant who opens their own link: they ticked it on the
    *  registration form. */
   accettazioneMancante?: boolean;
+  /** A consent is ticked and the address it needs is missing or invalid. */
+  indirizzoMancante?: boolean;
 }
 
 export interface StatoIngresso {
@@ -49,18 +54,22 @@ export interface StatoIngresso {
   nomeSegnalato: boolean;
   /** The box is not ticked after an attempt: its request becomes an error. */
   accettazioneSegnalata: boolean;
+  /** The consent's address is missing after an attempt. */
+  indirizzoSegnalato: boolean;
   /** Il blocco il cui messaggio e' sullo schermo, da usare come descrizione
    *  del pulsante: il nome solo quando lo si sta chiedendo. */
   bloccoSpiegato: BloccoModulo | null;
 }
 
 export function statoIngresso(i: StatoIngressoInput): StatoIngresso {
-  // In the order of the page: the name comes before the box.
+  // In the order of the page: the name, the consents, then the box.
   const bloccoModulo: BloccoModulo | null = !i.nameValid
     ? 'name'
-    : i.accettazioneMancante
-      ? 'acknowledgement'
-      : null;
+    : i.indirizzoMancante
+      ? 'consentEmail'
+      : i.accettazioneMancante
+        ? 'acknowledgement'
+        : null;
   const ingressoAperto = i.canEnterLive && i.ingressoConsentito;
   // Prima che la sala apra — conto alla rovescia, sala in preparazione —
   // chiedere il nome sarebbe un errore segnalato a chi non ha ancora niente
@@ -75,6 +84,7 @@ export function statoIngresso(i: StatoIngressoInput): StatoIngresso {
     nomeDaChiedere,
     nomeSegnalato: !i.nameValid && i.ingressoTentato,
     accettazioneSegnalata: bloccoModulo === 'acknowledgement' && i.ingressoTentato,
+    indirizzoSegnalato: bloccoModulo === 'consentEmail' && i.ingressoTentato,
     // Like the name: asked once the room is open or after an attempt, and an
     // error only after an attempt.
     bloccoSpiegato:
@@ -82,8 +92,8 @@ export function statoIngresso(i: StatoIngressoInput): StatoIngresso {
         ? nomeDaChiedere
           ? 'name'
           : null
-        : bloccoModulo === 'acknowledgement' && (ingressoAperto || i.ingressoTentato)
-          ? 'acknowledgement'
+        : bloccoModulo !== null && (ingressoAperto || i.ingressoTentato)
+          ? bloccoModulo
           : null,
   };
 }
@@ -96,10 +106,16 @@ export function annuncioApertura(opts: {
   appenaAperta: boolean;
   canEnter: boolean;
   bloccoModulo: BloccoModulo | null;
-}): 'roomJustOpened' | 'roomOpenNameMissing' | 'roomOpenAcknowledgementMissing' | null {
+}):
+  | 'roomJustOpened'
+  | 'roomOpenNameMissing'
+  | 'roomOpenConsentEmailMissing'
+  | 'roomOpenAcknowledgementMissing'
+  | null {
   if (!opts.appenaAperta) return null;
   if (opts.canEnter) return 'roomJustOpened';
   if (opts.bloccoModulo === 'name') return 'roomOpenNameMissing';
+  if (opts.bloccoModulo === 'consentEmail') return 'roomOpenConsentEmailMissing';
   if (opts.bloccoModulo === 'acknowledgement') return 'roomOpenAcknowledgementMissing';
   return null;
 }

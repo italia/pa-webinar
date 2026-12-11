@@ -770,6 +770,11 @@
       "reconnecting": "Reconnecting…",
       "done": "Done: you now appear as “{nickname}”.",
       "doneRemoved": "Done: the nickname has been removed."
+    },
+    "consentEmail": {
+      "label": "Your email, to give consent",
+      "help": "We send you a receipt. With this address you withdraw the consent whenever you like from the “My data” page. With the consent we keep only a fingerprint of the address; the address itself is used only to send the receipt.",
+      "missing": "Enter a valid email address to give consent, or do not give it."
     }
   },
   "qa": {
@@ -4422,6 +4427,21 @@
       "codeLabel": "The code is:",
       "instructions": "Enter it on the My data page you made the request from. It is valid for {minutes, plural, one {# minute} other {# minutes}}.",
       "ignore": "If you did not make the request, ignore this email: nothing changes without the code. Do not share the code with anyone."
+    },
+    "consentReceipt": {
+      "subject": "Your consents for “{event}”",
+      "heading": "Your consents have changed",
+      "intro": "For the event “{event}”, {date} at {time}:",
+      "given": "given: {consent}",
+      "withdrawn": "withdrawn: {consent}",
+      "kinds": {
+        "recording": "recording of the event",
+        "transcription": "transcription of what you say",
+        "publication": "publication of the video and the texts",
+        "futureCommunications": "news about upcoming events"
+      },
+      "myData": "You can see your consents and withdraw them at any time from the “My data” page, with this email address.",
+      "notYou": "If you did not give this consent, you can withdraw it from the same page."
     }
   },
   "home": {
@@ -4952,8 +4972,8 @@
       },
       "proofWithdrawEndsPublication": "The publication for this event ends too, if it rides on this consent.",
       "proofWithdrawHost": "Older transcripts from captions do not recognize hosts: your sentences and your name stay there, and to have them removed you must write to the data controller.",
-      "roomProofsTitle": "Consents given while leading an event",
-      "roomProofsIntro": "The recording and transcription consents you gave when entering the room with a role in the event. The Consents dialog in the room withdraws those of the current entry and, with your staff account, those of earlier entries too; for the others, and once the event is over, what remains is erasing your data.",
+      "roomProofsTitle": "Consents given in the room without a registration",
+      "roomProofsIntro": "The consents you gave entering the room without a registration: leading the event, or as a guest with this email address. You withdraw the ones still in force from here, as from the room's Consents dialog.",
       "addressBookTitle": "Events address book",
       "addressBookIntro": "You chose to stay in the address book, to be invited to similar events. We keep this data until {date}, unless you withdraw your consent or give it again.",
       "addressBookOptOut": "Remove me from the address book",
@@ -6122,7 +6142,9 @@
     "startEarlyYes": "Start now",
     "startEarlyNo": "Wait for the planned time",
     "anonymousNameHelp": "In this event the audience is anonymous: others do not see your name, but a pseudonym with a code.",
-    "registeredNameHelp": "This is the name you registered with: it is how you will appear in the room."
+    "registeredNameHelp": "This is the name you registered with: it is how you will appear in the room.",
+    "consentEmailRequired": "To give consent, enter your email, or untick the box.",
+    "roomOpenConsentEmailMissing": "The room is open: to give consent, enter your email, or untick the box."
   },
   "recording": {
     "management": "Video recording",

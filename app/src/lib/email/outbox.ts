@@ -195,6 +195,13 @@ export function nextAttemptDelayMs(attempts: number): number {
 
 export const MAX_EMAIL_OUTBOX_ATTEMPTS = 6;
 
+/**
+ * The fixed part of the `dedupKey` of consent receipts (lib/email/consent-receipt).
+ * Their keys never come back after the outbox retention, so the cleanup deletes
+ * them instead of emptying them.
+ */
+export const PREFISSO_RICEVUTA_CONSENSO = 'consent-receipt:';
+
 /** La parte fissa di `dedupKey` delle email di un invito: dopo c'e' il giro di invio. */
 export function chiaveEmailInvito(invitationId: string): string {
   return `event-invitation:${invitationId}:`;

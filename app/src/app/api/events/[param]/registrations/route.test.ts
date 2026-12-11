@@ -47,6 +47,7 @@ vi.mock('@/lib/persons/inviti-fermati', () => ({
   indirizzoFermato: vi.fn(async () => false),
 }));
 vi.mock('@/lib/email/confirmation', () => ({ sendConfirmationEmail: vi.fn() }));
+vi.mock('@/lib/email/consent-receipt', () => ({ ricevutaAlTitolare: vi.fn(async () => true) }));
 vi.mock('@/lib/questionnaires', async (importOriginal) => ({
   ...(await importOriginal<typeof Questionari>()),
   findEventQuestionnaireByPlacement: vi.fn(async () => null),
@@ -56,6 +57,7 @@ vi.mock('@/lib/questionnaires', async (importOriginal) => ({
 import { prisma } from '@/lib/db';
 import { hashEmail } from '@/lib/crypto/pii';
 import { sendConfirmationEmail } from '@/lib/email/confirmation';
+import { ricevutaAlTitolare } from '@/lib/email/consent-receipt';
 import { verifyRegistrationEntry } from '@/lib/events/registration-link';
 import { upsertPersonOnRegistration } from '@/lib/persons';
 import { indirizzoFermato } from '@/lib/persons/inviti-fermati';
@@ -327,6 +329,25 @@ describe('POST registrations — consensi secondo il formato dell\'evento', () =
       (tx.gdprAuditLog.create.mock.calls[0]?.[0] as { data: { details: string } }).data.details,
     );
     expect(audit.recordingConsentRequired).toBe(false);
+  });
+
+  it('the receipt lists the consents given, to the address registered', async () => {
+    evento({ participantsCanUnmute: true });
+    await iscrivitiCon({ consentRecording: true, consentMultitrack: true });
+    expect(ricevutaAlTitolare).toHaveBeenCalledWith(
+      expect.objectContaining({ registrationId: 'reg-1' }),
+      expect.objectContaining({
+        event: expect.objectContaining({ id: EVENT_ID }),
+        changes: [
+          { consent: 'recording', given: true },
+          { consent: 'transcription', given: true },
+        ],
+      })
+    );
+    vi.mocked(ricevutaAlTitolare).mockClear();
+    // Nothing given: the receipt says nothing, and is not sent.
+    await iscrivitiCon({});
+    expect(vi.mocked(ricevutaAlTitolare).mock.calls[0]?.[1].changes).toEqual([]);
   });
 
   it('con il microfono concesso la registrazione si chiede, ma non e\' mai una condizione', async () => {

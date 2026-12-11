@@ -770,6 +770,11 @@
       "reconnecting": "Ponowne łączenie…",
       "done": "Gotowe: teraz jesteś widoczny jako „{nickname}”.",
       "doneRemoved": "Gotowe: nick został usunięty."
+    },
+    "consentEmail": {
+      "label": "Twój e-mail, aby wyrazić zgodę",
+      "help": "Wyślemy potwierdzenie. Tym adresem wycofasz zgodę w dowolnej chwili na stronie „Moje dane”. Przy zgodzie przechowujemy tylko odcisk adresu; sam adres służy wyłącznie do wysłania potwierdzenia.",
+      "missing": "Podaj prawidłowy adres e-mail, aby wyrazić zgodę, albo jej nie wyrażaj."
     }
   },
   "qa": {
@@ -4422,6 +4427,21 @@
       "codeLabel": "Kod:",
       "instructions": "Wpisz go na stronie Moje dane, z której wysłano prośbę. Jest ważny przez {minutes, plural, one {# minuta} few {# minuty} many {# minut} other {# minuty}}.",
       "ignore": "Jeśli to nie Ty wysłałeś prośbę, zignoruj tę wiadomość: bez kodu nic się nie zmieni. Nie przekazuj kodu nikomu."
+    },
+    "consentReceipt": {
+      "subject": "Twoje zgody dotyczące „{event}”",
+      "heading": "Twoje zgody uległy zmianie",
+      "intro": "Wydarzenie „{event}”, {date}, godz. {time}:",
+      "given": "udzielono: {consent}",
+      "withdrawn": "wycofano: {consent}",
+      "kinds": {
+        "recording": "nagrywanie wydarzenia",
+        "transcription": "transkrypcja Twoich wypowiedzi",
+        "publication": "publikacja nagrania i tekstów",
+        "futureCommunications": "informacje o kolejnych wydarzeniach"
+      },
+      "myData": "Swoje zgody możesz w każdej chwili zobaczyć i wycofać na stronie „Moje dane”, podając ten adres e-mail.",
+      "notYou": "Jeśli ta zgoda nie pochodzi od Ciebie, możesz ją wycofać na tej samej stronie."
     }
   },
   "home": {
@@ -4952,8 +4972,8 @@
       },
       "proofWithdrawEndsPublication": "Kończy się także publikacja tego wydarzenia, jeśli opiera się na tej zgodzie.",
       "proofWithdrawHost": "Starsze transkrypcje z napisów nie rozpoznają osób prowadzących: Twoje zdania oraz imię i nazwisko pozostają w nich, a aby je usunąć, musisz napisać do administratora danych.",
-      "roomProofsTitle": "Zgody udzielone podczas prowadzenia wydarzenia",
-      "roomProofsIntro": "Zgody na nagrywanie i transkrypcję, których udzieliłeś(-aś), wchodząc do sali z rolą w wydarzeniu. W oknie „Zgody” w sali można wycofać zgody z bieżącego wejścia, a za pomocą swojego konta personelu także zgody z wcześniejszych wejść; w przypadku pozostałych, a także po zakończeniu wydarzenia, pozostaje usunięcie Twoich danych.",
+      "roomProofsTitle": "Zgody wyrażone w sali bez rejestracji",
+      "roomProofsIntro": "Zgody wyrażone przy wejściu do sali bez rejestracji: przy prowadzeniu wydarzenia lub jako gość z tym adresem e-mail. Te, które nadal obowiązują, wycofasz tutaj, tak jak w oknie „Zgody” w sali.",
       "addressBookTitle": "Książka adresowa wydarzeń",
       "addressBookIntro": "Zdecydowałeś(-aś) się pozostać w książce adresowej, aby otrzymywać zaproszenia na podobne wydarzenia. Przechowujemy te dane do {date}, chyba że wycofasz zgodę lub wyrazisz ją ponownie.",
       "addressBookOptOut": "Usuń moje dane z książki adresowej",
@@ -6122,7 +6142,9 @@
     "startEarlyYes": "Rozpocznij teraz",
     "startEarlyNo": "Poczekaj na zaplanowaną godzinę",
     "anonymousNameHelp": "Na tym wydarzeniu publiczność jest anonimowa: inni nie widzą twojego imienia, tylko pseudonim z kodem.",
-    "registeredNameHelp": "To imię podane przy rejestracji: tak zobaczą Cię inni w pokoju."
+    "registeredNameHelp": "To imię podane przy rejestracji: tak zobaczą Cię inni w pokoju.",
+    "consentEmailRequired": "Aby wyrazić zgodę, podaj swój e-mail albo odznacz pole.",
+    "roomOpenConsentEmailMissing": "Sala jest otwarta: aby wyrazić zgodę, podaj swój e-mail albo odznacz pole."
   },
   "recording": {
     "management": "Nagranie wideo",

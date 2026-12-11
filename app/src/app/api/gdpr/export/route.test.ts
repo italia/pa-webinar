@@ -641,6 +641,7 @@ describe('prove dei consensi conservate', () => {
       addressBook: null,
       retainedConsentProofs: [],
       roomConsentProofs: [],
+      roomRecordingRemoval: [],
       entryAcknowledgements: [],
     });
   });
@@ -722,6 +723,7 @@ describe('rubrica', () => {
 
 describe('le prove di sala di chi conduce', () => {
   const prova = (altri: Record<string, unknown>) => ({
+    id: '44444444-4444-4444-8444-444444444444',
     eventId: 'ev-sala',
     jitsiUserId: 'mod-ev-sala-aa',
     displayName: encryptPII('Ada Rossi'),
@@ -765,7 +767,7 @@ describe('le prove di sala di chi conduce', () => {
       },
     ]);
     prisma.multitrackConsent.findMany.mockResolvedValue([
-      prova({ eventModeratorId: 'grant-1' }),
+      prova({ eventModeratorId: 'grant-1', emailHash: HASH }),
     ]);
 
     const { roomConsentProofs } = await leggi();
@@ -782,6 +784,9 @@ describe('le prove di sala di chi conduce', () => {
       {
         eventId: 'ev-sala',
         kind: 'transcription',
+        role: 'host',
+        // In force: withdrawn with it from one's own data.
+        roomProofId: 'transcription:44444444-4444-4444-8444-444444444444',
         name: 'Ada Rossi',
         locale: 'it',
         textVersion: 2,
@@ -792,6 +797,41 @@ describe('le prove di sala di chi conduce', () => {
         event: { title: { it: 'Riunione' }, startsAt: '2026-10-02T08:00:00.000Z' },
       },
     ]);
+
+    // Reached through the grant with another fingerprint: listed, withdrawn
+    // from the room, since My data finds a proof by this address only.
+    prisma.multitrackConsent.findMany.mockResolvedValue([
+      prova({ eventModeratorId: 'grant-1', emailHash: null }),
+    ]);
+    const altra = await leggi();
+    expect(altra.roomConsentProofs[0]).not.toHaveProperty('roomProofId');
+  });
+
+  it('a guest finds the proofs given with their address, with the removal of the event', async () => {
+    prisma.recordingConsent.findMany.mockResolvedValue([
+      prova({ jitsiUserId: 'guest-ev-sala-1', emailHash: HASH, destination: null, earlierPeriods: null }),
+    ]);
+    prisma.recording.findMany.mockResolvedValue([
+      { eventId: 'ev-sala', blobKey: 'rec/ev-sala.mp4', mediaStartedAt: new Date('2026-10-02T08:00:00Z') },
+    ]);
+    prisma.recordingRedactionRequest.findMany.mockResolvedValue([]);
+    const corpo = (await (await conToken()).json()) as {
+      roomConsentProofs: Array<Record<string, unknown>>;
+      roomRecordingRemoval: unknown;
+      consentsToken?: string;
+    };
+    expect(corpo.roomConsentProofs).toEqual([
+      expect.objectContaining({
+        role: 'guest',
+        kind: 'recording',
+        roomProofId: 'recording:44444444-4444-4444-8444-444444444444',
+      }),
+    ]);
+    expect(corpo.roomRecordingRemoval).toEqual([
+      { eventId: 'ev-sala', available: true, requests: [] },
+    ]);
+    // Without a registration the page still gets the token to withdraw.
+    expect(typeof corpo.consentsToken).toBe('string');
   });
 
   it('trova le prove di un account dello staff, e l’evento finisce nel registro', async () => {

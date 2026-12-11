@@ -28,6 +28,8 @@ import {
   statoIngresso,
   type BloccoModulo,
 } from '@/lib/waiting-room/entry-state';
+import { indirizzoValido } from '@/lib/live/consent-email';
+import ConsentEmailField from '@/components/live/consent-email-field';
 import ProfilePhotoField from '@/components/live/profile-photo-field';
 import AudioPlayer from '@/components/live/audio-player';
 import ChatPanel from '@/components/live/chat-panel';
@@ -200,6 +202,9 @@ export interface WaitingRoomJoinPrefs {
    *  box, sent with every token request of the visit. Absent where the box
    *  is not asked (a registrant on their own link). */
   entryAcknowledgement?: DocumentVersions;
+  /** The address given with a consent by whoever has no registration, grant
+   *  or account (lib/live/consent-email), kept for the visit. */
+  consentEmail?: string;
 }
 
 /** The entry box on the privacy notice and the terms, for whoever enters
@@ -328,6 +333,9 @@ interface WaitingRoomProps {
   nickname?: { eventId: string; iniziale: string | null; errore?: ErroreNickname | null };
   /** The entry box; null where it is not asked. */
   entryAcknowledgement?: EntryAcknowledgementBox | null;
+  /** Whoever has no registration, grant or account of their own gives a
+   *  consent with an address (lib/live/consent-email). */
+  consentEmailRequired?: boolean;
 }
 
 const PARTICIPANT_NAME_KEY = 'pawebinar.participant.name';
@@ -343,6 +351,7 @@ const ARCADE_CLASSIC_KEY = 'pawebinar.arcade.classic';
 /** Il campo su cui portare il fuoco per ciascun blocco. */
 const CAMPO_DEL_BLOCCO: Record<BloccoModulo, string> = {
   name: 'waiting-name',
+  consentEmail: 'waiting-consent-email',
   acknowledgement: 'waiting-entry-acknowledgement',
 };
 /** Il nickname: facoltativo, si controlla prima di entrare. */
@@ -360,6 +369,7 @@ const LUNGA_ACCENSIONE_S = 6 * 60;
 /** Il messaggio che spiega ciascun blocco: descrive il campo e il pulsante. */
 const MESSAGGIO_DEL_BLOCCO: Record<BloccoModulo, string> = {
   name: 'waiting-name-required',
+  consentEmail: 'waiting-consent-email-required',
   acknowledgement: 'waiting-entry-acknowledgement-required',
 };
 
@@ -400,6 +410,7 @@ export default function WaitingRoom({
   eventType = 'SCHEDULED',
   nickname: nicknameSala,
   entryAcknowledgement = null,
+  consentEmailRequired = false,
 }: WaitingRoomProps) {
   const t = useTranslations('waiting');
   const te = useTranslations('events');
@@ -648,6 +659,17 @@ export default function WaitingRoom({
     publication?.rides != null ||
     (recordingRequired ? recordingConsent : trascrizioneChiesta && multitrackConsent);
   const pubblicazioneData = pubblicazioneMostrata && pubblicazioneAperta && publicationConsent;
+  // The consents the entry gives with a click, as `entraCon` sends them: for
+  // whoever has no registration, grant or account they go with an address.
+  const consensoSpuntato =
+    (recordingRequired && recordingConsent) ||
+    (trascrizioneChiesta &&
+      (casellaUnica ? recordingConsent : multitrackConsent && !trascrizioneSospesa)) ||
+    (pubblicazioneData &&
+      ((publication?.rides === 'recording' && !recordingRequired) ||
+        (publication?.rides === 'transcription' && !trascrizioneChiesta)));
+  const [consentEmail, setConsentEmail] = useState('');
+  const chiedeIndirizzo = consentEmailRequired && consensoSpuntato;
   // Dove chi partecipa puo' comparire nel video, la sala lo dice: anche senza
   // intervenire il suo nome puo' finirci.
   const nomiVisibili = partecipanti === 'visibili' && !conduce;
@@ -730,6 +752,7 @@ export default function WaitingRoom({
     nomeDaChiedere,
     nomeSegnalato,
     accettazioneSegnalata,
+    indirizzoSegnalato,
     bloccoSpiegato,
   } = statoIngresso({
     canEnterLive,
@@ -738,6 +761,7 @@ export default function WaitingRoom({
     ingressoTentato,
     nomeNoto,
     accettazioneMancante: !!entryAcknowledgement && !accettato,
+    indirizzoMancante: chiedeIndirizzo && !indirizzoValido(consentEmail),
   });
 
   useEffect(() => {
@@ -959,6 +983,7 @@ export default function WaitingRoom({
           ? { multitrackConsent: true }
           : {}),
         ...(pubblicazioneMostrata ? { publicationConsent: pubblicazioneData } : {}),
+        ...(chiedeIndirizzo ? { consentEmail: consentEmail.trim() } : {}),
         ...(nickname !== undefined ? { nickname } : {}),
         ...(entryAcknowledgement && accettato
           ? { entryAcknowledgement: entryAcknowledgement.versions }
@@ -982,6 +1007,8 @@ export default function WaitingRoom({
       pubblicazioneMostrata,
       publication?.rides,
       recordingDestination,
+      chiedeIndirizzo,
+      consentEmail,
     ],
   );
   const { daConfermare: nicknameDaConfermare, conferma: confermaNickname, confermato: nicknameConfermato } = nick;
@@ -1541,6 +1568,32 @@ export default function WaitingRoom({
           </div>
         </div>
       )}
+      {chiedeIndirizzo && (
+        <div className="mt-3">
+          <ConsentEmailField
+            id={CAMPO_DEL_BLOCCO.consentEmail}
+            className="mb-0"
+            value={consentEmail}
+            onChange={setConsentEmail}
+            segnalato={false}
+            invalido={indirizzoSegnalato}
+            descrittoDa={
+              bloccoSpiegato === 'consentEmail' ? MESSAGGIO_DEL_BLOCCO.consentEmail : undefined
+            }
+          />
+          {bloccoSpiegato === 'consentEmail' && (
+            <div
+              id={MESSAGGIO_DEL_BLOCCO.consentEmail}
+              className={`wr-name-hint${indirizzoSegnalato ? ' wr-name-hint--insist' : ''}`}
+            >
+              {indirizzoSegnalato && (
+                <Icon icon="it-error" size="xs" className="flex-shrink-0" style={{ fill: 'currentColor' }} />
+              )}
+              <span>{t('consentEmailRequired')}</span>
+            </div>
+          )}
+        </div>
+      )}
     </section>
   ) : null;
 
@@ -2071,9 +2124,11 @@ export default function WaitingRoom({
             <p className="wr-piazza-hint mb-0">
               {bloccoSpiegato === 'name'
                 ? t('nameRequiredToEnter')
-                : bloccoSpiegato === 'acknowledgement'
-                  ? t('entryAcknowledgementRequired')
-                  : t('gardenGateHint')}
+                : bloccoSpiegato === 'consentEmail'
+                  ? t('consentEmailRequired')
+                  : bloccoSpiegato === 'acknowledgement'
+                    ? t('entryAcknowledgementRequired')
+                    : t('gardenGateHint')}
             </p>
           )}
         </div>

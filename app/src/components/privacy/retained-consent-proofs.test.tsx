@@ -390,4 +390,70 @@ describe('RetainedConsentProofs', () => {
       messages.live.consents.error
     );
   });
+
+  describe('room proofs given without a registration', () => {
+    const montaSala = (prove: ProvaConservataVista[], onRitirata = vi.fn()) =>
+      act(() =>
+        root.render(
+          <NextIntlClientProvider locale="it" messages={messages} timeZone="Europe/Rome">
+            <RetainedConsentProofs
+              token="tok"
+              prove={prove}
+              variante="sala"
+              onRitirata={onRitirata}
+            />
+          </NextIntlClientProvider>
+        )
+      );
+
+    it('withdraws by the room proof, and the page reads its data again', async () => {
+      const richiesta = vi.fn(async () => new Response('{}', { status: 200 }));
+      vi.stubGlobal('fetch', richiesta);
+      const onRitirata = vi.fn();
+      montaSala(
+        [
+          prova('recording:r1', 'recording', { role: 'guest' }),
+          prova('recording:r1', 'publication', { role: 'guest' }),
+        ],
+        onRitirata
+      );
+      expect(container.textContent).toContain(messages.gdpr.export.roomProofsTitle);
+      await clic('Ritira il consenso');
+      await clic('Ritira');
+      expect(
+        JSON.parse(
+          (richiesta.mock.calls[0] as unknown as [string, RequestInit])[1].body as string
+        )
+      ).toEqual({
+        token: 'tok',
+        roomProofId: 'recording:r1',
+        consent: 'recording',
+      });
+      // The recording ends its publication row too.
+      expect(pulsanti('Ritira il consenso')).toHaveLength(0);
+      expect(onRitirata).toHaveBeenCalledTimes(1);
+    });
+
+    it('the publication alone leaves the consent it rides on', async () => {
+      vi.stubGlobal(
+        'fetch',
+        vi.fn(async () => new Response('{}', { status: 200 }))
+      );
+      montaSala([
+        prova('recording:r1', 'recording', { role: 'guest' }),
+        prova('recording:r1', 'publication', { role: 'guest' }),
+      ]);
+      await act(async () => {
+        pulsanti('Ritira il consenso')[1]?.click();
+      });
+      await clic('Ritira');
+      expect(pulsanti('Ritira il consenso')).toHaveLength(1);
+    });
+
+    it('a row with no id is shown, with nothing to press', () => {
+      montaSala([prova(null as unknown as string, 'transcription', { role: 'host' })]);
+      expect(pulsanti('Ritira il consenso')).toHaveLength(0);
+      expect(container.textContent).toContain('Evento passato');
+    });
+  });
 });

@@ -770,6 +770,11 @@
       "reconnecting": "Ag ceangal arís…",
       "done": "Déanta: feictear thú anois mar “{nickname}”.",
       "doneRemoved": "Déanta: baineadh an leasainm."
+    },
+    "consentEmail": {
+      "label": "Do ríomhphost, chun toiliú a thabhairt",
+      "help": "Seolfaimid admháil chugat. Leis an seoladh seo tarraingíonn tú an toiliú siar am ar bith ón leathanach “Mo shonraí”. Leis an toiliú ní choinnímid ach méarlorg den seoladh; ní úsáidtear an seoladh féin ach chun an admháil a sheoladh.",
+      "missing": "Cuir isteach seoladh ríomhphoist bailí chun toiliú a thabhairt, nó ná tabhair é."
     }
   },
   "qa": {
@@ -4422,6 +4427,21 @@
       "codeLabel": "Is é an cód:",
       "instructions": "Cuir isteach é ar an leathanach Mo chuid sonraí ónar rinne tú an iarraidh. Tá sé bailí ar feadh {minutes, plural, one {# nóiméad} other {# nóiméad}}.",
       "ignore": "Murab tusa a rinne an iarraidh, déan neamhaird den ríomhphost seo: ní athraíonn aon rud gan an cód. Ná roinn an cód le duine ar bith."
+    },
+    "consentReceipt": {
+      "subject": "Do thoilithe do “{event}”",
+      "heading": "Tá do thoilithe athraithe",
+      "intro": "Don ócáid “{event}”, {date} ag {time}:",
+      "given": "tugtha: {consent}",
+      "withdrawn": "tarraingthe siar: {consent}",
+      "kinds": {
+        "recording": "taifeadadh na hócáide",
+        "transcription": "tras-scríobh ar a ndeir tú",
+        "publication": "foilsiú an fhíseáin agus na dtéacsanna",
+        "futureCommunications": "nuacht faoi ócáidí atá le teacht"
+      },
+      "myData": "Is féidir leat do thoilithe a fheiceáil agus iad a tharraingt siar am ar bith ón leathanach “Mo shonraí”, leis an seoladh ríomhphoist seo.",
+      "notYou": "Murar tusa a thug an toiliú seo, is féidir leat é a tharraingt siar ón leathanach céanna."
     }
   },
   "home": {
@@ -4952,8 +4972,8 @@
       },
       "proofWithdrawEndsPublication": "Críochnaíonn foilsiú na hócáide seo freisin, má bhraitheann sé ar an toiliú seo.",
       "proofWithdrawHost": "Ní aithníonn tras-scríbhinní níos sine ó na fotheidil na hóstaigh: fanann d'abairtí agus d'ainm iontu, agus chun iad a bhaint ní mór duit scríobh chuig an rialaitheoir sonraí.",
-      "roomProofsTitle": "Toilithe a tugadh mar óstach imeachta",
-      "roomProofsIntro": "Na toilithe leis an taifeadadh agus leis an tras-scríobh a thug tú agus tú ag dul isteach sa seomra le ról san imeacht. Ó fhuinneog «Toilithe» an tseomra tarraingítear siar iad siúd den iontráil reatha agus, le do chuntas foirne, iad siúd de na hiontrálacha roimhe seo freisin; maidir leis na cinn eile, agus nuair a bhíonn an t-imeacht thart, is é atá fágtha ná do shonraí a scriosadh.",
+      "roomProofsTitle": "Toilithe a tugadh sa seomra gan chlárú",
+      "roomProofsIntro": "Na toilithe a thug tú ag dul isteach sa seomra gan chlárú: ag stiúradh na hócáide, nó mar aoi leis an seoladh ríomhphoist seo. Tarraingíonn tú siar as seo iad siúd atá fós i bhfeidhm, mar a dhéantar ón bhfuinneog “Toilithe” sa seomra.",
       "addressBookTitle": "Leabhar seoltaí na n-imeachtaí",
       "addressBookIntro": "Roghnaigh tú fanacht sa leabhar seoltaí chun cuireadh a fháil chuig imeachtaí comhchosúla. Coinnímid na sonraí seo go dtí {date}, mura dtarraingíonn tú siar do thoiliú nó mura dtugann tú toiliú nua.",
       "addressBookOptOut": "Bain mo shonraí den leabhar seoltaí",
@@ -6122,7 +6142,9 @@
     "startEarlyYes": "Tosaigh anois",
     "startEarlyNo": "Fan leis an am beartaithe",
     "anonymousNameHelp": "San ócáid seo tá an lucht féachana gan ainm: ní fheiceann daoine eile d’ainm, ach ainm cleite le cód.",
-    "registeredNameHelp": "Seo an t-ainm a chláraigh tú leis: is mar seo a fheicfear thú sa seomra."
+    "registeredNameHelp": "Seo an t-ainm a chláraigh tú leis: is mar seo a fheicfear thú sa seomra.",
+    "consentEmailRequired": "Chun toiliú a thabhairt, cuir isteach do ríomhphost, nó bain an tic.",
+    "roomOpenConsentEmailMissing": "Tá an seomra oscailte: chun toiliú a thabhairt, cuir isteach do ríomhphost, nó bain an tic."
   },
   "recording": {
     "management": "Taifeadadh físe",

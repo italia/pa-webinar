@@ -1118,9 +1118,12 @@ not regenerated:
 
 ### Removing a person from a recording
 
-A person who appears in a recording can ask not to appear in it. A registrant
-asks from **My data**; anyone else asks the controller, and an administrator
-registers the request. The request, its statuses and its audit are described
+A person who appears in a recording can ask not to appear in it. A registrant,
+and a guest who gave a consent with an email address, asks from **My data**;
+anyone else asks the controller, and an administrator registers the request.
+Withdrawing the recording, the transcription or the publication after a
+recording with media exists opens the same request, from the room or from
+**My data**. The request, its statuses and its audit are described
 in [Privacy and data protection](../GDPR.md#removal-from-a-recording); the job
 in [AI post-production](../POSTPROD.md#removal-from-a-recording).
 
@@ -1165,9 +1168,14 @@ captions and the request not to appear in a recording:
   captions ([Transcript from live captions](#transcript-from-live-captions));
   it does not reach recordings, tracks or AI outputs. The proof of a consent to
   a video or transcript that exists, published or not, stays, without a name;
+- the access page lists the consents given in the room without a
+  registration, as a guest with that address or leading the event, and
+  withdraws those still in force with the effects of a withdrawal from the
+  room;
 - the access page offers, for each registration to an event with a
-  recording, **I don't want to appear in this recording**: the request goes to
-  the controller and the page shows its status
+  recording, and for each event of a guest's room proofs, **I don't want to
+  appear in this recording**: the request goes to the controller and the page
+  shows its status
   ([Removing a person from a recording](#removing-a-person-from-a-recording)).
 
 Requests about recordings and transcripts therefore go to the controller, who

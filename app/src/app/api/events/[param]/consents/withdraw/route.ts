@@ -18,6 +18,11 @@
 import { withErrorHandling, parseJsonBody } from '@/lib/api-handler';
 import { postoDaTokenSala } from '@/lib/auth/jwt';
 import { prisma } from '@/lib/db';
+import {
+  cambiDelRitiro,
+  ricevutaAlTitolare,
+  titolareDeiPosti,
+} from '@/lib/email/consent-receipt';
 import { AppError, NotFoundError, RateLimitError, ValidationError } from '@/lib/errors';
 import { ritiroPortaTrascrizione } from '@/lib/live/consent-rule';
 import { ritiraConsensi } from '@/lib/live/consent-withdrawal';
@@ -44,7 +49,7 @@ export const POST = withErrorHandling(async (request, context) => {
 
   const event = await prisma.event.findUnique({
     where: { slug },
-    select: { id: true, jitsiRoomName: true },
+    select: { id: true, jitsiRoomName: true, title: true, timezone: true },
   });
   if (!event) throw new NotFoundError('Event');
 
@@ -58,11 +63,22 @@ export const POST = withErrorHandling(async (request, context) => {
     throw new AppError('No valid room token for this event', 401, 'ROOM_TOKEN_INVALID');
   }
 
+  // Who holds them, read before the withdrawal: it does not delete the proofs.
+  const titolare = await titolareDeiPosti(event.id, posti, parsed.data.email);
   const esito = await ritiraConsensi(event.id, posti, {
     registrazione: parsed.data.recording,
     trascrizione: ritiroPortaTrascrizione(partecipantiNelVideo()),
     pubblicazione: parsed.data.publication === true,
   });
+  const cambi = cambiDelRitiro(esito);
+  if (titolare && cambi.length > 0) {
+    await ricevutaAlTitolare(titolare, {
+      locale: titolare.locale,
+      event,
+      at: new Date(),
+      changes: cambi,
+    });
+  }
   return Response.json(
     {
       withdrawn: {

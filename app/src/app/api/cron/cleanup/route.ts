@@ -39,6 +39,7 @@ import {
   registrazioneSoloSottotitoli,
 } from '@/lib/captions/transcript';
 import { conservaProve, tipiDelleProveEsistenti } from '@/lib/gdpr/retained-consent-proofs';
+import { PREFISSO_RICEVUTA_CONSENSO } from '@/lib/email/outbox';
 
 /** Giorni senza iscrizioni dopo cui una foto profilo si cancella. */
 const PROFILE_PHOTO_GRACE_DAYS = 30;
@@ -871,8 +872,14 @@ export const GET = withErrorHandling(async (request) => {
       status: { in: ['SENT' as const, 'FAILED' as const] },
       updatedAt: { lt: outboxCutoff },
     };
+    // Consent receipts too: their keys never come back.
     outboxDeleted = (
-      await prisma.emailOutbox.deleteMany({ where: { ...concluse, dedupKey: null } })
+      await prisma.emailOutbox.deleteMany({
+        where: {
+          ...concluse,
+          OR: [{ dedupKey: null }, { dedupKey: { startsWith: PREFISSO_RICEVUTA_CONSENSO } }],
+        },
+      })
     ).count;
     outboxScrubbed = (
       await prisma.emailOutbox.updateMany({

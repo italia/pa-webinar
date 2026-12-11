@@ -27,12 +27,16 @@ import { getClientIp, sharedRateLimit } from '@/lib/rate-limit';
 import { voceDi } from '@/lib/live/consent-rule';
 import { partecipantiNelVideo } from '@/lib/recording/availability';
 import { isFinishedEventStatus } from '@/lib/gdpr/cleanup-selection';
-import { periodiPubblicazione, proveDiSalaDiChiConduce } from '@/lib/gdpr/consent-proofs';
+import { periodiPubblicazione, proveDiSalaSenzaIscrizione } from '@/lib/gdpr/consent-proofs';
 import { CAMPI_EVENTO_CONSENSI, offertaConsensi } from '@/lib/gdpr/consent-giving';
 import { consensiDellIscrizione } from '@/lib/gdpr/consent-state';
 import { issueGdprToken, verifyGdprToken } from '@/lib/gdpr/request-token';
 import { proveConservateDellaPersona } from '@/lib/gdpr/retained-consent-proofs';
-import { iscrizioniConRegistrazione, richiesteDellaPersona } from '@/lib/recording/redaction/requests';
+import {
+  iscrizioniConRegistrazione,
+  richiesteDellaPersona,
+  rimozioniSenzaIscrizione,
+} from '@/lib/recording/redaction/requests';
 import { rubricaProposta } from '@/lib/persons/address-book';
 import { issueRubricaOptOutToken } from '@/lib/persons/opt-out-token';
 import { scadenzaRubrica } from '@/lib/persons/retention';
@@ -230,11 +234,15 @@ export const GET = withErrorHandling(async (request) => {
     where: { emailHash },
     select: { id: true },
   });
-  const roomConsentProofs = await proveDiSalaDiChiConduce(prisma, {
+  const roomConsentProofs = await proveDiSalaSenzaIscrizione(prisma, {
     emailHash,
     grantIds: concessioni.map((g) => g.id),
     staffAccountIds: account ? [account.id] : [],
   });
+  // Asking to be taken out of a recording, for the events of those proofs.
+  const roomRecordingRemoval = await rimozioniSenzaIscrizione(emailHash, [
+    ...new Set(roomConsentProofs.filter((p) => p.role === 'guest').map((p) => p.eventId)),
+  ]);
   // The entry box ticked by the person when they entered without a
   // registration (lib/live/entry-acknowledgement): the versions accepted.
   const accettazioni = await prisma.entryAcknowledgement.findMany({
@@ -290,8 +298,9 @@ export const GET = withErrorHandling(async (request) => {
       addressBook,
       retainedConsentProofs,
       roomConsentProofs,
+      roomRecordingRemoval,
       entryAcknowledgements,
-      ...(retainedConsentProofs.length > 0 && {
+      ...((retainedConsentProofs.length > 0 || roomConsentProofs.length > 0) && {
         consentsToken: issueGdprToken('consents', emailHash),
       }),
     });
@@ -440,6 +449,7 @@ export const GET = withErrorHandling(async (request) => {
     addressBook,
     retainedConsentProofs,
     roomConsentProofs,
+    roomRecordingRemoval,
     entryAcknowledgements,
     // Serve a ritirare un consenso dalla pagina: il link dell'email resta di
     // sola lettura, e questo non finisce negli indirizzi.

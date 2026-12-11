@@ -7,6 +7,8 @@ import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Button, Modal, ModalBody, ModalFooter, ModalHeader } from 'design-react-kit';
 
+import ConsentEmailField from '@/components/live/consent-email-field';
+import { indirizzoValido } from '@/lib/live/consent-email';
 import { testoConsensoEvento, type PartecipantiNelVideo } from '@/lib/live/consent-rule';
 import {
   chiaveAvvisoConduce,
@@ -89,6 +91,8 @@ const COSA_RITIRATA = {
 const senzaConsenso = (ritiro: EffettoRitiroRegistrazione) =>
   ritiro === 'avvertenza' || ritiro === 'assente' ? 'comeTutti' : ritiro;
 
+const ID_INDIRIZZO = 'live-consents-email';
+
 export default function ConsentsDialog({
   aperta,
   onChiudi,
@@ -101,13 +105,15 @@ export default function ConsentsDialog({
   errore,
   testoCambiato = false,
   container,
+  chiediIndirizzo = false,
 }: {
   aperta: boolean;
   onChiudi: () => void;
   consensi: ConsensiInSala;
-  onAcconsentiRegistrazione: () => void;
-  onAcconsentiTrascrizione: () => void;
-  onAcconsentiPubblicazione?: () => void;
+  /** Each gets the address given here, where one is asked. */
+  onAcconsentiRegistrazione: (email?: string) => void;
+  onAcconsentiTrascrizione: (email?: string) => void;
+  onAcconsentiPubblicazione?: (email?: string) => void;
   /** What is withdrawn: the recording (with the transcription that depends on
    *  it), the transcription, or the publication alone. */
   onRitira: (cosa: 'registrazione' | 'trascrizione' | 'pubblicazione') => void;
@@ -116,14 +122,35 @@ export default function ConsentsDialog({
   /** Il consenso e' arrivato su un testo non piu' in vigore: va riletto. */
   testoCambiato?: boolean;
   container?: HTMLElement | null;
+  /** Whoever has no registration, grant or account gives a consent with an
+   *  address (lib/live/consent-email); withdrawing needs none. */
+  chiediIndirizzo?: boolean;
 }) {
   const t = useTranslations('live.consents');
   const tc = useTranslations('common');
   const tGdpr = useTranslations('gdpr.consent');
   const [conferma, setConferma] = useState<Azione | null>(null);
+  const [email, setEmail] = useState('');
+  const [indirizzoMancante, setIndirizzoMancante] = useState(false);
   const chiudi = () => {
     setConferma(null);
+    setIndirizzoMancante(false);
     onChiudi();
+  };
+  // A consent given here goes with the address, where one is asked.
+  // False: the address is missing, and the focus went to its field.
+  const conIndirizzo = (dai: (email?: string) => void): boolean => {
+    if (!chiediIndirizzo) {
+      dai();
+      return true;
+    }
+    if (!indirizzoValido(email)) {
+      setIndirizzoMancante(true);
+      document.getElementById(ID_INDIRIZZO)?.focus();
+      return false;
+    }
+    dai(email.trim());
+    return true;
   };
   const { registrazione, trascrizione, pubblicazione, conduce } = consensi;
   const testoEvento = registrazione
@@ -238,6 +265,18 @@ export default function ConsentsDialog({
       </ModalHeader>
       <ModalBody>
         <p className="small mb-3">{t('intro')}</p>
+        {chiediIndirizzo && (
+          <ConsentEmailField
+            id={ID_INDIRIZZO}
+            className="mb-3"
+            value={email}
+            onChange={(v) => {
+              setEmail(v);
+              if (indirizzoValido(v)) setIndirizzoMancante(false);
+            }}
+            segnalato={indirizzoMancante}
+          />
+        )}
         <div className="d-flex flex-column gap-3">
           {conduce && (
             <section className="live-consents__voce" aria-labelledby="live-consents-host-titolo">
@@ -278,8 +317,7 @@ export default function ConsentsDialog({
                   size="sm"
                   disabled={inCorso}
                   onClick={() => {
-                    onAcconsentiRegistrazione();
-                    restaQui('live-consents-rec');
+                    if (conIndirizzo(onAcconsentiRegistrazione)) restaQui('live-consents-rec');
                   }}
                   aria-describedby="live-consents-rec-nota"
                 >
@@ -315,8 +353,7 @@ export default function ConsentsDialog({
                   size="sm"
                   disabled={inCorso || trascrizione.serveRegistrazione}
                   onClick={() => {
-                    onAcconsentiTrascrizione();
-                    restaQui('live-consents-tr');
+                    if (conIndirizzo(onAcconsentiTrascrizione)) restaQui('live-consents-tr');
                   }}
                   aria-describedby="live-consents-tr-effetto live-consents-tr-nota"
                 >
@@ -347,8 +384,9 @@ export default function ConsentsDialog({
                   size="sm"
                   disabled={inCorso || pubblicazione.serveConsenso || !onAcconsentiPubblicazione}
                   onClick={() => {
-                    onAcconsentiPubblicazione?.();
-                    restaQui('live-consents-pub');
+                    if (onAcconsentiPubblicazione && conIndirizzo(onAcconsentiPubblicazione)) {
+                      restaQui('live-consents-pub');
+                    }
                   }}
                   aria-describedby="live-consents-pub-effetto live-consents-pub-nota"
                 >

@@ -24,6 +24,7 @@ import type * as Pseudonimo from '@/lib/live/pseudonym';
 import { codicePseudonimo } from '@/lib/live/pseudonym';
 import { guestSenderId } from '@/lib/chat/sender-key';
 import { resetNicknameCachesForTests } from '@/lib/live/nickname';
+import { ricevutaAlTitolare } from '@/lib/email/consent-receipt';
 
 import { POST } from './route';
 
@@ -56,6 +57,7 @@ vi.mock('next-intl/server', () => ({
 }));
 const staffSeat = vi.hoisted(() => ({ valore: null as { accountId: string; nome: string } | null }));
 vi.mock('@/lib/auth/staff-seat', () => ({ staffDietroIlPrimario: vi.fn(async () => staffSeat.valore) }));
+vi.mock('@/lib/email/consent-receipt', () => ({ ricevutaAlTitolare: vi.fn(async () => true) }));
 
 vi.mock('@/lib/db', () => ({
   prisma: {
@@ -192,6 +194,11 @@ const DEFAULT_SETTINGS = {
 };
 /** The entry box ticked on the documents in force (DEFAULT_SETTINGS). */
 const ACK = { privacyPolicyVersion: 0, termsVersion: 0 };
+// The address a guest gives with a consent (lib/live/consent-email): sent with
+// every consent clicked, unless a test sets `consentEmail` itself.
+const GUEST_EMAIL = 'ospite@example.org';
+const cliccato = (b: Record<string, unknown>) =>
+  b.recordingConsent === true || b.multitrackConsent === true || b.publicationConsent === true;
 let siteSettings = { ...DEFAULT_SETTINGS };
 
 function applySettings(overrides: Partial<typeof DEFAULT_SETTINGS>) {
@@ -237,7 +244,11 @@ async function post(body: Record<string, unknown>): Promise<Response> {
       'content-type': 'application/json',
       'x-forwarded-for': `10.0.0.${ipCounter}`,
     },
-    body: JSON.stringify('entryAcknowledgement' in body ? body : { ...body, entryAcknowledgement: ACK }),
+    body: JSON.stringify({
+      ...('entryAcknowledgement' in body ? {} : { entryAcknowledgement: ACK }),
+      ...(!('consentEmail' in body) && cliccato(body) ? { consentEmail: GUEST_EMAIL } : {}),
+      ...body,
+    }),
   });
   return POST(request as unknown as NextRequest, {
     params: Promise.resolve({ param: SLUG }),
@@ -970,6 +981,80 @@ describe('POST jitsi/token — consenso alla registrazione dato in sala d\'attes
     // Il nome e' cifrato a riposo.
     expect(riga!.displayName).not.toBe('Ospite Anonimo');
     expect(prisma.multitrackConsent.create).not.toHaveBeenCalled();
+  });
+
+  describe('a guest gives a consent with an address', () => {
+    it('stores only its fingerprint, and sends the receipt there', async () => {
+      vi.mocked(prisma.event.findUnique).mockResolvedValue(
+        eventRow({ recordingEnabled: true }) as never,
+      );
+      const res = await post({
+        guestName: 'Ospite Anonimo',
+        recordingConsent: true,
+        consentEmail: 'Ospite@Example.org',
+        locale: 'it',
+      });
+      expect(res.status).toBe(200);
+      // The page asks the address on this seat, also from a later token.
+      expect((await res.clone().json()).consentEmailRequired).toBe(true);
+      const { user } = await minted(res);
+      const call = vi.mocked(prisma.recordingConsent.createMany).mock.calls[0]![0] as {
+        data: Array<Record<string, unknown>>;
+      };
+      expect(call.data[0]!.emailHash).toBe(hashEmail('Ospite@Example.org'));
+      expect(JSON.stringify(call.data)).not.toContain('Example.org');
+      expect(ricevutaAlTitolare).toHaveBeenCalledWith(
+        expect.objectContaining({ jitsiUserId: user.id, email: 'Ospite@Example.org' }),
+        expect.objectContaining({
+          locale: 'it',
+          changes: [{ consent: 'recording', given: true }],
+        }),
+      );
+    });
+
+    it('without an address the click is not a consent: the seat enters as one who refused', async () => {
+      vi.mocked(prisma.event.findUnique).mockResolvedValue(
+        eventRow({ recordingEnabled: true, multitrackRecordingEnabled: true }) as never,
+      );
+      const res = await post({
+        guestName: 'Ospite Anonimo',
+        recordingConsent: true,
+        multitrackConsent: true,
+        consentEmail: undefined,
+      });
+      expect(res.status).toBe(200);
+      const { body } = await minted(res);
+      expect(body.consentsRecorded).toEqual({ recording: false, multitrack: false });
+      expect(prisma.recordingConsent.createMany).not.toHaveBeenCalled();
+      expect(prisma.multitrackConsent.create).not.toHaveBeenCalled();
+      expect(ricevutaAlTitolare).not.toHaveBeenCalled();
+    });
+
+    it('a consent already on the seat sends no second receipt', async () => {
+      vi.mocked(prisma.event.findUnique).mockResolvedValue(
+        eventRow({ recordingEnabled: true }) as never,
+      );
+      vi.mocked(prisma.recordingConsent.createMany).mockResolvedValue({ count: 0 } as never);
+      const res = await post({ guestName: 'Ospite Anonimo', recordingConsent: true });
+      expect(res.status).toBe(200);
+      expect(ricevutaAlTitolare).not.toHaveBeenCalled();
+    });
+
+    it('a registrant needs no address: the receipt goes to the registration', async () => {
+      vi.mocked(prisma.event.findUnique).mockResolvedValue(
+        eventRow({ recordingEnabled: true }) as never,
+      );
+      vi.mocked(prisma.registration.findUnique).mockResolvedValue(registrationRow() as never);
+      vi.mocked(prisma.recordingConsent.createMany).mockResolvedValue({ count: 1 } as never);
+      cookieJar.set(eventAccessCookieName(EVENT_ID), await signEventAccess(EVENT_ID, ACCESS_TOKEN, 3600));
+      const res = await post({ accessToken: ACCESS_TOKEN, recordingConsent: true, consentEmail: undefined });
+      expect(res.status).toBe(200);
+      expect(prisma.recordingConsent.createMany).toHaveBeenCalled();
+      expect(ricevutaAlTitolare).toHaveBeenCalledWith(
+        expect.objectContaining({ registrationId: registrationRow().id, email: null }),
+        expect.objectContaining({ changes: [{ consent: 'recording', given: true }] }),
+      );
+    });
   });
 
   it('ties the consent of a registrant to the registration, once even with concurrent requests', async () => {

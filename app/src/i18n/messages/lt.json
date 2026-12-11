@@ -770,6 +770,11 @@
       "reconnecting": "Jungiamasi iš naujo…",
       "done": "Atlikta: dabar esate rodomi kaip „{nickname}“.",
       "doneRemoved": "Atlikta: pravardė pašalinta."
+    },
+    "consentEmail": {
+      "label": "Jūsų el. paštas sutikimui duoti",
+      "help": "Atsiųsime patvirtinimą. Šiuo adresu sutikimą atšauksite bet kada puslapyje „Mano duomenys“. Su sutikimu saugome tik adreso atspaudą; pats adresas naudojamas tik patvirtinimui išsiųsti.",
+      "missing": "Įveskite galiojantį el. pašto adresą, kad duotumėte sutikimą, arba jo neduokite."
     }
   },
   "qa": {
@@ -4422,6 +4427,21 @@
       "codeLabel": "Kodas:",
       "instructions": "Įveskite jį puslapyje „Mano duomenys“, iš kurio pateikėte prašymą. Jis galioja {minutes, plural, one {# minutė} few {# minutės} other {# minučių}}.",
       "ignore": "Jei prašymo neteikėte, nekreipkite dėmesio į šį laišką: be kodo niekas nepasikeis. Niekam neatskleiskite kodo."
+    },
+    "consentReceipt": {
+      "subject": "Jūsų sutikimai renginiui „{event}“",
+      "heading": "Jūsų sutikimai pasikeitė",
+      "intro": "Renginys „{event}“, {date} {time}:",
+      "given": "duotas: {consent}",
+      "withdrawn": "atšauktas: {consent}",
+      "kinds": {
+        "recording": "renginio įrašymas",
+        "transcription": "jūsų pasisakymų transkripcija",
+        "publication": "vaizdo įrašo ir tekstų skelbimas",
+        "futureCommunications": "naujienos apie būsimus renginius"
+      },
+      "myData": "Savo sutikimus bet kada galite peržiūrėti ir atšaukti puslapyje „Mano duomenys“, naudodami šį el. pašto adresą.",
+      "notYou": "Jei šio sutikimo nedavėte jūs, galite jį atšaukti tame pačiame puslapyje."
     }
   },
   "home": {
@@ -4952,8 +4972,8 @@
       },
       "proofWithdrawEndsPublication": "Baigiasi ir šio renginio skelbimas, jei jis remiasi šiuo sutikimu.",
       "proofWithdrawHost": "Senesnės subtitrų transkripcijos neatpažįsta vedėjų: jose jūsų sakiniai ir vardas lieka, o norėdami juos pašalinti turite rašyti duomenų valdytojui.",
-      "roomProofsTitle": "Sutikimai, duoti vedant renginį",
-      "roomProofsIntro": "Sutikimai su įrašymu ir transkripcija, kuriuos davėte įeidami į salę su vaidmeniu renginyje. Salės lange „Sutikimai“ atšaukiami dabartinio įėjimo sutikimai, o su jūsų darbuotojo paskyra – ir ankstesnių įėjimų sutikimai; dėl kitų sutikimų, taip pat pasibaigus renginiui, lieka jūsų duomenų ištrynimas.",
+      "roomProofsTitle": "Kambaryje be registracijos duoti sutikimai",
+      "roomProofsIntro": "Sutikimai, kuriuos davėte įeidami į kambarį be registracijos: vesdami renginį arba kaip svečias su šiuo el. pašto adresu. Dar galiojančius atšaukiate čia, kaip ir kambario lange „Sutikimai“.",
       "addressBookTitle": "Renginių adresų knyga",
       "addressBookIntro": "Pasirinkote likti adresų knygoje, kad būtumėte kviečiami į panašius renginius. Šiuos duomenis saugome iki {date}, nebent sutikimą atšauksite arba duosite naują.",
       "addressBookOptOut": "Pašalinti mano duomenis iš adresų knygos",
@@ -6122,7 +6142,9 @@
     "startEarlyYes": "Pradėti dabar",
     "startEarlyNo": "Laukti numatyto laiko",
     "anonymousNameHelp": "Šiame renginyje auditorija anoniminė: kiti mato ne jūsų vardą, o slapyvardį su kodu.",
-    "registeredNameHelp": "Tai vardas, kuriuo užsiregistravote: taip būsite matomi kambaryje."
+    "registeredNameHelp": "Tai vardas, kuriuo užsiregistravote: taip būsite matomi kambaryje.",
+    "consentEmailRequired": "Norėdami duoti sutikimą, įveskite savo el. paštą arba nuimkite žymę.",
+    "roomOpenConsentEmailMissing": "Kambarys atidarytas: norėdami duoti sutikimą, įveskite savo el. paštą arba nuimkite žymę."
   },
   "recording": {
     "management": "Vaizdo įrašas",

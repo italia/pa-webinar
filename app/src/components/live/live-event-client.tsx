@@ -429,6 +429,8 @@ interface JitsiCredentials {
   role: string;
   /** Le prove di consenso che il server ha salvato per questo posto. */
   consentsRecorded?: { recording: boolean; multitrack: boolean };
+  /** A consent from this seat needs an address (lib/live/consent-email). */
+  consentEmailRequired?: boolean;
   /** I consensi che valgono per questo posto, valutati dal server con le regole di
    *  adesso: prendono il posto di quelli letti all'apertura della pagina. */
   consentsInForce?: ConsensiInVigore;
@@ -546,6 +548,13 @@ export default function LiveEventClient({
   // Chi apre il link di un altro col pubblico anonimo resta con lo pseudonimo
   // del posto, come dice la rotta del token.
   const linkDiUnAltro = !!token && !isGuest && !isModerator && !isSpeaker && !registrantOwnsLink;
+  // Whoever has no registration, grant or account of their own gives a consent
+  // with an address (lib/live/consent-email): the receipt goes there.
+  // The server says so too: a registrant whose access cookie expired during the
+  // visit enters as someone else's link, and is asked from the next token on.
+  const [indirizzoDalServer, setIndirizzoDalServer] = useState(false);
+  const indirizzoChiesto =
+    (isGuest || linkDiUnAltro || indirizzoDalServer) && !isModerator && !isSpeaker;
   // The entry box on the privacy notice and the terms (lib/live/entry-acknowledgement):
   // asked of everyone but a registrant on their own link, who ticked it on the
   // registration form. The versions come from the settings the page read, and
@@ -1052,6 +1061,9 @@ export default function LiveEventClient({
       );
     }
     if (dati.tracce) body.multitrackConsent = true;
+    if ((dati.registrazione || dati.tracce) && indirizzoChiesto && joinPrefs.consentEmail) {
+      body.consentEmail = joinPrefs.consentEmail;
+    }
     // The publication box, given or left empty with the consent it rides on.
     if ((dati.registrazione || dati.tracce) && joinPrefs.publicationConsent !== undefined) {
       body.publicationConsent = joinPrefs.publicationConsent;
@@ -1202,6 +1214,7 @@ export default function LiveEventClient({
     const data = res.data as JitsiCredentials | null;
     if (!data || typeof data.jwt !== 'string') return 'rete';
     epocaConsensiRef.current += 1;
+    if (data.consentEmailRequired) setIndirizzoDalServer(true);
     const salvati = data.consentsRecorded;
     const consensiOra = data.consentsInForce;
     if (consensiOra) {
@@ -1289,6 +1302,8 @@ export default function LiveEventClient({
     partecipantiInSala,
     locale,
     accettazioneChiesta,
+    event.id,
+    indirizzoChiesto,
   ]);
 
   // Un token e un ritiro non si sovrappongono. Il server crea il posto del token
@@ -1398,10 +1413,11 @@ export default function LiveEventClient({
   // The recording text read in the room (banners, question, dialog) leaves
   // the publication to its own row: where the video is public it goes as not
   // given.
-  const acconsentiInSala = useCallback(() => {
+  const acconsentiInSala = useCallback((email?: string) => {
     setTestoAcconsentito(destinazioneInVigore);
     setJoinPrefs((p) => ({
       ...p,
+      ...(email ? { consentEmail: email } : {}),
       recordingConsent: true,
       // The room's texts are separate: no joined box from here.
       joinedConsent: false,
@@ -1515,12 +1531,16 @@ export default function LiveEventClient({
   // video the voice waits for it, and the strips ask it alone.
   const mancaSoloPubblicazione =
     pubblicazioneHaSenso && statoPubblicazione.registrazioneData && !pubblicazioneTenuta;
-  const acconsentiInSalaDaFinestra = useCallback(() => {
+  const acconsentiInSalaDaFinestra = useCallback(
+    (email?: string) => {
+      setRitiro('no');
+      acconsentiInSala(email);
+    },
+    [acconsentiInSala],
+  );
+  const acconsentiPubblicazioneInSala = useCallback((email?: string) => {
     setRitiro('no');
-    acconsentiInSala();
-  }, [acconsentiInSala]);
-  const acconsentiPubblicazioneInSala = useCallback(() => {
-    setRitiro('no');
+    if (email) setJoinPrefs((p) => ({ ...p, consentEmail: email }));
     if (pubblicazioneSu === 'recording') {
       setTestoAcconsentito(destinazioneInVigore);
       setJoinPrefs((p) => ({
@@ -1539,9 +1559,14 @@ export default function LiveEventClient({
     }
     setRiconsenso('chiesto');
   }, [pubblicazioneSu, destinazioneInVigore]);
-  const acconsentiTrascrizioneInSala = useCallback(() => {
+  const acconsentiTrascrizioneInSala = useCallback((email?: string) => {
     setRitiro('no');
-    setJoinPrefs((p) => ({ ...p, multitrackConsent: true, joinedConsent: false }));
+    setJoinPrefs((p) => ({
+      ...p,
+      ...(email ? { consentEmail: email } : {}),
+      multitrackConsent: true,
+      joinedConsent: false,
+    }));
     setRiconsenso('chiesto');
   }, []);
   const ritiraInSala = useCallback(
@@ -1565,6 +1590,8 @@ export default function LiveEventClient({
             roomTokens: tokenSalaRef.current,
             recording: registrazione,
             ...(soloPubblicazione && { publication: true }),
+            // Where the consent was given with an address, its receipt goes there.
+            ...(indirizzoChiesto && joinPrefs.consentEmail ? { email: joinPrefs.consentEmail } : {}),
           }),
         });
       } finally {
@@ -1605,7 +1632,7 @@ export default function LiveEventClient({
       setRitiro('no');
       setRicollegamento('chiesto');
     },
-    [event.slug, haConsensoRegistrazione],
+    [event.slug, haConsensoRegistrazione, indirizzoChiesto, joinPrefs.consentEmail],
   );
   // I consensi cambiano anche senza un token nuovo: un ritiro dalla pagina dei
   // propri dati, o i sottotitoli accesi dal vivo, che chiedono il testo che
@@ -1729,6 +1756,16 @@ export default function LiveEventClient({
   // qualcosa di nuovo: un errore, o un testo da rileggere. Chi l'ha chiusa trova
   // i consensi nel pulsante in alto, dove va anche il fuoco.
   const [fasciaChiusa, setFasciaChiusa] = useState(false);
+  // Without the address a consent needs, the strips, the question and the
+  // consents window ask it with the consent (lib/live/consent-email).
+  const serveIndirizzo = indirizzoChiesto && !joinPrefs.consentEmail;
+  const acconsentiDallaFascia = useCallback(
+    (email?: string) => {
+      if (mancaSoloPubblicazione) acconsentiPubblicazioneInSala(email);
+      else acconsentiInSala(email);
+    },
+    [mancaSoloPubblicazione, acconsentiPubblicazioneInSala, acconsentiInSala],
+  );
   useEffect(() => {
     if (riconsenso === 'errore' || riconsenso === 'rileggi') setFasciaChiusa(false);
   }, [riconsenso]);
@@ -2654,6 +2691,7 @@ export default function LiveEventClient({
     return (
       <>
         <WaitingRoom
+          consentEmailRequired={indirizzoChiesto}
           event={{
             title: event.title,
             slug: event.slug,
@@ -3018,7 +3056,8 @@ export default function LiveEventClient({
           destinazione={destinazioneInVigore}
           partecipanti={partecipantiInSala}
           pubblicazione={mancaSoloPubblicazione}
-          onAcconsenti={mancaSoloPubblicazione ? acconsentiPubblicazioneInSala : acconsentiInSala}
+          onAcconsenti={acconsentiDallaFascia}
+          chiediIndirizzo={serveIndirizzo}
           inCorso={riconsenso === 'in-corso'}
           errore={riconsenso === 'errore'}
           testoCambiato={riconsenso === 'rileggi'}
@@ -3047,7 +3086,8 @@ export default function LiveEventClient({
           destinazione={destinazioneInVigore}
           partecipanti={partecipantiInSala}
           pubblicazione={mancaSoloPubblicazione}
-          onAcconsenti={mancaSoloPubblicazione ? acconsentiPubblicazioneInSala : acconsentiInSala}
+          onAcconsenti={acconsentiDallaFascia}
+          chiediIndirizzo={serveIndirizzo}
           inCorso={riconsenso === 'in-corso'}
           errore={riconsenso === 'errore'}
           testoCambiato={riconsenso === 'rileggi'}
@@ -3332,6 +3372,7 @@ export default function LiveEventClient({
         partecipanti={partecipantiInSala}
         testoConsenso={event.recordingConsentText}
         onSi={acconsentiInSala}
+        chiediIndirizzo={serveIndirizzo}
         onNo={domandaRegistrazione.rispondi}
         inCorso={riconsenso === 'chiesto' || riconsenso === 'in-corso'}
         errore={riconsenso === 'errore'}
@@ -3348,6 +3389,7 @@ export default function LiveEventClient({
           onAcconsentiRegistrazione={acconsentiInSalaDaFinestra}
           onAcconsentiTrascrizione={acconsentiTrascrizioneInSala}
           onAcconsentiPubblicazione={acconsentiPubblicazioneInSala}
+          chiediIndirizzo={serveIndirizzo}
           onRitira={(cosa) => void ritiraInSala(cosa)}
           inCorso={
             riconsenso === 'in-corso' ||

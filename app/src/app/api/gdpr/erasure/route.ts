@@ -92,6 +92,16 @@ export const POST = withErrorHandling(async (request) => {
     select: { id: true },
   });
   await cancellaEmailInviti(prisma, inviti.map((i) => i.id));
+  // The consent receipts sent to the address, also those of a guest, a grant
+  // or an account: their metadata holds the address's fingerprint.
+  await prisma.emailOutbox.deleteMany({
+    where: {
+      AND: [
+        { metadata: { path: ['kind'], equals: 'consent-receipt' } },
+        { metadata: { path: ['emailHash'], equals: emailHash } },
+      ],
+    },
+  });
   const invitations = await prisma.eventInvitation.deleteMany({ where: { emailHash } });
 
   // Le concessioni nominali con lo stesso indirizzo (nome, email, ente):

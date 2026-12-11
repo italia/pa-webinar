@@ -39,6 +39,8 @@ describe('generateOpenApiSpec', () => {
         'kind',
         'locale',
         'name',
+        'role',
+        'roomProofId',
         'superseded',
         'textVersion',
         'withdrawnAt',

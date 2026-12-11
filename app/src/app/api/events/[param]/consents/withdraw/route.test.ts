@@ -8,6 +8,12 @@ import type { NextRequest } from 'next/server';
 const ritira = vi.hoisted(() => vi.fn());
 vi.mock('@/lib/live/consent-withdrawal', () => ({ ritiraConsensi: ritira }));
 vi.mock('@/lib/db', () => ({ prisma: { event: { findUnique: vi.fn() } } }));
+const ricevuta = vi.hoisted(() => ({ titolare: vi.fn(), invia: vi.fn() }));
+vi.mock('@/lib/email/consent-receipt', async (orig) => ({
+  ...(await orig<Record<string, unknown>>()),
+  titolareDeiPosti: ricevuta.titolare,
+  ricevutaAlTitolare: ricevuta.invia,
+}));
 
 import { prisma } from '@/lib/db';
 import { generateJitsiJwt } from '@/lib/auth/jwt';
@@ -55,6 +61,8 @@ beforeEach(() => {
     jitsiRoomName: STANZA,
   } as never);
   ritira.mockResolvedValue({ registrazione: true, trascrizione: true });
+  ricevuta.titolare.mockResolvedValue(null);
+  ricevuta.invia.mockResolvedValue(true);
 });
 
 describe('POST consents/withdraw', () => {
@@ -171,5 +179,49 @@ describe('POST consents/withdraw', () => {
     expect(
       (await post({ roomTokens: [await tokenSala('guest-a')], recording: true })).status
     ).toBe(404);
+  });
+
+  describe('the receipt', () => {
+    it('goes to whoever holds the consents of the seats, with what the withdrawal changed', async () => {
+      ricevuta.titolare.mockResolvedValue({ registrationId: 'r1', locale: 'fr' });
+      const res = await post({
+        roomTokens: [await tokenSala('reg-r1-abc')],
+        recording: true,
+      });
+      expect(res.status).toBe(200);
+      expect(ricevuta.titolare).toHaveBeenCalledWith('e1', ['reg-r1-abc'], undefined);
+      expect(ricevuta.invia).toHaveBeenCalledWith(
+        { registrationId: 'r1', locale: 'fr' },
+        expect.objectContaining({
+          locale: 'fr',
+          changes: [
+            { consent: 'recording', given: false },
+            { consent: 'transcription', given: false },
+          ],
+        })
+      );
+    });
+
+    it('a guest page gives back the address, checked against the proof', async () => {
+      await post({
+        roomTokens: [await tokenSala('guest-a')],
+        recording: false,
+        email: 'ospite@example.org',
+      });
+      expect(ricevuta.titolare).toHaveBeenCalledWith(
+        'e1',
+        ['guest-a'],
+        'ospite@example.org'
+      );
+      // Nobody holds them: no receipt.
+      expect(ricevuta.invia).not.toHaveBeenCalled();
+    });
+
+    it('nothing withdrawn, nothing sent', async () => {
+      ricevuta.titolare.mockResolvedValue({ registrationId: 'r1', locale: null });
+      ritira.mockResolvedValue({ registrazione: false, trascrizione: false });
+      await post({ roomTokens: [await tokenSala('reg-r1-abc')], recording: true });
+      expect(ricevuta.invia).not.toHaveBeenCalled();
+    });
   });
 });

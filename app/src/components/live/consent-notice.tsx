@@ -3,12 +3,14 @@
 
 'use client';
 
-import { useId } from 'react';
+import { useId, useState } from 'react';
 import { useTranslations } from 'next-intl';
 
 import ChiudiFascia from '@/components/live/chiudi-fascia';
+import ConsentEmailField from '@/components/live/consent-email-field';
 import TestoEnteFascia from '@/components/live/testo-ente-fascia';
 import { Icon } from '@/components/ui/icon';
+import { indirizzoValido } from '@/lib/live/consent-email';
 import { testoConsensoEvento, type PartecipantiNelVideo } from '@/lib/live/consent-rule';
 import { chiaviCasellaConsensi, type Destinazione } from '@/lib/recording/destination';
 
@@ -28,7 +30,10 @@ export interface ConsentNoticeProps {
   destinazione: Destinazione;
   /** How participants appear in the video (lib/recording/availability). */
   partecipanti: PartecipantiNelVideo;
-  onAcconsenti: () => void;
+  /** With `chiediIndirizzo`, the address typed in the strip. */
+  onAcconsenti: (email?: string) => void;
+  /** The consent needs an address (lib/live/consent-email): the strip asks it. */
+  chiediIndirizzo?: boolean;
   inCorso: boolean;
   errore: boolean;
   /** The consent arrived on a text no longer in force: it must be read again. */
@@ -46,6 +51,7 @@ export default function ConsentNotice({
   destinazione,
   partecipanti,
   onAcconsenti,
+  chiediIndirizzo = false,
   inCorso,
   errore,
   testoCambiato = false,
@@ -57,6 +63,18 @@ export default function ConsentNotice({
   const tc = useTranslations('live.consents');
   const tGdpr = useTranslations('gdpr.consent');
   const textId = useId();
+  const idIndirizzo = useId();
+  const [indirizzo, setIndirizzo] = useState('');
+  const [indirizzoSegnalato, setIndirizzoSegnalato] = useState(false);
+  const acconsenti = () => {
+    if (!chiediIndirizzo) return onAcconsenti();
+    if (!indirizzoValido(indirizzo)) {
+      setIndirizzoSegnalato(true);
+      document.getElementById(idIndirizzo)?.focus();
+      return;
+    }
+    onAcconsenti(indirizzo.trim());
+  };
   const eventText = testoConsensoEvento(testoConsenso, partecipanti);
   const listenOnly = variant === 'listenOnly';
   const title = listenOnly ? tl('title') : tv('title');
@@ -96,10 +114,22 @@ export default function ConsentNotice({
           <span className="d-block small mt-1">{tGdpr('namesMayAppear')}</span>
         )}
       </p>
+      {chiediIndirizzo && (
+        <ConsentEmailField
+          id={idIndirizzo}
+          value={indirizzo}
+          onChange={(v) => {
+            setIndirizzo(v);
+            if (indirizzoSegnalato && indirizzoValido(v)) setIndirizzoSegnalato(false);
+          }}
+          segnalato={indirizzoSegnalato}
+          className="live-listen-only__indirizzo"
+        />
+      )}
       <button
         type="button"
         className="btn btn-primary btn-sm flex-shrink-0"
-        onClick={onAcconsenti}
+        onClick={acconsenti}
         disabled={inCorso}
         aria-describedby={textId}
       >

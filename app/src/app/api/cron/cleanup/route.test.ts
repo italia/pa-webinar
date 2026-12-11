@@ -1287,10 +1287,14 @@ describe('GET /api/cron/cleanup', () => {
     stubEventQueries({});
     await runCleanup();
     const del = db.emailOutbox.deleteMany.mock.calls[0]?.[0] as {
-      where: { status: { in: string[] }; updatedAt: { lt: Date }; dedupKey: null };
+      where: { status: { in: string[] }; updatedAt: { lt: Date }; OR: unknown[] };
     };
     expect(del.where.status.in).toEqual(['SENT', 'FAILED']);
-    expect(del.where.dedupKey).toBeNull();
+    // Consent receipts are deleted, not emptied: their keys never come back.
+    expect(del.where.OR).toEqual([
+      { dedupKey: null },
+      { dedupKey: { startsWith: 'consent-receipt:' } },
+    ]);
     expect(Date.now() - del.where.updatedAt.lt.getTime()).toBeGreaterThanOrEqual(
       30 * 86_400_000 - 1000,
     );

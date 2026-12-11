@@ -5,6 +5,7 @@ import type { Prisma } from '@prisma/client';
 
 import { prisma } from '@/lib/db';
 import { iscrizioneDelPosto } from '@/lib/captions/room';
+import { rimozioniDelRitiro } from '@/lib/recording/redaction/requests';
 import { bloccaTrascrizioneEvento, togliPersoneDalleTrascrizioni } from '@/lib/captions/transcript';
 import { TIMEOUT_DOPO_PULIZIA_MS } from '@/lib/gdpr/cleanup-selection';
 import { improntaTitolare, titolareAccount } from '@/lib/gdpr/consent-proofs';
@@ -76,7 +77,9 @@ export interface OpzioniRitiro {
  * `pubblicazione` without `registrazione` withdraws only the publication
  * (lib/live/consent-rule), whatever `trascrizione` says: the recording and the
  * transcription stay, the voice leaves the public video and the published
- * texts from now on.
+ * texts from now on. Any withdrawal that ends something, the publication alone
+ * included, also asks the recordings already made to take the person out
+ * (`rimozioniDelRitiro`): staff handle the request by hand.
  */
 export interface DaRitirare {
   registrazione: boolean;
@@ -98,7 +101,8 @@ export async function ritiraConsensi(
   // ritiro della sola pubblicazione.
   const soloPubblicazione = !cosa.registrazione && !!cosa.pubblicazione;
   const conTrascrizione = cosa.registrazione ? cosa.trascrizione !== false : !soloPubblicazione;
-  return prisma.$transaction(
+  let daRimuovere: { iscrizioni: string[]; posti: string[] } | null = null;
+  const esito = await prisma.$transaction(
     async (tx) => {
       // In fila con le costruzioni della trascrizione e con le cancellazioni, per
       // prima cosa: una gia' partita non rimette le frasi tolte qui sotto, e nessuno
@@ -286,6 +290,9 @@ export async function ritiraConsensi(
         proveTracce.count + tracceAllIscrizione.count + conservate.transcription;
       const provePubblicazione =
         pubblicazioniRitirate + (soloPubblicazione ? conservate.publication : 0);
+      if (proveRegistrazione + proveTrascrizione + provePubblicazione > 0) {
+        daRimuovere = { iscrizioni: listaIscrizioni, posti: tuttiIPosti };
+      }
       if (proveRegistrazione + proveTrascrizione + provePubblicazione + frasi.count > 0) {
         await tx.gdprAuditLog.create({
           data: {
@@ -310,6 +317,23 @@ export async function ritiraConsensi(
     },
     { timeout: TIMEOUT_DOPO_PULIZIA_MS }
   );
+  // Withdrawn now: the recordings already made of the event are asked to take
+  // the person out (lib/recording/redaction/requests). After the withdrawal
+  // has committed, so that a failure here never takes it back.
+  const daAprire = daRimuovere as { iscrizioni: string[]; posti: string[] } | null;
+  if (daAprire) {
+    try {
+      await prisma.$transaction((tx) => rimozioniDelRitiro(tx, eventId, daAprire), {
+        timeout: TIMEOUT_DOPO_PULIZIA_MS,
+      });
+    } catch (err) {
+      console.error('[consent-withdrawal] removal requests not opened', {
+        eventId,
+        err: err instanceof Error ? err.message : String(err),
+      });
+    }
+  }
+  return esito;
 }
 
 /**

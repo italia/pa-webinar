@@ -770,6 +770,11 @@
       "reconnecting": "Újracsatlakozás…",
       "done": "Kész: most így jelensz meg: „{nickname}”.",
       "doneRemoved": "Kész: a becenevet eltávolítottuk."
+    },
+    "consentEmail": {
+      "label": "Az e-mail-címe a hozzájáruláshoz",
+      "help": "Visszaigazolást küldünk. Ezzel a címmel bármikor visszavonhatja a hozzájárulást a „Saját adataim” oldalon. A hozzájárulással csak a cím ujjlenyomatát tároljuk; magát a címet csak a visszaigazolás elküldésére használjuk.",
+      "missing": "Adjon meg érvényes e-mail-címet a hozzájáruláshoz, vagy ne járuljon hozzá."
     }
   },
   "qa": {
@@ -4422,6 +4427,21 @@
       "codeLabel": "A kód:",
       "instructions": "Írja be az Az én adataim oldalon, ahonnan a kérést küldte. {minutes, plural, one {# percig} other {# percig}} érvényes.",
       "ignore": "Ha nem Ön küldte a kérést, hagyja figyelmen kívül ezt az e-mailt: a kód nélkül semmi sem változik. A kódot ne adja meg senkinek."
+    },
+    "consentReceipt": {
+      "subject": "Hozzájárulásai: „{event}”",
+      "heading": "Hozzájárulásai megváltoztak",
+      "intro": "„{event}” esemény, {date}, {time}:",
+      "given": "megadva: {consent}",
+      "withdrawn": "visszavonva: {consent}",
+      "kinds": {
+        "recording": "az esemény felvétele",
+        "transcription": "felszólalásai átirata",
+        "publication": "a videó és a szövegek közzététele",
+        "futureCommunications": "hírek a következő eseményekről"
+      },
+      "myData": "Hozzájárulásait bármikor megtekintheti és visszavonhatja a „Saját adataim” oldalon ezzel az e-mail-címmel.",
+      "notYou": "Ha nem Ön adta ezt a hozzájárulást, ugyanazon az oldalon visszavonhatja."
     }
   },
   "home": {
@@ -4952,8 +4972,8 @@
       },
       "proofWithdrawEndsPublication": "Az esemény közzététele is megszűnik, ha erre a hozzájárulásra épül.",
       "proofWithdrawHost": "A feliratokból készült régebbi átiratok nem ismerik fel a moderátorokat: ott a mondatai és a neve megmaradnak, és az eltávolításukhoz írnia kell az adatkezelőnek.",
-      "roomProofsTitle": "Egy esemény vezetésekor adott hozzájárulások",
-      "roomProofsIntro": "A felvételhez és az átirathoz adott hozzájárulások, amelyeket akkor adott meg, amikor az eseményben betöltött szerepkörrel lépett be a terembe. A terem „Hozzájárulások” ablakában az aktuális belépés hozzájárulásai vonhatók vissza, munkatársi fiókjával pedig a korábbi belépéseké is; a többi esetében, illetve az esemény befejezése után marad az adatai törlése.",
+      "roomProofsTitle": "A teremben regisztráció nélkül adott hozzájárulások",
+      "roomProofsIntro": "A hozzájárulások, amelyeket regisztráció nélkül, a terembe lépve adott: az esemény vezetőjeként vagy vendégként ezzel az e-mail-címmel. A még érvényeseket itt vonhatja vissza, ahogy a terem „Hozzájárulások” ablakában.",
       "addressBookTitle": "Az események címjegyzéke",
       "addressBookIntro": "Ön úgy döntött, hogy a címjegyzékben marad, hogy hasonló eseményekre meghívást kapjon. Visszavonás vagy új hozzájárulás hiányában ezeket az adatokat a következő napig őrizzük meg: {date}.",
       "addressBookOptOut": "Adataim eltávolítása a címjegyzékből",
@@ -6122,7 +6142,9 @@
     "startEarlyYes": "Indítás most",
     "startEarlyNo": "Várakozás a tervezett időpontig",
     "anonymousNameHelp": "Ezen az eseményen a közönség névtelen: a többiek nem a nevét látják, hanem egy kódos álnevet.",
-    "registeredNameHelp": "Ezzel a névvel regisztrált: így fog megjelenni a teremben."
+    "registeredNameHelp": "Ezzel a névvel regisztrált: így fog megjelenni a teremben.",
+    "consentEmailRequired": "A hozzájáruláshoz adja meg e-mail-címét, vagy vegye ki a pipát.",
+    "roomOpenConsentEmailMissing": "A terem nyitva van: a hozzájáruláshoz adja meg e-mail-címét, vagy vegye ki a pipát."
   },
   "recording": {
     "management": "Videofelvétel",

@@ -770,6 +770,11 @@
       "reconnecting": "Uuesti ühendamine…",
       "done": "Valmis: nüüd oled nähtav kui „{nickname}“.",
       "doneRemoved": "Valmis: hüüdnimi on eemaldatud."
+    },
+    "consentEmail": {
+      "label": "Teie e-post nõusoleku andmiseks",
+      "help": "Saadame teile kinnituse. Selle aadressiga võtate nõusoleku tagasi millal tahes lehel „Minu andmed“. Nõusoleku juures hoiame ainult aadressi sõrmejälge; aadressi ennast kasutame ainult kinnituse saatmiseks.",
+      "missing": "Nõusoleku andmiseks sisestage kehtiv e-posti aadress või ärge andke nõusolekut."
     }
   },
   "qa": {
@@ -4422,6 +4427,21 @@
       "codeLabel": "Kood on:",
       "instructions": "Sisestage see lehel „Minu andmed“, kust taotluse esitasite. See kehtib {minutes, plural, one {# minut} other {# minutit}}.",
       "ignore": "Kui te taotlust ei esitanud, eirake seda e-kirja: ilma koodita ei muutu midagi. Ärge jagage koodi kellegagi."
+    },
+    "consentReceipt": {
+      "subject": "Teie nõusolekud: „{event}“",
+      "heading": "Teie nõusolekud on muutunud",
+      "intro": "Sündmus „{event}“, {date} kell {time}:",
+      "given": "antud: {consent}",
+      "withdrawn": "tagasi võetud: {consent}",
+      "kinds": {
+        "recording": "sündmuse salvestamine",
+        "transcription": "teie sõnavõttude transkribeerimine",
+        "publication": "video ja tekstide avaldamine",
+        "futureCommunications": "uudised tulevaste sündmuste kohta"
+      },
+      "myData": "Saate oma nõusolekuid igal ajal vaadata ja tagasi võtta lehel „Minu andmed“ selle e-posti aadressiga.",
+      "notYou": "Kui te ei andnud seda nõusolekut ise, saate selle samal lehel tagasi võtta."
     }
   },
   "home": {
@@ -4952,8 +4972,8 @@
       },
       "proofWithdrawEndsPublication": "Lõpeb ka selle sündmuse avaldamine, kui see tugineb sellele nõusolekule.",
       "proofWithdrawHost": "Vanemad subtiitritest tehtud transkriptsioonid ei tunne juhte ära: neis jäävad teie laused ja nimi alles ning nende eemaldamiseks peate kirjutama vastutavale töötlejale.",
-      "roomProofsTitle": "Ürituse juhina antud nõusolekud",
-      "roomProofsIntro": "Nõusolekud salvestamiseks ja transkribeerimiseks, mille andsite ruumi sisenedes, kui teil oli ürituses roll. Ruumi aknas „Nõusolekud“ saab tagasi võtta praeguse sisenemise nõusolekud ja oma töötajakontoga ka varasemate sisenemiste omad; ülejäänute puhul ja pärast ürituse lõppu jääb üle teie andmete kustutamine.",
+      "roomProofsTitle": "Ruumis ilma registreerimiseta antud nõusolekud",
+      "roomProofsIntro": "Nõusolekud, mille andsite ruumi sisenedes ilma registreerimiseta: sündmust juhtides või külalisena selle e-posti aadressiga. Veel kehtivad võtate siit tagasi, nagu ruumi aknast „Nõusolekud“.",
       "addressBookTitle": "Ürituste aadressraamat",
       "addressBookIntro": "Valisite jääda aadressraamatusse, et teid kutsutaks sarnastele üritustele. Säilitame neid andmeid kuni {date}, välja arvatud juhul, kui võtate nõusoleku tagasi või annate uue.",
       "addressBookOptOut": "Eemalda minu andmed aadressraamatust",
@@ -6122,7 +6142,9 @@
     "startEarlyYes": "Alusta kohe",
     "startEarlyNo": "Oota plaanitud aega",
     "anonymousNameHelp": "Sellel sündmusel on publik anonüümne: teised ei näe sinu nime, vaid koodiga pseudonüümi.",
-    "registeredNameHelp": "See on nimi, millega registreerusid: nii oled ruumis nähtav."
+    "registeredNameHelp": "See on nimi, millega registreerusid: nii oled ruumis nähtav.",
+    "consentEmailRequired": "Nõusoleku andmiseks sisestage oma e-post või eemaldage linnuke.",
+    "roomOpenConsentEmailMissing": "Ruum on avatud: nõusoleku andmiseks sisestage oma e-post või eemaldage linnuke."
   },
   "recording": {
     "management": "Videosalvestis",

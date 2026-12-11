@@ -39,6 +39,8 @@ interface RispostaToken {
   consentsInForce: { recording: boolean; transcription: boolean };
 }
 
+const OSPITE_EMAIL = 'ospite@example.org';
+
 async function entra(
   slug: string,
   corpo: Record<string, unknown>
@@ -48,6 +50,8 @@ async function entra(
       // The entry box on the documents of a fresh installation (version 0):
       // a registrant who owns the link ignores it.
       entryAcknowledgement: { privacyPolicyVersion: 0, termsVersion: 0 },
+      // A guest gives a consent with an address.
+      ...('guestName' in corpo ? { consentEmail: OSPITE_EMAIL } : {}),
       ...corpo,
     }) as never,
     { params: Promise.resolve({ param: slug }) }

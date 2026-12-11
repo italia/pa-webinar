@@ -770,6 +770,11 @@
       "reconnecting": "Ricollegamento in corso…",
       "done": "Fatto: ora compari come «{nickname}».",
       "doneRemoved": "Fatto: il nickname è stato tolto."
+    },
+    "consentEmail": {
+      "label": "La tua email, per dare il consenso",
+      "help": "Ti mandiamo la ricevuta. Con questo indirizzo ritiri il consenso quando vuoi dalla pagina «I miei dati». Con il consenso teniamo solo un'impronta dell'indirizzo; l'indirizzo serve solo a spedire la ricevuta.",
+      "missing": "Scrivi un indirizzo email valido per dare il consenso, oppure non darlo."
     }
   },
   "qa": {
@@ -4632,6 +4637,21 @@
       "codeLabel": "Il codice è:",
       "instructions": "Scrivilo nella pagina «I miei dati» da cui hai fatto la richiesta. Vale {minutes, plural, one {# minuto} other {# minuti}}.",
       "ignore": "Se non hai fatto tu la richiesta, ignora questa email: senza il codice non cambia niente. Non dare il codice a nessuno."
+    },
+    "consentReceipt": {
+      "subject": "I tuoi consensi per «{event}»",
+      "heading": "I tuoi consensi sono cambiati",
+      "intro": "Per l'evento «{event}», {date} alle {time}:",
+      "given": "dato: {consent}",
+      "withdrawn": "ritirato: {consent}",
+      "kinds": {
+        "recording": "registrazione dell'evento",
+        "transcription": "trascrizione dei tuoi interventi",
+        "publication": "pubblicazione del video e dei testi",
+        "futureCommunications": "comunicazioni sui prossimi eventi"
+      },
+      "myData": "Puoi vedere i tuoi consensi e ritirarli quando vuoi dalla pagina «I miei dati», con questo indirizzo email.",
+      "notYou": "Se questo consenso non l'hai dato tu, puoi ritirarlo dalla stessa pagina."
     }
   },
   "home": {
@@ -4952,8 +4972,8 @@
       },
       "proofWithdrawEndsPublication": "Finisce anche la pubblicazione di questo evento, se si appoggia a questo consenso.",
       "proofWithdrawHost": "Le trascrizioni dai sottotitoli più vecchie non riconoscono chi conduce: lì le tue frasi e il tuo nome restano, e per toglierli devi scrivere al titolare del trattamento.",
-      "roomProofsTitle": "Consensi dati conducendo un evento",
-      "roomProofsIntro": "I consensi alla registrazione e alla trascrizione che hai dato entrando in sala con un ruolo nell'evento. Dalla finestra «Consensi» della sala si ritirano quelli dell'ingresso in corso e, con il tuo account dello staff, anche quelli degli ingressi precedenti; per gli altri, e a evento concluso, resta la cancellazione dei tuoi dati.",
+      "roomProofsTitle": "Consensi dati in sala senza iscrizione",
+      "roomProofsIntro": "I consensi che hai dato entrando in sala senza un'iscrizione: conducendo l'evento, o come ospite con questo indirizzo email. Ritiri da qui quelli ancora in vigore, come dalla finestra «Consensi» della sala.",
       "addressBookTitle": "Rubrica degli eventi",
       "addressBookIntro": "Hai scelto di restare in rubrica per essere invitato a eventi simili. Conserviamo questi dati fino al {date}, salvo revoca o nuovo consenso.",
       "addressBookOptOut": "Rimuovi i miei dati dalla rubrica",
@@ -6122,7 +6142,9 @@
     "startEarlyYes": "Avvia ora",
     "startEarlyNo": "Aspetta l'orario previsto",
     "anonymousNameHelp": "In questo evento il pubblico è anonimo: gli altri non vedono il tuo nome, ma uno pseudonimo con un codice.",
-    "registeredNameHelp": "È il nome dato all'iscrizione: in sala comparirai così."
+    "registeredNameHelp": "È il nome dato all'iscrizione: in sala comparirai così.",
+    "consentEmailRequired": "Per dare il consenso scrivi la tua email, oppure togli la spunta.",
+    "roomOpenConsentEmailMissing": "La sala è aperta: per dare il consenso scrivi la tua email, oppure togli la spunta."
   },
   "recording": {
     "management": "Registrazione video",

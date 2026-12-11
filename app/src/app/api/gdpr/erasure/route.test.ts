@@ -236,6 +236,19 @@ describe('POST /api/gdpr/erasure', () => {
     );
   });
 
+  it('deletes the consent receipts sent to the address, whoever held the consent', async () => {
+    db.registration.findMany.mockResolvedValue([]);
+    await POST(req('valido') as never, ctx as never);
+    expect(db.emailOutbox.deleteMany).toHaveBeenCalledWith({
+      where: {
+        AND: [
+          { metadata: { path: ['kind'], equals: 'consent-receipt' } },
+          { metadata: { path: ['emailHash'], equals: 'h'.repeat(64) } },
+        ],
+      },
+    });
+  });
+
   it('deletes address-book entry and invitations even when no registration is left', async () => {
     db.registration.findMany.mockResolvedValue([]);
     const res = await POST(req('valido') as never, ctx as never);

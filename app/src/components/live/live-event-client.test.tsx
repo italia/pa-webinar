@@ -196,6 +196,7 @@ interface Risposta {
   listenOnly?: boolean;
   role?: 'moderator';
   consentsRecorded?: { recording: boolean; multitrack: boolean };
+  consentEmailRequired?: boolean;
   consentsInForce?: {
     recording: boolean;
     transcription: boolean;
@@ -286,6 +287,9 @@ async function monta(props: Partial<Props> = {}) {
         <LiveEventClient
           event={evento}
           token="token-iscritto"
+          // A registrant on their own link, unless a test opens someone else's
+          // or enters as a guest.
+          registrantOwnsLink={!props.isGuest && props.token !== ''}
           isModerator={false}
           displayName="Relatore 1"
           locale="it"
@@ -1737,15 +1741,42 @@ describe("sala — la chiamata rapida chiede a chi partecipa, all'avvio della re
     expect(testo()).not.toContain(q.question);
     await registra(true);
     expect(testo()).toContain(q.question);
+    // A guest's yes goes with an address: without one it asks for it.
+    const richieste = chiamate.length;
+    await premi(pulsante(q.yes));
+    expect(testo()).toContain(messages.live.consentEmail.missing);
+    expect(chiamate.length).toBe(richieste);
+    const campo = document.querySelector<HTMLInputElement>('input[type="email"]')!;
+    await act(async () => {
+      const imposta = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!;
+      imposta.call(campo, 'ospite@example.org');
+      campo.dispatchEvent(new Event('input', { bubbles: true }));
+    });
     risposte.push({
       voiceExcluded: false,
       consentsInForce: { recording: true, transcription: false },
     });
     await premi(pulsante(q.yes));
     await vi.waitFor(() =>
-      expect(ultimoToken()).toMatchObject({ recordingConsent: true })
+      expect(ultimoToken()).toMatchObject({
+        recordingConsent: true,
+        consentEmail: 'ospite@example.org',
+      })
     );
     await vi.waitFor(() => expect(testo()).not.toContain(q.question));
+  });
+
+  it('a registrant the server sees as someone else\'s link is asked the address too', async () => {
+    // The access cookie expired during the visit: the page still believes the
+    // link is the registrant's, the server says an address is needed.
+    await monta({ event: rapida, token: 'tok-iscritto', registrantOwnsLink: true });
+    risposte.push({ voiceExcluded: true, consentEmailRequired: true });
+    await entra();
+    await registra(true);
+    const richieste = chiamate.length;
+    await premi(pulsante(q.yes));
+    expect(testo()).toContain(messages.live.consentEmail.missing);
+    expect(chiamate.length).toBe(richieste);
   });
 
   it('un no vale per quella registrazione, e alla successiva si richiede', async () => {
@@ -1925,7 +1956,7 @@ describe('sala — il nickname', () => {
   });
 
   it('chi apre il link di un altro col pubblico anonimo resta con lo pseudonimo', async () => {
-    await monta({ event: { ...conNickname, audienceAnonymous: true } });
+    await monta({ event: { ...conNickname, audienceAnonymous: true }, registrantOwnsLink: false });
     expect(leggiAttesa().nickname).toBeUndefined();
   });
 
@@ -1960,7 +1991,7 @@ describe('the entry box on the privacy notice and terms', () => {
   });
 
   it('whoever opens someone else\'s link, a guest and a host are asked', async () => {
-    await monta();
+    await monta({ registrantOwnsLink: false });
     expect(leggiAttesa().entryAcknowledgement).toMatchObject({ versions: ACK, host: false, changed: false });
     await act(async () => root.unmount());
     root = createRoot(container);
@@ -1973,7 +2004,7 @@ describe('the entry box on the privacy notice and terms', () => {
   });
 
   it('sends the versions accepted, with the language, on entry and on every reconnection', async () => {
-    await monta();
+    await monta({ registrantOwnsLink: false });
     await entra({ entryAcknowledgement: ACK });
     expect(ultimoToken()).toMatchObject({ entryAcknowledgement: ACK, locale: 'it' });
     await caduta();
@@ -1981,7 +2012,7 @@ describe('the entry box on the privacy notice and terms', () => {
   });
 
   it('a refusal on older versions goes back to the waiting room, which asks again on the new ones', async () => {
-    await monta();
+    await monta({ registrantOwnsLink: false });
     risposte.push({
       stato: 428,
       code: 'ENTRY_ACKNOWLEDGEMENT_REQUIRED',

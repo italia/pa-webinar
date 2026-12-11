@@ -504,6 +504,55 @@ describe('sala d\'attesa — chiamata rapida che registra', () => {
 describe('sala d\'attesa — consenso alla registrazione', () => {
   const evento: Evento = { ...eventoLive, recordingEnabled: true };
 
+  describe('without a registration, grant or account, a consent goes with an address', () => {
+    const ospite = {
+      event: evento,
+      defaultName: 'Relatore 1',
+      recordingConsentRequired: true,
+      consentEmailRequired: true,
+    };
+
+    it('refusing needs no address: nothing is asked', () => {
+      render(ospite);
+      expect($('#waiting-consent-email')).toBeNull();
+      premi(pulsante(t.joinNowBtn));
+      expect(onEnterLive).toHaveBeenCalledWith('Relatore 1', { cameraOn: false, micOn: false });
+    });
+
+    it('a ticked consent asks the address, holds the entry until it is valid, then sends it', () => {
+      render(ospite);
+      premi($<HTMLInputElement>('#waiting-recording-consent')!);
+      expect($('#waiting-consent-email')).not.toBeNull();
+      premi(pulsante(t.joinNowBtn));
+      expect(onEnterLive).not.toHaveBeenCalled();
+      expect(document.activeElement).toBe($('#waiting-consent-email'));
+      expect($('#waiting-consent-email')!.getAttribute('aria-invalid')).toBe('true');
+      expect($('#waiting-consent-email-required')?.textContent).toContain(t.consentEmailRequired);
+
+      scrivi('#waiting-consent-email', 'non-un-indirizzo');
+      premi(pulsante(t.joinNowBtn));
+      expect(onEnterLive).not.toHaveBeenCalled();
+
+      scrivi('#waiting-consent-email', ' ospite@example.org ');
+      premi(pulsante(t.joinNowBtn));
+      expect(onEnterLive).toHaveBeenCalledWith('Relatore 1', {
+        cameraOn: false,
+        micOn: false,
+        recordingConsent: true,
+        recordingConsentDestination: null,
+        consentEmail: 'ospite@example.org',
+      });
+    });
+
+    it('unticking the box lets the person in without an address', () => {
+      render(ospite);
+      premi($<HTMLInputElement>('#waiting-recording-consent')!);
+      premi($<HTMLInputElement>('#waiting-recording-consent')!);
+      premi(pulsante(t.joinNowBtn));
+      expect(onEnterLive).toHaveBeenCalledWith('Relatore 1', { cameraOn: false, micOn: false });
+    });
+  });
+
   it('chi non l\'ha dato all\'iscrizione lo da\' qui, e la spunta viaggia con l\'ingresso', () => {
     render({ event: evento, defaultName: 'Relatore 1', recordingConsentRequired: true });
     expect(container.textContent).toContain(t.recordingConsentIntro);

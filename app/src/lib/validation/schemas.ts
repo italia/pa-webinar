@@ -5,6 +5,7 @@ import { z } from 'zod';
 
 import { CODICE_LINGUA } from '@/lib/ai/target-locales';
 import { CLASSI_FORMATO } from '@/lib/events/catalog';
+import { FORMA_INDIRIZZO, LUNGHEZZA_INDIRIZZO } from '@/lib/live/consent-email';
 import { REMINDER_PRESETS } from '@/lib/events/reminder-presets';
 
 import {
@@ -467,6 +468,11 @@ export const jitsiTokenRequestSchema = z.object({
    *  video is public (lib/live/consent-rule). Absent only from a page opened
    *  before it existed, whose public text included the publication. */
   publicationConsent: z.boolean().optional(),
+  /** The address a seat without a registration, grant or account gives with a
+   *  consent clicked now (lib/email/consent-receipt): its fingerprint goes on
+   *  the proof, the receipt goes there, and with it the person withdraws the
+   *  consent from their own data. Without it the click is not a consent. */
+  consentEmail: z.string().trim().max(LUNGHEZZA_INDIRIZZO).regex(FORMA_INDIRIZZO).optional(),
   /** I consensi gia' dati che la pagina riporta da sola a un nuovo ingresso. Non
    *  valgono come un clic: il server li accetta solo se ne trova ancora la prova,
    *  sui posti dei token della sala di questa visita o sull'account di chi conduce. */
@@ -511,6 +517,9 @@ export const consentWithdrawalSchema = z.object({
   recording: z.boolean(),
   /** Only the publication (lib/live/consent-withdrawal); not with `recording`. */
   publication: z.boolean().optional(),
+  /** The address a guest gave with the consent, for the receipt: used only if
+   *  it matches the fingerprint on the proof (lib/email/consent-receipt). */
+  email: z.string().trim().max(LUNGHEZZA_INDIRIZZO).regex(FORMA_INDIRIZZO).optional(),
 }).strict();
 
 /**

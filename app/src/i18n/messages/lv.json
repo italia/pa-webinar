@@ -770,6 +770,11 @@
       "reconnecting": "Pievienojas no jauna…",
       "done": "Gatavs: tagad esat redzams kā “{nickname}”.",
       "doneRemoved": "Gatavs: segvārds ir noņemts."
+    },
+    "consentEmail": {
+      "label": "Jūsu e-pasts piekrišanas došanai",
+      "help": "Mēs nosūtīsim apstiprinājumu. Ar šo adresi piekrišanu varat atsaukt jebkurā laikā lapā “Mani dati”. Kopā ar piekrišanu glabājam tikai adreses nospiedumu; pašu adresi izmantojam tikai apstiprinājuma nosūtīšanai.",
+      "missing": "Ievadiet derīgu e-pasta adresi, lai dotu piekrišanu, vai nedodiet to."
     }
   },
   "qa": {
@@ -4422,6 +4427,21 @@
       "codeLabel": "Kods ir:",
       "instructions": "Ievadiet to lapā “Mani dati”, no kuras iesniedzāt pieprasījumu. Tas ir derīgs {minutes, plural, zero {# minūtes} one {# minūte} other {# minūtes}}.",
       "ignore": "Ja pieprasījumu neiesniedzāt jūs, ignorējiet šo e-pastu: bez koda nekas nemainās. Nevienam neatklājiet kodu."
+    },
+    "consentReceipt": {
+      "subject": "Jūsu piekrišanas pasākumam “{event}”",
+      "heading": "Jūsu piekrišanas ir mainījušās",
+      "intro": "Pasākums “{event}”, {date} plkst. {time}:",
+      "given": "dota: {consent}",
+      "withdrawn": "atsaukta: {consent}",
+      "kinds": {
+        "recording": "pasākuma ierakstīšana",
+        "transcription": "jūsu runu transkripcija",
+        "publication": "video un tekstu publicēšana",
+        "futureCommunications": "jaunumi par nākamajiem pasākumiem"
+      },
+      "myData": "Savas piekrišanas varat jebkurā laikā apskatīt un atsaukt lapā “Mani dati”, izmantojot šo e-pasta adresi.",
+      "notYou": "Ja šo piekrišanu nedevāt jūs, varat to atsaukt tajā pašā lapā."
     }
   },
   "home": {
@@ -4952,8 +4972,8 @@
       },
       "proofWithdrawEndsPublication": "Beidzas arī šī pasākuma publicēšana, ja tā balstās uz šo piekrišanu.",
       "proofWithdrawHost": "Senāki subtitru atšifrējumi neatpazīst vadītājus: tajos jūsu teikumi un vārds paliek, un, lai tos izņemtu, jums jāraksta datu pārzinim.",
-      "roomProofsTitle": "Piekrišanas, kas dotas, vadot pasākumu",
-      "roomProofsIntro": "Piekrišanas ierakstīšanai un atšifrēšanai, ko devāt, ienākot telpā ar lomu pasākumā. Telpas logā “Piekrišanas” var atsaukt pašreizējās ienākšanas piekrišanas un ar jūsu darbinieka kontu arī iepriekšējo ienākšanu piekrišanas; pārējām, kā arī pēc pasākuma beigām, atliek jūsu datu dzēšana.",
+      "roomProofsTitle": "Telpā bez reģistrācijas dotās piekrišanas",
+      "roomProofsIntro": "Piekrišanas, ko devāt, ienākot telpā bez reģistrācijas: vadot pasākumu vai kā viesis ar šo e-pasta adresi. Tās, kas vēl ir spēkā, atsaucat šeit, tāpat kā telpas logā “Piekrišanas”.",
       "addressBookTitle": "Pasākumu kontaktu grāmata",
       "addressBookIntro": "Jūs izvēlējāties palikt kontaktu grāmatā, lai jūs aicinātu uz līdzīgiem pasākumiem. Šos datus glabājam līdz {date}, ja vien neatsaucat piekrišanu vai nedodat jaunu.",
       "addressBookOptOut": "Izņemt manus datus no kontaktu grāmatas",
@@ -6122,7 +6142,9 @@
     "startEarlyYes": "Sākt tagad",
     "startEarlyNo": "Gaidīt plānoto laiku",
     "anonymousNameHelp": "Šajā pasākumā auditorija ir anonīma: citi neredz jūsu vārdu, bet pseidonīmu ar kodu.",
-    "registeredNameHelp": "Šis ir vārds, ar kuru reģistrējāties: tā jūs redzēs telpā."
+    "registeredNameHelp": "Šis ir vārds, ar kuru reģistrējāties: tā jūs redzēs telpā.",
+    "consentEmailRequired": "Lai dotu piekrišanu, ievadiet savu e-pastu vai noņemiet atzīmi.",
+    "roomOpenConsentEmailMissing": "Telpa ir atvērta: lai dotu piekrišanu, ievadiet savu e-pastu vai noņemiet atzīmi."
   },
   "recording": {
     "management": "Video ieraksts",

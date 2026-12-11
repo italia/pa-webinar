@@ -27,8 +27,33 @@ describe('statoIngresso — modulo completo', () => {
       nomeDaChiedere: false,
       nomeSegnalato: false,
       accettazioneSegnalata: false,
+      indirizzoSegnalato: false,
       bloccoSpiegato: null,
     });
+  });
+});
+
+describe('statoIngresso — the address of a consent', () => {
+  it('a consent ticked without its address holds the entry, after the name', () => {
+    const s = stato({ indirizzoMancante: true });
+    expect(s.canEnter).toBe(false);
+    expect(s.bloccoModulo).toBe('consentEmail');
+    expect(s.bloccoSpiegato).toBe('consentEmail');
+    expect(s.indirizzoSegnalato).toBe(false);
+    expect(stato({ indirizzoMancante: true, nameValid: false }).bloccoModulo).toBe('name');
+  });
+
+  it('an attempt turns it into an error, and the opening says it', () => {
+    expect(stato({ indirizzoMancante: true, ingressoTentato: true }).indirizzoSegnalato).toBe(true);
+    expect(
+      annuncioApertura({ appenaAperta: true, canEnter: false, bloccoModulo: 'consentEmail' })
+    ).toBe('roomOpenConsentEmailMissing');
+  });
+
+  it('comes before the entry box', () => {
+    expect(stato({ indirizzoMancante: true, accettazioneMancante: true }).bloccoModulo).toBe(
+      'consentEmail'
+    );
   });
 });
 

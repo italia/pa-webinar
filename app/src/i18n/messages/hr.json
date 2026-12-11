@@ -770,6 +770,11 @@
       "reconnecting": "Ponovno povezivanje…",
       "done": "Gotovo: sada se prikazujete kao „{nickname}”.",
       "doneRemoved": "Gotovo: nadimak je uklonjen."
+    },
+    "consentEmail": {
+      "label": "Vaša e-pošta za davanje privole",
+      "help": "Poslat ćemo vam potvrdu. S ovom adresom privolu povlačite kad god želite na stranici „Moji podaci”. Uz privolu čuvamo samo otisak adrese; sama adresa služi samo za slanje potvrde.",
+      "missing": "Unesite valjanu adresu e-pošte da biste dali privolu ili je ne dajte."
     }
   },
   "qa": {
@@ -4422,6 +4427,21 @@
       "codeLabel": "Kod je:",
       "instructions": "Upišite ga na stranici Moji podaci s koje ste poslali zahtjev. Vrijedi {minutes, plural, one {# minuta} few {# minute} other {# minuta}}.",
       "ignore": "Ako niste vi poslali zahtjev, zanemarite ovu e-poruku: bez koda se ništa ne mijenja. Ne dijelite kod ni s kim."
+    },
+    "consentReceipt": {
+      "subject": "Vaše privole za „{event}”",
+      "heading": "Vaše su se privole promijenile",
+      "intro": "Za događaj „{event}”, {date} u {time}:",
+      "given": "dana: {consent}",
+      "withdrawn": "povučena: {consent}",
+      "kinds": {
+        "recording": "snimanje događaja",
+        "transcription": "transkripcija vaših izlaganja",
+        "publication": "objava videozapisa i tekstova",
+        "futureCommunications": "novosti o budućim događajima"
+      },
+      "myData": "Svoje privole možete u bilo kojem trenutku vidjeti i povući na stranici „Moji podaci” s ovom adresom e-pošte.",
+      "notYou": "Ako ovu privolu niste dali vi, možete je povući na istoj stranici."
     }
   },
   "home": {
@@ -4952,8 +4972,8 @@
       },
       "proofWithdrawEndsPublication": "Završava i objava ovog događaja ako se temelji na ovoj privoli.",
       "proofWithdrawHost": "Stariji transkripti iz titlova ne prepoznaju voditelje: u njima vaše rečenice i vaše ime ostaju, a za njihovo uklanjanje morate pisati voditelju obrade.",
-      "roomProofsTitle": "Privole dane tijekom vođenja događaja",
-      "roomProofsIntro": "Privole za snimanje i transkripciju koje ste dali pri ulasku u dvoranu s ulogom u događaju. U prozoru „Privole” u dvorani povlače se privole trenutačnog ulaska, a s vašim računom osoblja i privole prethodnih ulazaka; za ostale, i nakon završetka događaja, preostaje brisanje vaših podataka.",
+      "roomProofsTitle": "Privole dane u sobi bez prijave",
+      "roomProofsIntro": "Privole koje ste dali ulaskom u sobu bez prijave: vodeći događaj ili kao gost s ovom adresom e-pošte. One koje još vrijede povlačite ovdje, kao u prozoru „Privole” u sobi.",
       "addressBookTitle": "Imenik događaja",
       "addressBookIntro": "Odabrali ste ostati u imeniku kako biste bili pozivani na slične događaje. Ove podatke čuvamo do {date}, osim ako povučete privolu ili date novu.",
       "addressBookOptOut": "Ukloni moje podatke iz imenika",
@@ -6122,7 +6142,9 @@
     "startEarlyYes": "Pokreni sada",
     "startEarlyNo": "Pričekaj planirano vrijeme",
     "anonymousNameHelp": "Na ovom događaju publika je anonimna: drugi ne vide vaše ime, nego pseudonim s kodom.",
-    "registeredNameHelp": "To je ime s kojim ste se prijavili: tako ćete se prikazivati u sobi."
+    "registeredNameHelp": "To je ime s kojim ste se prijavili: tako ćete se prikazivati u sobi.",
+    "consentEmailRequired": "Za davanje privole unesite svoju e-poštu ili uklonite kvačicu.",
+    "roomOpenConsentEmailMissing": "Soba je otvorena: za davanje privole unesite svoju e-poštu ili uklonite kvačicu."
   },
   "recording": {
     "management": "Video snimka",

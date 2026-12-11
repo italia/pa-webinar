@@ -85,7 +85,15 @@ export interface RigaProva {
   holder: string;
   /** For a publication row, the consent whose record holds it. */
   carrier?: PortatorePubblicazione;
+  /** The room proof a row in force comes from (`idProvaDiSala`): with it the
+   *  person withdraws the consent from their own data. Absent for the rows of
+   *  a registration and for the periods before. */
+  roomProofId?: string;
 }
+
+/** The id a room proof is known by outside: its table and its row. */
+export const idProvaDiSala = (tabella: 'recording' | 'transcription', id: string): string =>
+  `${tabella}:${id}`;
 
 /** Where a publication is held and what it ends with: the room proof of the
  *  recording or of the transcription, or the registration's own columns riding
@@ -482,6 +490,7 @@ export async function leggiRigheProve(
     db.recordingConsent.findMany({
       where: { eventId, ...diSala },
       select: {
+        id: true,
         displayName: nomi,
         jitsiUserId: true,
         registrationId: true,
@@ -506,6 +515,7 @@ export async function leggiRigheProve(
     db.multitrackConsent.findMany({
       where: { eventId, ...diSala },
       select: {
+        id: true,
         displayName: nomi,
         jitsiUserId: true,
         registrationId: true,
@@ -632,6 +642,7 @@ export async function leggiRigheProve(
       withdrawnAt: p.withdrawnAt?.toISOString() ?? null,
       textVersion: p.textVersion ?? null,
       destination: p.destination ?? null,
+      roomProofId: idProvaDiSala('recording', p.id),
     });
     const pubblicazione = rigaPubblicazione({
       consentedAt: p.consentedAt.toISOString(),
@@ -647,6 +658,7 @@ export async function leggiRigheProve(
         carrier: 'recording',
         source: origine(p.publicationSource) ?? origineDelPosto(p.jitsiUserId),
         superata: false,
+        roomProofId: idProvaDiSala('recording', p.id),
       });
     }
   }
@@ -664,6 +676,7 @@ export async function leggiRigheProve(
       textVersion: p.textVersion,
       destination: null,
       holder: titolareDiSala(p),
+      roomProofId: idProvaDiSala('transcription', p.id),
     });
     righe.push(
       ...righePubblicazioneRitirate(
@@ -694,6 +707,7 @@ export async function leggiRigheProve(
         textVersion: null,
         destination: 'PUBLIC',
         holder: titolareDiSala(p),
+        roomProofId: idProvaDiSala('transcription', p.id),
       });
     }
   }
@@ -724,11 +738,12 @@ function rigaPubblicazione(p: {
 }
 
 /**
- * Le prove di sala date conducendo un evento, per la consegna dei propri dati
- * (art. 15): gli stessi legami con cui la cancellazione le raggiunge. Quelle di
- * un'iscrizione arrivano con l'iscrizione.
+ * The room proofs given without a registration, leading an event or as a guest
+ * with an address, for the delivery of one's own data (art. 15): the same
+ * links the erasure reaches them by. A registration's come with it. The rows
+ * in force carry the id to withdraw them with (`provaDiSalaDellaPersona`).
  */
-export async function proveDiSalaDiChiConduce(
+export async function proveDiSalaSenzaIscrizione(
   db: LettoreProve & Pick<Prisma.TransactionClient, 'event'>,
   filtro: Required<Pick<FiltroProve, 'grantIds' | 'staffAccountIds' | 'emailHash'>>
 ) {
@@ -748,10 +763,17 @@ export async function proveDiSalaDiChiConduce(
   const prove = await Promise.all(
     eventi.map(async (evento) =>
       (await leggiRigheProve(db, evento.id, filtro))
-        .filter((r) => r.role === 'host')
+        .filter((r) => r.role !== 'registrant')
         .map((r) => ({
           eventId: evento.id,
           kind: r.kind,
+          role: r.role,
+          // Withdrawable from here only with this address's fingerprint, as
+          // `provaDiSalaDellaPersona` finds it: one reached through a grant or
+          // an account with another address is withdrawn from the room.
+          ...(r.roomProofId && !r.withdrawnAt && r.emailHash === filtro.emailHash
+            ? { roomProofId: r.roomProofId }
+            : {}),
           name: r.displayName ? tryDecryptPII(r.displayName) : null,
           locale: r.locale,
           textVersion: r.textVersion,
@@ -852,4 +874,37 @@ export function riepilogoProve(
     conta[kind][valido ? 'given' : 'withdrawn'] += 1;
   }
   return conta;
+}
+
+/**
+ * A room proof given without a registration by the person whose address has
+ * this fingerprint, by the id their data gave them (`idProvaDiSala`), and the
+ * seats to withdraw from: those of every proof of that event with the same
+ * fingerprint and no registration, as each visit and reconnection is a new
+ * seat. Null if it is not theirs, or not such a proof.
+ */
+export async function provaDiSalaDellaPersona(
+  emailHash: string,
+  roomProofId: string
+): Promise<{ eventId: string; posti: string[] } | null> {
+  const [tabella, id] = roomProofId.split(':');
+  if (!id) return null;
+  const dove = { id, emailHash, registrationId: null };
+  const select = { eventId: true } as const;
+  const prova =
+    tabella === 'recording'
+      ? await prisma.recordingConsent.findFirst({ where: dove, select })
+      : tabella === 'transcription'
+        ? await prisma.multitrackConsent.findFirst({ where: dove, select })
+        : null;
+  if (!prova) return null;
+  const stessaPersona = { eventId: prova.eventId, emailHash, registrationId: null };
+  const [registrazioni, tracce] = await Promise.all([
+    prisma.recordingConsent.findMany({ where: stessaPersona, select: { jitsiUserId: true } }),
+    prisma.multitrackConsent.findMany({ where: stessaPersona, select: { jitsiUserId: true } }),
+  ]);
+  return {
+    eventId: prova.eventId,
+    posti: [...new Set([...registrazioni, ...tracce].map((p) => p.jitsiUserId))],
+  };
 }

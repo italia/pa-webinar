@@ -770,6 +770,11 @@
       "reconnecting": "Neue Verbindung wird hergestellt…",
       "done": "Erledigt: Sie erscheinen jetzt als „{nickname}“.",
       "doneRemoved": "Erledigt: Der Spitzname wurde entfernt."
+    },
+    "consentEmail": {
+      "label": "Ihre E-Mail-Adresse, um einzuwilligen",
+      "help": "Wir senden Ihnen eine Bestätigung. Mit dieser Adresse widerrufen Sie die Einwilligung jederzeit auf der Seite „Meine Daten“. Mit der Einwilligung speichern wir nur einen Fingerabdruck der Adresse; die Adresse selbst dient nur dem Versand der Bestätigung.",
+      "missing": "Geben Sie eine gültige E-Mail-Adresse ein, um einzuwilligen, oder willigen Sie nicht ein."
     }
   },
   "qa": {
@@ -4422,6 +4427,21 @@
       "codeLabel": "Der Code lautet:",
       "instructions": "Geben Sie ihn auf der Seite „Meine Daten“ ein, von der aus Sie die Anfrage gestellt haben. Er gilt {minutes, plural, one {# Minute} other {# Minuten}}.",
       "ignore": "Wenn Sie die Anfrage nicht gestellt haben, ignorieren Sie diese E-Mail: Ohne den Code ändert sich nichts. Geben Sie den Code an niemanden weiter."
+    },
+    "consentReceipt": {
+      "subject": "Ihre Einwilligungen für „{event}“",
+      "heading": "Ihre Einwilligungen haben sich geändert",
+      "intro": "Für die Veranstaltung „{event}“, {date} um {time}:",
+      "given": "erteilt: {consent}",
+      "withdrawn": "widerrufen: {consent}",
+      "kinds": {
+        "recording": "Aufzeichnung der Veranstaltung",
+        "transcription": "Transkription Ihrer Beiträge",
+        "publication": "Veröffentlichung des Videos und der Texte",
+        "futureCommunications": "Informationen zu kommenden Veranstaltungen"
+      },
+      "myData": "Sie können Ihre Einwilligungen jederzeit auf der Seite „Meine Daten“ mit dieser E-Mail-Adresse einsehen und widerrufen.",
+      "notYou": "Wenn Sie diese Einwilligung nicht erteilt haben, können Sie sie auf derselben Seite widerrufen."
     }
   },
   "home": {
@@ -4952,8 +4972,8 @@
       },
       "proofWithdrawEndsPublication": "Auch die Veröffentlichung dieser Veranstaltung endet, wenn sie auf dieser Einwilligung beruht.",
       "proofWithdrawHost": "Ältere Untertitel-Transkripte erkennen die Moderation nicht: Dort bleiben Ihre Sätze und Ihr Name, und um sie entfernen zu lassen, müssen Sie an den Verantwortlichen für die Datenverarbeitung schreiben.",
-      "roomProofsTitle": "Beim Moderieren einer Veranstaltung erteilte Einwilligungen",
-      "roomProofsIntro": "Die Einwilligungen in Aufzeichnung und Transkription, die Sie beim Eintritt in den Raum mit einer Rolle in der Veranstaltung erteilt haben. Im Fenster „Einwilligungen“ des Raums widerrufen Sie die des aktuellen Eintritts und, mit Ihrem Mitarbeiterkonto, auch die früherer Eintritte; für die übrigen, und nach dem Ende der Veranstaltung, bleibt die Löschung Ihrer Daten.",
+      "roomProofsTitle": "Im Raum ohne Anmeldung erteilte Einwilligungen",
+      "roomProofsIntro": "Die Einwilligungen, die Sie beim Betreten des Raums ohne Anmeldung erteilt haben: als Leitung der Veranstaltung oder als Gast mit dieser E-Mail-Adresse. Die noch gültigen widerrufen Sie hier, wie im Fenster „Einwilligungen“ des Raums.",
       "addressBookTitle": "Veranstaltungs-Adressbuch",
       "addressBookIntro": "Sie haben sich dafür entschieden, im Adressbuch zu bleiben, um zu ähnlichen Veranstaltungen eingeladen zu werden. Wir bewahren diese Daten bis zum {date} auf, sofern Sie nicht widerrufen oder erneut einwilligen.",
       "addressBookOptOut": "Meine Daten aus dem Adressbuch entfernen",
@@ -6122,7 +6142,9 @@
     "startEarlyYes": "Jetzt starten",
     "startEarlyNo": "Auf die geplante Zeit warten",
     "anonymousNameHelp": "Bei diesem Event ist das Publikum anonym: Andere sehen nicht Ihren Namen, sondern ein Pseudonym mit einem Code.",
-    "registeredNameHelp": "Das ist der Name, mit dem Sie sich angemeldet haben: So erscheinen Sie im Raum."
+    "registeredNameHelp": "Das ist der Name, mit dem Sie sich angemeldet haben: So erscheinen Sie im Raum.",
+    "consentEmailRequired": "Um einzuwilligen, geben Sie Ihre E-Mail-Adresse ein oder entfernen Sie das Häkchen.",
+    "roomOpenConsentEmailMissing": "Der Raum ist offen: Um einzuwilligen, geben Sie Ihre E-Mail-Adresse ein oder entfernen Sie das Häkchen."
   },
   "recording": {
     "management": "Videoaufzeichnung",

@@ -102,13 +102,11 @@ describe('I miei dati', () => {
     ).toBe(true);
   });
 
-  it('il testo sui consensi di sala promette solo il ritiro che la sala puo fare', () => {
-    // La finestra raggiunge i posti dell'ingresso in corso, e quelli di prima solo
-    // con l'account dello staff: una concessione nominale non li ritrova.
-    expect(m.roomProofsIntro).toContain('ingresso in corso');
-    expect(m.roomProofsIntro).toContain('account dello staff');
-    expect(inglese.gdpr.export.roomProofsIntro).toContain('current entry');
-    expect(inglese.gdpr.export.roomProofsIntro).toContain('staff account');
+  it('the room proofs text covers guests and the withdrawal from here', () => {
+    expect(m.roomProofsIntro).toContain('ospite');
+    expect(m.roomProofsIntro).toContain('Ritiri da qui');
+    expect(inglese.gdpr.export.roomProofsIntro).toContain('guest');
+    expect(inglese.gdpr.export.roomProofsIntro).toContain('withdraw');
   });
 
   it('chi ha condotto vede i consensi dati in sala, anche senza altri dati', async () => {

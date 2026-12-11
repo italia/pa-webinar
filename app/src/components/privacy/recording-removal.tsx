@@ -30,10 +30,13 @@ const aperta = (s: RichiestaRimozioneVista['status']) =>
 export default function RecordingRemoval({
   token,
   registrationId,
+  eventId,
   rimozione,
 }: {
   token: string;
-  registrationId: string;
+  /** The registration asked for; or, for room proofs given without one, the event. */
+  registrationId?: string;
+  eventId?: string;
   rimozione: RimozioneVista;
 }) {
   const t = useTranslations('gdpr.export');
@@ -55,7 +58,9 @@ export default function RecordingRemoval({
       const res = await fetch('/api/gdpr/recording-removal', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ token, registrationId }),
+        body: JSON.stringify(
+          registrationId ? { token, registrationId } : { token, eventId }
+        ),
       });
       if (!res.ok) throw new Error(String(res.status));
       setRichieste((r) => [

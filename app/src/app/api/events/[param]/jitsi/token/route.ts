@@ -34,6 +34,7 @@ import { limiteTokenOspiti } from '@/lib/room-rate-limit';
 import { readOwnedEventAccess } from '@/lib/event-session';
 import { guestAccessAllowed } from '@/lib/events/guest-window';
 import { conPubblicazioneRitirata, periodoSostituito } from '@/lib/gdpr/consent-proofs';
+import { ricevutaAlTitolare, type CambioDiConsenso } from '@/lib/email/consent-receipt';
 import {
   type ConsensiInVigore,
   pubblicazioneDeiPosti,
@@ -112,6 +113,8 @@ interface ReplicaValida {
   registrazione: {
     consentedAt: Date;
     locale: string | null;
+    /** The holder's fingerprint: a guest's address is sent only with the click. */
+    emailHash: string | null;
     destination: Destinazione;
     textVersion: number | null;
     publicationConsentedAt: Date | null;
@@ -120,6 +123,7 @@ interface ReplicaValida {
   tracce: {
     consentedAt: Date;
     locale: string | null;
+    emailHash: string | null;
     textVersion: number;
     publicationConsentedAt: Date | null;
     publicationWithdrawnAt: Date | null;
@@ -162,6 +166,7 @@ async function provaDellaReplica(
           select: {
             consentedAt: true,
             locale: true,
+            emailHash: true,
             destination: true,
             textVersion: true,
             publicationConsentedAt: true,
@@ -176,6 +181,7 @@ async function provaDellaReplica(
           select: {
             consentedAt: true,
             locale: true,
+            emailHash: true,
             textVersion: true,
             publicationConsentedAt: true,
             publicationWithdrawnAt: true,
@@ -261,7 +267,12 @@ async function consensiInVigore(
 }
 
 async function registraConsensi(
-  event: EventoConsensoVoce & { id: string; recordingEnabled: boolean },
+  event: EventoConsensoVoce & {
+    id: string;
+    recordingEnabled: boolean;
+    title: unknown;
+    timezone: string;
+  },
   data: {
     recordingConsent?: boolean;
     recordingConsentDestination?: Destinazione;
@@ -279,6 +290,9 @@ async function registraConsensi(
     staffAccountId?: string;
     /** L'impronta dell'indirizzo di una concessione nominale. */
     emailHash?: string;
+    /** The address a guest gave with the consent: only its fingerprint is
+     *  stored, and the receipt goes there (lib/email/consent-receipt). */
+    email?: string;
   },
   /** La destinazione del testo in vigore (`destinazioneDelTesto`). */
   destinazione: Destinazione,
@@ -308,7 +322,16 @@ async function registraConsensi(
         select: { emailHash: true },
       })
     : null;
-  const emailHash = posto.emailHash ?? account?.emailHash ?? null;
+  const emailHash =
+    posto.emailHash ?? account?.emailHash ?? (posto.email ? hashEmail(posto.email) : null);
+  // What a click changed now, for the receipt: a replay changes nothing.
+  const cambi: CambioDiConsenso[] = [];
+  const conPubblicazione = (consent: 'recording' | 'transcription', pubblicata: boolean) => {
+    cambi.push({ consent, given: true });
+    if (pubblicata && !cambi.some((c) => c.consent === 'publication')) {
+      cambi.push({ consent: 'publication', given: true });
+    }
+  };
   const prova = () => ({
     eventId: event.id,
     jitsiUserId: posto.jitsiUserId,
@@ -362,6 +385,7 @@ async function registraConsensi(
             {
               ...prova(),
               ...registrazionePortata,
+              emailHash: emailHash ?? registrazionePortata.emailHash,
               eventModeratorId: posto.eventModeratorId ?? null,
               staffAccountId: posto.staffAccountId ?? null,
             },
@@ -431,6 +455,7 @@ async function registraConsensi(
             },
           });
           if (ridata.count > 0) {
+            conPubblicazione('recording', !!testoDellaProva.publicationConsentedAt);
             await prisma.gdprAuditLog.create({
               data: {
                 eventId: event.id,
@@ -449,7 +474,7 @@ async function registraConsensi(
             });
           }
         }
-        await prisma.recordingConsent.createMany({
+        const nuova = await prisma.recordingConsent.createMany({
           data: [
             {
               ...prova(),
@@ -458,6 +483,9 @@ async function registraConsensi(
           ],
           skipDuplicates: true,
         });
+        if (nuova.count > 0) {
+          conPubblicazione('recording', !!testoDellaProva.publicationConsentedAt);
+        }
       }),
     tracce &&
       alMeglio('multitrack', async () => {
@@ -489,6 +517,7 @@ async function registraConsensi(
               publicationConsentedAt: pubblicazioneTrascrizione,
             },
           });
+          conPubblicazione('transcription', !!pubblicazioneTrascrizione);
         } else if (
           pubblicazioneTrascrizione &&
           (!gia.publicationConsentedAt || gia.publicationWithdrawnAt)
@@ -509,13 +538,31 @@ async function registraConsensi(
               }),
             },
           });
+          if (!cambi.some((c) => c.consent === 'publication')) {
+            cambi.push({ consent: 'publication', given: true });
+          }
         }
       }),
     traccePortate &&
       alMeglio('multitrack', () =>
-        prisma.multitrackConsent.create({ data: { ...prova(), ...traccePortate } }),
+        prisma.multitrackConsent.create({
+          data: { ...prova(), ...traccePortate, emailHash: emailHash ?? traccePortate.emailHash },
+        }),
       ),
   ]);
+  // The receipt of what the click changed, to whoever holds the consent.
+  if (cambi.length > 0) {
+    await ricevutaAlTitolare(
+      {
+        registrationId: registrationId ?? null,
+        eventModeratorId: posto.eventModeratorId ?? null,
+        staffAccountId: posto.staffAccountId ?? null,
+        jitsiUserId: posto.jitsiUserId,
+        email: posto.email ?? null,
+      },
+      { locale: data.locale ?? null, event, at: ora, changes: cambi },
+    );
+  }
   return {
     // The consent written covers the video: without the publication, a public
     // video keeps the voice out, and the room asks the publication alone.
@@ -600,8 +647,30 @@ export const POST = withErrorHandling(async (request, context) => {
     regola.voceDallaTrascrizione &&
     parsed.data.multitrackConsent === true &&
     chiedeConsensoPerVoce(eventoConsensi, await getSettings());
-  const consensoVoce = (registrazione: boolean, trascrizioneValida: boolean): boolean =>
-    regola.voceDallaTrascrizione ? trascrizioneOra || trascrizioneValida : registrazione;
+  const consensoVoce = (
+    registrazione: boolean,
+    trascrizioneValida: boolean,
+    /** False: the click of this request is not a consent (a guest without an address). */
+    clic = true,
+  ): boolean =>
+    regola.voceDallaTrascrizione
+      ? (clic && trascrizioneOra) || trascrizioneValida
+      : registrazione;
+  // A seat without a registration, grant or account gives a consent now only
+  // with an address (lib/email/consent-receipt): the receipt goes there, and
+  // with it the person withdraws the consent later from their own data.
+  // Without one the click is not a consent, and the seat enters as one who
+  // refused: refusing stays free.
+  const conIndirizzo = !!parsed.data.consentEmail;
+  const clicOspite = <
+    T extends { recordingConsent?: boolean; multitrackConsent?: boolean; publicationConsent?: boolean },
+  >(
+    d: T,
+  ): T =>
+    conIndirizzo
+      ? d
+      : { ...d, recordingConsent: undefined, multitrackConsent: undefined, publicationConsent: undefined };
+  const consensoDatoOspite = conIndirizzo && consensoDato;
   // La trascrizione dell'iscritto, letta per il segno della voce. Null: la
   // lettura non e' riuscita. Non toglie il JWT, e la voce resta fuori.
   const trascrizioneDelPosto = async (posto: string): Promise<boolean | null> => {
@@ -810,7 +879,11 @@ export const POST = withErrorHandling(async (request, context) => {
         partecipanti,
       );
       const mediaInoltro = mediaPartecipante(
-        consensoVoce(consensoDato || replicaCopre(replicaInoltro), !!replicaInoltro.tracce),
+        consensoVoce(
+          consensoDatoOspite || replicaCopre(replicaInoltro),
+          !!replicaInoltro.tracce,
+          conIndirizzo,
+        ),
       );
       // Pubblico anonimo: lo pseudonimo del posto (lo stesso della chat).
       const nomeInoltro = await nomeDiChiPartecipa(event, `reg-${registration.id}`, nicknameInoltro, typedName);
@@ -826,8 +899,12 @@ export const POST = withErrorHandling(async (request, context) => {
       // sottotitoli nomina il posto da qui (lib/captions/room).
       const consentsRecorded = await registraConsensi(
         eventoConsensi,
-        senzaRegistrazione(conVoce(parsed.data, mediaInoltro)),
-        { jitsiUserId: postoOspite, displayName: nicknameInoltro ?? typedName },
+        senzaRegistrazione(conVoce(clicOspite(parsed.data), mediaInoltro)),
+        {
+          jitsiUserId: postoOspite,
+          displayName: nicknameInoltro ?? typedName,
+          email: parsed.data.consentEmail,
+        },
         destinazione,
         partecipanti,
         replicaSenzaRegistrazione(replicaConVoce(replicaInoltro, mediaInoltro)),
@@ -841,6 +918,9 @@ export const POST = withErrorHandling(async (request, context) => {
           nickname: nicknameInoltro,
           role: 'participant',
           consentsRecorded,
+          // A consent from this seat needs an address: the page asks it, also
+          // for a registrant whose access cookie expired in the meantime.
+          consentEmailRequired: true,
           consentsInForce: await consensiInVigore(
             event,
             postoOspite,
@@ -1015,7 +1095,11 @@ export const POST = withErrorHandling(async (request, context) => {
       partecipanti,
     );
     const mediaOspite = mediaPartecipante(
-      consensoVoce(consensoDato || replicaCopre(replicaOspite), !!replicaOspite.tracce),
+      consensoVoce(
+        consensoDatoOspite || replicaCopre(replicaOspite),
+        !!replicaOspite.tracce,
+        conIndirizzo,
+      ),
     );
     // Pubblico anonimo: lo pseudonimo del posto in chat (la chiave dell'ospite).
     const nomeOspite = await nomeDiChiPartecipa(
@@ -1035,8 +1119,12 @@ export const POST = withErrorHandling(async (request, context) => {
     // Il nome con cui l'ospite e' in sala: la trascrizione lo prende da qui.
     const consentsRecorded = await registraConsensi(
       eventoConsensi,
-      senzaRegistrazione(conVoce(parsed.data, mediaOspite)),
-      { jitsiUserId: postoOspite, displayName: nicknameOspite ?? guestName },
+      senzaRegistrazione(conVoce(clicOspite(parsed.data), mediaOspite)),
+      {
+        jitsiUserId: postoOspite,
+        displayName: nicknameOspite ?? guestName,
+        email: parsed.data.consentEmail,
+      },
       destinazione,
       partecipanti,
       replicaSenzaRegistrazione(replicaConVoce(replicaOspite, mediaOspite)),
@@ -1050,6 +1138,7 @@ export const POST = withErrorHandling(async (request, context) => {
       nickname: nicknameOspite,
       role: 'guest',
       consentsRecorded,
+      consentEmailRequired: true,
       consentsInForce: await consensiInVigore(
         event,
         postoOspite,

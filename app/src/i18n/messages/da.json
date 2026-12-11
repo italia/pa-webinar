@@ -770,6 +770,11 @@
       "reconnecting": "Forbinder igen…",
       "done": "Færdig: du vises nu som »{nickname}«.",
       "doneRemoved": "Færdig: kaldenavnet er fjernet."
+    },
+    "consentEmail": {
+      "label": "Din e-mail, for at give samtykke",
+      "help": "Vi sender dig en kvittering. Med denne adresse trækker du samtykket tilbage, når du vil, på siden “Mine data”. Med samtykket gemmer vi kun et fingeraftryk af adressen; selve adressen bruges kun til at sende kvitteringen.",
+      "missing": "Skriv en gyldig e-mailadresse for at give samtykke, eller lad være med at give det."
     }
   },
   "qa": {
@@ -4422,6 +4427,21 @@
       "codeLabel": "Koden er:",
       "instructions": "Indtast den på siden Mine data, som du sendte anmodningen fra. Den gælder i {minutes, plural, one {# minut} other {# minutter}}.",
       "ignore": "Hvis det ikke var dig, der sendte anmodningen, så ignorer denne e-mail: uden koden ændres intet. Del ikke koden med nogen."
+    },
+    "consentReceipt": {
+      "subject": "Dine samtykker til “{event}”",
+      "heading": "Dine samtykker er ændret",
+      "intro": "For arrangementet “{event}”, {date} kl. {time}:",
+      "given": "givet: {consent}",
+      "withdrawn": "trukket tilbage: {consent}",
+      "kinds": {
+        "recording": "optagelse af arrangementet",
+        "transcription": "transskription af dine indlæg",
+        "publication": "offentliggørelse af video og tekster",
+        "futureCommunications": "nyheder om kommende arrangementer"
+      },
+      "myData": "Du kan altid se dine samtykker og trække dem tilbage på siden “Mine data” med denne e-mailadresse.",
+      "notYou": "Hvis det ikke var dig, der gav dette samtykke, kan du trække det tilbage på samme side."
     }
   },
   "home": {
@@ -4952,8 +4972,8 @@
       },
       "proofWithdrawEndsPublication": "Offentliggørelsen af dette arrangement ophører også, hvis den bygger på dette samtykke.",
       "proofWithdrawHost": "Ældre transskriptioner baseret på underteksterne genkender ikke ordstyrerne: dér står dine sætninger og dit navn fortsat, og for at få dem fjernet skal du skrive til den dataansvarlige.",
-      "roomProofsTitle": "Samtykker givet som ordstyrer af et arrangement",
-      "roomProofsIntro": "De samtykker til optagelse og transskription, du gav, da du kom ind i rummet med en rolle i arrangementet. I vinduet Samtykker i rummet trækker du samtykkerne fra den aktuelle indgang tilbage og, med din personalekonto, også dem fra tidligere indgange; for de øvrige, og når arrangementet er slut, er der kun sletning af dine data tilbage.",
+      "roomProofsTitle": "Samtykker givet i rummet uden tilmelding",
+      "roomProofsIntro": "De samtykker, du gav, da du kom ind i rummet uden tilmelding: som vært for arrangementet eller som gæst med denne e-mailadresse. Dem, der stadig gælder, trækker du tilbage herfra, ligesom fra rummets vindue “Samtykker”.",
       "addressBookTitle": "Arrangementsadressebog",
       "addressBookIntro": "Du har valgt at blive i adressebogen for at blive inviteret til lignende arrangementer. Vi opbevarer disse data indtil {date}, medmindre du trækker samtykket tilbage eller giver et nyt.",
       "addressBookOptOut": "Fjern mine data fra adressebogen",
@@ -6122,7 +6142,9 @@
     "startEarlyYes": "Start nu",
     "startEarlyNo": "Vent til det planlagte tidspunkt",
     "anonymousNameHelp": "Til dette arrangement er publikum anonymt: de andre ser ikke dit navn, men et pseudonym med en kode.",
-    "registeredNameHelp": "Det er det navn, du tilmeldte dig med: sådan vises du i rummet."
+    "registeredNameHelp": "Det er det navn, du tilmeldte dig med: sådan vises du i rummet.",
+    "consentEmailRequired": "For at give samtykke skal du skrive din e-mail eller fjerne fluebenet.",
+    "roomOpenConsentEmailMissing": "Rummet er åbent: for at give samtykke skal du skrive din e-mail eller fjerne fluebenet."
   },
   "recording": {
     "management": "Videooptagelse",

@@ -770,6 +770,11 @@
       "reconnecting": "Yhdistetään uudelleen…",
       "done": "Valmis: näyt nyt nimellä ”{nickname}”.",
       "doneRemoved": "Valmis: nimimerkki on poistettu."
+    },
+    "consentEmail": {
+      "label": "Sähköpostisi suostumuksen antamiseen",
+      "help": "Lähetämme sinulle kuittauksen. Tällä osoitteella perut suostumuksen milloin haluat sivulla ”Omat tietoni”. Suostumuksen yhteydessä säilytämme vain osoitteen sormenjäljen; itse osoitetta käytetään vain kuittauksen lähettämiseen.",
+      "missing": "Anna kelvollinen sähköpostiosoite antaaksesi suostumuksen, tai älä anna sitä."
     }
   },
   "qa": {
@@ -4422,6 +4427,21 @@
       "codeLabel": "Koodi on:",
       "instructions": "Kirjoita se Omat tietoni -sivulle, jolta teit pyynnön. Se on voimassa {minutes, plural, one {# minuutti} other {# minuuttia}}.",
       "ignore": "Jos et tehnyt pyyntöä, voit jättää tämän viestin huomiotta: ilman koodia mikään ei muutu. Älä anna koodia kenellekään."
+    },
+    "consentReceipt": {
+      "subject": "Suostumuksesi: ”{event}”",
+      "heading": "Suostumuksesi ovat muuttuneet",
+      "intro": "Tapahtuma ”{event}”, {date} klo {time}:",
+      "given": "annettu: {consent}",
+      "withdrawn": "peruttu: {consent}",
+      "kinds": {
+        "recording": "tapahtuman tallentaminen",
+        "transcription": "puheenvuorojesi litterointi",
+        "publication": "videon ja tekstien julkaiseminen",
+        "futureCommunications": "tiedot tulevista tapahtumista"
+      },
+      "myData": "Voit katsoa suostumuksiasi ja perua ne milloin tahansa sivulla ”Omat tietoni” tällä sähköpostiosoitteella.",
+      "notYou": "Jos et itse antanut tätä suostumusta, voit perua sen samalla sivulla."
     }
   },
   "home": {
@@ -4952,8 +4972,8 @@
       },
       "proofWithdrawEndsPublication": "Myös tämän tapahtuman julkaiseminen päättyy, jos se perustuu tähän suostumukseen.",
       "proofWithdrawHost": "Vanhemmat tekstityksistä tehdyt litteroinnit eivät tunnista juontajia: niissä lauseesi ja nimesi säilyvät, ja niiden poistamiseksi sinun on kirjoitettava rekisterinpitäjälle.",
-      "roomProofsTitle": "Tapahtuman juontajana annetut suostumukset",
-      "roomProofsIntro": "Suostumukset tallennukseen ja litterointiin, jotka annoit tullessasi huoneeseen, kun sinulla oli rooli tapahtumassa. Huoneen Suostumukset-ikkunassa peruutetaan nykyisen sisääntulon suostumukset ja henkilökunnan tililläsi myös aiempien sisääntulojen suostumukset; muiden osalta ja tapahtuman päätyttyä jäljelle jää tietojesi poistaminen.",
+      "roomProofsTitle": "Huoneessa ilman ilmoittautumista annetut suostumukset",
+      "roomProofsIntro": "Suostumukset, jotka annoit tullessasi huoneeseen ilman ilmoittautumista: tapahtuman vetäjänä tai vieraana tällä sähköpostiosoitteella. Voimassa olevat perut täältä, kuten huoneen Suostumukset-ikkunasta.",
       "addressBookTitle": "Tapahtumien osoitekirja",
       "addressBookIntro": "Valitsit jäädä osoitekirjaan, jotta sinut voidaan kutsua vastaaviin tapahtumiin. Säilytämme näitä tietoja {date} asti, ellet peruuta suostumusta tai anna uutta suostumusta.",
       "addressBookOptOut": "Poista tietoni osoitekirjasta",
@@ -6122,7 +6142,9 @@
     "startEarlyYes": "Aloita nyt",
     "startEarlyNo": "Odota suunniteltua aikaa",
     "anonymousNameHelp": "Tässä tapahtumassa yleisö on anonyymi: muut eivät näe nimeäsi vaan koodillisen salanimen.",
-    "registeredNameHelp": "Tämä on nimi, jolla ilmoittauduit: näin näyt huoneessa."
+    "registeredNameHelp": "Tämä on nimi, jolla ilmoittauduit: näin näyt huoneessa.",
+    "consentEmailRequired": "Antaaksesi suostumuksen kirjoita sähköpostisi tai poista valinta.",
+    "roomOpenConsentEmailMissing": "Huone on auki: antaaksesi suostumuksen kirjoita sähköpostisi tai poista valinta."
   },
   "recording": {
     "management": "Videotallenne",

@@ -770,6 +770,11 @@
       "reconnecting": "Qed terġa' tiġi mqabbad…",
       "done": "Lest: issa tidher bħala “{nickname}”.",
       "doneRemoved": "Lest: il-laqam tneħħa."
+    },
+    "consentEmail": {
+      "label": "L-email tiegħek, biex tagħti l-kunsens",
+      "help": "Nibagħtulek riċevuta. B'dan l-indirizz tirtira l-kunsens meta trid mill-paġna “Id-data tiegħi”. Mal-kunsens inżommu biss marka tal-indirizz; l-indirizz innifsu jintuża biss biex nibagħtu r-riċevuta.",
+      "missing": "Ikteb indirizz tal-email validu biex tagħti l-kunsens, jew tagħtihx."
     }
   },
   "qa": {
@@ -4422,6 +4427,21 @@
       "codeLabel": "Il-kodiċi huwa:",
       "instructions": "Iktbu fil-paġna Id-dejta tiegħi minn fejn għamilt it-talba. Jibqa' validu għal {minutes, plural, one {# minuta} few {# minuti} other {# minuta}}.",
       "ignore": "Jekk ma għamiltx int it-talba, injora din l-email: mingħajr il-kodiċi ma jinbidel xejn. Tagħti l-kodiċi lil ħadd."
+    },
+    "consentReceipt": {
+      "subject": "Il-kunsensi tiegħek għal “{event}”",
+      "heading": "Il-kunsensi tiegħek inbidlu",
+      "intro": "Għall-avveniment “{event}”, {date} fil-{time}:",
+      "given": "mogħti: {consent}",
+      "withdrawn": "irtirat: {consent}",
+      "kinds": {
+        "recording": "ir-reġistrazzjoni tal-avveniment",
+        "transcription": "it-traskrizzjoni tal-interventi tiegħek",
+        "publication": "il-pubblikazzjoni tal-vidjo u tat-testi",
+        "futureCommunications": "aħbarijiet dwar avvenimenti li ġejjin"
+      },
+      "myData": "Tista' tara l-kunsensi tiegħek u tirtirahom meta trid mill-paġna “Id-data tiegħi”, b'dan l-indirizz tal-email.",
+      "notYou": "Jekk ma tajtx int dan il-kunsens, tista' tirtirah mill-istess paġna."
     }
   },
   "home": {
@@ -4952,8 +4972,8 @@
       },
       "proofWithdrawEndsPublication": "Tispiċċa wkoll il-pubblikazzjoni ta' dan l-avveniment, jekk tistrieħ fuq dan il-kunsens.",
       "proofWithdrawHost": "It-traskrizzjonijiet mis-sottotitoli l-aktar qodma ma jagħrfux lil min imexxi: hemmhekk is-sentenzi tiegħek u ismek jibqgħu, u biex jitneħħew trid tikteb lill-kontrollur tad-dejta.",
-      "roomProofsTitle": "Kunsensi mogħtija waqt li tmexxi avveniment",
-      "roomProofsIntro": "Il-kunsensi għar-rekording u għat-traskrizzjoni li tajt meta dħalt fis-sala b'rwol fl-avveniment. Mit-tieqa “Kunsensi” tas-sala tirtira dawk tad-dħul li għaddej u, bil-kont tal-persunal tiegħek, ukoll dawk tad-dħul ta' qabel; għall-oħrajn, u meta l-avveniment ikun intemm, jibqa' t-tħassir tad-dejta tiegħek.",
+      "roomProofsTitle": "Kunsensi mogħtija fis-sala mingħajr reġistrazzjoni",
+      "roomProofsIntro": "Il-kunsensi li tajt meta dħalt fis-sala mingħajr reġistrazzjoni: tmexxi l-avveniment, jew bħala mistieden b'dan l-indirizz tal-email. Dawk li għadhom fis-seħħ tirtirahom minn hawn, bħalma tagħmel mit-tieqa “Kunsensi” tas-sala.",
       "addressBookTitle": "Direttorju tal-avvenimenti",
       "addressBookIntro": "Għażilt li tibqa' fid-direttorju biex tiġi mistieden għal avvenimenti simili. Inżommu din id-dejta sa {date}, sakemm ma tirtirax il-kunsens jew ma tagħtix kunsens ġdid.",
       "addressBookOptOut": "Neħħi d-dejta tiegħi mid-direttorju",
@@ -6122,7 +6142,9 @@
     "startEarlyYes": "Ibda issa",
     "startEarlyNo": "Stenna l-ħin ippjanat",
     "anonymousNameHelp": "F’dan l-avveniment l-udjenza hija anonima: l-oħrajn ma jarawx ismek, iżda psewdonimu b’kodiċi.",
-    "registeredNameHelp": "Dan hu l-isem li rreġistrajt bih: hekk se tidher fil-kamra."
+    "registeredNameHelp": "Dan hu l-isem li rreġistrajt bih: hekk se tidher fil-kamra.",
+    "consentEmailRequired": "Biex tagħti l-kunsens ikteb l-email tiegħek, jew neħħi l-marka.",
+    "roomOpenConsentEmailMissing": "Is-sala hija miftuħa: biex tagħti l-kunsens ikteb l-email tiegħek, jew neħħi l-marka."
   },
   "recording": {
     "management": "Reġistrazzjoni bil-vidjo",

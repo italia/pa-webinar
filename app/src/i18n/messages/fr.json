@@ -770,6 +770,11 @@
       "reconnecting": "Reconnexion en cours…",
       "done": "C'est fait : vous apparaissez maintenant sous le nom « {nickname} ».",
       "doneRemoved": "C'est fait : le surnom a été retiré."
+    },
+    "consentEmail": {
+      "label": "Votre e-mail, pour donner votre consentement",
+      "help": "Nous vous envoyons un accusé de réception. Avec cette adresse, vous retirez votre consentement quand vous voulez depuis la page « Mes données ». Avec le consentement, nous ne gardons qu'une empreinte de l'adresse ; l'adresse elle-même ne sert qu'à envoyer l'accusé de réception.",
+      "missing": "Saisissez une adresse e-mail valide pour donner votre consentement, ou ne le donnez pas."
     }
   },
   "qa": {
@@ -4422,6 +4427,21 @@
       "codeLabel": "Le code est :",
       "instructions": "Saisissez-le sur la page Mes données depuis laquelle vous avez fait la demande. Il est valable {minutes, plural, one {# minute} other {# minutes}}.",
       "ignore": "Si vous n'êtes pas à l'origine de la demande, ignorez cet e-mail : sans le code, rien ne change. Ne communiquez le code à personne."
+    },
+    "consentReceipt": {
+      "subject": "Vos consentements pour « {event} »",
+      "heading": "Vos consentements ont changé",
+      "intro": "Pour l'événement « {event} », {date} à {time} :",
+      "given": "donné : {consent}",
+      "withdrawn": "retiré : {consent}",
+      "kinds": {
+        "recording": "enregistrement de l'événement",
+        "transcription": "transcription de vos interventions",
+        "publication": "publication de la vidéo et des textes",
+        "futureCommunications": "informations sur les prochains événements"
+      },
+      "myData": "Vous pouvez voir vos consentements et les retirer à tout moment depuis la page « Mes données », avec cette adresse e-mail.",
+      "notYou": "Si vous n'avez pas donné ce consentement, vous pouvez le retirer depuis la même page."
     }
   },
   "home": {
@@ -4952,8 +4972,8 @@
       },
       "proofWithdrawEndsPublication": "La publication de cet événement prend fin elle aussi, si elle repose sur ce consentement.",
       "proofWithdrawHost": "Les transcriptions les plus anciennes issues des sous-titres ne reconnaissent pas les animateurs : vos phrases et votre nom y restent, et pour les faire retirer vous devez écrire au responsable du traitement.",
-      "roomProofsTitle": "Consentements donnés en animant un événement",
-      "roomProofsIntro": "Les consentements à l'enregistrement et à la transcription que vous avez donnés en entrant dans la salle avec un rôle dans l'événement. La fenêtre « Consentements » de la salle permet de retirer ceux de l'entrée en cours et, avec votre compte du personnel, ceux des entrées précédentes aussi ; pour les autres, et une fois l'événement terminé, il reste l'effacement de vos données.",
+      "roomProofsTitle": "Consentements donnés en salle sans inscription",
+      "roomProofsIntro": "Les consentements que vous avez donnés en entrant dans la salle sans inscription : en animant l'événement, ou comme invité avec cette adresse e-mail. Vous retirez ici ceux encore en vigueur, comme depuis la fenêtre « Consentements » de la salle.",
       "addressBookTitle": "Carnet d'adresses des événements",
       "addressBookIntro": "Vous avez choisi de rester dans le carnet d'adresses pour être invité à des événements similaires. Nous conservons ces données jusqu'au {date}, sauf retrait ou nouveau consentement.",
       "addressBookOptOut": "Supprimer mes données du carnet d’adresses",
@@ -6122,7 +6142,9 @@
     "startEarlyYes": "Démarrer maintenant",
     "startEarlyNo": "Attendre l'heure prévue",
     "anonymousNameHelp": "Lors de cet événement, le public est anonyme : les autres ne voient pas votre nom, mais un pseudonyme avec un code.",
-    "registeredNameHelp": "C’est le nom indiqué lors de l’inscription : c’est ainsi que les autres vous verront dans la salle."
+    "registeredNameHelp": "C’est le nom indiqué lors de l’inscription : c’est ainsi que les autres vous verront dans la salle.",
+    "consentEmailRequired": "Pour donner votre consentement, saisissez votre e-mail, ou décochez la case.",
+    "roomOpenConsentEmailMissing": "La salle est ouverte : pour donner votre consentement, saisissez votre e-mail, ou décochez la case."
   },
   "recording": {
     "management": "Enregistrement vidéo",

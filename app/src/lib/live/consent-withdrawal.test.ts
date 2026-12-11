@@ -19,6 +19,8 @@ const trascrizione = vi.hoisted(() => ({
   togliPersoneDalleTrascrizioni: vi.fn(async () => 0),
 }));
 vi.mock('@/lib/captions/transcript', () => trascrizione);
+const rimozioni = vi.hoisted(() => vi.fn(async () => 0));
+vi.mock('@/lib/recording/redaction/requests', () => ({ rimozioniDelRitiro: rimozioni }));
 const transazione = vi.hoisted(() => vi.fn());
 vi.mock('@/lib/db', () => ({
   prisma: { $transaction: transazione },
@@ -56,6 +58,41 @@ describe('ritiraConsensi', () => {
       iscrizioni: [ISCRIZIONE],
     });
     expect(transazione.mock.calls[0]![1].timeout).toBeGreaterThan(TIMEOUT_PULIZIA_EVENTO_MS);
+  });
+
+  it('what is withdrawn asks the recordings already made to take the person out', async () => {
+    tx.recordingConsent.updateMany.mockResolvedValue({ count: 1 });
+    await ritiraConsensi(EVENTO, ['ospite-1'], { registrazione: true }, ADESSO, {
+      iscrizioni: [ISCRIZIONE],
+    });
+    expect(rimozioni).toHaveBeenCalledWith(tx, EVENTO, {
+      iscrizioni: [ISCRIZIONE],
+      posti: ['ospite-1'],
+    });
+    // In a transaction of its own, after the withdrawal's.
+    expect(transazione).toHaveBeenCalledTimes(2);
+    // With the room to wait for the locks of a request from one's own data.
+    expect(transazione.mock.calls[1]![1].timeout).toBeGreaterThan(TIMEOUT_PULIZIA_EVENTO_MS);
+  });
+
+  it('a removal request that fails does not take the withdrawal back', async () => {
+    tx.recordingConsent.updateMany.mockResolvedValue({ count: 1 });
+    rimozioni.mockRejectedValueOnce(new Error('recording gone'));
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const esito = await ritiraConsensi(EVENTO, ['ospite-1'], { registrazione: true }, ADESSO, {
+      iscrizioni: [ISCRIZIONE],
+    });
+    expect(esito.registrazione).toBe(true);
+    expect(log).toHaveBeenCalledWith('[consent-withdrawal] removal requests not opened', {
+      eventId: EVENTO,
+      err: 'recording gone',
+    });
+    log.mockRestore();
+  });
+
+  it('nothing withdrawn opens no removal request', async () => {
+    await ritiraConsensi(EVENTO, ['ospite-1'], { registrazione: true }, ADESSO);
+    expect(rimozioni).not.toHaveBeenCalled();
   });
 
   it('senza iscrizioni non cerca prove conservate', async () => {

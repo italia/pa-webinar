@@ -770,6 +770,11 @@
       "reconnecting": "Ansluter igen…",
       "done": "Klart: du visas nu som ”{nickname}”.",
       "doneRemoved": "Klart: smeknamnet har tagits bort."
+    },
+    "consentEmail": {
+      "label": "Din e-post, för att ge samtycke",
+      "help": "Vi skickar ett kvitto. Med den här adressen återkallar du samtycket när du vill på sidan ”Mina uppgifter”. Med samtycket sparar vi bara ett fingeravtryck av adressen; själva adressen används bara för att skicka kvittot.",
+      "missing": "Ange en giltig e-postadress för att ge samtycke, eller ge det inte."
     }
   },
   "qa": {
@@ -4422,6 +4427,21 @@
       "codeLabel": "Koden är:",
       "instructions": "Skriv den på sidan Mina uppgifter där du gjorde begäran. Den gäller i {minutes, plural, one {# minut} other {# minuter}}.",
       "ignore": "Om det inte var du som gjorde begäran kan du strunta i det här meddelandet: utan koden ändras ingenting. Dela inte koden med någon."
+    },
+    "consentReceipt": {
+      "subject": "Dina samtycken för ”{event}”",
+      "heading": "Dina samtycken har ändrats",
+      "intro": "För evenemanget ”{event}”, {date} kl. {time}:",
+      "given": "givet: {consent}",
+      "withdrawn": "återkallat: {consent}",
+      "kinds": {
+        "recording": "inspelning av evenemanget",
+        "transcription": "transkribering av dina inlägg",
+        "publication": "publicering av videon och texterna",
+        "futureCommunications": "nyheter om kommande evenemang"
+      },
+      "myData": "Du kan när som helst se dina samtycken och återkalla dem på sidan ”Mina uppgifter” med den här e-postadressen.",
+      "notYou": "Om det inte var du som gav samtycket kan du återkalla det på samma sida."
     }
   },
   "home": {
@@ -4952,8 +4972,8 @@
       },
       "proofWithdrawEndsPublication": "Även publiceringen av detta evenemang upphör, om den vilar på detta samtycke.",
       "proofWithdrawHost": "Äldre transkriptioner baserade på undertexterna känner inte igen moderatorerna: där står dina meningar och ditt namn kvar, och för att få dem borttagna måste du skriva till den personuppgiftsansvarige.",
-      "roomProofsTitle": "Samtycken givna som moderator för ett evenemang",
-      "roomProofsIntro": "De samtycken till inspelning och transkription som du gav när du gick in i rummet med en roll i evenemanget. I fönstret Samtycken i rummet återkallar du dem från det pågående inträdet och, med ditt personalkonto, även dem från tidigare inträden; för de övriga, och när evenemanget är slut, återstår radering av dina uppgifter.",
+      "roomProofsTitle": "Samtycken givna i rummet utan anmälan",
+      "roomProofsIntro": "De samtycken du gav när du gick in i rummet utan anmälan: som värd för evenemanget eller som gäst med den här e-postadressen. De som fortfarande gäller återkallar du här, som i rummets fönster ”Samtycken”.",
       "addressBookTitle": "Evenemangsadressbok",
       "addressBookIntro": "Du har valt att stanna kvar i adressboken för att bjudas in till liknande evenemang. Vi sparar dessa uppgifter fram till {date}, om du inte återkallar samtycket eller ger ett nytt.",
       "addressBookOptOut": "Ta bort mina uppgifter från adressboken",
@@ -6122,7 +6142,9 @@
     "startEarlyYes": "Starta nu",
     "startEarlyNo": "Vänta till den planerade tiden",
     "anonymousNameHelp": "På det här evenemanget är publiken anonym: andra ser inte ditt namn, utan en pseudonym med en kod.",
-    "registeredNameHelp": "Det är namnet du anmälde dig med: så visas du i rummet."
+    "registeredNameHelp": "Det är namnet du anmälde dig med: så visas du i rummet.",
+    "consentEmailRequired": "För att ge samtycke anger du din e-post, eller avmarkerar rutan.",
+    "roomOpenConsentEmailMissing": "Rummet är öppet: för att ge samtycke anger du din e-post, eller avmarkerar rutan."
   },
   "recording": {
     "management": "Videoinspelning",

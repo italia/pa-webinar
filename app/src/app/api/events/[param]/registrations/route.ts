@@ -30,6 +30,7 @@ import { rispostaVuota } from '@/lib/questionnaires/answers';
 import { rateLimit, getClientIp } from '@/lib/rate-limit';
 import { encryptPII, hashEmail } from '@/lib/crypto/pii';
 import { sendConfirmationEmail } from '@/lib/email/confirmation';
+import { ricevutaAlTitolare, type CambioDiConsenso } from '@/lib/email/consent-receipt';
 import { getPublicEnv } from '@/lib/env';
 import { upsertPersonOnRegistration } from '@/lib/persons';
 import { indirizzoFermato } from '@/lib/persons/inviti-fermati';
@@ -74,7 +75,13 @@ interface IscrizioneTrovata {
 
 /** Cosa ha fatto la transazione con l'indirizzo ricevuto. */
 type EsitoIscrizione =
-  | { tipo: 'nuova'; registrazione: IscrizioneTrovata }
+  | {
+      tipo: 'nuova';
+      registrazione: IscrizioneTrovata;
+      /** The consents it was given with, for the receipt. */
+      consensi: CambioDiConsenso[];
+      consentTimestamp: Date;
+    }
   | { tipo: 'esistente'; registrazione: IscrizioneTrovata }
   | { tipo: 'nonInvitato' };
 
@@ -363,10 +370,32 @@ export const POST = withErrorHandling(async (request, context) => {
       },
     });
 
-    return { tipo: 'nuova', registrazione: reg };
+    const consensi: CambioDiConsenso[] = [
+      ...(reg.consentRecording === true ? [{ consent: 'recording' as const, given: true }] : []),
+      ...(reg.consentMultitrack === true ? [{ consent: 'transcription' as const, given: true }] : []),
+      ...(reg.consentPublication === true ? [{ consent: 'publication' as const, given: true }] : []),
+      ...(reg.consentFutureCommunications
+        ? [{ consent: 'futureCommunications' as const, given: true }]
+        : []),
+    ];
+    return { tipo: 'nuova', registrazione: reg, consensi, consentTimestamp: reg.consentTimestamp };
   }));
 
   const baseUrl = getPublicEnv('NEXT_PUBLIC_APP_URL');
+
+  // The receipt of the consents given with a new registration, to the address
+  // it holds (lib/email/consent-receipt). A box left empty changes nothing.
+  if (esito.tipo === 'nuova') {
+    await ricevutaAlTitolare(
+      { registrationId: esito.registrazione.id, email },
+      {
+        locale: pageLocale,
+        event: { id: event.id, title: event.title, timezone: event.timezone },
+        at: esito.consentTimestamp,
+        changes: esito.consensi,
+      },
+    );
+  }
 
   if (soloInvitati) {
     // Stessa risposta che l'indirizzo sia invitato, gia' iscritto o nessuno

@@ -124,4 +124,33 @@ describe('VoiceExcludedNotice', () => {
     expect(container.textContent).toContain("Testo dell'ente.");
     expect(container.textContent).toContain(g.recording);
   });
+
+  it('a consent that needs an address asks it in the strip, and sends it', () => {
+    const onAcconsenti = disegna({ chiediIndirizzo: true });
+    const consenti = [...container.querySelectorAll('button')].find(
+      (b) => b.textContent === messages.live.voiceExcluded.consent
+    )!;
+    act(() => consenti.click());
+    expect(onAcconsenti).not.toHaveBeenCalled();
+    expect(container.textContent).toContain(messages.live.consentEmail.missing);
+    const campo = container.querySelector<HTMLInputElement>('input[type="email"]')!;
+    expect(document.activeElement).toBe(campo);
+    const imposta = Object.getOwnPropertyDescriptor(
+      HTMLInputElement.prototype,
+      'value'
+    )!.set!;
+    act(() => {
+      imposta.call(campo, ' ospite@example.org ');
+      campo.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    act(() => consenti.click());
+    expect(onAcconsenti).toHaveBeenCalledWith('ospite@example.org');
+  });
+
+  it('without the need, no field and the click consents at once', () => {
+    const onAcconsenti = disegna();
+    expect(container.querySelector('input')).toBeNull();
+    act(() => pulsante().click());
+    expect(onAcconsenti).toHaveBeenCalledWith();
+  });
 });
