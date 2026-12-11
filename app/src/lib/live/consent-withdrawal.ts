@@ -10,6 +10,7 @@ import { TIMEOUT_DOPO_PULIZIA_MS } from '@/lib/gdpr/cleanup-selection';
 import { improntaTitolare, titolareAccount } from '@/lib/gdpr/consent-proofs';
 import { ritiraProveDelleIscrizioni } from '@/lib/gdpr/retained-consent-proofs';
 import { fermaInviti } from '@/lib/persons/inviti-fermati';
+import { pubblicazioneSullaRegistrazione } from '@/lib/recording/destination';
 import { getSettings } from '@/lib/settings';
 
 /**
@@ -211,28 +212,34 @@ export async function ritiraConsensi(
             })
           : { count: 0 };
       // The publication box of the registration ends with the consent it rides
-      // on: the recording where it was given, otherwise the transcription. The
-      // proofs end with their own withdrawal.
+      // on (lib/recording/destination, `pubblicazioneSullaRegistrazione`),
+      // read after the withdrawals above. The proofs end with their own.
       if (!soloPubblicazione && listaIscrizioni.length > 0 && (cosa.registrazione || conTrascrizione)) {
-        await tx.registration.updateMany({
+        const tenute = await tx.registration.findMany({
           where: {
             eventId,
             id: { in: listaIscrizioni },
             consentPublication: true,
             consentPublicationWithdrawnAt: null,
-            OR: [
-              ...(cosa.registrazione ? [{ consentRecording: true }] : []),
-              ...(conTrascrizione
-                ? [
-                    { consentRecording: null },
-                    { consentRecording: false },
-                    { consentRecordingWithdrawnAt: { not: null } },
-                  ]
-                : []),
-            ],
           },
-          data: { consentPublicationWithdrawnAt: adesso },
+          select: {
+            id: true,
+            consentPublicationAt: true,
+            consentRecording: true,
+            consentRecordingWithdrawnAt: true,
+          },
         });
+        const finite = tenute
+          .filter((r) =>
+            pubblicazioneSullaRegistrazione(r) ? cosa.registrazione : conTrascrizione
+          )
+          .map((r) => r.id);
+        if (finite.length > 0) {
+          await tx.registration.updateMany({
+            where: { id: { in: finite }, consentPublicationWithdrawnAt: null },
+            data: { consentPublicationWithdrawnAt: adesso },
+          });
+        }
       }
       // Dopo l'evento la trascrizione puo' essere gia' costruita: la persona se ne
       // va anche da li'.

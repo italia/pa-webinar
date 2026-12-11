@@ -378,6 +378,19 @@ describe('periodiSostituiti', () => {
     expect([...periodiSostituiti([secondo, registrazione, primo])]).toEqual([primo]);
   });
 
+  it('each record that holds a publication is its own sequence', () => {
+    const [iscrizione, registrazione, trascrizione] = [
+      periodo('09:00', null, { kind: 'publication', source: 'self-service', carrier: 'registration' }),
+      periodo('10:00', null, { kind: 'publication', carrier: 'recording' }),
+      periodo('11:00', null, { kind: 'publication', carrier: 'transcription' }),
+    ];
+    expect(periodiSostituiti([iscrizione, registrazione, trascrizione]).size).toBe(0);
+    const dopo = periodo('12:00', null, { kind: 'publication', carrier: 'recording' });
+    expect([...periodiSostituiti([iscrizione, registrazione, trascrizione, dopo])]).toEqual([
+      registrazione,
+    ]);
+  });
+
   it('a publication given at the same moment on another proof replaces nothing', () => {
     const [registrazione, trascrizione] = [
       periodo('10:00', null, { kind: 'publication' }),

@@ -82,7 +82,14 @@ export interface RigaProva {
   /** Chi ha il consenso: l'iscrizione, l'account dello staff o la concessione,
    *  altrimenti il posto. */
   holder: string;
+  /** For a publication row, the consent whose record holds it. */
+  carrier?: PortatorePubblicazione;
 }
+
+/** Where a publication is held: the registration's own columns, or the room
+ *  proof of the recording or of the transcription. Each is its own sequence
+ *  of periods (`periodiSostituiti`). */
+export type PortatorePubblicazione = 'registration' | 'recording' | 'transcription';
 
 /** Le tabelle sorgente: il client, o la transazione che le sta cancellando. */
 export type LettoreProve = Pick<
@@ -219,11 +226,13 @@ export function conPubblicazioneRitirata(
 /** The rows of the withdrawn publication periods, before the current one. */
 function righePubblicazioneRitirate(
   base: Pick<RigaProva, 'source' | 'role' | 'displayName' | 'emailHash' | 'locale' | 'holder'>,
-  v: Prisma.JsonValue | null | undefined
+  v: Prisma.JsonValue | null | undefined,
+  carrier: PortatorePubblicazione
 ): RigaProva[] {
   return periodiPubblicazione(v).map((p) => ({
     ...base,
     ...(p.source && { source: p.source }),
+    carrier,
     kind: 'publication',
     superata: false,
     givenAt: p.consentedAt,
@@ -360,6 +369,8 @@ interface PeriodoConservato {
   source: string;
   role: string;
   holderHash: string;
+  /** Null for a copy made before it was kept. */
+  carrier?: string | null;
   givenAt: Date;
   withdrawnAt: Date | null;
 }
@@ -379,13 +390,16 @@ export function periodiSostituiti<T extends PeriodoConservato>(
 ): Set<T> {
   const perTitolare = new Map<string, T[]>();
   for (const r of righe) {
+    // The registration's own consents are one period each; a publication is a
+    // sequence per record that holds it.
     if (
       (r.kind !== 'recording' && r.kind !== 'publication') ||
       r.source === 'registration' ||
+      r.carrier === 'registration' ||
       r.role !== 'registrant'
     )
       continue;
-    const chiave = `${r.kind}:${r.holderHash}`;
+    const chiave = `${r.kind}:${r.carrier ?? ''}:${r.holderHash}`;
     perTitolare.set(chiave, [...(perTitolare.get(chiave) ?? []), r]);
   }
   const sostituiti = new Set<T>();
@@ -538,10 +552,13 @@ export async function leggiRigheProve(
     const pubblicazione =
       r.consentPublication ??
       (r.consentRecording === true && r.consentRecordingDestination === 'PUBLIC');
-    righe.push(...righePubblicazioneRitirate(base, r.publicationEarlierPeriods));
+    righe.push(
+      ...righePubblicazioneRitirate(base, r.publicationEarlierPeriods, 'registration')
+    );
     if (pubblicazione) {
       righe.push({
         ...base,
+        carrier: 'registration',
         kind: 'publication',
         // Given again from one's own data, it holds from then.
         ...(r.consentPublicationAt && { source: 'self-service' as const }),
@@ -584,6 +601,7 @@ export async function leggiRigheProve(
         righe.push({
           ...base,
           ...pubblicazione,
+          carrier: 'recording',
           source: periodo.publicationSource ?? periodo.source ?? 'room',
           superata: !periodo.withdrawnAt && !pubblicazione.withdrawnAt,
         });
@@ -592,7 +610,8 @@ export async function leggiRigheProve(
     righe.push(
       ...righePubblicazioneRitirate(
         { ...base, source: origineDelPosto(p.jitsiUserId) },
-        p.publicationEarlierPeriods
+        p.publicationEarlierPeriods,
+        'recording'
       )
     );
     righe.push({
@@ -615,6 +634,7 @@ export async function leggiRigheProve(
       righe.push({
         ...base,
         ...pubblicazione,
+        carrier: 'recording',
         source: origine(p.publicationSource) ?? origineDelPosto(p.jitsiUserId),
         superata: false,
       });
@@ -645,12 +665,14 @@ export async function leggiRigheProve(
           locale: p.locale ?? null,
           holder: titolareDiSala(p),
         },
-        p.publicationEarlierPeriods
+        p.publicationEarlierPeriods,
+        'transcription'
       )
     );
     if (p.publicationConsentedAt) {
       righe.push({
         kind: 'publication',
+        carrier: 'transcription',
         source: origine(p.publicationSource) ?? origineDelPosto(p.jitsiUserId),
         role: ruoloDiSala(p),
         displayName: p.displayName ?? null,
@@ -747,6 +769,7 @@ export async function proveConsensoEvento(
         source: true,
         role: true,
         holderHash: true,
+        carrier: true,
         displayName: nomi,
         nameRemovedAt: true,
         textVersion: true,

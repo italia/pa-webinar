@@ -27,7 +27,7 @@ import { getClientIp, rateLimit } from '@/lib/rate-limit';
 import { voceDi } from '@/lib/live/consent-rule';
 import { partecipantiNelVideo } from '@/lib/recording/availability';
 import { isFinishedEventStatus } from '@/lib/gdpr/cleanup-selection';
-import { proveDiSalaDiChiConduce } from '@/lib/gdpr/consent-proofs';
+import { periodiPubblicazione, proveDiSalaDiChiConduce } from '@/lib/gdpr/consent-proofs';
 import { CAMPI_EVENTO_CONSENSI, offertaConsensi } from '@/lib/gdpr/consent-giving';
 import { consensiDellIscrizione } from '@/lib/gdpr/consent-state';
 import { issueGdprToken, verifyGdprToken } from '@/lib/gdpr/request-token';
@@ -110,6 +110,8 @@ export const GET = withErrorHandling(async (request) => {
           textVersion: true,
           publicationConsentedAt: true,
           publicationWithdrawnAt: true,
+          publicationSource: true,
+          publicationEarlierPeriods: true,
         },
         orderBy: { consentedAt: 'asc' },
       },
@@ -124,6 +126,8 @@ export const GET = withErrorHandling(async (request) => {
           textVersion: true,
           publicationConsentedAt: true,
           publicationWithdrawnAt: true,
+          publicationSource: true,
+          publicationEarlierPeriods: true,
         },
         orderBy: { consentedAt: 'asc' },
       },
@@ -347,6 +351,8 @@ export const GET = withErrorHandling(async (request) => {
         consentPublicationWithdrawnAt: r.consentPublicationWithdrawnAt?.toISOString() ?? null,
         // Given again from this page after registering: it holds from then.
         consentPublicationAt: r.consentPublicationAt?.toISOString() ?? null,
+        // The withdrawn periods a new publication replaced.
+        publicationEarlierPeriods: periodiPubblicazione(r.publicationEarlierPeriods),
         // Il ritiro dalla sala dei consensi dati all'iscrizione.
         consentRecordingWithdrawnAt: r.consentRecordingWithdrawnAt?.toISOString() ?? null,
         consentMultitrackWithdrawnAt: r.consentMultitrackWithdrawnAt?.toISOString() ?? null,
@@ -375,6 +381,10 @@ export const GET = withErrorHandling(async (request) => {
           withdrawnAt: c.withdrawnAt?.toISOString() ?? null,
           publicationConsentedAt: c.publicationConsentedAt?.toISOString() ?? null,
           publicationWithdrawnAt: c.publicationWithdrawnAt?.toISOString() ?? null,
+          // Where the publication was given when not where the proof was, and
+          // the withdrawn periods a new one replaced.
+          publicationSource: c.publicationSource ?? null,
+          publicationEarlierPeriods: periodiPubblicazione(c.publicationEarlierPeriods),
         })),
         recordingConsentsInRoom: (r.recordingConsents ?? []).map((c) => ({
           consentedAt: c.consentedAt.toISOString(),
@@ -384,6 +394,10 @@ export const GET = withErrorHandling(async (request) => {
           textVersion: c.textVersion ?? null,
           publicationConsentedAt: c.publicationConsentedAt?.toISOString() ?? null,
           publicationWithdrawnAt: c.publicationWithdrawnAt?.toISOString() ?? null,
+          // Where the publication was given when not where the proof was, and
+          // the withdrawn periods a new one replaced.
+          publicationSource: c.publicationSource ?? null,
+          publicationEarlierPeriods: periodiPubblicazione(c.publicationEarlierPeriods),
         })),
         // L'evento ha una registrazione da cui si puo' chiedere di essere tolti,
         // e le richieste gia' fatte per questa iscrizione, con il loro stato.

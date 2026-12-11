@@ -100,6 +100,8 @@ describe('conservaProve', () => {
       source: 'registration',
       role: 'registrant',
       holderHash: improntaTitolare('e1', 'reg:r1'),
+      // Only a publication says which record held it.
+      carrier: null,
       emailHash: 'impronta',
       displayName: 'cifrato-iscritta',
       nameRemovedAt: null,

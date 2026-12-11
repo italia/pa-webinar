@@ -337,24 +337,35 @@ export function pubblicazioneDellIscrizione(r: {
 }
 
 /**
- * When the publication of a registration ended: its withdrawal, or the end of
- * the consent it rides on, the recording where it was in force when the
- * publication was given (`consentPublicationAt`, otherwise at registration),
- * the transcription otherwise. Null: it holds, or was never given.
+ * The publication of a registration rides on its recording consent where that
+ * was in force when the publication was given (`consentPublicationAt`,
+ * otherwise at registration), on the transcription otherwise.
  */
-export function finePubblicazioneIscrizione(r: {
+export function pubblicazioneSullaRegistrazione(r: {
   consentPublicationAt?: Date | null;
-  consentPublicationWithdrawnAt?: Date | null;
   consentRecording: boolean | null;
   consentRecordingWithdrawnAt: Date | null;
-  consentMultitrackWithdrawnAt: Date | null;
-}): Date | null {
-  if (r.consentPublicationWithdrawnAt) return r.consentPublicationWithdrawnAt;
+}): boolean {
   const dalla = r.consentPublicationAt ?? null;
-  const sullaRegistrazione =
+  return (
     r.consentRecording === true &&
-    (!r.consentRecordingWithdrawnAt || !dalla || r.consentRecordingWithdrawnAt > dalla);
-  return sullaRegistrazione
+    (!r.consentRecordingWithdrawnAt || !dalla || r.consentRecordingWithdrawnAt > dalla)
+  );
+}
+
+/**
+ * When the publication of a registration ended: its withdrawal, or the end of
+ * the consent it rides on (`pubblicazioneSullaRegistrazione`). Null: it holds,
+ * or was never given.
+ */
+export function finePubblicazioneIscrizione(
+  r: Parameters<typeof pubblicazioneSullaRegistrazione>[0] & {
+    consentPublicationWithdrawnAt?: Date | null;
+    consentMultitrackWithdrawnAt: Date | null;
+  }
+): Date | null {
+  if (r.consentPublicationWithdrawnAt) return r.consentPublicationWithdrawnAt;
+  return pubblicazioneSullaRegistrazione(r)
     ? r.consentRecordingWithdrawnAt
     : r.consentMultitrackWithdrawnAt;
 }
