@@ -55,7 +55,7 @@
     "npm": ">=10.0.0"
   },
   "devDependencies": {
-    "knip": "^6.50.0",
-    "minimatch": "^11.0.4"
+    "knip": "^6.51.1",
+    "minimatch": "^11.0.10"
   }
 }
