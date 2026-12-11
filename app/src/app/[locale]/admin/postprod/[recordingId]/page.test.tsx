@@ -171,3 +171,16 @@ describe('cosa resta senza la conferma', () => {
     expect(h.registrazionePubblica).toHaveBeenCalledWith('ev-1', true);
   });
 });
+
+describe('a malformed id', () => {
+  it('is a missing page, and the database is not asked', async () => {
+    h.recording.mockClear();
+    await expect(
+      RecordingManagePage({
+        params: Promise.resolve({ recordingId: 'not-a-uuid.txt' }),
+        searchParams: Promise.resolve({}),
+      })
+    ).rejects.toThrow('notFound');
+    expect(h.recording).not.toHaveBeenCalled();
+  });
+});

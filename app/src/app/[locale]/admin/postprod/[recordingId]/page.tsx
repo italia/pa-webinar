@@ -9,6 +9,7 @@ import { puoGestire } from '@/lib/auth/staff-session';
 import { accessoContenutoStaff } from '@/lib/recording/content-access';
 import AccessDenied from '@/components/admin/access-denied';
 import { prisma } from '@/lib/db';
+import { isUuid } from '@/lib/events/event-param';
 import { confermaVociNecessaria } from '@/lib/ai/voice-consent';
 import { registrazionePubblica } from '@/lib/captions/transcript';
 import { getLocalized, type LocalizedField } from '@/lib/utils/locale';
@@ -37,6 +38,8 @@ export default async function RecordingManagePage({ params, searchParams }: Page
   const session = await staffOLogin(locale);
 
   const { recordingId } = await params;
+  // A malformed id is a missing page, not a database error.
+  if (!isUuid(recordingId)) notFound();
   const recording = await prisma.recording.findUnique({
     where: { id: recordingId },
     select: {
