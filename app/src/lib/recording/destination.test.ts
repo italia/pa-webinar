@@ -1133,14 +1133,17 @@ describe('the publication box', () => {
     expect(pubblicazioneOra('PUBLIC', data)).toEqual({
       publicationConsentedAt: data,
       publicationWithdrawnAt: null,
+      publicationSource: null,
     });
     expect(pubblicazioneOra('REGISTRANTS', data)).toEqual({
       publicationConsentedAt: null,
       publicationWithdrawnAt: null,
+      publicationSource: null,
     });
     expect(pubblicazioneOra(null, data)).toEqual({
       publicationConsentedAt: null,
       publicationWithdrawnAt: null,
+      publicationSource: null,
     });
   });
 

@@ -9,7 +9,11 @@ import { prisma } from '@/lib/db';
 import { tryDecryptPII } from '@/lib/crypto/pii';
 import { PREFISSO_POSTO_MODERATORE } from '@/lib/auth/jwt';
 import { iscrizioneDelPosto } from '@/lib/captions/room';
-import type { Destinazione, PeriodoConsenso } from '@/lib/recording/destination';
+import {
+  finePubblicazioneIscrizione,
+  type Destinazione,
+  type PeriodoConsenso,
+} from '@/lib/recording/destination';
 
 /**
  * Le prove dei consensi di un evento, per chi lo gestisce (art. 7.1 GDPR:
@@ -141,6 +145,7 @@ export function periodoSostituito(p: {
   textVersion: number | null;
   publicationConsentedAt?: Date | null;
   publicationWithdrawnAt?: Date | null;
+  publicationSource?: string | null;
 }) {
   // Il tipo resta quello del letterale: un'interfaccia non passa come JSON a Prisma.
   return {
@@ -153,16 +158,24 @@ export function periodoSostituito(p: {
     ...((p.publicationConsentedAt || p.publicationWithdrawnAt) && {
       publicationConsentedAt: p.publicationConsentedAt?.toISOString() ?? null,
       publicationWithdrawnAt: p.publicationWithdrawnAt?.toISOString() ?? null,
+      ...(origine(p.publicationSource) && { publicationSource: origine(p.publicationSource) }),
     }),
     ...(origineDelPosto(p.jitsiUserId) === 'self-service' && { source: 'self-service' as const }),
   } satisfies PeriodoConsenso;
 }
 
-/** A publication period withdrawn and then replaced by a new one. A type,
- *  not an interface: it goes to Prisma as JSON. */
+/** Where a publication was given when not where its proof was. */
+function origine(v: unknown): 'room' | 'self-service' | undefined {
+  return v === 'room' || v === 'self-service' ? v : undefined;
+}
+
+/** A publication period withdrawn and then replaced by a new one, with where it
+ *  was given when not where its proof was. A type, not an interface: it goes
+ *  to Prisma as JSON. */
 type PeriodoPubblicazione = {
   consentedAt: string;
   withdrawnAt: string;
+  source?: 'room' | 'self-service';
 };
 
 /** The withdrawn publication periods a registration or a proof keeps
@@ -173,10 +186,10 @@ export function periodiPubblicazione(
   if (!Array.isArray(v)) return [];
   return v.flatMap((x) => {
     if (typeof x !== 'object' || x === null || Array.isArray(x)) return [];
-    const { consentedAt, withdrawnAt } = x as Record<string, unknown>;
-    return typeof consentedAt === 'string' && typeof withdrawnAt === 'string'
-      ? [{ consentedAt, withdrawnAt }]
-      : [];
+    const { consentedAt, withdrawnAt, source } = x as Record<string, unknown>;
+    if (typeof consentedAt !== 'string' || typeof withdrawnAt !== 'string') return [];
+    const dove = origine(source);
+    return [{ consentedAt, withdrawnAt, ...(dove && { source: dove }) }];
   });
 }
 
@@ -189,14 +202,16 @@ export function periodiPubblicazione(
  */
 export function conPubblicazioneRitirata(
   precedenti: Prisma.JsonValue | null | undefined,
-  attuale: { consentedAt: Date | null; withdrawnAt: Date | null }
+  attuale: { consentedAt: Date | null; withdrawnAt: Date | null; source?: string | null }
 ): Prisma.InputJsonValue | undefined {
   if (!attuale.consentedAt || !attuale.withdrawnAt) return undefined;
+  const dove = origine(attuale.source);
   return [
     ...periodiPubblicazione(precedenti),
     {
       consentedAt: attuale.consentedAt.toISOString(),
       withdrawnAt: attuale.withdrawnAt.toISOString(),
+      ...(dove && { source: dove }),
     },
   ];
 }
@@ -208,6 +223,7 @@ function righePubblicazioneRitirate(
 ): RigaProva[] {
   return periodiPubblicazione(v).map((p) => ({
     ...base,
+    ...(p.source && { source: p.source }),
     kind: 'publication',
     superata: false,
     givenAt: p.consentedAt,
@@ -458,6 +474,7 @@ export async function leggiRigheProve(
         publicationConsentedAt: true,
         publicationWithdrawnAt: true,
         publicationEarlierPeriods: true,
+        publicationSource: true,
         registration: { select: { emailHash: true } },
         eventModerator: { select: { emailHash: true } },
         staffAccount: { select: { emailHash: true } },
@@ -479,6 +496,7 @@ export async function leggiRigheProve(
         publicationConsentedAt: true,
         publicationWithdrawnAt: true,
         publicationEarlierPeriods: true,
+        publicationSource: true,
         registration: { select: { emailHash: true } },
         eventModerator: { select: { emailHash: true } },
         staffAccount: { select: { emailHash: true } },
@@ -522,13 +540,13 @@ export async function leggiRigheProve(
       (r.consentRecording === true && r.consentRecordingDestination === 'PUBLIC');
     righe.push(...righePubblicazioneRitirate(base, r.publicationEarlierPeriods));
     if (pubblicazione) {
-      const fine = r.consentRecording ? r.consentRecordingWithdrawnAt : r.consentMultitrackWithdrawnAt;
       righe.push({
         ...base,
         kind: 'publication',
         // Given again from one's own data, it holds from then.
+        ...(r.consentPublicationAt && { source: 'self-service' as const }),
         givenAt: (r.consentPublicationAt ?? r.consentTimestamp).toISOString(),
-        withdrawnAt: (r.consentPublicationWithdrawnAt ?? fine)?.toISOString() ?? null,
+        withdrawnAt: finePubblicazioneIscrizione(r)?.toISOString() ?? null,
         textVersion: null,
         destination: 'PUBLIC',
       });
@@ -566,7 +584,7 @@ export async function leggiRigheProve(
         righe.push({
           ...base,
           ...pubblicazione,
-          source: periodo.source ?? 'room',
+          source: periodo.publicationSource ?? periodo.source ?? 'room',
           superata: !periodo.withdrawnAt && !pubblicazione.withdrawnAt,
         });
       }
@@ -594,7 +612,12 @@ export async function leggiRigheProve(
       publicationWithdrawnAt: p.publicationWithdrawnAt?.toISOString() ?? null,
     });
     if (pubblicazione) {
-      righe.push({ ...base, ...pubblicazione, source: origineDelPosto(p.jitsiUserId), superata: false });
+      righe.push({
+        ...base,
+        ...pubblicazione,
+        source: origine(p.publicationSource) ?? origineDelPosto(p.jitsiUserId),
+        superata: false,
+      });
     }
   }
   for (const p of trascrizione) {
@@ -628,7 +651,7 @@ export async function leggiRigheProve(
     if (p.publicationConsentedAt) {
       righe.push({
         kind: 'publication',
-        source: origineDelPosto(p.jitsiUserId),
+        source: origine(p.publicationSource) ?? origineDelPosto(p.jitsiUserId),
         role: ruoloDiSala(p),
         displayName: p.displayName ?? null,
         emailHash: improntaDiSala(p),

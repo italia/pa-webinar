@@ -389,6 +389,7 @@ async function registraConsensi(
                 textVersion: true,
                 publicationConsentedAt: true,
                 publicationWithdrawnAt: true,
+                publicationSource: true,
               },
             })
           : null;
@@ -476,6 +477,7 @@ async function registraConsensi(
                 publicationConsentedAt: true,
                 publicationWithdrawnAt: true,
                 publicationEarlierPeriods: true,
+                publicationSource: true,
               },
             })
           : null;
@@ -498,9 +500,12 @@ async function registraConsensi(
             data: {
               publicationConsentedAt: pubblicazioneTrascrizione,
               publicationWithdrawnAt: null,
+              // Given in the room, on a proof that may come from one's own data.
+              publicationSource: 'room',
               publicationEarlierPeriods: conPubblicazioneRitirata(gia.publicationEarlierPeriods, {
                 consentedAt: gia.publicationConsentedAt,
                 withdrawnAt: gia.publicationWithdrawnAt,
+                source: gia.publicationSource,
               }),
             },
           });

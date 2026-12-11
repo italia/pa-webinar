@@ -162,6 +162,19 @@ describe('consensiDellIscrizione: the publication', () => {
     expect(r.recording).toEqual({ dato: true, ritiratoIl: null });
   });
 
+  it('given again after the recording was withdrawn, it rides on the transcription', () => {
+    const r = consensiDellIscrizione({
+      ...BASE,
+      consentRecording: true,
+      consentRecordingDestination: 'PUBLIC',
+      consentRecordingWithdrawnAt: DATA,
+      consentMultitrack: true,
+      consentPublication: true,
+      consentPublicationAt: new Date(DATA.getTime() + 60_000),
+    });
+    expect(r.publication).toEqual({ dato: true, ritiratoIl: null });
+  });
+
   it('ends with the recording it rides on', () => {
     const r = consensiDellIscrizione({
       ...BASE,

@@ -1066,7 +1066,7 @@ registry.registerPath({
   description:
     'Takes exactly one of `registrationId` (a registration that still exists) and `proofId` ' +
     '(the proof kept after the registration was deleted). With `proofId`, `consent` is ' +
-    '`recording` or `transcription`: future communications have no kept proof.',
+    '`recording`, `transcription` or `publication`: future communications have no kept proof.',
   request: {
     body: {
       content: {

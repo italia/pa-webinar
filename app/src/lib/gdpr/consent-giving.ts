@@ -66,6 +66,7 @@ import {
 import {
   destinazioneConsentitaOra,
   destinazioneDelTesto,
+  finePubblicazioneIscrizione,
   iscrizioneCopre,
   provaCopre,
   pubblicazioneDellaProva,
@@ -434,6 +435,7 @@ async function daiRegistrazione(
       textVersion: true,
       publicationConsentedAt: true,
       publicationWithdrawnAt: true,
+      publicationSource: true,
     },
   });
   if (esistente) {
@@ -550,6 +552,7 @@ async function daiPubblicazione(
     publicationConsentedAt: true,
     publicationWithdrawnAt: true,
     publicationEarlierPeriods: true,
+    publicationSource: true,
   } as const;
   const [registrazione, trascrizione, colonne] = await Promise.all([
     tx.recordingConsent.findMany({
@@ -572,6 +575,8 @@ async function daiPubblicazione(
         consentPublication: true,
         consentPublicationAt: true,
         consentPublicationWithdrawnAt: true,
+        consentRecordingWithdrawnAt: true,
+        consentMultitrackWithdrawnAt: true,
         publicationEarlierPeriods: true,
       },
     }),
@@ -588,9 +593,11 @@ async function daiPubblicazione(
       data: {
         publicationConsentedAt: adesso,
         publicationWithdrawnAt: null,
+        publicationSource: 'self-service',
         publicationEarlierPeriods: conPubblicazioneRitirata(p.publicationEarlierPeriods, {
           consentedAt: p.publicationConsentedAt ?? (legacy ? p.consentedAt : null),
           withdrawnAt: p.publicationWithdrawnAt,
+          source: p.publicationSource,
         }),
       },
     });
@@ -602,43 +609,41 @@ async function daiPubblicazione(
       data: {
         publicationConsentedAt: adesso,
         publicationWithdrawnAt: null,
+        publicationSource: 'self-service',
         publicationEarlierPeriods: conPubblicazioneRitirata(p.publicationEarlierPeriods, {
           consentedAt: p.publicationConsentedAt,
           withdrawnAt: p.publicationWithdrawnAt,
+          source: p.publicationSource,
         }),
       },
     });
     date += 1;
   }
-  if (colonne) {
-    const legacy =
-      colonne.consentPublication === null &&
-      colonne.consentRecording === true &&
-      colonne.consentRecordingDestination === 'PUBLIC';
-    const tenuta =
-      (colonne.consentPublication === true || legacy) &&
-      !colonne.consentPublicationWithdrawnAt;
-    if (!tenuta) {
-      await tx.registration.update({
-        where: { id: iscrizione.id },
-        data: {
-          consentPublication: true,
-          consentPublicationWithdrawnAt: null,
-          consentPublicationAt: adesso,
-          publicationEarlierPeriods: conPubblicazioneRitirata(
-            colonne.publicationEarlierPeriods,
-            {
-              consentedAt:
-                colonne.consentPublication === true || legacy
-                  ? (colonne.consentPublicationAt ?? colonne.consentTimestamp)
-                  : null,
-              withdrawnAt: colonne.consentPublicationWithdrawnAt,
-            }
-          ),
-        },
-      });
-      date += 1;
-    }
+  if (colonne && !pubblicazioneDellIscrizione(colonne)) {
+    // Given before, at registration or from here, and ended: by its withdrawal
+    // or with the consent it rode on, as an old-style publication ends with
+    // its recording consent.
+    const giaData =
+      colonne.consentPublication === true ||
+      (colonne.consentPublication === null &&
+        colonne.consentRecording === true &&
+        colonne.consentRecordingDestination === 'PUBLIC');
+    await tx.registration.update({
+      where: { id: iscrizione.id },
+      data: {
+        consentPublication: true,
+        consentPublicationWithdrawnAt: null,
+        consentPublicationAt: adesso,
+        publicationEarlierPeriods: giaData
+          ? conPubblicazioneRitirata(colonne.publicationEarlierPeriods, {
+              consentedAt: colonne.consentPublicationAt ?? colonne.consentTimestamp,
+              withdrawnAt: finePubblicazioneIscrizione(colonne),
+              source: colonne.consentPublicationAt ? 'self-service' : null,
+            })
+          : undefined,
+      },
+    });
+    date += 1;
   }
   if (date === 0) return 'gia';
   await registro(tx, iscrizione.eventId, {

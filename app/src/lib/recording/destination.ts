@@ -337,6 +337,29 @@ export function pubblicazioneDellIscrizione(r: {
 }
 
 /**
+ * When the publication of a registration ended: its withdrawal, or the end of
+ * the consent it rides on, the recording where it was in force when the
+ * publication was given (`consentPublicationAt`, otherwise at registration),
+ * the transcription otherwise. Null: it holds, or was never given.
+ */
+export function finePubblicazioneIscrizione(r: {
+  consentPublicationAt?: Date | null;
+  consentPublicationWithdrawnAt?: Date | null;
+  consentRecording: boolean | null;
+  consentRecordingWithdrawnAt: Date | null;
+  consentMultitrackWithdrawnAt: Date | null;
+}): Date | null {
+  if (r.consentPublicationWithdrawnAt) return r.consentPublicationWithdrawnAt;
+  const dalla = r.consentPublicationAt ?? null;
+  const sullaRegistrazione =
+    r.consentRecording === true &&
+    (!r.consentRecordingWithdrawnAt || !dalla || r.consentRecordingWithdrawnAt > dalla);
+  return sullaRegistrazione
+    ? r.consentRecordingWithdrawnAt
+    : r.consentMultitrackWithdrawnAt;
+}
+
+/**
  * The recording consent given at registration covers the video in force: as
  * `provaCopre`, with the publication of the registration
  * (`pubblicazioneDellIscrizione`), which a later box or a withdrawal changes.
@@ -387,6 +410,8 @@ export interface PeriodoConsenso {
    *  none was recorded (lib/live/consent-rule). */
   publicationConsentedAt?: string | null;
   publicationWithdrawnAt?: string | null;
+  /** Where that publication was given, when not where the period was. */
+  publicationSource?: 'room' | 'self-service';
 }
 
 /**
@@ -761,5 +786,7 @@ export function pubblicazioneOra(destinazione: Destinazione, ora: Date) {
   return {
     publicationConsentedAt: destinazione === 'PUBLIC' ? ora : null,
     publicationWithdrawnAt: null,
+    // Given with the consent: where the proof was.
+    publicationSource: null,
   };
 }

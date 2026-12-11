@@ -11,6 +11,8 @@
  * iscrizione, anche su quelle senza la spunta. `addressBookPending` e' la spunta
  * della rubrica che aspetta una conferma (lib/persons/spunta-in-attesa).
  */
+import { finePubblicazioneIscrizione } from '@/lib/recording/destination';
+
 export interface StatoConsenso {
   dato: boolean;
   /** L'ultimo ritiro, se non e' stato dato di nuovo. */
@@ -59,6 +61,7 @@ function statoPubblicazione(r: {
   consentMultitrackWithdrawnAt: Date | null;
   consentPublication?: boolean | null;
   consentPublicationWithdrawnAt?: Date | null;
+  consentPublicationAt?: Date | null;
   recordingConsents?: readonly ProvaConPubblicazione[];
   multitrackConsents?: readonly ProvaConPubblicazione[];
 }): StatoConsenso | null {
@@ -68,13 +71,7 @@ function statoPubblicazione(r: {
       ? true
       : null);
   // A publication refused, or never asked, has no end of its own.
-  const fineIscrizione =
-    allIscrizione === true
-      ? (r.consentPublicationWithdrawnAt ??
-        (r.consentRecording === true
-          ? r.consentRecordingWithdrawnAt
-          : r.consentMultitrackWithdrawnAt))
-      : null;
+  const fineIscrizione = allIscrizione === true ? finePubblicazioneIscrizione(r) : null;
   const prove = [
     ...(r.recordingConsents ?? []).filter(
       (p) => p.publicationConsentedAt || p.destination === 'PUBLIC'
@@ -94,6 +91,7 @@ export function consensiDellIscrizione(r: {
   multitrackConsents?: readonly ProvaConPubblicazione[];
   consentPublication?: boolean | null;
   consentPublicationWithdrawnAt?: Date | null;
+  consentPublicationAt?: Date | null;
   consentFutureCommunications: boolean;
   consentFutureCommunicationsWithdrawnAt: Date | null;
   addressBookPending?: boolean;

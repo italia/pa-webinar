@@ -2293,7 +2293,45 @@ describe('POST jitsi/token — il testo del consenso e la destinazione del video
       expect(prisma.multitrackConsent.create).not.toHaveBeenCalled();
       expect(prisma.multitrackConsent.update).toHaveBeenCalledWith({
         where: { id: 'mt-1' },
-        data: { publicationConsentedAt: expect.any(Date), publicationWithdrawnAt: null },
+        data: {
+          publicationConsentedAt: expect.any(Date),
+          publicationWithdrawnAt: null,
+          publicationSource: 'room',
+          publicationEarlierPeriods: undefined,
+        },
+      });
+      vi.mocked(prisma.multitrackConsent.findFirst).mockReset();
+    });
+
+    it('given again on a transcription whose publication was withdrawn, the period stays', async () => {
+      conEvento({ recordingDestination: 'PUBLIC', multitrackRecordingEnabled: true });
+      await iscritto();
+      vi.mocked(prisma.multitrackConsent.findFirst).mockImplementation((async (args: {
+        where?: { textVersion?: unknown };
+      }) =>
+        args?.where?.textVersion
+          ? {
+              id: 'mt-1',
+              publicationConsentedAt: prima,
+              publicationWithdrawnAt: ritiro,
+              publicationEarlierPeriods: null,
+              publicationSource: 'self-service',
+            }
+          : null) as never);
+      vi.mocked(prisma.multitrackConsent.update).mockResolvedValue({} as never);
+      await post({ accessToken: ACCESS_TOKEN, ...casella(true), multitrackConsent: true });
+      expect(prisma.multitrackConsent.update).toHaveBeenCalledWith({
+        where: { id: 'mt-1' },
+        data: expect.objectContaining({
+          publicationSource: 'room',
+          publicationEarlierPeriods: [
+            {
+              consentedAt: prima.toISOString(),
+              withdrawnAt: ritiro.toISOString(),
+              source: 'self-service',
+            },
+          ],
+        }),
       });
       vi.mocked(prisma.multitrackConsent.findFirst).mockReset();
     });

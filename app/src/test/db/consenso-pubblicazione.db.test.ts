@@ -341,13 +341,49 @@ describe("the publication given from the page of one's own data", () => {
     );
     expect(pubblicazioni).toHaveLength(2);
     expect(pubblicazioni[0]).toMatchObject({
+      source: 'registration',
       givenAt: dopo.consentTimestamp.toISOString(),
       withdrawnAt: ORA.toISOString(),
     });
     expect(pubblicazioni[1]).toMatchObject({
+      source: 'self-service',
       givenAt: dopo.consentPublicationAt!.toISOString(),
       withdrawnAt: null,
     });
+  });
+
+  it('an old-style publication ended with its recording consent: given again, it rides on the transcription', async () => {
+    const e = await creaEvento(PUBBLICO);
+    const r = await iscrizione(e.id, {
+      consentRecording: true,
+      consentRecordingDestination: 'PUBLIC',
+      consentRecordingVersion: 1,
+      consentRecordingWithdrawnAt: ORA,
+      consentMultitrack: true,
+      consentMultitrackVersion: 2,
+    });
+    expect(await dai(r)).toBe('dato');
+    const dopo = await prisma.registration.findUniqueOrThrow({ where: { id: r.id } });
+    expect(dopo).toMatchObject({
+      consentPublication: true,
+      consentPublicationWithdrawnAt: null,
+    });
+    const pubblicazioni = (await leggiRigheProve(prisma, e.id)).filter(
+      (p) => p.kind === 'publication'
+    );
+    expect(pubblicazioni).toEqual([
+      expect.objectContaining({
+        source: 'registration',
+        givenAt: dopo.consentTimestamp.toISOString(),
+        withdrawnAt: ORA.toISOString(),
+      }),
+      // It rides on the transcription, still in force: it holds.
+      expect.objectContaining({
+        source: 'self-service',
+        givenAt: dopo.consentPublicationAt!.toISOString(),
+        withdrawnAt: null,
+      }),
+    ]);
   });
 
   it('refused at registration and given later: it holds from when it was given', async () => {
@@ -412,6 +448,9 @@ describe("the publication given from the page of one's own data", () => {
       (p) => p.kind === 'publication' && p.withdrawnAt === null
     );
     expect(correnti).toHaveLength(2);
+    // Given from one's own data, on proofs given in the room.
+    expect(correnti.every((p) => p.source === 'self-service')).toBe(true);
+    expect(ritirate.every((p) => p.source === 'room')).toBe(true);
   });
 
   it('the transcription can be given on a recording consent left without it', async () => {

@@ -345,6 +345,8 @@ export const GET = withErrorHandling(async (request) => {
         // included it), and its withdrawal.
         consentPublication: r.consentPublication,
         consentPublicationWithdrawnAt: r.consentPublicationWithdrawnAt?.toISOString() ?? null,
+        // Given again from this page after registering: it holds from then.
+        consentPublicationAt: r.consentPublicationAt?.toISOString() ?? null,
         // Il ritiro dalla sala dei consensi dati all'iscrizione.
         consentRecordingWithdrawnAt: r.consentRecordingWithdrawnAt?.toISOString() ?? null,
         consentMultitrackWithdrawnAt: r.consentMultitrackWithdrawnAt?.toISOString() ?? null,
