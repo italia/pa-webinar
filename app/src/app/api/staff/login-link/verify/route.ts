@@ -29,7 +29,7 @@ import {
 import { signStaffSession } from '@/lib/auth/staff-session';
 import { prisma } from '@/lib/db';
 import { RateLimitError, ValidationError } from '@/lib/errors';
-import { getClientIp, rateLimit } from '@/lib/rate-limit';
+import { getClientIp, sharedRateLimit } from '@/lib/rate-limit';
 
 export const dynamic = 'force-dynamic';
 
@@ -37,7 +37,7 @@ const schema = z.object({ token: z.string().min(10).max(200) });
 
 export const POST = withErrorHandling(async (request) => {
   const ip = getClientIp(request);
-  const rl = rateLimit(`staff-verify:${ip}`, { limit: 10, windowMs: 60_000 });
+  const rl = await sharedRateLimit(`staff-verify:${ip}`, { limit: 10, windowMs: 60_000 });
   if (!rl.allowed) throw new RateLimitError((rl.resetAt - Date.now()) / 1000);
 
   const parsed = schema.safeParse(await parseJsonBody(request));

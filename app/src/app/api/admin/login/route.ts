@@ -11,7 +11,7 @@ import { signInstanceKeySession } from '@/lib/auth/instance-key';
 import { failureSource, logAdminAction, logInstanceKeyFailure } from '@/lib/audit/admin-audit';
 import { setAdminSessionCookie } from '@/lib/auth/admin-session';
 import { clearPendingMfaCookie } from '@/lib/auth/staff-mfa';
-import { getClientIp, rateLimit, rateLimitReached } from '@/lib/rate-limit';
+import { getClientIp, sharedRateLimit, sharedRateLimitReached } from '@/lib/rate-limit';
 
 /** Sign-in attempts a minute for a whole IPv6 /64. */
 const NET_LIMIT = 20;
@@ -28,14 +28,14 @@ export const POST = withErrorHandling(async (request: NextRequest) => {
   const ip = getClientIp(request);
   const source = failureSource(ip);
   const netKey = source !== ip ? `admin-login-net:${source}` : null;
-  if (netKey && rateLimitReached(netKey, NET_LIMIT)) {
+  if (netKey && await sharedRateLimitReached(netKey, NET_LIMIT)) {
     throw new RateLimitError(60);
   }
-  const rl = rateLimit(`admin-login:${ip}`, { limit: 5, windowMs: 60_000 });
+  const rl = await sharedRateLimit(`admin-login:${ip}`, { limit: 5, windowMs: 60_000 });
   if (!rl.allowed) {
     throw new RateLimitError((rl.resetAt - Date.now()) / 1000);
   }
-  if (netKey) rateLimit(netKey, { limit: NET_LIMIT, windowMs: 60_000 });
+  if (netKey) await sharedRateLimit(netKey, { limit: NET_LIMIT, windowMs: 60_000 });
 
   const body = (await parseJsonBody(request)) as { key?: unknown } | null;
   // La chiave si copia da una chat o da un file: uno spazio o un a capo ai

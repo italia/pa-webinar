@@ -23,7 +23,7 @@ Related pages:
 | Browser | Nonce-based CSP with `'strict-dynamic'`, `frame-ancestors 'none'`, HSTS, `nosniff`, Referrer-Policy, Permissions-Policy | Page responses only. `style-src` keeps `'unsafe-inline'` | [Browser headers](#browser-security-headers) |
 | Content | Markdown goes through a DOMPurify allowlist. Chat text is never parsed as HTML | Three administrator-authored HTML fields are not sanitized | [Content sanitization](#content-sanitization) |
 | Data at rest | AES-256-GCM on personal fields, a keyed email hash, and placeholder keys refused in production | Object contents rely on the storage provider. There is no key rotation | [Data protection](#data-protection-at-rest) |
-| Abuse | Per-route rate limits | Counters live in each pod's memory, so limits multiply by the replica count | [Rate limits](#rate-limits-and-abuse-controls) |
+| Abuse | Per-route rate limits. Sign-in, sign-in links, the second sign-in step and the data-subject routes count in Redis, once for every replica | The other limits live in each pod's memory and multiply by the replica count. With Redis not answering, the shared limits count per pod too | [Rate limits](#rate-limits-and-abuse-controls) |
 | Service to service | One machine key, an HMAC on the recording webhook, presigned storage URLs, SSRF guards | Internal routes are reachable through the public ingress | [Service-to-service trust](#service-to-service-trust) |
 | Runtime | Portal and job pods run non-root, with a read-only root filesystem, seccomp and no capabilities | Jitsi pods keep upstream defaults. The NetworkPolicy is opt-in and covers the portal pods only | [Runtime hardening](#runtime-hardening) |
 | Logs | No IP address, query string or body in application logs | This is a coding rule, not a filter. Ingress logs record query strings | [Logging](#logging) |
@@ -340,10 +340,11 @@ Only the portal pod, including its `db-migrate` init container, loads the whole 
 
 ### How the limiter works
 
-`rateLimit(key, { limit, windowMs })` in `app/src/lib/rate-limit.ts`:
+`rateLimit(key, { limit, windowMs })` and `sharedRateLimit(key, { limit, windowMs })` in `app/src/lib/rate-limit.ts`:
 
 - **Fixed windows.** A window starts with the first request for a key, and the counter resets when the window ends.
-- **Per-process state.** Counters live in an in-memory `Map` in each pod. The chart runs two portal replicas by default and lets the HPA scale them from 2 to 6 (`app.replicaCount` and `autoscaling` in `values.yaml`). Every limit is therefore multiplied by the number of pods, and a restart resets it. A shared counter is on the [roadmap](../ROADMAP.md#later).
+- **Shared counts where a guess is the attack.** `sharedRateLimit` counts in Redis, once for every replica: the instance-key sign-in, the staff sign-in link and its check, the second sign-in step, and the data-subject routes (export, erasure, consents, removal from a recording, corrections from **My data**, the address-book opt-out). The Redis key is `rl:` and a SHA-256 hash of the limiter key, so no address or email hash is stored, and it expires with the window. It uses plain commands (`SET … PX … NX`, `INCR`, `PTTL` in a `MULTI`, `PEXPIRE` for a count left without expiry), no script, so a managed Redis that refuses scripts does not stop sign-in. Without Redis the count is the pod's. With Redis configured but not answering within a second, the count falls back to the pod's memory and a warning, without the key, goes to the log: a sign-in that waited on Redis would lock staff out, the instance key included, when the key exists for emergencies. The cases are tested in `app/src/lib/rate-limit-shared.test.ts`.
+- **Per-process state for the rest.** `rateLimit` counts in an in-memory `Map` in each pod: cooldowns per registration, sender or voter in the room, where an approximate limit is enough. The chart runs two portal replicas by default and lets the HPA scale them from 2 to 6 (`app.replicaCount` and `autoscaling` in `values.yaml`). Each of these limits is therefore multiplied by the number of pods, and a restart resets it.
 - **Bounded memory.** Each process keeps about 50,000 keys at most. The excess is trimmed at most once a minute, oldest first, which resets those counters.
 - **Response.** Exceeding a limit usually returns 429 `RATE_LIMIT`, with `Retry-After` on most routes. A few per-voter limits (poll vote, agenda reactions) omit the header. The exceptions to the 429:
   - the address-book opt-out answers 422 `VALIDATION_ERROR`;
@@ -367,15 +368,15 @@ Other limits are keyed by the registration, the chat sender, the event or an ema
 
 ### Reference limits
 
-The values below come from the route files. To list every call site with its values, run `grep -rn "rateLimit(" app/src/app/api`.
+The values below come from the route files. To list every call site with its values, run `grep -rniE "(sharedR|r)ateLimit\(" app/src/app/api app/src/lib/gdpr`. Limits marked *shared* count once for every replica.
 
 | Action | Route | Keyed by | Limit |
 |---|---|---|---|
-| Sign-in with the instance API key | `POST /api/admin/login` | IP / IPv6 /64 | 5 / 20 per minute |
-| Staff sign-in link request | `POST /api/staff/login-link` | IP / address with IP / address alone | 5 per minute / 3 per 10 minutes / 20 per hour |
-| Staff sign-in link check | `POST /api/staff/login-link/verify` | IP | 10 per minute |
-| Second sign-in step: code check | `POST /api/staff/mfa/verify` | IP / account | 10 / 5 per minute |
-| Second sign-in step: setup, turning off, new recovery codes | `PUT /api/staff/mfa/setup`, `DELETE /api/staff/mfa`, `POST /api/staff/mfa/recovery-codes` | account | 5 per minute |
+| Sign-in with the instance API key | `POST /api/admin/login` | IP / IPv6 /64 | 5 / 20 per minute, *shared* |
+| Staff sign-in link request | `POST /api/staff/login-link` | IP / address with IP / address alone | 5 per minute / 3 per 10 minutes / 20 per hour, *shared* |
+| Staff sign-in link check | `POST /api/staff/login-link/verify` | IP | 10 per minute, *shared* |
+| Second sign-in step: code check | `POST /api/staff/mfa/verify` | IP / account | 10 / 5 per minute, *shared* |
+| Second sign-in step: setup, turning off, new recovery codes | `PUT /api/staff/mfa/setup`, `DELETE /api/staff/mfa`, `POST /api/staff/mfa/recovery-codes` | account | 5 per minute, *shared* |
 | Event and instant-call creation | `POST /api/events`, `POST /api/events/instant` | IP | 5 and 10 per minute |
 | Registration. With invitation-only registration, this call can also resend the link of an address that is already registered | `POST /api/events/{slug}/registrations` | IP | 10 per minute |
 | Personal link resend | `POST …/registrations/resend` | IP | 5 per minute |
@@ -391,12 +392,12 @@ The values below come from the route files. To list every call site with its val
 | Call seat claim | `POST …/seats` | Hash of the room token | 12 per 10 minutes |
 | Material opening count | `POST …/materials/{id}/opened` | Material and the hash of a room token valid for the event, otherwise material and IP | 1 per 10 minutes; past it the request still answers 204 and is not counted |
 | Square presence ping | `POST …/garden/ping` | IP | 600 per minute × `ROOM_RATE_LIMIT_MULTIPLIER` |
-| Data-subject export or erasure request | `POST /api/gdpr/export/request`, `POST /api/gdpr/erasure/request` | IP / email hash | 5 / 3 per hour |
-| Export download, erasure confirmation | `GET /api/gdpr/export`, `POST /api/gdpr/erasure` | IP | 10 per hour |
-| Withdrawal or giving of a consent, confirmation of an address-book tick | `POST /api/gdpr/consents` | IP | 30 per hour |
-| Correction, nickname or deletion of one registration from **My data** | `POST /api/gdpr/registrations/edit`, `POST /api/gdpr/registrations/nickname`, `POST /api/gdpr/registrations/cancel` | IP / email hash for the codes checked; in Redis, shared by the replicas: email hash for the codes sent, and each code | 30 / 10 per hour; 5 codes per hour, 5 attempts per code |
+| Data-subject export or erasure request | `POST /api/gdpr/export/request`, `POST /api/gdpr/erasure/request` | IP / email hash | 5 / 3 per hour, *shared* |
+| Export download, erasure confirmation | `GET /api/gdpr/export`, `POST /api/gdpr/erasure` | IP | 10 per hour, *shared* |
+| Withdrawal or giving of a consent, confirmation of an address-book tick | `POST /api/gdpr/consents` | IP | 30 per hour, *shared* |
+| Correction, nickname or deletion of one registration from **My data** | `POST /api/gdpr/registrations/edit`, `POST /api/gdpr/registrations/nickname`, `POST /api/gdpr/registrations/cancel` | IP / email hash for the codes checked / email hash for the codes sent, and each code | 30 / 10 per hour; 5 codes per hour, 5 attempts per code, *shared* |
 | Reading the consents in force from the room | `POST …/consents/in-force` | IP | 300 per minute × `ROOM_RATE_LIMIT_MULTIPLIER` |
-| Address-book opt-out | `POST /api/rubrica/opt-out` | IP | 10 per minute |
+| Address-book opt-out | `POST /api/rubrica/opt-out` | IP | 10 per minute, *shared* |
 | Link-preview image | `GET /api/og/event/{slug}` | IP | 60 per minute |
 
 The entry route of the registration emails, `GET …/registrations/enter`, has no rate limit. It answers a valid, an invalid and an unknown token in the same way, with a redirect, and sets its cookie only for a valid signature; for a link signed with `proof`, only in the browser that already holds the registration's cookie ([Identity, access and tokens](identity-and-access.md#registrants)). A `proof` link opened in the browser whose cookie came from the form also confirms an address-book tick waiting on that registration ([ADR-011](../adr/011-person-rubrica.md#a-tick-after-a-withdrawal)). A link signed with `sig` confirms nothing and does not read the existing cookie, because it sets that cookie itself.

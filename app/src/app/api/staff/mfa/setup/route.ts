@@ -39,7 +39,7 @@ import {
   UnauthorizedError,
   ValidationError,
 } from '@/lib/errors';
-import { rateLimit } from '@/lib/rate-limit';
+import { sharedRateLimit } from '@/lib/rate-limit';
 import { getSettings } from '@/lib/settings';
 
 export const dynamic = 'force-dynamic';
@@ -96,7 +96,7 @@ export const PUT = withErrorHandling(async (request) => {
   const parsed = confirmSchema.safeParse(await parseJsonBody(request));
   if (!parsed.success) throw new ValidationError('invalid_code');
   const { account, pending } = await enrolling(parsed.data.via);
-  const rl = rateLimit(`staff-mfa-account:${account.id}`, { limit: 5, windowMs: 60_000 });
+  const rl = await sharedRateLimit(`staff-mfa-account:${account.id}`, { limit: 5, windowMs: 60_000 });
   if (!rl.allowed) throw new RateLimitError((rl.resetAt - Date.now()) / 1000);
 
   const recoveryCodes = await confirmEnrolment(account.id, parsed.data.code);

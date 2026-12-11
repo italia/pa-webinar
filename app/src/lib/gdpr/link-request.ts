@@ -24,7 +24,7 @@ import { emailBaseUrl } from '@/lib/email/links';
 import { enqueueEmail } from '@/lib/email/outbox';
 import { RateLimitError, ValidationError } from '@/lib/errors';
 import { issueGdprToken, type GdprAction } from '@/lib/gdpr/request-token';
-import { getClientIp, rateLimit } from '@/lib/rate-limit';
+import { getClientIp, sharedRateLimit } from '@/lib/rate-limit';
 import { localizedUrl } from '@/lib/utils/localized-url';
 
 const requestSchema = z.object({
@@ -46,7 +46,7 @@ export async function handleGdprLinkRequest(
   { action, page, subjects, bodies }: GdprLinkRequest
 ): Promise<Response> {
   const ip = getClientIp(request);
-  const ipRl = rateLimit(`gdpr-${action}-req-ip:${ip}`, {
+  const ipRl = await sharedRateLimit(`gdpr-${action}-req-ip:${ip}`, {
     limit: 5,
     windowMs: 3_600_000,
   });
@@ -65,7 +65,7 @@ export async function handleGdprLinkRequest(
   const emailLocale = linguaEmail(locale);
 
   const emailHash = hashEmail(email);
-  const emailRl = rateLimit(`gdpr-${action}-req-email:${emailHash}`, {
+  const emailRl = await sharedRateLimit(`gdpr-${action}-req-email:${emailHash}`, {
     limit: 3,
     windowMs: 3_600_000,
   });

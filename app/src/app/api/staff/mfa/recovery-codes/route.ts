@@ -21,7 +21,7 @@ import {
   UnauthorizedError,
   ValidationError,
 } from '@/lib/errors';
-import { rateLimit } from '@/lib/rate-limit';
+import { sharedRateLimit } from '@/lib/rate-limit';
 
 export const dynamic = 'force-dynamic';
 
@@ -36,7 +36,7 @@ export const POST = withErrorHandling(async (request) => {
   });
   if (!account) throw new UnauthorizedError();
   if (!account.totpEnabledAt) throw new AppError('not_enabled', 409, 'CONFLICT');
-  const rl = rateLimit(`staff-mfa-account:${account.id}`, { limit: 5, windowMs: 60_000 });
+  const rl = await sharedRateLimit(`staff-mfa-account:${account.id}`, { limit: 5, windowMs: 60_000 });
   if (!rl.allowed) throw new RateLimitError((rl.resetAt - Date.now()) / 1000);
   const parsed = schema.safeParse(await parseJsonBody(request));
   if (!parsed.success) throw new ValidationError('invalid_code');

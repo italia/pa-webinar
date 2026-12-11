@@ -508,7 +508,9 @@ The Jitsi toolbar, per-device buttons and the screen-share banner are covered in
 
 **Metrics.** The app exports `eventi_chat_messages_total` and `eventi_chat_sse_connections` (chat streams only). Redis's own metrics need the subchart's exporter, which is off by default. Enable it with the subchart's `redis.metrics` values if you want the Redis figures in the **In-app chat & Redis** section of the administration's **Monitoring** page (`/admin/monitoring`). Details are in [operations/monitoring.md](../operations/monitoring.md).
 
-**High availability.** The chart does not deploy a replicated Redis tier. It is tracked in [ROADMAP.md](../ROADMAP.md), together with distributed rate limiting, which would make Redis a harder dependency.
+- The rate limits of sign-in, sign-in links, the second sign-in step and the data-subject routes count in each pod instead of once for the installation ([Rate limits](security.md#how-the-limiter-works)).
+
+**High availability.** The chart does not deploy a replicated Redis tier. It is tracked in [ROADMAP.md](../ROADMAP.md).
 
 ## Known limitations
 

@@ -44,7 +44,7 @@ import { ritiraProvaConservata } from '@/lib/gdpr/retained-consent-proofs';
 import { ritiroPortaTrascrizione } from '@/lib/live/consent-rule';
 import { ritiraComunicazioni, ritiraConsensi } from '@/lib/live/consent-withdrawal';
 import { applicaSpuntaInAttesa } from '@/lib/persons/spunta-in-attesa';
-import { getClientIp, rateLimit } from '@/lib/rate-limit';
+import { getClientIp, sharedRateLimit } from '@/lib/rate-limit';
 import { partecipantiNelVideo } from '@/lib/recording/availability';
 import { versioneTestoRegistrazione } from '@/lib/validation/schemas';
 
@@ -106,7 +106,7 @@ const RIFIUTI: Partial<Record<EsitoConsensoDato, { messaggio: string; codice: st
 };
 
 export const POST = withErrorHandling(async (request) => {
-  const rl = rateLimit(`gdpr-consents:${getClientIp(request)}`, {
+  const rl = await sharedRateLimit(`gdpr-consents:${getClientIp(request)}`, {
     limit: 30,
     windowMs: 3_600_000,
   });

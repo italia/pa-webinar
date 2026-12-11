@@ -20,7 +20,7 @@ import { z } from 'zod';
 import { parseJsonBody, withErrorHandling } from '@/lib/api-handler';
 import { AppError, RateLimitError, ValidationError } from '@/lib/errors';
 import { verifyGdprToken } from '@/lib/gdpr/request-token';
-import { getClientIp, rateLimit } from '@/lib/rate-limit';
+import { getClientIp, sharedRateLimit } from '@/lib/rate-limit';
 import { chiediDaIMieiDati } from '@/lib/recording/redaction/requests';
 
 export const dynamic = 'force-dynamic';
@@ -33,7 +33,7 @@ const schema = z
   .strict();
 
 export const POST = withErrorHandling(async (request) => {
-  const rl = rateLimit(`gdpr-recording-removal:${getClientIp(request)}`, {
+  const rl = await sharedRateLimit(`gdpr-recording-removal:${getClientIp(request)}`, {
     limit: 10,
     windowMs: 3_600_000,
   });

@@ -40,7 +40,7 @@ const schema = z
   .refine((b) => (b.code === undefined) === (b.issuedAt === undefined));
 
 export const POST = withErrorHandling(async (request) => {
-  limitePerIp(request);
+  await limitePerIp(request);
   const parsed = schema.safeParse(await parseJsonBody(request, 2048));
   if (!parsed.success) throw new ValidationError('Invalid body');
   const corpo = parsed.data;

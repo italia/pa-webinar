@@ -15,7 +15,7 @@ import { withErrorHandling, parseJsonBody } from '@/lib/api-handler';
 import { hashEmail } from '@/lib/crypto/pii';
 import { prisma } from '@/lib/db';
 import { RateLimitError, ValidationError } from '@/lib/errors';
-import { getClientIp, rateLimit } from '@/lib/rate-limit';
+import { getClientIp, sharedRateLimit } from '@/lib/rate-limit';
 import { inviaLinkAccesso } from '@/lib/auth/staff-login';
 
 export const dynamic = 'force-dynamic';
@@ -27,7 +27,7 @@ const schema = z.object({
 
 export const POST = withErrorHandling(async (request) => {
   const ip = getClientIp(request);
-  const perIp = rateLimit(`staff-link:${ip}`, { limit: 5, windowMs: 60_000 });
+  const perIp = await sharedRateLimit(`staff-link:${ip}`, { limit: 5, windowMs: 60_000 });
   if (!perIp.allowed) throw new RateLimitError((perIp.resetAt - Date.now()) / 1000);
 
   const parsed = schema.safeParse(await parseJsonBody(request));
@@ -39,7 +39,7 @@ export const POST = withErrorHandling(async (request) => {
   // l'email di un organizzatore non possa esaurirgli il limite e tenerlo
   // fuori: da un'altra rete la persona riceve comunque il suo link. In ogni
   // caso l'amministrazione puo' sempre rimandarlo dalla pagina organizzatori.
-  const perCoppia = rateLimit(`staff-link-mail:${emailHash}:${ip}`, {
+  const perCoppia = await sharedRateLimit(`staff-link-mail:${emailHash}:${ip}`, {
     limit: 3,
     windowMs: 10 * 60_000,
   });
@@ -47,7 +47,7 @@ export const POST = withErrorHandling(async (request) => {
   // altrimenti una sola rete lo esaurirebbe, e tutte le altre resterebbero
   // senza link.
   const perIndirizzo = perCoppia.allowed
-    ? rateLimit(`staff-link-mail:${emailHash}`, { limit: 20, windowMs: 60 * 60_000 })
+    ? await sharedRateLimit(`staff-link-mail:${emailHash}`, { limit: 20, windowMs: 60 * 60_000 })
     : null;
   if (perIndirizzo?.allowed) {
     const locale = parsed.data.locale;

@@ -36,7 +36,7 @@ import { withErrorHandling } from '@/lib/api-handler';
 import { AppError, RateLimitError } from '@/lib/errors';
 import { prisma } from '@/lib/db';
 import { cancellaEmailInviti } from '@/lib/email/outbox';
-import { getClientIp, rateLimit } from '@/lib/rate-limit';
+import { getClientIp, sharedRateLimit } from '@/lib/rate-limit';
 import { TIMEOUT_DOPO_PULIZIA_MS } from '@/lib/gdpr/cleanup-selection';
 import { eraseRegistrations } from '@/lib/gdpr/erase-registrations';
 import { verifyGdprToken } from '@/lib/gdpr/request-token';
@@ -53,7 +53,7 @@ export const dynamic = 'force-dynamic';
 
 export const POST = withErrorHandling(async (request) => {
   const ip = getClientIp(request);
-  const rl = rateLimit(`gdpr-erasure:${ip}`, {
+  const rl = await sharedRateLimit(`gdpr-erasure:${ip}`, {
     limit: 10,
     windowMs: 3_600_000,
   });

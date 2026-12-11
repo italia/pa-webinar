@@ -32,7 +32,7 @@ import {
   UnauthorizedError,
   ValidationError,
 } from '@/lib/errors';
-import { rateLimit } from '@/lib/rate-limit';
+import { sharedRateLimit } from '@/lib/rate-limit';
 
 export const dynamic = 'force-dynamic';
 
@@ -62,7 +62,7 @@ export const DELETE = withErrorHandling(async (request) => {
   const account = await signedInAccount();
   if (account.role === 'ADMIN') throw new ForbiddenError('required_for_admins');
   if (!account.totpEnabledAt) throw new AppError('not_enabled', 409, 'CONFLICT');
-  const rl = rateLimit(`staff-mfa-account:${account.id}`, { limit: 5, windowMs: 60_000 });
+  const rl = await sharedRateLimit(`staff-mfa-account:${account.id}`, { limit: 5, windowMs: 60_000 });
   if (!rl.allowed) throw new RateLimitError((rl.resetAt - Date.now()) / 1000);
   const parsed = deleteSchema.safeParse(await parseJsonBody(request));
   if (!parsed.success) throw new ValidationError('invalid_code');

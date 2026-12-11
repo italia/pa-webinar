@@ -125,6 +125,8 @@ of OAuth and CSRF tokens all stand as decided here. Later records added people t
   JSON only from requests that declare it. That closes the sibling-host case described under
   [CSRF tokens](#csrf-tokens) below, with no token
   ([CSRF stance](../architecture/security.md#csrf-stance)).
+- Sign-in attempts are now counted in Redis, once for every replica, and in each pod only while
+  Redis does not answer ([Rate limits](../architecture/security.md#how-the-limiter-works)).
 - [ADR-024](024-staff-second-step-and-revocable-sessions.md) binds the key session to the key it was
   opened with and gives it a fixed 8-hour lifetime with no refresh, adds a second sign-in step for
   administrators, and lets account sessions be closed through a session version.

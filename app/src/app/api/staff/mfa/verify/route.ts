@@ -26,7 +26,7 @@ import {
   UnauthorizedError,
   ValidationError,
 } from '@/lib/errors';
-import { getClientIp, rateLimit } from '@/lib/rate-limit';
+import { getClientIp, sharedRateLimit } from '@/lib/rate-limit';
 
 export const dynamic = 'force-dynamic';
 
@@ -37,7 +37,7 @@ const schema = z.union([
 
 export const POST = withErrorHandling(async (request) => {
   const ip = getClientIp(request);
-  const rl = rateLimit(`staff-mfa:${ip}`, { limit: 10, windowMs: 60_000 });
+  const rl = await sharedRateLimit(`staff-mfa:${ip}`, { limit: 10, windowMs: 60_000 });
   if (!rl.allowed) throw new RateLimitError((rl.resetAt - Date.now()) / 1000);
 
   const account = await pendingAccount(await cookies());
@@ -45,7 +45,7 @@ export const POST = withErrorHandling(async (request) => {
   if (!account.totpEnabledAt) throw new AppError('setup_required', 409, 'CONFLICT');
   // Six digits are a million codes: five tries a minute per account, from
   // any address, keep guessing out of reach.
-  const perAccount = rateLimit(`staff-mfa-account:${account.id}`, {
+  const perAccount = await sharedRateLimit(`staff-mfa-account:${account.id}`, {
     limit: 5,
     windowMs: 60_000,
   });

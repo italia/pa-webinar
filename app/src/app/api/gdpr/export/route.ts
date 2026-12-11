@@ -23,7 +23,7 @@ import { withErrorHandling } from '@/lib/api-handler';
 import { AppError, RateLimitError } from '@/lib/errors';
 import { prisma } from '@/lib/db';
 import { decryptPII, tryDecryptPII } from '@/lib/crypto/pii';
-import { getClientIp, rateLimit } from '@/lib/rate-limit';
+import { getClientIp, sharedRateLimit } from '@/lib/rate-limit';
 import { voceDi } from '@/lib/live/consent-rule';
 import { partecipantiNelVideo } from '@/lib/recording/availability';
 import { isFinishedEventStatus } from '@/lib/gdpr/cleanup-selection';
@@ -42,7 +42,7 @@ export const dynamic = 'force-dynamic';
 
 export const GET = withErrorHandling(async (request) => {
   const ip = getClientIp(request);
-  const rl = rateLimit(`gdpr-export-get:${ip}`, {
+  const rl = await sharedRateLimit(`gdpr-export-get:${ip}`, {
     limit: 10,
     windowMs: 3_600_000,
   });

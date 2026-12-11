@@ -6,8 +6,8 @@
  *
  * Used for:
  *   - chat pub/sub (real-time fan-out across pods)
- *   - future: distributed rate-limiting (today rate-limit is in-memory
- *     per-pod, see lib/rate-limit.ts)
+ *   - the rate limits shared by every replica (`sharedRateLimit` in
+ *     lib/rate-limit.ts)
  *
  * We keep **three** connections alive per pod:
  *   - `redis`        — default client for commands (PUBLISH, GET, SET…)
