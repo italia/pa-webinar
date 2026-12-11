@@ -111,6 +111,7 @@ export async function logAdminAction(input: LogAdminActionInput): Promise<void> 
 export const SYSTEM_ACTOR = {
   cleanup: 'system:cleanup',
   postprod: 'system:postprod-worker',
+  keyRotation: 'system:pii-key-rotation',
 } as const;
 
 /** The instance key has no holder: failed attempts are recorded under this. */

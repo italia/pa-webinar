@@ -495,8 +495,97 @@ mode, change the Secret and restart the portal
 | `REDIS_PASSWORD` | Possible, outside events. Not tested | Restart Redis and the portal together |
 | `JICOFO_AUTH_PASSWORD`, `JVB_AUTH_PASSWORD` | Possible, outside events. Not tested | Restart Prosody, Jicofo and the bridge together: the chart does not restart them when an existing Secret changes |
 | `APP_SECRET` | **Never** on an installation that holds data | It signs every session, cookie and emailed link, and keys every stored email hash: staff, registrations and address-book entries could no longer be found by email |
-| `PII_ENCRYPTION_KEY` | **Never** | Personal data written with it can no longer be read. There is no re-encryption |
+| `PII_ENCRYPTION_KEY` | Yes, in phases ([Rotating the personal-data key](#rotating-the-personal-data-key)) | Replaced on its own, the personal data written with it can no longer be read |
 | `POSTGRES_PASSWORD`, `POSTGRES_ADMIN_PASSWORD` | **Never** by changing the file | The database keeps the password it was initialized with: changing the Secret only breaks the login |
+
+### Rotating the personal-data key
+
+The portal writes with `PII_ENCRYPTION_KEY` and reads with it and, when it is
+set, with `PII_ENCRYPTION_KEY_PREVIOUS`. An internal route encrypts again with
+the current key what only the other one opens. The key changes in phases,
+because during a rolling restart the replicas still on the old Secret serve
+next to the new ones, and each must read what the others write. Rotate only
+when no release you may roll back to is older than
+`PII_ENCRYPTION_KEY_PREVIOUS`: such a release reads neither key but its own.
+
+Where the two keys are set, and how the portal is restarted after each
+change:
+
+- **Helm, `secrets.mode: existing`**: edit the application Secret, then
+  `kubectl -n <namespace> rollout restart deployment/<fullname>`, because a
+  change to an existing Secret restarts nothing.
+- **Helm, `secrets.mode: external`**: the External Secrets Operator writes
+  the application Secret from the vault at every refresh, and only the keys
+  in `secrets.external.<provider>.secretMappings`, so a change made in the
+  Secret is undone. Put the values in the vault: in step 2 add an entry for
+  the new key and map it as `PII_ENCRYPTION_KEY_PREVIOUS` (a `helm upgrade`),
+  in step 3 swap the values of the two vault entries, in step 5 remove the
+  mapping. After each change, force a refresh
+  (`kubectl -n <namespace> annotate externalsecret <fullname>-secrets
+  force-sync=$(date +%s) --overwrite`) and restart the portal as above.
+- **One k3s server**: the line `PII_ENCRYPTION_KEY_PREVIOUS=<key>` in
+  `$S/secrets.env`, next to `PII_ENCRYPTION_KEY`; a run of
+  `pa-webinar-up.sh` applies the file and restarts the portal.
+- **Docker Compose**: both keys in an override file
+  (`docker compose -f docker-compose.yml -f <override> up -d app`).
+
+1. **Back up** the database, and keep the current key with that backup: a
+   restore needs the key the backup was written with. Generate the new key
+   (`openssl rand -hex 32`).
+2. **Read the new key everywhere.** In the application Secret, set
+   `PII_ENCRYPTION_KEY_PREVIOUS` to the new key, keep `PII_ENCRYPTION_KEY`
+   as it is, and restart the portal. Wait until the rollout is complete:
+   every replica now reads both keys and still writes with the old one.
+3. **Write with the new key.** Swap the two values: the new key in
+   `PII_ENCRYPTION_KEY`, the old one in `PII_ENCRYPTION_KEY_PREVIOUS`, and
+   restart the portal. Wait until the rollout is complete.
+4. **Encrypt the stored data again**, from inside the portal's pod. One run
+   of the loop is a whole pass. Repeat it until a pass prints
+   `"reencrypted":0` and `"skipped":0` on every line:
+
+   ```bash
+   kubectl -n <namespace> exec deploy/<fullname> -- sh -c '
+     from=""
+     while :; do
+       r=$(wget -qO- --header "x-api-key: $CRON_API_KEY" --post-data "" \
+         "http://127.0.0.1:3000/api/internal/pii-reencrypt?from=$from") || exit 1
+       echo "$r"
+       case "$r" in *"\"previousKey\":false"*) echo "no second key"; exit 1;; esac
+       from=$(echo "$r" | sed -n "s/.*\"next\":\"\([^\"]*\)\".*/\1/p")
+       [ -z "$from" ] && break
+     done'
+   ```
+
+   With Docker Compose, run the same script with
+   `docker compose exec app sh -c '…'`. Each call stops within about 50
+   seconds and returns where the next one resumes (`next`, null at the end
+   of the pass). A pass reads every text and JSON column of the database,
+   each table in the order of its primary key, which a row keeps when the
+   portal updates it, so the pass meets every row that existed when it
+   started; large values are read a few at a time. `skipped` counts the
+   values the portal changed between the read and the write, which the next
+   pass handles. A pass with nothing encrypted again and nothing skipped
+   shows that no value needs the old key any more. Each call writes a
+   `PII_KEY_REENCRYPT` row in the staff audit log. Run it outside events.
+   The script stops with an error when the portal has no second key, and
+   the route answers 409 when the two keys are equal. On a database that
+   holds personal data, the first pass encrypts values again: a first pass
+   with `"reencrypted":0` means the two keys were not swapped in step 3,
+   and the old key is still the one in use. A
+   table without a primary key cannot be walked: the answer lists it in
+   `unscanned` (none in the current schema).
+5. **Forget the old key.** Remove `PII_ENCRYPTION_KEY_PREVIOUS` and restart
+   the portal. Keep the old key as long as the backups taken before the
+   rotation, and those taken during steps 2 to 4, which can hold values of
+   both keys: restoring one of them on the new key means setting the old
+   key as the previous one again and repeating step 4. `restore.sh` accepts
+   the restore when every key the backup had is one of the two keys of the
+   Secret. Once the old key is gone, a value only it opens is shown as
+   unreadable text rather than reported as an error: the clean pass of
+   step 4 is the check.
+
+Without a second key the route reads nothing and answers
+`"previousKey": false`. A value that neither key opens is left as it is.
 
 ## Decommissioning
 

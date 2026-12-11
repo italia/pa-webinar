@@ -73,10 +73,12 @@ The platform's switches, and what each one stops:
 3. Give it a new value as [Secrets rotation](../install/checklists.md#secrets-rotation)
    says, in the same rollout for the portal and every holder. The Jitsi
    credentials drop everyone in a room: change them outside events.
-4. Two keys cannot be rotated on an installation that holds data:
-   - `PII_ENCRYPTION_KEY`, the key of the personal data at rest. Its exposure
-     matters together with a copy of the database: treat every copy that may
-     have been reached as readable, and contain access to the database and
+4. Two keys need more than a new value on an installation that holds data:
+   - `PII_ENCRYPTION_KEY`, the key of the personal data at rest, is rotated
+     in phases ([Rotating the personal-data key](../install/checklists.md#rotating-the-personal-data-key)).
+     The rotation protects what is written afterwards: every copy of the
+     database that may have been reached is readable with the old key, so
+     treat those copies as exposed, and contain access to the database and
      its backups.
    - `APP_SECRET`, which signs sessions and emailed links and keys the stored
      email hashes. With it, a session cookie can be forged for any account

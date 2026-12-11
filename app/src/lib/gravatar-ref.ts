@@ -25,7 +25,7 @@
 
 import { createHash } from 'crypto';
 
-import { decryptPII, encryptPII } from '@/lib/crypto/pii';
+import { decryptPIIWithCurrentKey, encryptPII } from '@/lib/crypto/pii';
 
 /** MD5 of the normalised address — Gravatar's own identifier format. */
 export function gravatarHash(email: string): string | null {
@@ -43,7 +43,8 @@ export function gravatarRef(email: string): string | null {
 /** Undo `gravatarRef`. Null when tampered with, stale, or not a hash. */
 export function readGravatarRef(ref: string): string | null {
   try {
-    const hash = decryptPII(ref);
+    // The current key only: the reference comes back from a caller.
+    const hash = decryptPIIWithCurrentKey(ref);
     return /^[0-9a-f]{32}$/.test(hash) ? hash : null;
   } catch {
     return null;

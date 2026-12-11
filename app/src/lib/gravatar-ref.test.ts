@@ -64,3 +64,20 @@ describe('readGravatarRef', () => {
     expect(readGravatarRef(encryptPII('mario.rossi@example.com'))).toBeNull();
   });
 });
+
+describe('readGravatarRef during a key rotation', () => {
+  it('refuses a reference made with the second key, which may be the leaked one', () => {
+    const current = process.env.PII_ENCRYPTION_KEY!;
+    const leaked = 'b'.repeat(64);
+    process.env.PII_ENCRYPTION_KEY = leaked;
+    const forged = encryptPII(MD5);
+    process.env.PII_ENCRYPTION_KEY = current;
+    process.env.PII_ENCRYPTION_KEY_PREVIOUS = leaked;
+    try {
+      expect(readGravatarRef(forged)).toBeNull();
+      expect(readGravatarRef(gravatarRef(EMAIL)!)).toBe(MD5);
+    } finally {
+      delete process.env.PII_ENCRYPTION_KEY_PREVIOUS;
+    }
+  });
+});

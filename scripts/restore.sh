@@ -534,7 +534,36 @@ pg_query 'SELECT 1' >/dev/null 2>"$TMP/err" || { uscita_uso "Il database di dest
 # quella del Secret.
 SECRET_APP="$(kc get deployment "$DEPLOYMENT" -o jsonpath='{.spec.template.spec.containers[?(@.name=="pa-webinar")].envFrom[*].secretRef.name}' | awk '{print $1}')"
 chiavi_ok="si"
-chiavi=(PII_ENCRYPTION_KEY APP_SECRET)
+# The personal-data key: during a rotation the backup, the cluster or both
+# have a second key, and the data opens when every key the backup had is
+# among the cluster's (ops_chiavi_pii_coprono).
+atteso="$(campo impronta_PII_ENCRYPTION_KEY)"
+atteso_seconda="$(campo impronta_PII_ENCRYPTION_KEY_PREVIOUS)"
+if [ -z "$atteso" ]; then
+  nota "PII_ENCRYPTION_KEY: impronta non registrata nel backup, confronto saltato"
+else
+  impronte_cluster=()
+  for k in PII_ENCRYPTION_KEY PII_ENCRYPTION_KEY_PREVIOUS; do
+    v="$(kc get secret "$SECRET_APP" -o jsonpath="{.data.$k}" 2>/dev/null | base64 -d 2>/dev/null || true)"
+    [ -n "$v" ] || continue
+    # Trimmed, as the portal reads it; as stored too, for the backups that
+    # fingerprinted the value with its trailing newline.
+    impronte_cluster+=("$(printf '%s' "$v" | tr -d '[:space:]' | ops_impronta)" "$(printf '%s' "$v" | ops_impronta)")
+  done
+  if [ "${#impronte_cluster[@]}" -eq 0 ]; then
+    nota "PII_ENCRYPTION_KEY: non leggibile dal Secret $SECRET_APP, confronto saltato"
+  elif ops_chiavi_pii_coprono "$atteso" "$atteso_seconda" "${impronte_cluster[@]}"; then
+    nota "PII_ENCRYPTION_KEY: le chiavi del backup sono nel Secret"
+  else
+    if [ -n "$atteso_seconda" ]; then
+      nota "PII_ENCRYPTION_KEY: il backup è di una rotazione in corso e servono entrambe le sue chiavi, una manca nel Secret"
+    else
+      nota "PII_ENCRYPTION_KEY: DIVERSA da quella del backup (né l'attuale né PII_ENCRYPTION_KEY_PREVIOUS)"
+    fi
+    chiavi_ok="no"
+  fi
+fi
+chiavi=(APP_SECRET)
 [ "$STORAGE" = "si" ] && chiavi+=(STORAGE_FILES_S3_SECRET_ACCESS_KEY)
 for k in "${chiavi[@]}"; do
   atteso="$(campo "impronta_$k")"

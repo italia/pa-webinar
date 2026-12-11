@@ -627,6 +627,7 @@ Staff actions that change something are written to `admin_audit_log` (model `Adm
 | `instance-key` | A failed sign-in with the instance key. The key that was tried is never recorded |
 | `system:cleanup` | A retention run of the cleanup jobs |
 | `system:postprod-worker` | The life of an AI post-production job, reported by the worker |
+| `system:pii-key-rotation` | A pass of `POST /api/internal/pii-reencrypt` during a rotation of the personal-data key |
 | `unknown` | The request carried no `admin_session` cookie and the route names no other actor |
 
 The role prefix comes from the account **at the time of the action**, not from the token. A sign-in (`STAFF_LOGIN`) records its actor explicitly, because the new cookie does not exist yet. Each row also stores the action, the target id, the client IP address as reported by the proxy headers, the user agent and a small JSON detail, usually changed field names and ids. The speaker-mapping action (`POSTPROD_SPEAKER_MAP`) also records the name assigned to a transcript speaker label and the linked person id. PA Webinar has no screen for this table. Read it from the database. The GDPR cleanup deletes rows older than `AUDIT_LOG_RETENTION_DAYS` (default 365, `0` keeps them) and empties their personal fields after `AUDIT_LOG_PERSONAL_DATA_RETENTION_DAYS` (default 90). The privacy implications are covered in [Privacy and data protection](../GDPR.md).
