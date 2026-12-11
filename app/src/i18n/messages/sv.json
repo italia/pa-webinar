@@ -4933,6 +4933,7 @@
         "transcription": "Dina meningar och ditt namn tas bort från transkriptionen baserad på undertexterna. En transkription som gjorts från videon eller ljudspåren blir kvar: för att få den borttagen, skriv till den personuppgiftsansvarige. Återkallelsen kan inte ångras från den här sidan.",
         "publication": "Återkallelsen sparas tillsammans med beviset. Det som redan har publicerats, videon eller texterna, finns kvar: skriv till den personuppgiftsansvarige för att få det borttaget. Återkallelsen kan inte ångras från den här sidan."
       },
+      "proofWithdrawEndsPublication": "Även publiceringen av detta evenemang upphör, om den vilar på detta samtycke.",
       "proofWithdrawHost": "Äldre transkriptioner baserade på undertexterna känner inte igen moderatorerna: där står dina meningar och ditt namn kvar, och för att få dem borttagna måste du skriva till den personuppgiftsansvarige.",
       "roomProofsTitle": "Samtycken givna som moderator för ett evenemang",
       "roomProofsIntro": "De samtycken till inspelning och transkription som du gav när du gick in i rummet med en roll i evenemanget. I fönstret Samtycken i rummet återkallar du dem från det pågående inträdet och, med ditt personalkonto, även dem från tidigare inträden; för de övriga, och när evenemanget är slut, återstår radering av dina uppgifter.",

@@ -4933,6 +4933,7 @@
         "transcription": "Vaše rečenice i vaše ime uklanjaju se iz transkripta iz titlova. Transkript izrađen iz videozapisa ili audiozapisa ostaje: za njegovo uklanjanje pišite voditelju obrade. S ove stranice povlačenje se ne može poništiti.",
         "publication": "Povlačenje ostaje uz dokaz. Ono što je već objavljeno, videozapis ili tekstovi, ostaje: da bi se uklonilo, piši voditelju obrade. Povlačenje se ne može poništiti s ove stranice."
       },
+      "proofWithdrawEndsPublication": "Završava i objava ovog događaja ako se temelji na ovoj privoli.",
       "proofWithdrawHost": "Stariji transkripti iz titlova ne prepoznaju voditelje: u njima vaše rečenice i vaše ime ostaju, a za njihovo uklanjanje morate pisati voditelju obrade.",
       "roomProofsTitle": "Privole dane tijekom vođenja događaja",
       "roomProofsIntro": "Privole za snimanje i transkripciju koje ste dali pri ulasku u dvoranu s ulogom u događaju. U prozoru „Privole” u dvorani povlače se privole trenutačnog ulaska, a s vašim računom osoblja i privole prethodnih ulazaka; za ostale, i nakon završetka događaja, preostaje brisanje vaših podataka.",

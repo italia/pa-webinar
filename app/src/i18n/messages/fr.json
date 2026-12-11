@@ -4933,6 +4933,7 @@
         "transcription": "Vos phrases et votre nom sortent de la transcription issue des sous-titres. Une transcription réalisée à partir de la vidéo ou des pistes audio reste : pour la faire retirer, écrivez au responsable du traitement. Depuis cette page, le retrait ne peut pas être annulé.",
         "publication": "Le retrait reste avec la preuve. Ce qui a déjà été publié, la vidéo ou les textes, reste : pour le faire retirer, écrivez au responsable du traitement. Le retrait ne peut pas être annulé depuis cette page."
       },
+      "proofWithdrawEndsPublication": "La publication de cet événement prend fin elle aussi, si elle repose sur ce consentement.",
       "proofWithdrawHost": "Les transcriptions les plus anciennes issues des sous-titres ne reconnaissent pas les animateurs : vos phrases et votre nom y restent, et pour les faire retirer vous devez écrire au responsable du traitement.",
       "roomProofsTitle": "Consentements donnés en animant un événement",
       "roomProofsIntro": "Les consentements à l'enregistrement et à la transcription que vous avez donnés en entrant dans la salle avec un rôle dans l'événement. La fenêtre « Consentements » de la salle permet de retirer ceux de l'entrée en cours et, avec votre compte du personnel, ceux des entrées précédentes aussi ; pour les autres, et une fois l'événement terminé, il reste l'effacement de vos données.",

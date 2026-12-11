@@ -4933,6 +4933,7 @@
         "transcription": "Teie laused ja nimi eemaldatakse subtiitritest tehtud transkriptsioonist. Videost või helirajadest tehtud transkriptsioon jääb alles: selle eemaldamiseks kirjutage vastutavale töötlejale. Sellel lehel ei saa tagasivõtmist tühistada.",
         "publication": "Tagasivõtmine jääb tõendi juurde. See, mis on juba avaldatud, video või tekstid, jääb alles: selle eemaldamiseks kirjuta vastutavale töötlejale. Tagasivõtmist ei saa sellel lehel tühistada."
       },
+      "proofWithdrawEndsPublication": "Lõpeb ka selle sündmuse avaldamine, kui see tugineb sellele nõusolekule.",
       "proofWithdrawHost": "Vanemad subtiitritest tehtud transkriptsioonid ei tunne juhte ära: neis jäävad teie laused ja nimi alles ning nende eemaldamiseks peate kirjutama vastutavale töötlejale.",
       "roomProofsTitle": "Ürituse juhina antud nõusolekud",
       "roomProofsIntro": "Nõusolekud salvestamiseks ja transkribeerimiseks, mille andsite ruumi sisenedes, kui teil oli ürituses roll. Ruumi aknas „Nõusolekud“ saab tagasi võtta praeguse sisenemise nõusolekud ja oma töötajakontoga ka varasemate sisenemiste omad; ülejäänute puhul ja pärast ürituse lõppu jääb üle teie andmete kustutamine.",

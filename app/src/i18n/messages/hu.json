@@ -4933,6 +4933,7 @@
         "transcription": "A mondatai és a neve kikerülnek a feliratokból készült átiratból. A videóból vagy a hangsávokból készült átirat megmarad: az eltávolításához írjon az adatkezelőnek. A visszavonást erről az oldalról nem lehet semmissé tenni.",
         "publication": "A visszavonás a bizonyítékkal együtt megmarad. Ami már megjelent, a videó vagy a szövegek, megmarad: az eltávolításához írj az adatkezelőnek. A visszavonás erről az oldalról nem vonható vissza."
       },
+      "proofWithdrawEndsPublication": "Az esemény közzététele is megszűnik, ha erre a hozzájárulásra épül.",
       "proofWithdrawHost": "A feliratokból készült régebbi átiratok nem ismerik fel a moderátorokat: ott a mondatai és a neve megmaradnak, és az eltávolításukhoz írnia kell az adatkezelőnek.",
       "roomProofsTitle": "Egy esemény vezetésekor adott hozzájárulások",
       "roomProofsIntro": "A felvételhez és az átirathoz adott hozzájárulások, amelyeket akkor adott meg, amikor az eseményben betöltött szerepkörrel lépett be a terembe. A terem „Hozzájárulások” ablakában az aktuális belépés hozzájárulásai vonhatók vissza, munkatársi fiókjával pedig a korábbi belépéseké is; a többi esetében, illetve az esemény befejezése után marad az adatai törlése.",

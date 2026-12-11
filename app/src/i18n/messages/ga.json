@@ -4933,6 +4933,7 @@
         "transcription": "Baintear d'abairtí agus d'ainm as an tras-scríbhinn ó na fotheidil. Fanann tras-scríbhinn a rinneadh ón bhfíseán nó ó na rianta fuaime: chun í a bhaint, scríobh chuig an rialaitheoir sonraí. Ní féidir an tarraingt siar a chealú ón leathanach seo.",
         "publication": "Fanann an tarraingt siar leis an gcruthúnas. Fanann a bhfuil foilsithe cheana, an físeán nó na téacsanna: chun é a bhaint, scríobh chuig an rialaitheoir sonraí. Ní féidir an tarraingt siar a chealú ón leathanach seo."
       },
+      "proofWithdrawEndsPublication": "Críochnaíonn foilsiú na hócáide seo freisin, má bhraitheann sé ar an toiliú seo.",
       "proofWithdrawHost": "Ní aithníonn tras-scríbhinní níos sine ó na fotheidil na hóstaigh: fanann d'abairtí agus d'ainm iontu, agus chun iad a bhaint ní mór duit scríobh chuig an rialaitheoir sonraí.",
       "roomProofsTitle": "Toilithe a tugadh mar óstach imeachta",
       "roomProofsIntro": "Na toilithe leis an taifeadadh agus leis an tras-scríobh a thug tú agus tú ag dul isteach sa seomra le ról san imeacht. Ó fhuinneog «Toilithe» an tseomra tarraingítear siar iad siúd den iontráil reatha agus, le do chuntas foirne, iad siúd de na hiontrálacha roimhe seo freisin; maidir leis na cinn eile, agus nuair a bhíonn an t-imeacht thart, is é atá fágtha ná do shonraí a scriosadh.",

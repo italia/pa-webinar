@@ -4933,6 +4933,7 @@
         "transcription": "Jūsų sakiniai ir vardas pašalinami iš subtitrų transkripcijos. Transkripcija, parengta iš vaizdo įrašo ar garso takelių, lieka: norėdami ją pašalinti, rašykite duomenų valdytojui. Šiame puslapyje atšaukimo panaikinti negalima.",
         "publication": "Atšaukimas lieka kartu su įrodymu. Tai, kas jau paskelbta, vaizdo įrašas ar tekstai, lieka: kad tai būtų pašalinta, rašykite duomenų valdytojui. Atšaukimo šiame puslapyje anuliuoti negalima."
       },
+      "proofWithdrawEndsPublication": "Baigiasi ir šio renginio skelbimas, jei jis remiasi šiuo sutikimu.",
       "proofWithdrawHost": "Senesnės subtitrų transkripcijos neatpažįsta vedėjų: jose jūsų sakiniai ir vardas lieka, o norėdami juos pašalinti turite rašyti duomenų valdytojui.",
       "roomProofsTitle": "Sutikimai, duoti vedant renginį",
       "roomProofsIntro": "Sutikimai su įrašymu ir transkripcija, kuriuos davėte įeidami į salę su vaidmeniu renginyje. Salės lange „Sutikimai“ atšaukiami dabartinio įėjimo sutikimai, o su jūsų darbuotojo paskyra – ir ankstesnių įėjimų sutikimai; dėl kitų sutikimų, taip pat pasibaigus renginiui, lieka jūsų duomenų ištrynimas.",

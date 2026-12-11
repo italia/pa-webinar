@@ -4933,6 +4933,7 @@
         "transcription": "Jūsu teikumi un vārds tiek izņemti no subtitru atšifrējuma. Atšifrējums, kas izveidots no video vai audio celiņiem, paliek: lai to izņemtu, rakstiet datu pārzinim. Šajā lapā atsaukumu nevar atcelt.",
         "publication": "Atsaukums paliek kopā ar pierādījumu. Tas, kas jau publicēts, video vai teksti, paliek: lai to noņemtu, raksti pārzinim. Atsaukumu šajā lapā nevar atcelt."
       },
+      "proofWithdrawEndsPublication": "Beidzas arī šī pasākuma publicēšana, ja tā balstās uz šo piekrišanu.",
       "proofWithdrawHost": "Senāki subtitru atšifrējumi neatpazīst vadītājus: tajos jūsu teikumi un vārds paliek, un, lai tos izņemtu, jums jāraksta datu pārzinim.",
       "roomProofsTitle": "Piekrišanas, kas dotas, vadot pasākumu",
       "roomProofsIntro": "Piekrišanas ierakstīšanai un atšifrēšanai, ko devāt, ienākot telpā ar lomu pasākumā. Telpas logā “Piekrišanas” var atsaukt pašreizējās ienākšanas piekrišanas un ar jūsu darbinieka kontu arī iepriekšējo ienākšanu piekrišanas; pārējām, kā arī pēc pasākuma beigām, atliek jūsu datu dzēšana.",

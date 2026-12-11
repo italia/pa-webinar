@@ -4933,6 +4933,7 @@
         "transcription": "Twoje zdania oraz imię i nazwisko znikają z transkrypcji z napisów. Transkrypcja wykonana z wideo lub ze ścieżek audio pozostaje: aby ją usunąć, napisz do administratora danych. Na tej stronie nie można cofnąć wycofania zgody.",
         "publication": "Wycofanie zostaje zapisane przy dowodzie. To, co już zostało opublikowane, nagranie wideo lub teksty, zostaje: aby to usunąć, napisz do administratora danych. Wycofania nie można cofnąć na tej stronie."
       },
+      "proofWithdrawEndsPublication": "Kończy się także publikacja tego wydarzenia, jeśli opiera się na tej zgodzie.",
       "proofWithdrawHost": "Starsze transkrypcje z napisów nie rozpoznają osób prowadzących: Twoje zdania oraz imię i nazwisko pozostają w nich, a aby je usunąć, musisz napisać do administratora danych.",
       "roomProofsTitle": "Zgody udzielone podczas prowadzenia wydarzenia",
       "roomProofsIntro": "Zgody na nagrywanie i transkrypcję, których udzieliłeś(-aś), wchodząc do sali z rolą w wydarzeniu. W oknie „Zgody” w sali można wycofać zgody z bieżącego wejścia, a za pomocą swojego konta personelu także zgody z wcześniejszych wejść; w przypadku pozostałych, a także po zakończeniu wydarzenia, pozostaje usunięcie Twoich danych.",

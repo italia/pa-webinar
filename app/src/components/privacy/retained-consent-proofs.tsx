@@ -91,27 +91,28 @@ export default function RetainedConsentProofs({
       if (res.status === 401) return setErrore(t('linkInvalid'));
       if (res.status === 429) return setErrore(t('rateLimited'));
       if (!res.ok) return setErrore(tl('error'));
+      // The server says which kept proofs ended: the same consent across the
+      // event and what rides on it, as the installation decides.
+      const json = (await res.json().catch(() => ({}))) as {
+        withdrawnProofIds?: unknown;
+      };
+      const ritirate = new Set(
+        Array.isArray(json.withdrawnProofIds)
+          ? json.withdrawnProofIds.filter((id): id is string => typeof id === 'string')
+          : [prova.id]
+      );
       const adesso = new Date().toISOString();
-      const anchePerLaTrascrizione =
-        prova.kind === 'recording' &&
-        righe.some(
-          (r) =>
-            r.eventId === prova.eventId && r.kind === 'transcription' && !r.withdrawnAt
-        );
-      const consensi = anchePerLaTrascrizione
-        ? `${tl('recording.title')}, ${tl('transcription.title')}`
-        : tl(`${prova.kind}.title`);
+      const tipi = (['recording', 'transcription', 'publication'] as const).filter((k) =>
+        righe.some((r) => ritirate.has(r.id) && r.kind === k)
+      );
+      const consensi = (tipi.length > 0 ? tipi : [prova.kind])
+        .map((k) => tl(`${k}.title`))
+        .join(', ');
       setEsito(
         `${titolo(prova)} · ${consensi}: ${t('consentWithdrawnOn', { date: data(adesso) })}`
       );
       setRighe((prima) =>
-        prima.map((r) =>
-          r.eventId === prova.eventId &&
-          !r.withdrawnAt &&
-          (r.kind === prova.kind || prova.kind === 'recording')
-            ? { ...r, withdrawnAt: adesso }
-            : r
-        )
+        prima.map((r) => (ritirate.has(r.id) ? { ...r, withdrawnAt: adesso } : r))
       );
       chiudiConferma(prova.id);
     } catch {
@@ -170,7 +171,17 @@ export default function RetainedConsentProofs({
                     ref={gruppoConferma}
                   >
                     <span className="fw-semibold w-100">{tl('confirmTitle')}</span>
-                    <span className="w-100">{t(`proofWithdrawEffect.${p.kind}`)}</span>
+                    <span className="w-100">
+                      {t(`proofWithdrawEffect.${p.kind}`)}
+                      {p.kind !== 'publication' &&
+                        righe.some(
+                          (r) =>
+                            r.eventId === p.eventId &&
+                            r.kind === 'publication' &&
+                            !r.withdrawnAt &&
+                            !r.superseded
+                        ) && <> {t('proofWithdrawEndsPublication')}</>}
+                    </span>
                     {p.role === 'host' && (
                       <span className="w-100">{t('proofWithdrawHost')}</span>
                     )}

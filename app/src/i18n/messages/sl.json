@@ -4933,6 +4933,7 @@
         "transcription": "Vaši stavki in vaše ime izginejo iz prepisa iz podnapisov. Prepis, izdelan iz videa ali zvočnih sledi, ostane: za njegovo odstranitev pišite upravljavcu podatkov. S te strani preklica ni mogoče razveljaviti.",
         "publication": "Preklic ostane z dokazilom. Kar je že objavljeno, videoposnetek ali besedila, ostane: da se odstrani, piši upravljavcu. Preklica na tej strani ni mogoče razveljaviti."
       },
+      "proofWithdrawEndsPublication": "Konča se tudi objava tega dogodka, če temelji na tej privolitvi.",
       "proofWithdrawHost": "Starejši prepisi iz podnapisov ne prepoznajo voditeljev: vaši stavki in vaše ime tam ostanejo, za njihovo odstranitev pa morate pisati upravljavcu podatkov.",
       "roomProofsTitle": "Privolitve, dane pri vodenju dogodka",
       "roomProofsIntro": "Privolitve v snemanje in prepis, ki ste jih dali ob vstopu v dvorano z vlogo na dogodku. V oknu »Privolitve« v dvorani prekličete privolitve iz trenutnega vstopa, s svojim računom osebja pa tudi tiste iz prejšnjih vstopov; za druge in po koncu dogodka ostane izbris vaših podatkov.",

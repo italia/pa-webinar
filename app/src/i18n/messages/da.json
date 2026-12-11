@@ -4933,6 +4933,7 @@
         "transcription": "Dine sætninger og dit navn fjernes fra transskriptionen baseret på underteksterne. En transskription lavet ud fra videoen eller lydsporene forbliver: for at få den fjernet skal du skrive til den dataansvarlige. Tilbagetrækningen kan ikke fortrydes fra denne side.",
         "publication": "Tilbagetrækningen gemmes sammen med beviset. Det, der allerede er offentliggjort, videoen eller teksterne, bliver: for at få det fjernet skal du skrive til den dataansvarlige. Tilbagetrækningen kan ikke fortrydes fra denne side."
       },
+      "proofWithdrawEndsPublication": "Offentliggørelsen af dette arrangement ophører også, hvis den bygger på dette samtykke.",
       "proofWithdrawHost": "Ældre transskriptioner baseret på underteksterne genkender ikke ordstyrerne: dér står dine sætninger og dit navn fortsat, og for at få dem fjernet skal du skrive til den dataansvarlige.",
       "roomProofsTitle": "Samtykker givet som ordstyrer af et arrangement",
       "roomProofsIntro": "De samtykker til optagelse og transskription, du gav, da du kom ind i rummet med en rolle i arrangementet. I vinduet Samtykker i rummet trækker du samtykkerne fra den aktuelle indgang tilbage og, med din personalekonto, også dem fra tidligere indgange; for de øvrige, og når arrangementet er slut, er der kun sletning af dine data tilbage.",

@@ -1094,7 +1094,11 @@ registry.registerPath({
     },
   },
   responses: {
-    200: { description: 'Consent withdrawn' },
+    200: {
+      description:
+        'Consent withdrawn. With `proofId`, `withdrawnProofIds` lists the kept proofs it ended: ' +
+        'the same consent across the event, and what rides on it.',
+    },
     401: { description: 'Invalid or expired token' },
     404: { description: 'No such registration or consent proof for this address' },
   },

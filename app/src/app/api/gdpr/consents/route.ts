@@ -115,7 +115,7 @@ export const POST = withErrorHandling(async (request) => {
   const corpo = parsed.data;
   const verificato = verifyGdprToken(corpo.token, 'consents');
   if (!verificato) throw new AppError('Invalid or expired token', 401, 'UNAUTHORIZED');
-  const risposta = (esito: Record<string, string>) =>
+  const risposta = (esito: Record<string, unknown>) =>
     Response.json(esito, { headers: { 'Cache-Control': 'no-store' } });
 
   if ('give' in corpo) {
@@ -138,15 +138,16 @@ export const POST = withErrorHandling(async (request) => {
   const conTrascrizione = ritiroPortaTrascrizione(partecipantiNelVideo());
 
   if ('proofId' in corpo) {
-    const trovata = await ritiraProvaConservata(
+    const ritirate = await ritiraProvaConservata(
       verificato.emailHash,
       corpo.proofId,
       corpo.consent,
       new Date(),
       { trascrizione: conTrascrizione }
     );
-    if (!trovata) throw new NotFoundError('Consent proof');
-    return risposta({ withdrawn: corpo.consent });
+    if (!ritirate) throw new NotFoundError('Consent proof');
+    // The kept proofs it ended: the page marks those, as the rule chose them.
+    return risposta({ withdrawn: corpo.consent, withdrawnProofIds: ritirate });
   }
 
   const iscrizione = await prisma.registration.findFirst({

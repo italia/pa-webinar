@@ -323,8 +323,9 @@ function pubblicazioniCheFiniscono(
  * esce dalla trascrizione dai sottotitoli, come con il ritiro dalla sala, con il
  * limite dei corpi senza impronte per chi conduce.
  *
- * Restituisce false se la prova non si trova; ritirarla due volte non cambia
- * niente e non scrive nel registro.
+ * Returns the ids of the kept proofs it withdrew, which the page marks as such,
+ * or null if the proof is not found; withdrawing it twice changes nothing and
+ * writes nothing to the log.
  */
 export async function ritiraProvaConservata(
   emailHash: string,
@@ -332,7 +333,7 @@ export async function ritiraProvaConservata(
   consent: TipoConsenso,
   adesso: Date = new Date(),
   { trascrizione = true }: { trascrizione?: boolean } = {}
-): Promise<boolean> {
+): Promise<string[] | null> {
   // Il ritiro della trascrizione la ritira sempre; quello della registrazione,
   // salvo `trascrizione: false`; quello della pubblicazione, mai.
   const conTrascrizione =
@@ -343,19 +344,22 @@ export async function ritiraProvaConservata(
         where: { id: proofId, emailHash, kind: consent },
         select: { eventId: true },
       });
-      if (!prova) return false;
+      if (!prova) return null;
       const { eventId } = prova;
       await bloccaTrascrizioneEvento(tx, eventId);
+      const ritirate: string[] = [];
       const ritira = async (
         kind: TipoConsenso,
         filtro: Prisma.RetainedConsentProofWhereInput = {}
-      ) =>
-        (
-          await tx.retainedConsentProof.updateMany({
-            where: { eventId, emailHash, kind, withdrawnAt: null, ...filtro },
-            data: { withdrawnAt: adesso },
-          })
-        ).count;
+      ) => {
+        const righe = await tx.retainedConsentProof.updateManyAndReturn({
+          where: { eventId, emailHash, kind, withdrawnAt: null, ...filtro },
+          data: { withdrawnAt: adesso },
+          select: { id: true },
+        });
+        ritirate.push(...righe.map((r) => r.id));
+        return righe.length;
+      };
       const recording = consent === 'recording' ? await ritira('recording') : 0;
       const transcription = conTrascrizione ? await ritira('transcription') : 0;
       // The publication ends alone, or with what it rides on.
@@ -380,7 +384,7 @@ export async function ritiraProvaConservata(
           },
         });
       }
-      return true;
+      return ritirate;
     },
     { timeout: TIMEOUT_DOPO_PULIZIA_MS }
   );

@@ -424,6 +424,39 @@ describe("the publication given from the page of one's own data", () => {
     expect(dopoTrascrizione.consentPublicationWithdrawnAt).not.toBeNull();
   });
 
+  it('kept, a registration publication riding on the transcription ends with it, not with the recording', async () => {
+    const e = await creaEvento(PUBBLICO);
+    const r = await iscrizione(e.id, {
+      consentRecording: true,
+      consentRecordingDestination: 'PUBLIC',
+      consentRecordingVersion: 1,
+      consentRecordingWithdrawnAt: ORA,
+      consentMultitrack: true,
+      consentMultitrackVersion: 2,
+    });
+    expect(await dai(r)).toBe('dato');
+    await prisma.$transaction((tx) =>
+      conservaProve(tx, { eventId: e.id, tipi: ['publication'], adesso: new Date() })
+    );
+    const inVigore = await prisma.retainedConsentProof.findFirstOrThrow({
+      where: { eventId: e.id, kind: 'publication', withdrawnAt: null },
+    });
+    expect(inVigore.carrier).toBe('registration:transcription');
+
+    const ritira = (registrazione: boolean, trascrizione: boolean) =>
+      prisma.$transaction((tx) =>
+        ritiraProveDelleIscrizioni(
+          tx,
+          e.id,
+          [r.id],
+          { registrazione, trascrizione },
+          new Date()
+        )
+      );
+    expect((await ritira(true, false)).publication).toBe(0);
+    expect((await ritira(false, true)).publication).toBe(1);
+  });
+
   it('kept, a publication on the registration and a later one on a room proof are both current', async () => {
     const e = await creaEvento(PUBBLICO);
     const r = await iscrizione(e.id, {

@@ -8,7 +8,7 @@ const mocks = vi.hoisted(() => ({
   findFirst: vi.fn(),
   ritiraConsensi: vi.fn(async () => ({ registrazione: true, trascrizione: true })),
   ritiraComunicazioni: vi.fn(async () => true),
-  ritiraProvaConservata: vi.fn(async () => true),
+  ritiraProvaConservata: vi.fn(async (): Promise<string[] | null> => ['p1']),
   applicaSpuntaInAttesa: vi.fn(async () => true),
   verifyGdprToken: vi.fn(),
   daiConsenso: vi.fn(async (): Promise<string> => 'dato'),
@@ -56,7 +56,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   mocks.verifyGdprToken.mockReturnValue({ emailHash: 'impronta' });
   mocks.findFirst.mockResolvedValue({ id: ISCRIZIONE, eventId: 'evento-1' });
-  mocks.ritiraProvaConservata.mockResolvedValue(true);
+  mocks.ritiraProvaConservata.mockResolvedValue(['p1']);
   mocks.applicaSpuntaInAttesa.mockResolvedValue(true);
   mocks.daiConsenso.mockResolvedValue('dato');
 });
@@ -112,7 +112,8 @@ describe('POST /api/gdpr/consents', () => {
       expect.any(Date),
       { iscrizioni: [ISCRIZIONE], origine: 'self-service' }
     );
-    await richiesta({ proofId: PROVA, consent: 'recording' });
+    mocks.ritiraProvaConservata.mockResolvedValue(['p1', 'p2']);
+    const res = await richiesta({ proofId: PROVA, consent: 'recording' });
     expect(mocks.ritiraProvaConservata).toHaveBeenCalledWith(
       'impronta',
       PROVA,
@@ -120,6 +121,8 @@ describe('POST /api/gdpr/consents', () => {
       expect.any(Date),
       { trascrizione: false }
     );
+    // The page marks the kept proofs the rule ended.
+    expect(await res.json()).toEqual({ withdrawn: 'recording', withdrawnProofIds: ['p1', 'p2'] });
   });
 
   it('ritira la sola trascrizione', async () => {
@@ -215,7 +218,7 @@ describe('POST /api/gdpr/consents', () => {
   it('una prova conservata si ritira con il suo id, per lo stesso indirizzo', async () => {
     const res = await richiesta({ proofId: PROVA, consent: 'recording' });
     expect(res.status).toBe(200);
-    expect(await res.json()).toEqual({ withdrawn: 'recording' });
+    expect(await res.json()).toEqual({ withdrawn: 'recording', withdrawnProofIds: ['p1'] });
     expect(mocks.ritiraProvaConservata).toHaveBeenCalledWith(
       'impronta',
       PROVA,
@@ -228,7 +231,7 @@ describe('POST /api/gdpr/consents', () => {
   });
 
   it('una prova di un altro indirizzo risponde 404', async () => {
-    mocks.ritiraProvaConservata.mockResolvedValue(false);
+    mocks.ritiraProvaConservata.mockResolvedValue(null);
     const res = await richiesta({ proofId: PROVA, consent: 'transcription' });
     expect(res.status).toBe(404);
   });

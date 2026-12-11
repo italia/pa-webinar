@@ -4933,6 +4933,7 @@
         "transcription": "Lauseesi ja nimesi poistuvat tekstityksistä tehdystä litteroinnista. Videosta tai ääniraidoista tehty litterointi säilyy: sen poistamiseksi kirjoita rekisterinpitäjälle. Tätä peruutusta ei voi kumota tällä sivulla.",
         "publication": "Peruutus säilyy todisteen yhteydessä. Jo julkaistu, video tai tekstit, säilyy: pyydä sen poistamista rekisterinpitäjältä. Peruutusta ei voi perua tällä sivulla."
       },
+      "proofWithdrawEndsPublication": "Myös tämän tapahtuman julkaiseminen päättyy, jos se perustuu tähän suostumukseen.",
       "proofWithdrawHost": "Vanhemmat tekstityksistä tehdyt litteroinnit eivät tunnista juontajia: niissä lauseesi ja nimesi säilyvät, ja niiden poistamiseksi sinun on kirjoitettava rekisterinpitäjälle.",
       "roomProofsTitle": "Tapahtuman juontajana annetut suostumukset",
       "roomProofsIntro": "Suostumukset tallennukseen ja litterointiin, jotka annoit tullessasi huoneeseen, kun sinulla oli rooli tapahtumassa. Huoneen Suostumukset-ikkunassa peruutetaan nykyisen sisääntulon suostumukset ja henkilökunnan tililläsi myös aiempien sisääntulojen suostumukset; muiden osalta ja tapahtuman päätyttyä jäljelle jää tietojesi poistaminen.",
