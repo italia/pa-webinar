@@ -8,7 +8,7 @@ import { withErrorHandling, parseJsonBody } from '@/lib/api-handler';
 import { UnauthorizedError, AppError, RateLimitError } from '@/lib/errors';
 import { constantTimeEqual } from '@/lib/auth/moderator';
 import { requireAppSecretKey } from '@/lib/auth/app-secret';
-import { logAdminAction, logInstanceKeyFailure } from '@/lib/audit/admin-audit';
+import { failureSource, logAdminAction, logInstanceKeyFailure } from '@/lib/audit/admin-audit';
 import {
   ADMIN_SESSION_TTL_SECONDS,
   setAdminSessionCookie,
@@ -19,8 +19,10 @@ export const POST = withErrorHandling(async (request: NextRequest) => {
   // Cap admin-key brute force. 5/min/IP is well above any legitimate
   // re-login pattern (operator typed the key wrong twice) and far
   // below what's useful for an enumeration attack.
+  // An IPv6 host can rotate addresses inside its /64: the limit counts the
+  // /64 as one source.
   const ip = getClientIp(request);
-  const rl = rateLimit(`admin-login:${ip}`, { limit: 5, windowMs: 60_000 });
+  const rl = rateLimit(`admin-login:${failureSource(ip)}`, { limit: 5, windowMs: 60_000 });
   if (!rl.allowed) {
     throw new RateLimitError((rl.resetAt - Date.now()) / 1000);
   }

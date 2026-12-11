@@ -191,8 +191,7 @@ describe('i tentativi', () => {
     const created = prisma.adminAuditLog.create.mock.calls.map((c) => c[0].data);
     expect(created).toHaveLength(1);
     expect(created[0]).toMatchObject({ action: 'ADMIN_LOGIN_FAILED', ip: insistente });
-    const last = prisma.adminAuditLog.update.mock.calls.at(-1)?.[0] as { data: { details: string } } | undefined;
-    expect(JSON.parse(last?.data.details ?? created[0]!.details)).toMatchObject({ count: 5 });
+    expect(JSON.parse(created[0]!.details)).toMatchObject({ reason: 'invalid_key', count: 5 });
   });
 
   it('un indirizzo fermato non ferma gli altri', async () => {
@@ -260,78 +259,68 @@ describe('la traccia dell’accesso', () => {
 
 describe('failed sign-ins in the audit register', () => {
   const rows = () => prisma.adminAuditLog.create.mock.calls.map((c) => c[0].data as Record<string, unknown>);
-  const lastDetails = (id: string) => {
-    const updates = prisma.adminAuditLog.update.mock.calls
-      .map((c) => c[0] as { where: { id: string }; data: { details: string } })
-      .filter((u) => u.where.id === id);
-    return JSON.parse(updates.at(-1)!.data.details) as Record<string, unknown>;
-  };
+  const details = (r: Record<string, unknown>) => JSON.parse(r.details as string) as Record<string, unknown>;
 
   it('each source has one row, with its address and the count of its failures', async () => {
-    let n = 0;
-    prisma.adminAuditLog.create.mockImplementation(async () => ({ id: `row-${(n += 1)}` }));
     for (let i = 0; i < 3; i += 1) await accedi({ key: 'sbagliata' }, '10.4.0.1');
     await accedi({ key: 'sbagliata' }, '10.4.0.2');
     await flushSignInFailureWrites();
-    expect(rows().map((r) => r.ip)).toEqual(['10.4.0.1', '10.4.0.2']);
-    const first = JSON.parse(rows()[0]!.details as string) as { count: number };
-    const count = prisma.adminAuditLog.update.mock.calls.length > 0 ? lastDetails('row-1').count : first.count;
-    expect(count).toBe(3);
+    expect(rows().map((r) => [r.ip, details(r).count])).toEqual([
+      ['10.4.0.1', 3],
+      ['10.4.0.2', 1],
+    ]);
   });
 
-  it('an IPv6 /64 is one source: rotating addresses inside it fills no more slots', async () => {
-    let n = 0;
-    prisma.adminAuditLog.create.mockImplementation(async () => ({ id: `row-${(n += 1)}` }));
-    for (let i = 1; i <= 4; i += 1) await accedi({ key: 'sbagliata' }, `2001:db8:0:1::${i}`);
+  it('an IPv6 /64 is one source, for the register and for the rate limit', async () => {
+    for (let i = 1; i <= 5; i += 1) {
+      expect((await accedi({ key: 'sbagliata' }, `2001:db8:0:1::${i}`)).status).toBe(401);
+    }
+    expect((await accedi({ key: CHIAVE }, '2001:db8:0:1::99')).status).toBe(429);
     await flushSignInFailureWrites();
     expect(rows()).toHaveLength(1);
-    expect(JSON.parse(rows()[0]!.details as string)).toMatchObject({ source: '2001:db8:0:1::/64' });
+    expect(details(rows()[0]!)).toMatchObject({ count: 5 });
+    // The prefix is not kept apart from the address: the 90-day scrub of the
+    // address removes it too.
+    expect(rows()[0]!.details).not.toContain('2001');
   });
 
   it('past a hundred sources a minute the rest is counted in one row without an address', async () => {
-    let n = 0;
-    prisma.adminAuditLog.create.mockImplementation(async () => ({ id: `row-${(n += 1)}` }));
     for (let i = 0; i < 103; i += 1) {
       expect((await accedi({ key: 'sbagliata' }, `10.5.${Math.floor(i / 200)}.${(i % 200) + 1}`)).status).toBe(401);
     }
     await flushSignInFailureWrites();
     expect(rows()).toHaveLength(101);
-    const summary = rows()[100]!;
-    expect(summary).toMatchObject({ action: 'ADMIN_LOGIN_FAILED', actorHash: 'instance-key', ip: null });
-    const created = JSON.parse(summary.details as string) as { reason: string; count: number };
-    expect(created.reason).toBe('over_limit');
-    const count = prisma.adminAuditLog.update.mock.calls.some((c) => (c[0] as { where: { id: string } }).where.id === 'row-101')
-      ? lastDetails('row-101').count
-      : created.count;
-    expect(count).toBe(3);
+    expect(rows()[100]).toMatchObject({ action: 'ADMIN_LOGIN_FAILED', actorHash: 'instance-key', ip: null });
+    expect(details(rows()[100]!)).toMatchObject({ reason: 'over_limit', count: 3 });
   });
 
-  it('writes are merged: a burst from one source makes far fewer writes than requests', async () => {
-    let release: () => void = () => {};
-    prisma.adminAuditLog.create.mockImplementation(
-      () => new Promise((resolve) => (release = () => resolve({ id: 'slow-row' }))),
-    );
+  it('the sign-in answers before the register is written, and a later count updates the same row', async () => {
+    prisma.adminAuditLog.create.mockResolvedValue({ id: 'row-a' });
     prisma.adminAuditLog.update.mockResolvedValue({});
-    for (let i = 0; i < 5; i += 1) {
-      // The request answers without waiting for the register.
-      expect((await accedi({ key: 'sbagliata' }, '10.7.0.1')).status).toBe(401);
-    }
-    release();
+    expect((await accedi({ key: 'sbagliata' }, '10.7.0.1')).status).toBe(401);
+    expect(prisma.adminAuditLog.create).not.toHaveBeenCalled();
+    await flushSignInFailureWrites();
+    await accedi({ key: 'sbagliata' }, '10.7.0.1');
+    await accedi({ key: 'sbagliata' }, '10.7.0.1');
     await flushSignInFailureWrites();
     expect(prisma.adminAuditLog.create).toHaveBeenCalledTimes(1);
     expect(prisma.adminAuditLog.update).toHaveBeenCalledTimes(1);
-    expect(lastDetails('slow-row').count).toBe(5);
+    const update = prisma.adminAuditLog.update.mock.calls[0]![0] as { where: { id: string }; data: { details: string } };
+    expect(update.where.id).toBe('row-a');
+    expect(JSON.parse(update.data.details)).toMatchObject({ count: 3 });
   });
 
-  it('a new minute starts with an empty budget', async () => {
+  it('a new minute starts new rows', async () => {
     vi.useFakeTimers({ toFake: ['Date'] });
     try {
       await accedi({ key: 'sbagliata' }, '10.6.0.1');
-      await flushSignInFailureWrites();
       vi.setSystemTime(Date.now() + 61_000);
       await accedi({ key: 'sbagliata' }, '10.6.0.1');
       await flushSignInFailureWrites();
-      expect(rows().map((r) => r.ip)).toEqual(['10.6.0.1', '10.6.0.1']);
+      expect(rows().map((r) => [r.ip, details(r).count])).toEqual([
+        ['10.6.0.1', 1],
+        ['10.6.0.1', 1],
+      ]);
     } finally {
       vi.useRealTimers();
     }

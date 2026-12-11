@@ -118,23 +118,25 @@ export const INSTANCE_KEY_ACTOR = 'instance-key';
 
 /**
  * Failed instance-key sign-ins need no authentication, so what they write is
- * bounded by the number of sources, not of requests. In each minute, each
- * replica keeps one row per source (an IPv4 address, or an IPv6 /64, since a
- * single host can rotate addresses inside one) with the count of its
- * failures, for up to this many sources; the failures of any further source
- * are counted in one summary row without an address (`reason: over_limit`).
- * A row is written at its first failure and rewritten as its count grows,
- * with at most one write in progress per row, and the request does not wait
- * for the register.
+ * bounded by sources and time, not by requests. In each minute, each replica
+ * counts the failures of each source (an IPv4 address, or an IPv6 /64, since
+ * one host can rotate addresses inside it) for up to this many sources, and
+ * those of any further source in one summary row without an address
+ * (`reason: over_limit`). One writer per replica stores the counts every few
+ * seconds, one row at a time, and the sign-in does not wait for it. Failures
+ * of the last seconds before a replica stops may be missing.
  */
 const SIGN_IN_FAILURE_SOURCES_PER_MINUTE = 100;
+const SIGN_IN_FAILURE_FLUSH_MS = 5_000;
 
 interface FailureRow {
+  since: number;
   count: number;
   written: number;
   rowId: string | null;
-  writing: Promise<void> | null;
-  data: { ip: string | null; userAgent: string | null; reason: string; source?: string };
+  ip: string | null;
+  userAgent: string | null;
+  reason: string;
 }
 
 interface SignInFailureWindow {
@@ -144,16 +146,16 @@ interface SignInFailureWindow {
 }
 
 let signInFailures: SignInFailureWindow = { start: 0, sources: new Map(), overflow: null };
-const inFlight = new Set<Promise<void>>();
+const dirtyRows = new Set<FailureRow>();
+let flushTimer: ReturnType<typeof setTimeout> | null = null;
+let flushing: Promise<void> | null = null;
 
 /** For tests: start from an empty minute. */
 export function resetSignInFailureBudget(): void {
   signInFailures = { start: 0, sources: new Map(), overflow: null };
-}
-
-/** For tests: wait for the register writes still in progress. */
-export async function flushSignInFailureWrites(): Promise<void> {
-  while (inFlight.size > 0) await Promise.all([...inFlight]);
+  dirtyRows.clear();
+  if (flushTimer) clearTimeout(flushTimer);
+  flushTimer = null;
 }
 
 /** The source a failure is counted under: IPv4 as is, IPv6 by its /64. */
@@ -166,48 +168,66 @@ export function failureSource(ip: string): string {
   return `${groups.slice(0, 4).map((g) => g.replace(/^0+(?=.)/, '')).join(':')}::/64`;
 }
 
-function scheduleWrite(window: SignInFailureWindow, row: FailureRow): void {
-  if (row.writing) return;
-  const run = (async () => {
-    while (row.written < row.count) {
-      const count = row.count;
-      const details = JSON.stringify({
-        reason: row.data.reason,
-        count,
-        since: new Date(window.start).toISOString(),
-        ...(row.data.source && { source: row.data.source }),
+async function writeFailureRow(row: FailureRow): Promise<void> {
+  const count = row.count;
+  const details = JSON.stringify({ reason: row.reason, count, since: new Date(row.since).toISOString() });
+  try {
+    if (row.rowId) {
+      await prisma.adminAuditLog.update({ where: { id: row.rowId }, data: { details } });
+    } else {
+      const created = await prisma.adminAuditLog.create({
+        data: {
+          actorHash: INSTANCE_KEY_ACTOR,
+          action: 'ADMIN_LOGIN_FAILED',
+          target: null,
+          ip: row.ip,
+          userAgent: row.userAgent,
+          details,
+        },
+        select: { id: true },
       });
-      try {
-        if (row.rowId) {
-          await prisma.adminAuditLog.update({ where: { id: row.rowId }, data: { details } });
-        } else {
-          const created = await prisma.adminAuditLog.create({
-            data: {
-              actorHash: INSTANCE_KEY_ACTOR,
-              action: 'ADMIN_LOGIN_FAILED',
-              target: null,
-              ip: row.data.ip,
-              userAgent: row.data.userAgent,
-              details,
-            },
-            select: { id: true },
-          });
-          row.rowId = created.id;
-        }
-        row.written = count;
-      } catch (err) {
-        console.error('[admin-audit] failed to record failed sign-ins', {
-          error: err instanceof Error ? err.message : String(err),
-        });
-        return;
-      }
+      row.rowId = created.id;
     }
-  })().finally(() => {
-    row.writing = null;
-    inFlight.delete(run);
+    row.written = count;
+  } catch (err) {
+    console.error('[admin-audit] failed to record failed sign-ins', {
+      error: err instanceof Error ? err.message : String(err),
+    });
+  }
+}
+
+function startFlush(): void {
+  if (flushTimer) clearTimeout(flushTimer);
+  flushTimer = null;
+  if (flushing) return;
+  flushing = (async () => {
+    for (const row of [...dirtyRows]) {
+      dirtyRows.delete(row);
+      if (row.written < row.count) await writeFailureRow(row);
+    }
+  })();
+  void flushing.then(() => {
+    flushing = null;
+    if (dirtyRows.size > 0) scheduleFlush();
   });
-  row.writing = run;
-  inFlight.add(run);
+}
+
+function scheduleFlush(): void {
+  if (flushTimer || flushing) return;
+  flushTimer = setTimeout(startFlush, SIGN_IN_FAILURE_FLUSH_MS);
+  flushTimer.unref?.();
+}
+
+/** For tests: store every pending count now and wait for it. */
+export async function flushSignInFailureWrites(): Promise<void> {
+  while (flushing || dirtyRows.size > 0) {
+    if (!flushing) startFlush();
+    await flushing;
+    // Let the writer's own completion run before looking again.
+    await Promise.resolve();
+  }
+  if (flushTimer) clearTimeout(flushTimer);
+  flushTimer = null;
 }
 
 export function logInstanceKeyFailure(request: Request, reason: string): void {
@@ -220,32 +240,24 @@ export function logInstanceKeyFailure(request: Request, reason: string): void {
   const source = failureSource(ip);
   let row = window.sources.get(source);
   if (!row && window.sources.size < SIGN_IN_FAILURE_SOURCES_PER_MINUTE) {
-    row = {
-      count: 0,
-      written: 0,
-      rowId: null,
-      writing: null,
-      data: {
-        ip,
-        userAgent: request.headers.get('user-agent'),
-        reason,
-        ...(source !== ip && { source }),
-      },
-    };
+    row = { since: window.start, count: 0, written: 0, rowId: null, ip, userAgent: request.headers.get('user-agent'), reason };
     window.sources.set(source, row);
   }
   if (!row) {
     window.overflow ??= {
+      since: window.start,
       count: 0,
       written: 0,
       rowId: null,
-      writing: null,
-      data: { ip: null, userAgent: null, reason: 'over_limit' },
+      ip: null,
+      userAgent: null,
+      reason: 'over_limit',
     };
     row = window.overflow;
   }
   row.count += 1;
-  scheduleWrite(window, row);
+  dirtyRows.add(row);
+  scheduleFlush();
 }
 
 /**
