@@ -3,6 +3,8 @@
 
 import client from 'prom-client';
 
+import { POSTPROD_JOB_KINDS } from '@/lib/ai/job-classes';
+
 const register = new client.Registry();
 
 const METRICS_APP_LABEL = process.env['METRICS_APP_LABEL'] || 'pa-webinar';
@@ -182,6 +184,9 @@ export const postprodJobsCompletedTotal = new client.Counter({
   labelNames: ['kind', 'status'] as const, // kind: TRANSCRIBE|SUMMARIZE|TRANSLATE|SUBTITLE; status: DONE|FAILED
   registers: [register],
 });
+// The FAILED series exist from the start: `increase()` does not count the
+// step from no series to the first failure, and the alert reads it.
+for (const kind of POSTPROD_JOB_KINDS) postprodJobsCompletedTotal.labels(kind, 'FAILED').inc(0);
 
 // Durata end-to-end per kind. Buckets espressi in secondi tarati sui
 // tempi reali misurati: TRANSCRIBE 60-3600s (Whisper x4-realtime su
@@ -248,6 +253,16 @@ export const emailOutboxFailedGauge = new client.Gauge({
   help: 'Emails the outbox gave up on (FAILED) and still holds',
   registers: [register],
 });
+
+// Each send attempt of the outbox job: sent, failed and retried later, or
+// failed for the last time. Every series exists from the start.
+export const emailOutboxAttemptsTotal = new client.Counter({
+  name: 'eventi_email_outbox_attempts_total',
+  help: 'Send attempts of the email outbox, by outcome (sent, retry, gave_up)',
+  labelNames: ['outcome'] as const,
+  registers: [register],
+});
+for (const outcome of ['sent', 'retry', 'gave_up']) emailOutboxAttemptsTotal.labels(outcome).inc(0);
 
 // Object storage calls that failed, counted by the provider wrapper in
 // lib/storage/index.ts. Per pod: sum across replicas.

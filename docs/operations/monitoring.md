@@ -473,7 +473,8 @@ them, because the chart runs several app replicas by default
 | Chat | `eventi_chat_messages_total{event_id}`, `eventi_chat_sse_connections{event_id}` | When a message is stored, and when a chat stream opens or closes | Per pod. Use `sum` |
 | AI post-production | `eventi_postprod_pipeline_enabled`, `eventi_postprod_jobs_by_status{status}`, `eventi_postprod_oldest_pending_seconds`, `eventi_postprod_jobs_completed_total{kind,status}` and the other `eventi_postprod_*` series | Gauges: recounted from the database on each scrape. Counters and histograms: when workers claim, report progress or register artifacts | Gauges: the same value on every pod, use `max`. Counters: use `sum` |
 | Email outbox | `eventi_email_outbox_pending`, `eventi_email_outbox_oldest_due_seconds`, `eventi_email_outbox_failed` | Recounted from the database on each scrape. Counts only | The same value on every pod. Use `max` |
-| Object storage | `eventi_storage_errors_total{domain,operation}` | When a call to the files or recordings storage fails (`app/src/lib/storage/error-count.ts`) | Per pod. Use `sum` |
+| Email sending | `eventi_email_outbox_attempts_total{outcome}`: `sent`, `retry` (failed, tried again later), `gave_up` (failed for the last time) | By the email-outbox job, at each attempt | Per pod. Use `sum` |
+| Object storage | `eventi_storage_errors_total{domain,operation}` | When a call to the files or recordings storage fails (`app/src/lib/storage/error-count.ts`). An upload completed before all its parts arrived, or with an invalid size, is the caller's error and is not counted | Per pod. Use `sum` |
 
 Notes for reading them:
 
@@ -668,13 +669,14 @@ The thresholds in this table are the ones in `prometheusrule.yaml`.
 | `CoturnDownDuringEvent` | critical | An event is `LIVE` and coturn has no available replica for 1 minute | Participants who need a relay (restrictive networks, the TCP 443 fallback) have no media. Check the coturn pod and its node, and reschedule it |
 | `CoturnAbsent` | warning | Coturn has had no available replica for 5 minutes | Fix it before the next event, with the same checks |
 | `HighEventLoopLag` | warning | `nodejs_eventloop_lag_seconds` is above 0.5 s for 2 minutes in a pod | That pod's CPU is saturated. Check its CPU limit and throttling, its open chat streams and the autoscaler |
-| `JibriUnavailable` | warning | Rendered with the chart's Jibri. Jibri has had no available replica for 5 minutes while one is asked for | A recording started now fails. Check the Jibri pod and its node, and its state on **System status** |
-| `PaWebinarJobFailed` | warning | A Job whose name starts with the chart's full name failed in the last hour: a scheduled job, or a post-production worker | The `job_name` label names it. Read its log with `kubectl logs job/<job_name>`. The alert clears an hour after the Job started |
-| `PaWebinarEmailQueueStuck` | warning | The oldest due email has waited more than 15 minutes, for 5 minutes | Check that the email-outbox CronJob runs, then the SMTP relay and the app log for the outbox |
+| `JibriUnavailable` | warning | Rendered with the chart's Jibri. During a live event, Jibri has had no available replica for 15 minutes while one is asked for. Jibri restarts after each recording and is not ready while it uploads, hence the wait | A recording started now fails. Check the Jibri pod and its node, and its state on **System status** |
+| `PaWebinarJobFailed` | warning | A Job whose name starts with the chart's full name failed in the last hour: a scheduled job, or a post-production worker, including one stopped by its deadline | The `job_name` label names it. Read its log with `kubectl logs job/<job_name>`. The alert clears an hour after the failure |
+| `PaWebinarEmailQueueStuck` | warning | The oldest due email has waited more than 15 minutes and no send was attempted in 10 minutes, for 5 minutes. A large send that drains at the job's pace does not fire it | Check that the email-outbox CronJob runs |
+| `PaWebinarEmailDeliveryFailing` | warning | At least 3 send attempts failed in 15 minutes and none succeeded, for 10 minutes. One bad address alone does not hold it that long | Check the SMTP relay, its credentials and the app log of the outbox |
 | `PaWebinarEmailsFailed` | warning | The outbox gave up on at least one email in the last hour | The last error of each is in the `email_outbox` table. Fix the relay, then resend from the screen that sent it |
 | `PaWebinarStorageErrors` | warning | More than 3 calls to one storage domain (`files` or `recordings`) failed in 15 minutes | Check the storage credentials and endpoint ([Object storage](../configuration/storage.md)) and the app log |
 | `PaWebinarPostprodStuck` | warning | The pipeline is on, a runnable job has waited more than 30 minutes and nothing is claimed or running, for 15 minutes | Check the orchestrator CronJob, the GPU node pool and vLLM ([AI post-production](../POSTPROD.md)) |
-| `PaWebinarPostprodJobsFailed` | warning | At least one post-production job ended `FAILED`, after its retries, in the last hour | The error is on the event's post-production page and in the job's `last_error` |
+| `PaWebinarPostprodJobsFailed` | warning | At least one post-production job ended `FAILED` in the last hour: after its retries, refused, or with no engine to run it. A job cancelled by an administrator or closed when its recording expires is not counted | The error is on the event's post-production page and in the job's `last_error` |
 
 ### What the rules do not cover
 
@@ -687,6 +689,8 @@ The thresholds in this table are the ones in `prometheusrule.yaml`.
 - A CronJob that stops being scheduled: `PaWebinarJobFailed` sees Jobs that
   fail, not Jobs that never start. `PaWebinarEmailQueueStuck` covers the
   email outbox's job from the other side.
+- A relay outage while fewer than three emails wait: `PaWebinarEmailsFailed`
+  sees it when the outbox gives up, about 15 hours later.
 
 Add your own rules with `metrics.prometheusRule.rules`. They are appended as
 a second group, `pa-webinar.custom`. A starting point, to adapt:

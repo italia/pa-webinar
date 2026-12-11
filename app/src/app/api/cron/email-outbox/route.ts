@@ -23,6 +23,7 @@ import { assertCronApiKey } from '@/lib/auth/cron';
 import { tryDecryptPII } from '@/lib/crypto/pii';
 import { prisma } from '@/lib/db';
 import { sendEmail } from '@/lib/email/send';
+import { emailOutboxAttemptsTotal } from '@/lib/metrics';
 import {
   MAX_EMAIL_OUTBOX_ATTEMPTS,
   nextAttemptDelayMs,
@@ -123,6 +124,7 @@ export const GET = withErrorHandling(async (request) => {
             },
           });
           sent++;
+          emailOutboxAttemptsTotal.labels('sent').inc();
         } catch (err) {
           const newAttempts = row.attempts + 1;
           const message = err instanceof Error ? err.message : String(err);
@@ -144,11 +146,13 @@ export const GET = withErrorHandling(async (request) => {
 
           if (giveUp) {
             failed++;
+            emailOutboxAttemptsTotal.labels('gave_up').inc();
             console.error(
               `[cron/email-outbox] permanent failure for ${row.id} after ${newAttempts} attempts: ${message}`,
             );
           } else {
             retried++;
+            emailOutboxAttemptsTotal.labels('retry').inc();
           }
         }
       }),

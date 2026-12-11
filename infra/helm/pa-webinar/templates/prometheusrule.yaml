@@ -160,25 +160,30 @@ spec:
 
         # ── Scheduled jobs, email, object storage, post-production ──────────
         # A Job of the release failed in the last hour: a scheduled job, or a
-        # post-production worker started from its template. Needs
-        # kube-state-metrics (kube_job_failed, kube_job_status_start_time).
+        # post-production worker started from its template. The hour counts
+        # from the failure, not from the start, so a Job stopped by its
+        # deadline is seen too. Needs kube-state-metrics (kube_job_failed).
         - alert: PaWebinarJobFailed
           expr: |
             max by (job_name) (
-              kube_job_failed{namespace="{{ .Release.Namespace }}", condition="true", job_name=~"{{ include "pa-webinar.fullname" . }}-.*"}
-              * on (namespace, job_name)
-              ((time() - kube_job_status_start_time{namespace="{{ .Release.Namespace }}"}) < 3600)
-            ) > 0
+              kube_job_failed{namespace="{{ .Release.Namespace }}", condition="true", job_name=~"{{ include "pa-webinar.fullname" . }}-.*"} == 1
+              unless on (namespace, job_name)
+              kube_job_failed{namespace="{{ .Release.Namespace }}", condition="true", job_name=~"{{ include "pa-webinar.fullname" . }}-.*"} offset 1h == 1
+            )
           labels:
             severity: warning
           annotations:
             summary: "A Job of pa-webinar failed"
             description: "The Job {{`{{ $labels.job_name }}`}} failed in the last hour. Read its pod's log with kubectl logs job/{{`{{ $labels.job_name }}`}}."
 
-        # Due emails are not leaving: the email-outbox job does not run, or
-        # every attempt fails before the outbox gives up.
+        # Due emails are not leaving and nothing is being sent: the
+        # email-outbox job does not run. A large send that drains at the
+        # job's pace keeps sending, and does not fire.
         - alert: PaWebinarEmailQueueStuck
-          expr: max(eventi_email_outbox_oldest_due_seconds{namespace="{{ .Release.Namespace }}", app="pa-webinar"}) > 900
+          expr: |
+            max(eventi_email_outbox_oldest_due_seconds{namespace="{{ .Release.Namespace }}", app="pa-webinar"}) > 900
+            and on ()
+            (sum(increase(eventi_email_outbox_attempts_total{namespace="{{ .Release.Namespace }}", app="pa-webinar"}[10m])) or vector(0)) == 0
           for: 5m
           labels:
             severity: warning
@@ -186,17 +191,31 @@ spec:
             summary: "Emails are not leaving the outbox"
             description: "The oldest due email has waited {{`{{ $value | humanizeDuration }}`}}. Check the email-outbox CronJob and the SMTP relay."
 
+        # Attempts keep failing and none succeeds: the SMTP relay refuses or
+        # does not answer. Each failed email is retried later, so the queue
+        # itself never looks old. One bad address alone, retried after 1, 5
+        # and 30 minutes, does not hold the condition for 10 minutes.
+        - alert: PaWebinarEmailDeliveryFailing
+          expr: |
+            sum(increase(eventi_email_outbox_attempts_total{namespace="{{ .Release.Namespace }}", app="pa-webinar", outcome=~"retry|gave_up"}[15m])) >= 3
+            and on ()
+            sum(increase(eventi_email_outbox_attempts_total{namespace="{{ .Release.Namespace }}", app="pa-webinar", outcome="sent"}[15m])) == 0
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Emails are failing to send"
+            description: "{{`{{ $value | humanize }}`}} send attempts failed in 15 minutes and none succeeded. Check the SMTP relay and the app log of the email-outbox job."
+
         # The outbox gave up on at least one email in the last hour.
         - alert: PaWebinarEmailsFailed
           expr: |
-            max(eventi_email_outbox_failed{namespace="{{ .Release.Namespace }}", app="pa-webinar"})
-            - max(eventi_email_outbox_failed{namespace="{{ .Release.Namespace }}", app="pa-webinar"} offset 1h)
-            > 0
+            sum(increase(eventi_email_outbox_attempts_total{namespace="{{ .Release.Namespace }}", app="pa-webinar", outcome="gave_up"}[1h])) > 0
           labels:
             severity: warning
           annotations:
             summary: "The email outbox gave up on emails"
-            description: "{{`{{ $value }}`}} email(s) reached FAILED in the last hour. Their last error is in the email_outbox table."
+            description: "{{`{{ $value | humanize }}`}} email(s) reached FAILED in the last hour. Their last error is in the email_outbox table."
 
         # Object storage calls keep failing.
         - alert: PaWebinarStorageErrors
@@ -220,33 +239,37 @@ spec:
             summary: "The post-production queue is not moving"
             description: "A runnable job has waited more than 30 minutes and no job is claimed or running. Check the orchestrator CronJob, the GPU node pool and vLLM."
 
-        # Post-production jobs ended FAILED in the last hour, after their retries.
+        # Post-production jobs ended FAILED in the last hour: after their
+        # retries, refused, or without an engine. A job cancelled by an
+        # administrator, or closed when its recording expires, is not counted.
         - alert: PaWebinarPostprodJobsFailed
           expr: |
-            max(eventi_postprod_jobs_by_status{namespace="{{ .Release.Namespace }}", app="pa-webinar", status="FAILED"})
-            - max(eventi_postprod_jobs_by_status{namespace="{{ .Release.Namespace }}", app="pa-webinar", status="FAILED"} offset 1h)
-            > 0
+            sum(increase(eventi_postprod_jobs_completed_total{namespace="{{ .Release.Namespace }}", app="pa-webinar", status="FAILED"}[1h])) > 0
           labels:
             severity: warning
           annotations:
             summary: "Post-production jobs failed"
-            description: "{{`{{ $value }}`}} job(s) ended FAILED in the last hour. Their error is on the event's post-production page."
+            description: "{{`{{ $value | humanize }}`}} job(s) ended FAILED in the last hour. Their error is on the event's post-production page."
         {{- $jm := index .Values "jitsi-meet" | default dict }}
         {{- if and .Values.jitsi.enabled (dig "jibri" "enabled" false $jm) (not (dig "jibri" "useExternalJibri" false $jm)) }}
 
-        # Jibri has no available replica although one is asked for: recordings
-        # started now fail. Same guard as coturn for environments scaled to zero.
+        # Jibri has no available replica during a live event although one is
+        # asked for: a recording started now fails. Jibri restarts after each
+        # recording and drops readiness while it uploads, so the alert waits
+        # 15 minutes. Same guard as coturn for environments scaled to zero.
         - alert: JibriUnavailable
           expr: |
-            max(kube_deployment_status_replicas_available{namespace="{{ .Release.Namespace }}", deployment=~".*jibri.*"}) == 0
-            and
-            max(min_over_time(kube_deployment_spec_replicas{namespace="{{ .Release.Namespace }}", deployment=~".*jibri.*"}[15m])) > 0
-          for: 5m
+            (max(eventi_active_events{namespace="{{ .Release.Namespace }}", app="pa-webinar"}) > 0)
+            and on ()
+            (max(kube_deployment_status_replicas_available{namespace="{{ .Release.Namespace }}", deployment=~".*jibri.*"}) == 0)
+            and on ()
+            (max(min_over_time(kube_deployment_spec_replicas{namespace="{{ .Release.Namespace }}", deployment=~".*jibri.*"}[15m])) > 0)
+          for: 15m
           labels:
             severity: warning
           annotations:
             summary: "Jibri unavailable"
-            description: "Jibri has had no available replica for 5 minutes: a recording started now fails. Check the Jibri pod, its node and its health on the System status page."
+            description: "Jibri has had no available replica for 15 minutes during a live event: a recording started now fails. Check the Jibri pod, its node and its health on the System status page."
         {{- end }}
 
     {{- with .Values.metrics.prometheusRule.rules }}

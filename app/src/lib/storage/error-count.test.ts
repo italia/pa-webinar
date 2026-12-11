@@ -6,6 +6,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { storageErrorsTotal } from '@/lib/metrics';
 
 import { countStorageErrors } from './error-count';
+import { IncompleteUploadError } from './provider';
 
 async function counted(domain: string, operation: string): Promise<number> {
   const metric = await storageErrorsTotal.get();
@@ -27,6 +28,10 @@ class FakeProvider {
   async replace(key: string): Promise<string> {
     // A call the provider makes to itself is counted once, by the outer call.
     return this.upload(key);
+  }
+  async completeBrowserUpload(key: string): Promise<void> {
+    if (key === 'parts-missing') throw new IncompleteUploadError('parts missing');
+    if (key === 'size') throw new RangeError('Invalid upload size: -1');
   }
   publicUrl(key: string): string {
     if (!key) throw new Error('no key');
@@ -58,6 +63,28 @@ describe('countStorageErrors', () => {
     const p = countStorageErrors(new FakeProvider(), 'files');
     expect(() => p.publicUrl('')).toThrow('no key');
     expect(await counted('files', 'publicUrl')).toBe(1);
+  });
+
+  it('does not count the errors the caller caused', async () => {
+    const p = countStorageErrors(new FakeProvider(), 'recordings');
+    await expect(p.completeBrowserUpload('parts-missing')).rejects.toBeInstanceOf(
+      IncompleteUploadError
+    );
+    await expect(p.completeBrowserUpload('size')).rejects.toBeInstanceOf(RangeError);
+    expect(await counted('recordings', 'completeBrowserUpload')).toBe(0);
+  });
+
+  it('creates the series of each storage call at zero, so the first failure is seen', async () => {
+    countStorageErrors(new FakeProvider(), 'files');
+    const series = (await storageErrorsTotal.get()).values.filter(
+      (v) => v.labels.domain === 'files'
+    );
+    expect(series).toEqual([
+      expect.objectContaining({
+        value: 0,
+        labels: { domain: 'files', operation: 'completeBrowserUpload' },
+      }),
+    ]);
   });
 
   it('counts a failure once, under the operation the caller asked for', async () => {
