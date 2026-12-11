@@ -172,6 +172,8 @@ The app image is built for `linux/amd64` only, and the migration image for the r
 
 The layer cache is in the same package as for `dev.yml`. Each build reads its `<image>-release` tag and the development one (`<image>-dev`), which usually holds the dependencies of the same tree, and writes only `<image>-release`.
 
+The app's package upgrade does not come from that cache. The runner stage declares `RUNNER_REFRESH` before its `apk upgrade`, and the three app builds of a release pass it `<run id>-<run attempt>`: the upgrade runs again once per run, so a cached layer cannot bring back Alpine packages that have been fixed since, and the scan builds and the push build of the run share the value, so the push reuses the layer that was scanned. Development and CI builds leave it empty (`ci.yml` skips the cache of that stage instead). The auxiliary images still take their package-upgrade layers from the cache, and the release does not scan them: the weekly image scan is what reports a fixed package they still carry.
+
 **A note on one build argument.** The app image build passes `NEXT_PUBLIC_JITSI_RNNOISE_ENFORCE=false`. It has no effect on the served behavior. The application reads that variable at runtime from the pod environment (`getPublicEnv`), and the Dockerfile's final stage does not declare it. Jitsi's advanced noise suppression is set per installation with `app.env.NEXT_PUBLIC_JITSI_RNNOISE_ENFORCE`, as described in [How PA Webinar extends Jitsi Meet](../architecture/jitsi-integration.md#noise-suppression-and-the-patched-image).
 
 ### `jitsi-web.yml`: the patched Jitsi web image
