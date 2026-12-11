@@ -27,7 +27,7 @@ import {
   UnauthorizedError,
   ValidationError,
 } from '@/lib/errors';
-import { getClientIp, sharedRateLimit } from '@/lib/rate-limit';
+import { getClientIp, sharedRateLimit, sharedRateLimitReached } from '@/lib/rate-limit';
 
 export const dynamic = 'force-dynamic';
 
@@ -35,6 +35,17 @@ const schema = z.union([
   z.object({ code: z.string().trim().min(6).max(10) }).strict(),
   z.object({ recoveryCode: z.string().trim().min(16).max(40) }).strict(),
 ]);
+
+/**
+ * Wrong codes an account may have in a day. Five tries a minute alone would
+ * still be some seven thousand a day for whoever holds the account's
+ * mailbox, about a two per cent chance a day of guessing a code. A correct
+ * code does not count, so the owner's own sign-ins never use it up; once it
+ * is used, the account waits for the day to end or signs in with the
+ * instance key.
+ */
+const DAILY_FAILURES = 20;
+const DAY_MS = 86_400_000;
 
 export const POST = withErrorHandling(async (request) => {
   const ip = getClientIp(request);
@@ -52,18 +63,29 @@ export const POST = withErrorHandling(async (request) => {
   });
   if (!perAccount.allowed)
     throw new RateLimitError((perAccount.resetAt - Date.now()) / 1000);
+  const failuresKey = `staff-mfa-failures:${account.id}`;
+  if (await sharedRateLimitReached(failuresKey, DAILY_FAILURES)) {
+    throw new RateLimitError(3600);
+  }
 
   const parsed = schema.safeParse(await parseJsonBody(request));
   if (!parsed.success) throw new ValidationError('invalid_code');
 
   const how = await verifySecondStep(account.id, parsed.data);
   if (!how) {
+    const failures = await sharedRateLimit(failuresKey, {
+      limit: DAILY_FAILURES,
+      windowMs: DAY_MS,
+    });
     await logAdminAction({
       request,
       action: 'STAFF_MFA_FAILED',
       target: account.id,
       actor: staffActor(account),
-      details: { kind: 'code' in parsed.data ? 'totp' : 'recovery' },
+      details: {
+        kind: 'code' in parsed.data ? 'totp' : 'recovery',
+        ...(failures.remaining === 0 && { dailyLimitReached: true }),
+      },
     });
     throw new UnauthorizedError('invalid_code');
   }

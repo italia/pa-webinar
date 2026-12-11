@@ -7,7 +7,7 @@
  */
 import { createHash, randomBytes, randomUUID } from 'node:crypto';
 
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { PATCH as modificaAccount } from '@/app/api/admin/organizers/[id]/route';
 import { POST as azzera } from '@/app/api/admin/organizers/[id]/mfa-reset/route';
@@ -350,6 +350,42 @@ describe('an administrator', () => {
       role: 'admin',
       accountId: admin.id,
     });
+  });
+
+  it('twenty wrong codes in a day lock the second step until the day is over', async () => {
+    const admin = await creaAccount('ADMIN');
+    const { secret } = await primoAccessoAdmin(admin.id);
+    expect(await usaLink(admin.id)).toBe('code');
+    const prova = (code: string) =>
+      verificaCodice(chiedi('/api/staff/mfa/verify', 'POST', { code }) as never, nessunParametro);
+
+    vi.useFakeTimers({ toFake: ['Date'], now: Date.now() });
+    try {
+      for (let i = 0; i < 20; i += 1) {
+        // Past the five a minute, so that only the daily limit can stop it.
+        if (i % 4 === 0) vi.setSystemTime(Date.now() + 61_000);
+        expect((await prova(codiceSbagliato(secret))).status).toBe(401);
+      }
+      vi.setSystemTime(Date.now() + 61_000);
+      expect((await prova(codice(secret))).status).toBe(429);
+      await expect(sessione()).resolves.toBeNull();
+
+      const falliti = await prisma.adminAuditLog.findMany({
+        where: { target: admin.id, action: 'STAFF_MFA_FAILED' },
+        orderBy: { createdAt: 'asc' },
+      });
+      expect(falliti).toHaveLength(20);
+      expect(falliti.filter((r) => String(r.details).includes('dailyLimitReached'))).toEqual([
+        falliti[19],
+      ]);
+
+      vi.setSystemTime(Date.now() + 86_400_000);
+      expect(await usaLink(admin.id)).toBe('code');
+      const aperto = await prova(codice(secret));
+      expect(aperto.status).toBe(200);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('two requests with the same code: one opens, the other does not', async () => {

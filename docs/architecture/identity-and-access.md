@@ -198,7 +198,7 @@ After the link, every administrator, and an organizer who turned it on, gives a 
 
 - **Setup.** `POST /api/staff/mfa/setup` creates a secret, stored encrypted, and returns it with an `otpauth://` link; `PUT` confirms it with a first code from the app and returns ten recovery codes, shown once and stored as SHA-256. An administrator does this at the first sign-in; an organizer from **Account security** (`/admin/account`, in the user menu), where they can also turn it off with a current code (`DELETE /api/staff/mfa`). Administrators cannot turn it off.
 - **One use per code.** The step a code matched is stored with a conditional update: the same code, or one of an earlier step, is refused even when two requests race. A recovery code is removed by the statement that checks it. New recovery codes replace the old ones (`POST /api/staff/mfa/recovery-codes`, with a current code).
-- **Limits.** Five codes a minute per account, from any address, and ten per address ([Security architecture](security.md)).
+- **Limits.** Five codes a minute per account, from any address, and ten per address. Twenty wrong codes in a day lock the second step of that account until the day is over: a correct code does not count, and the instance key still signs in. The failure that reaches the limit is recorded as `STAFF_MFA_FAILED` with `dailyLimitReached` ([Security architecture](security.md)).
 - **Lost app.** On **Staff accounts**, **Reset second step** (`POST /api/admin/organizers/{id}/mfa-reset`) clears it and closes the account's sessions. An administrator cannot reset their own.
 
 ### Managing staff accounts
