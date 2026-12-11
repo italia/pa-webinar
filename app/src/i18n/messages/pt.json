@@ -717,6 +717,13 @@
         "giveEffect": "As suas intervenções entram na transcrição do evento com o seu nome. Sem ele, participa na mesma.",
         "withdrawEffect": "Se o retirar, as suas frases já transcritas a partir das legendas perdem o texto e o nome, e a partir de agora a sua voz não é gravada numa faixa à parte nem transcrita. Para uma transcrição do vídeo já produzida, dirija-se a quem organiza.",
         "needsRecording": "Pode dá-lo depois do consentimento à gravação."
+      },
+      "publication": {
+        "title": "Publicação",
+        "give": "Dou o meu consentimento à publicação",
+        "giveEffect": "A sua voz e as suas intervenções podem entrar no vídeo publicado e nos textos publicados. Sem ele, ficam de fora e participa na mesma.",
+        "withdrawEffect": "Se o retirar, a partir de agora a sua voz fica fora do vídeo publicado e dos textos publicados. O que já foi publicado mantém-se: para o retirar, escreva a quem organiza.",
+        "needsRecording": "Pode dá-lo depois do consentimento à gravação e à transcrição."
       }
     },
     "recordingQuestion": {
@@ -1091,7 +1098,7 @@
         "recordingDestinationReserved": "Reservada",
         "recordingDestinationReservedDesc": "Podem vê-la quem organiza e quem se inscreveu, estes últimos enquanto os dados da sua inscrição forem conservados. Não é publicada. Depois da abertura da sala já não pode ser tornada pública.",
         "recordingDestinationPublic": "Pública",
-        "recordingDestinationPublicDesc": "Pode ser publicada na página do evento e na biblioteca de vídeo. Quem participa consente também nisso.",
+        "recordingDestinationPublicDesc": "Pode ser publicada na página do evento e na videoteca. A publicação é um consentimento à parte: quem não o dá fica fora do vídeo publicado e dos textos publicados.",
         "recordingDestinationNotSet": "Não indicada: o evento foi criado antes de esta escolha existir.",
         "recordingDestinationStaffOnly": "A equipa do evento escolhe para onde vai a gravação: por agora não está indicado.",
         "recordingDestinationStartsReserved": "A gravação começa como reservada: a equipa do evento pode torná-la pública até a sala abrir.",
@@ -1422,6 +1429,7 @@
         "consentRecordingNotice": "para a gravação apenas um aviso (quem participa não fala nem se mostra)",
         "consentRecordingHostsOnly": "para a gravação apenas um aviso (no vídeo só aparece quem modera)",
         "consentTranscription": "transcrição das próprias intervenções, facultativa",
+        "consentPublication": "publicação, facultativa (sem ela, a voz e as intervenções ficam fora do vídeo e dos textos publicados)",
         "consentsNone": "Nenhum consentimento a pedir: na inscrição basta a tomada de conhecimento da política de privacidade.",
         "consentsWithdraw": "Quem participa pode retirá-los na sala, com o botão «Consentimentos».",
         "participantListShown": "Lista de participantes: visível para todos.",
@@ -1508,6 +1516,8 @@
         "trace": "Se intervém durante a gravação, uma nota junto ao vídeo indica que falta uma intervenção, e a transcrição marca *** com a hora.",
         "anytime": "O consentimento dá-se e retira-se na sala, a qualquer momento.",
         "transcription": "A transcrição das próprias intervenções é um consentimento à parte, facultativo.",
+        "transcriptionJoined": "A transcrição das próprias intervenções é pedida juntamente com a gravação, na mesma caixa; na sala retiram-se uma a uma.",
+        "publication": "O vídeo é público: a publicação é um consentimento à parte e facultativo. Quem não o dá fica fora do vídeo publicado e dos textos publicados.",
         "fixedVoice": "Esta instalação não pode retirar uma voz do vídeo: quem não consente fica apenas a ouvir, e os bloqueios da sala seguem o consentimento.",
         "fixedNotice": "Esta instalação não pode retirar uma voz do vídeo: quem recebe a palavra entra na gravação, e o aviso di-lo.",
         "questionTranscription": "Foi dado consentimento para a transcrição?",
@@ -4157,7 +4167,8 @@
       "none": "Nenhum consentimento à gravação ou à transcrição para este evento.",
       "kinds": {
         "recording": "Gravação",
-        "transcription": "Transcrição das intervenções"
+        "transcription": "Transcrição das intervenções",
+        "publication": "Publicação"
       },
       "counts": "consentem {given} · retiraram {withdrawn}",
       "download": "Transferir a lista (CSV)",
@@ -4182,7 +4193,8 @@
         },
         "kinds": {
           "recording": "Gravação",
-          "transcription": "Transcrição das intervenções"
+          "transcription": "Transcrição das intervenções",
+          "publication": "Publicação"
         },
         "sources": {
           "registration": "inscrição",
@@ -4764,6 +4776,15 @@
       "recordingVisible": "Autorizo a gravação áudio/vídeo do evento.",
       "recordingVisibleReserved": "Dou o meu consentimento à gravação do evento (áudio e vídeo). O vídeo fica reservado a quem organiza e a quem se inscreveu: não é publicado. Quem se inscreveu pode vê-lo enquanto os dados da sua inscrição forem conservados.",
       "recordingVisiblePublic": "Dou o meu consentimento à gravação do evento (áudio e vídeo) e à sua publicação: o vídeo pode ser visto por qualquer pessoa na página do evento e na biblioteca de vídeo.",
+      "recordingAndTranscription": "Dou o meu consentimento à gravação e à transcrição das minhas intervenções: a minha voz, quando intervenho, entra na gravação do evento, e o que digo entra com o meu nome na transcrição para o relatório. O meu rosto e o meu nome nunca aparecem no vídeo.",
+      "recordingAndTranscriptionVisible": "Dou o meu consentimento à gravação do evento (áudio e vídeo) e à transcrição das minhas intervenções, com o meu nome, para o relatório do evento.",
+      "recordingAndTranscriptionNoVideo": "Dou o meu consentimento à gravação e à transcrição das minhas intervenções, com o meu nome, para o relatório do evento. O vídeo da sala não é gravado.",
+      "tracksNote": "Se o evento gravar uma faixa áudio separada para cada pessoa, a minha voz é gravada também aí, apenas para a transcrição, e a faixa é eliminada após a transcrição; não é usada para identificar ou reproduzir a minha voz.",
+      "tracksNoteRetained": "Se o evento gravar uma faixa áudio separada para cada pessoa, a minha voz é gravada também aí, apenas para a transcrição, e a faixa é conservada com os dados do evento; não é usada para identificar ou reproduzir a minha voz.",
+      "reservedNote": "O vídeo fica reservado a quem organiza e a quem se inscreveu: não é publicado. Quem se inscreveu pode vê-lo enquanto os dados da sua inscrição forem conservados.",
+      "publication": "Dou o meu consentimento à publicação: a minha voz e o que digo podem aparecer no vídeo e nos textos que dele derivam, como a transcrição e o resumo, que qualquer pessoa pode ver na página do evento e na biblioteca de vídeo.",
+      "publicationOptional": "É facultativo: sem ele, a sua voz e as suas intervenções ficam fora do vídeo publicado e dos textos publicados.",
+      "publicationNeedsConsent": "É dado juntamente com o consentimento à gravação e à transcrição.",
       "recordingNoVideo": "Dou o meu consentimento à gravação do evento. O vídeo da sala não é gravado: ficam apenas as faixas áudio de quem consente na transcrição, se o evento as previr.",
       "multitrack": "Dou o meu consentimento para que as minhas intervenções sejam transcritas, com o meu nome, para o relatório do evento. Se o evento gravar uma faixa áudio separada para cada pessoa, a minha voz é gravada apenas para este fim e a faixa é eliminada após a transcrição; não é usada para identificar ou reproduzir a minha voz.",
       "multitrackRetained": "Dou o meu consentimento para que as minhas intervenções sejam transcritas, com o meu nome, para o relatório do evento. Se o evento gravar uma faixa áudio para cada pessoa, a minha voz é gravada apenas para este fim e a faixa é conservada com os dados do evento; não é usada para identificar ou reproduzir a minha voz.",
@@ -4905,7 +4926,8 @@
       "proofSuperseded": "Substituído por um consentimento posterior",
       "proofWithdrawEffect": {
         "recording": "Retira também o consentimento à transcrição: as suas frases e o seu nome saem da transcrição a partir das legendas. O que já está no vídeo fica, tal como uma transcrição feita a partir do vídeo ou das faixas áudio: para os retirar, escreva ao responsável pelo tratamento. Nesta página não é possível anular a retirada.",
-        "transcription": "As suas frases e o seu nome saem da transcrição a partir das legendas. Uma transcrição feita a partir do vídeo ou das faixas áudio fica: para a retirar, escreva ao responsável pelo tratamento. Nesta página não é possível anular a retirada."
+        "transcription": "As suas frases e o seu nome saem da transcrição a partir das legendas. Uma transcrição feita a partir do vídeo ou das faixas áudio fica: para a retirar, escreva ao responsável pelo tratamento. Nesta página não é possível anular a retirada.",
+        "publication": "A retirada fica com a prova. O que já foi publicado, o vídeo ou os textos, fica: para o retirar, escreve ao responsável pelo tratamento. A retirada não pode ser anulada a partir desta página."
       },
       "proofWithdrawHost": "As transcrições mais antigas a partir das legendas não reconhecem quem modera: as suas frases e o seu nome ficam lá e, para os retirar, tem de escrever ao responsável pelo tratamento.",
       "roomProofsTitle": "Consentimentos dados ao conduzir um evento",

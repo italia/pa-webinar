@@ -218,14 +218,16 @@ are in `app/src/lib/recording/destination.ts`.
   `REGISTRANTS`, and a consent whose text named no destination covers neither.
   Narrowing therefore asks nobody again, and widening asks those affected.
 - **The text is stored with the consent.** The box text follows the destination
-  (`gdpr.consent.recordingPublic`, `recordingReserved`, or `recording` on an
-  event without one), and the form and the waiting room send the destination
+  (`recordingReserved`, or `recording` on a public event and on an event
+  without one, with the publication in a box of its own on a public event,
+  [Recording destination](../privacy/recordings-and-ai.md#recording-destination)), and the form and the waiting room send the destination
   and the version of the text they showed. It is saved with that version, with
   or without a destination, on the registration
   (`consentRecordingDestination`, `consentRecordingVersion`) and on the room
   proof (`RecordingConsent.destination`, `textVersion`): 1 for the text that
   covers name, voice and image, 2 for the voice-only text, 3 for the text
-  without a video (`versioneDellaProva`). A consent replaced
+  without a video, and 4, 5 and 6 for the same three given in the box that
+  also gives the transcription (`versioneDellaProva`). A consent replaced
   on a new text keeps the earlier period in `earlierPeriods`. A registration
   form left open across a change answers `422` if the box is ticked. The token
   route does not save a consent on a text that does not cover the destination

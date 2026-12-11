@@ -717,6 +717,13 @@
         "giveEffect": "Dine indlæg kommer med i arrangementets transskription med dit navn. Uden samtykke deltager du stadig.",
         "withdrawEffect": "Hvis du trækker det tilbage, mister dine sætninger, der allerede er transskriberet fra underteksterne, tekst og navn, og fra nu af optages din stemme hverken på et separat spor eller transskriberes. For en transskription af videoen, der allerede er lavet, skal du henvende dig til arrangørerne.",
         "needsRecording": "Du kan give det efter samtykke til optagelsen."
+      },
+      "publication": {
+        "title": "Offentliggørelse",
+        "give": "Jeg giver samtykke til offentliggørelsen",
+        "giveEffect": "Din stemme og dine indlæg kan komme med i den offentliggjorte video og i de offentliggjorte tekster. Uden samtykke holdes de ude, og du deltager stadig.",
+        "withdrawEffect": "Hvis du trækker det tilbage, holdes din stemme fra nu af ude af den offentliggjorte video og de offentliggjorte tekster. Det, der allerede er offentliggjort, forbliver: skriv til arrangørerne for at få det fjernet.",
+        "needsRecording": "Du kan give det efter samtykke til optagelsen og transskriptionen."
       }
     },
     "recordingQuestion": {
@@ -1091,7 +1098,7 @@
         "recordingDestinationReserved": "Kun for tilmeldte",
         "recordingDestinationReservedDesc": "Arrangørerne og de tilmeldte kan se den, de tilmeldte så længe deres tilmeldingsdata opbevares. Den offentliggøres ikke. Når rummet er åbnet, kan den ikke længere gøres offentlig.",
         "recordingDestinationPublic": "Offentlig",
-        "recordingDestinationPublicDesc": "Den kan offentliggøres på arrangementets side og i videobiblioteket. Deltagerne giver også samtykke til dette.",
+        "recordingDestinationPublicDesc": "Den kan offentliggøres på begivenhedens side og i videobiblioteket. Offentliggørelse er et særskilt samtykke: den, der ikke giver det, holdes uden for den offentliggjorte video og de offentliggjorte tekster.",
         "recordingDestinationNotSet": "Ikke angivet: arrangementet blev oprettet før dette valg.",
         "recordingDestinationStaffOnly": "Arrangementets team vælger, hvor optagelsen skal hen: indtil videre er det ikke angivet.",
         "recordingDestinationStartsReserved": "Optagelsen er fra start kun for tilmeldte: arrangementets team kan gøre den offentlig, indtil rummet åbnes.",
@@ -1422,6 +1429,7 @@
         "consentRecordingNotice": "for optagelsen kun en meddelelse (deltagerne hverken taler eller vises)",
         "consentRecordingHostsOnly": "for optagelsen kun en meddelelse (i videoen vises kun ordstyrerne)",
         "consentTranscription": "transskription af egne indlæg, frivillig",
+        "consentPublication": "offentliggørelse, frivillig (uden den holdes stemme og indlæg uden for den offentliggjorte video og tekster)",
         "consentsNone": "Der skal ikke indhentes samtykke: ved tilmeldingen er kendskab til privatlivspolitikken tilstrækkeligt.",
         "consentsWithdraw": "Deltagerne kan trække dem tilbage i rummet med knappen “Samtykker”.",
         "participantListShown": "Deltagerliste: synlig for alle.",
@@ -1508,6 +1516,8 @@
         "trace": "Hvis personen taler under optagelsen, viser en note ved videoen, at et indlæg mangler, og transskriptionen viser *** med klokkeslæt.",
         "anytime": "Samtykket gives og trækkes tilbage i rummet, når som helst.",
         "transcription": "Transskription af egne indlæg er et særskilt, frivilligt samtykke.",
+        "transcriptionJoined": "Transskription af egne indlæg bedes om sammen med optagelsen, i samme felt; i rummet trækkes de tilbage hver for sig.",
+        "publication": "Videoen er offentlig: offentliggørelse er et særskilt, frivilligt samtykke. Den, der ikke giver det, holdes uden for den offentliggjorte video og de offentliggjorte tekster.",
         "fixedVoice": "Denne installation kan ikke fjerne en stemme fra videoen: uden samtykke forbliver man kun lytter, og rummets låse følger samtykket.",
         "fixedNotice": "Denne installation kan ikke fjerne en stemme fra videoen: den, der får ordet, kommer med i optagelsen, og meddelelsen siger det.",
         "questionTranscription": "Er der givet samtykke til transskriptionen?",
@@ -4157,7 +4167,8 @@
       "none": "Intet samtykke til optagelse eller transskription for dette arrangement.",
       "kinds": {
         "recording": "Optagelse",
-        "transcription": "Transskription af indlæg"
+        "transcription": "Transskription af indlæg",
+        "publication": "Offentliggørelse"
       },
       "counts": "samtykker {given} · trukket tilbage {withdrawn}",
       "download": "Hent listen (CSV)",
@@ -4182,7 +4193,8 @@
         },
         "kinds": {
           "recording": "Optagelse",
-          "transcription": "Transskription af indlæg"
+          "transcription": "Transskription af indlæg",
+          "publication": "Offentliggørelse"
         },
         "sources": {
           "registration": "tilmelding",
@@ -4764,6 +4776,15 @@
       "recordingVisible": "Jeg giver samtykke til lyd-/videooptagelse af denne begivenhed.",
       "recordingVisibleReserved": "Jeg giver samtykke til videooptagelse af arrangementet (lyd og video). Videoen forbliver forbeholdt arrangørerne og de tilmeldte: den offentliggøres ikke. De tilmeldte kan se den, så længe deres tilmeldingsdata opbevares.",
       "recordingVisiblePublic": "Jeg giver samtykke til videooptagelse af arrangementet (lyd og video) og til offentliggørelse af den: videoen kan ses af alle på arrangementets side og i videobiblioteket.",
+      "recordingAndTranscription": "Jeg giver samtykke til optagelse og transskription af mine indlæg: min stemme kommer med i optagelsen af arrangementet, når jeg taler, og det, jeg siger, kommer med mit navn i transskriptionen til referatet. Mit ansigt og mit navn vises aldrig i videoen.",
+      "recordingAndTranscriptionVisible": "Jeg giver samtykke til videooptagelse af arrangementet (lyd og video) og til transskription af mine indlæg med mit navn til arrangementets referat.",
+      "recordingAndTranscriptionNoVideo": "Jeg giver samtykke til optagelse og transskription af mine indlæg med mit navn til arrangementets referat. Videoen af rummet optages ikke.",
+      "tracksNote": "Hvis arrangementet optager et separat lydspor for hver person, optages min stemme også der, kun til transskriptionen, og sporet slettes efter transskriptionen; det bruges ikke til at identificere eller gengive min stemme.",
+      "tracksNoteRetained": "Hvis arrangementet optager et separat lydspor for hver person, optages min stemme også der, kun til transskriptionen, og sporet opbevares sammen med arrangementets data; det bruges ikke til at identificere eller gengive min stemme.",
+      "reservedNote": "Videoen forbliver forbeholdt arrangørerne og de tilmeldte: den offentliggøres ikke. De tilmeldte kan se den, så længe deres tilmeldingsdata opbevares.",
+      "publication": "Jeg giver samtykke til offentliggørelse: min stemme og det, jeg siger, kan indgå i videoen og i de tekster, der laves ud fra den, f.eks. transskriptionen og resuméet, som alle kan se på arrangementets side og i videobiblioteket.",
+      "publicationOptional": "Det er frivilligt: uden samtykket holdes din stemme og dine indlæg ude af den offentliggjorte video og de offentliggjorte tekster.",
+      "publicationNeedsConsent": "Det gives sammen med samtykket til optagelse og transskription.",
       "recordingNoVideo": "Jeg giver samtykke til optagelse af arrangementet. Videoen af rummet optages ikke: kun lydsporene fra dem, der giver samtykke til transskription, bevares, hvis arrangementet bruger dem.",
       "multitrack": "Jeg giver samtykke til, at mine indlæg transskriberes med mit navn til arrangementets referat. Hvis arrangementet optager et separat lydspor for hver person, optages min stemme kun til dette formål, og sporet slettes efter transskriptionen; det bruges ikke til at identificere eller gengive min stemme.",
       "multitrackRetained": "Jeg giver samtykke til, at mine indlæg transskriberes med mit navn til arrangementets referat. Hvis arrangementet optager et separat lydspor for hver person, optages min stemme kun til dette formål, og sporet opbevares sammen med arrangementets data; det bruges ikke til at identificere eller gengive min stemme.",
@@ -4905,7 +4926,8 @@
       "proofSuperseded": "Erstattet af et senere samtykke",
       "proofWithdrawEffect": {
         "recording": "Du trækker også dit samtykke til transskription tilbage: dine sætninger og dit navn fjernes fra transskriptionen baseret på underteksterne. Det, der allerede er i videoen, forbliver der, og det samme gør en transskription lavet ud fra videoen eller lydsporene: for at få dem fjernet skal du skrive til den dataansvarlige. Tilbagetrækningen kan ikke fortrydes fra denne side.",
-        "transcription": "Dine sætninger og dit navn fjernes fra transskriptionen baseret på underteksterne. En transskription lavet ud fra videoen eller lydsporene forbliver: for at få den fjernet skal du skrive til den dataansvarlige. Tilbagetrækningen kan ikke fortrydes fra denne side."
+        "transcription": "Dine sætninger og dit navn fjernes fra transskriptionen baseret på underteksterne. En transskription lavet ud fra videoen eller lydsporene forbliver: for at få den fjernet skal du skrive til den dataansvarlige. Tilbagetrækningen kan ikke fortrydes fra denne side.",
+        "publication": "Tilbagetrækningen gemmes sammen med beviset. Det, der allerede er offentliggjort, videoen eller teksterne, bliver: for at få det fjernet skal du skrive til den dataansvarlige. Tilbagetrækningen kan ikke fortrydes fra denne side."
       },
       "proofWithdrawHost": "Ældre transskriptioner baseret på underteksterne genkender ikke ordstyrerne: dér står dine sætninger og dit navn fortsat, og for at få dem fjernet skal du skrive til den dataansvarlige.",
       "roomProofsTitle": "Samtykker givet som ordstyrer af et arrangement",

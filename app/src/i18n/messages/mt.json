@@ -717,6 +717,13 @@
         "giveEffect": "Dak li tgħid jidħol fit-traskrizzjoni tal-avveniment b'ismek. Mingħajru xorta tipparteċipa.",
         "withdrawEffect": "Jekk tirtirah, is-sentenzi tiegħek diġà traskritti mis-sottotitoli jitilfu t-test u ismek, u minn issa 'l quddiem leħnek la jiġi rrekordjat f'binarju separat u lanqas traskritt. Għal traskrizzjoni tal-vidjo diġà prodotta, ikkuntattja lil min jorganizza.",
         "needsRecording": "Tista' tagħtih wara l-kunsens għar-reġistrazzjoni."
+      },
+      "publication": {
+        "title": "Pubblikazzjoni",
+        "give": "Nagħti l-kunsens għall-pubblikazzjoni",
+        "giveEffect": "Leħnek u l-interventi tiegħek jistgħu jidħlu fil-vidjo ppubblikat u fit-testi ppubblikati. Mingħajru jibqgħu barra, u xorta tipparteċipa.",
+        "withdrawEffect": "Jekk tirtirah, minn issa 'l quddiem leħnek jibqa' barra mill-vidjo ppubblikat u mit-testi ppubblikati. Dak li diġà ġie ppubblikat jibqa': biex jitneħħa, ikteb lill-organizzaturi.",
+        "needsRecording": "Tista' tagħtih wara l-kunsens għar-reġistrazzjoni u t-traskrizzjoni."
       }
     },
     "recordingQuestion": {
@@ -1091,7 +1098,7 @@
         "recordingDestinationReserved": "Riservat",
         "recordingDestinationReservedDesc": "Jarawh min jorganizza u min irreġistra, sakemm id-dejta tar-reġistrazzjoni tiegħu tkun miżmuma. Ma jiġix ippubblikat. Wara li tinfetaħ is-sala ma jistax isir pubbliku aktar.",
         "recordingDestinationPublic": "Pubbliku",
-        "recordingDestinationPublicDesc": "Jista' jiġi ppubblikat fil-paġna tal-avveniment u fil-librerija tal-vidjos. Min jipparteċipa jagħti l-kunsens ukoll għal dan.",
+        "recordingDestinationPublicDesc": "Tista' tiġi ppubblikata fil-paġna tal-avveniment u fil-librerija tal-videos. Il-pubblikazzjoni hija kunsens separat: min ma jagħtihx jibqa' barra mill-video ppubblikat u mit-testi ppubblikati.",
         "recordingDestinationNotSet": "Mhux indikat: l-avveniment inħoloq qabel din l-għażla.",
         "recordingDestinationStaffOnly": "Il-persunal tal-avveniment jagħżel fejn imur ir-rekording: għalissa mhux indikat.",
         "recordingDestinationStartsReserved": "Ir-rekording jibda riservat: il-persunal tal-avveniment jista' jagħmlu pubbliku, sakemm tinfetaħ is-sala.",
@@ -1422,6 +1429,7 @@
         "consentRecordingNotice": "għar-reġistrazzjoni avviż biss (il-parteċipanti la jitkellmu u lanqas jidhru)",
         "consentRecordingHostsOnly": "għar-reġistrazzjoni avviż biss (fil-vidjo jidhru biss dawk li jmexxu)",
         "consentTranscription": "traskrizzjoni ta' dak li jgħidu, fakultattiva",
+        "consentPublication": "pubblikazzjoni, fakultattiva (mingħajrha, il-vuċi u l-interventi jibqgħu barra mill-video u mit-testi ppubblikati)",
         "consentsNone": "L-ebda kunsens x'jintalab: fir-reġistrazzjoni jkun biżżejjed il-qari tal-avviż dwar il-privatezza.",
         "consentsWithdraw": "Il-parteċipanti jistgħu jirtirawhom fis-sala, bil-buttuna “Kunsensi”.",
         "participantListShown": "Lista tal-parteċipanti: viżibbli għal kulħadd.",
@@ -1508,6 +1516,8 @@
         "trace": "Jekk jitkellem waqt ir-reġistrazzjoni, nota ħdejn il-vidjo tgħid li nieqsa intervent, u t-traskrizzjoni tpoġġi *** mal-ħin.",
         "anytime": "Il-kunsens jingħata u jinsab lura fis-sala, fi kwalunkwe ħin.",
         "transcription": "It-traskrizzjoni tal-interventi tiegħek hija kunsens separat, fakultattiv.",
+        "transcriptionJoined": "It-traskrizzjoni tal-interventi tiegħek tintalab flimkien mar-reġistrazzjoni, fl-istess kaxxa; fil-kamra jiġu rtirati waħda waħda.",
+        "publication": "Il-video huwa pubbliku: il-pubblikazzjoni hija kunsens separat u fakultattiv. Min ma jagħtihx jibqa' barra mill-video ppubblikat u mit-testi ppubblikati.",
         "fixedVoice": "Din l-installazzjoni ma tistax tneħħi leħen mill-vidjo: min ma jagħtix il-kunsens jibqa' jisma' biss, u l-lokks tas-sala jsegwu l-kunsens.",
         "fixedNotice": "Din l-installazzjoni ma tistax tneħħi leħen mill-vidjo: min jingħata l-kelma jidħol fir-reġistrazzjoni, u l-avviż jgħid dan.",
         "questionTranscription": "Ingħata l-kunsens għat-traskrizzjoni?",
@@ -4157,7 +4167,8 @@
       "none": "L-ebda kunsens għar-reġistrazzjoni jew għat-traskrizzjoni għal dan l-avveniment.",
       "kinds": {
         "recording": "Reġistrazzjoni",
-        "transcription": "Traskrizzjoni ta' dak li jingħad"
+        "transcription": "Traskrizzjoni ta' dak li jingħad",
+        "publication": "Pubblikazzjoni"
       },
       "counts": "jagħtu l-kunsens {given} · irtiraw {withdrawn}",
       "download": "Niżżel il-lista (CSV)",
@@ -4182,7 +4193,8 @@
         },
         "kinds": {
           "recording": "Reġistrazzjoni",
-          "transcription": "Traskrizzjoni ta' dak li jingħad"
+          "transcription": "Traskrizzjoni ta' dak li jingħad",
+          "publication": "Pubblikazzjoni"
         },
         "sources": {
           "registration": "reġistrazzjoni",
@@ -4764,6 +4776,15 @@
       "recordingVisible": "Nagħti l-kunsens tiegħi għar-reġistrazzjoni tal-awdjo/vidjo ta' dan l-avveniment.",
       "recordingVisibleReserved": "Nagħti l-kunsens tiegħi għar-rekording bil-vidjo tal-avveniment (awdjo u vidjo). Il-vidjo jibqa' riservat għal min jorganizza u għal min irreġistra: ma jiġix ippubblikat. Min irreġistra jista' jarah sakemm id-dejta tar-reġistrazzjoni tiegħu tkun miżmuma.",
       "recordingVisiblePublic": "Nagħti l-kunsens tiegħi għar-rekording bil-vidjo tal-avveniment (awdjo u vidjo) u għall-pubblikazzjoni tiegħu: kulħadd jista' jara l-vidjo fil-paġna tal-avveniment u fil-librerija tal-vidjos.",
+      "recordingAndTranscription": "Nagħti l-kunsens tiegħi għar-reġistrazzjoni u t-traskrizzjoni tal-interventi tiegħi: leħni, meta nitkellem, jidħol fir-reġistrazzjoni tal-avveniment, u dak li ngħid jidħol b'ismi fit-traskrizzjoni għar-rapport. Wiċċi u ismi qatt ma jidhru fil-vidjo.",
+      "recordingAndTranscriptionVisible": "Nagħti l-kunsens tiegħi għar-reġistrazzjoni tal-awdjo/vidjo ta' dan l-avveniment u għat-traskrizzjoni tal-interventi tiegħi, b'ismi, għar-rapport tal-avveniment.",
+      "recordingAndTranscriptionNoVideo": "Nagħti l-kunsens tiegħi għar-reġistrazzjoni u t-traskrizzjoni tal-interventi tiegħi, b'ismi, għar-rapport tal-avveniment. Il-vidjo tas-sala ma jiġix irreġistrat.",
+      "tracksNote": "Jekk l-avveniment jirreġistra korsa tal-awdjo separata għal kull persuna, leħni jiġi rreġistrat hemm ukoll, għat-traskrizzjoni biss, u l-korsa titħassar wara t-traskrizzjoni; ma tintużax biex tidentifika jew tirriproduċi leħni.",
+      "tracksNoteRetained": "Jekk l-avveniment jirreġistra korsa tal-awdjo separata għal kull persuna, leħni jiġi rreġistrat hemm ukoll, għat-traskrizzjoni biss, u l-korsa tinżamm mad-dejta tal-avveniment; ma tintużax biex tidentifika jew tirriproduċi leħni.",
+      "reservedNote": "Il-vidjo jibqa' riservat għal min jorganizza u għal min irreġistra: ma jiġix ippubblikat. Min irreġistra jista' jarah sakemm id-dejta tar-reġistrazzjoni tiegħu tkun miżmuma.",
+      "publication": "Nagħti l-kunsens tiegħi għall-pubblikazzjoni: leħni u dak li ngħid jistgħu jidhru fil-vidjo u fit-testi li joħorġu minnu, bħat-traskrizzjoni u s-sommarju, li kulħadd jista' jara fil-paġna tal-avveniment u fil-librerija tal-vidjos.",
+      "publicationOptional": "Huwa fakultattiv: mingħajru, leħnek u l-interventi tiegħek jibqgħu barra mill-vidjo ppubblikat u mit-testi ppubblikati.",
+      "publicationNeedsConsent": "Jingħata flimkien mal-kunsens għar-reġistrazzjoni u t-traskrizzjoni.",
       "recordingNoVideo": "Nagħti l-kunsens tiegħi għar-rekording tal-avveniment. Il-vidjo tas-sala ma jiġix irrekordjat: jibqgħu biss il-korsi tal-awdjo ta' min jagħti l-kunsens għat-traskrizzjoni, jekk l-avveniment jipprevedihom.",
       "multitrack": "Nagħti l-kunsens li l-interventi tiegħi jiġu traskritti, b'ismi, għar-rapport tal-avveniment. Jekk l-avveniment jirreġistra korsa tal-awdjo separata għal kull persuna, leħni jiġi rreġistrat għal dan l-iskop biss u l-korsa titħassar wara t-traskrizzjoni; ma tintużax biex tidentifika jew tirriproduċi leħni.",
       "multitrackRetained": "Nagħti l-kunsens li l-interventi tiegħi jiġu traskritti, b'ismi, għar-rapport tal-avveniment. Jekk l-avveniment jirrekordja korsa tal-awdjo għal kull persuna, leħni jiġi rrekordjat għal dan l-iskop biss u l-korsa tinżamm mad-dejta tal-avveniment; ma tintużax biex tidentifika jew tirriproduċi leħni.",
@@ -4905,7 +4926,8 @@
       "proofSuperseded": "Sostitwit b'kunsens sussegwenti",
       "proofWithdrawEffect": {
         "recording": "Tirtira wkoll il-kunsens għat-traskrizzjoni: is-sentenzi tiegħek u ismek joħorġu mit-traskrizzjoni mis-sottotitoli. Dak li diġà jinsab fil-vidjo jibqa', kif ukoll traskrizzjoni magħmula mill-vidjo jew mill-korsi tal-awdjo: biex jitneħħew, ikteb lill-kontrollur tad-dejta. Minn din il-paġna l-irtirar ma jistax jiġi annullat.",
-        "transcription": "Is-sentenzi tiegħek u ismek joħorġu mit-traskrizzjoni mis-sottotitoli. Traskrizzjoni magħmula mill-vidjo jew mill-korsi tal-awdjo tibqa': biex titneħħa, ikteb lill-kontrollur tad-dejta. Minn din il-paġna l-irtirar ma jistax jiġi annullat."
+        "transcription": "Is-sentenzi tiegħek u ismek joħorġu mit-traskrizzjoni mis-sottotitoli. Traskrizzjoni magħmula mill-vidjo jew mill-korsi tal-awdjo tibqa': biex titneħħa, ikteb lill-kontrollur tad-dejta. Minn din il-paġna l-irtirar ma jistax jiġi annullat.",
+        "publication": "L-irtirar jibqa' mal-prova. Dak li diġà ġie ppubblikat, il-video jew it-testi, jibqa': biex jitneħħa, ikteb lill-kontrollur tad-data. L-irtirar ma jistax jitħassar minn din il-paġna."
       },
       "proofWithdrawHost": "It-traskrizzjonijiet mis-sottotitoli l-aktar qodma ma jagħrfux lil min imexxi: hemmhekk is-sentenzi tiegħek u ismek jibqgħu, u biex jitneħħew trid tikteb lill-kontrollur tad-dejta.",
       "roomProofsTitle": "Kunsensi mogħtija waqt li tmexxi avveniment",

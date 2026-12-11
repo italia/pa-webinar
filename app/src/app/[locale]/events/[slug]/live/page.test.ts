@@ -19,12 +19,21 @@ const stato = vi.hoisted(() => ({
 vi.mock('@/lib/db', () => ({
   prisma: {
     event: { findUnique: vi.fn() },
-    registration: { findUnique: vi.fn(), count: vi.fn(async () => 0) },
+    registration: {
+      findUnique: vi.fn(),
+      count: vi.fn(async () => 0),
+      // The publication state, where the video is public (lib/live/consents-in-force).
+      findFirst: vi.fn(async (): Promise<unknown> => null),
+      findMany: vi.fn(async (): Promise<unknown[]> => []),
+    },
     recordingConsent: {
       findFirst: vi.fn(async (): Promise<unknown> => null),
       findMany: vi.fn(async (): Promise<unknown[]> => []),
     },
-    multitrackConsent: { count: vi.fn(async (): Promise<number> => 0) },
+    multitrackConsent: {
+      count: vi.fn(async (): Promise<number> => 0),
+      findMany: vi.fn(async (): Promise<unknown[]> => []),
+    },
   },
 }));
 vi.mock('next/headers', () => ({
@@ -787,7 +796,12 @@ describe('sala — il consenso alla registrazione gia dato', () => {
     expect((await clientProps(TOKEN)).hasRecordingConsent).toBe(true);
     expect(prisma.recordingConsent.findFirst).toHaveBeenCalledWith({
       where: { eventId: EVENT_ID, registrationId: REGISTRATION_ID, withdrawnAt: null },
-      select: { destination: true, textVersion: true, publicationWithdrawnAt: true },
+      select: {
+        destination: true,
+        textVersion: true,
+        publicationConsentedAt: true,
+        publicationWithdrawnAt: true,
+      },
     });
   });
 

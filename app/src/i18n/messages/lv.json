@@ -717,6 +717,13 @@
         "giveEffect": "Jūsu runa tiek iekļauta pasākuma atšifrējumā ar jūsu vārdu. Bez piekrišanas jūs tāpat piedalāties.",
         "withdrawEffect": "Ja to atsaucat, jūsu no subtitriem jau atšifrētie teikumi zaudē tekstu un vārdu, un turpmāk jūsu balss netiek ierakstīta atsevišķā celiņā un netiek atšifrēta. Par jau izveidotu video atšifrējumu vērsieties pie organizatoriem.",
         "needsRecording": "To var dot pēc piekrišanas ierakstam."
+      },
+      "publication": {
+        "title": "Publicēšana",
+        "give": "Piekrītu publicēšanai",
+        "giveEffect": "Jūsu balss un jūsu teiktais var tikt iekļauti publicētajā video un publicētajos tekstos. Bez piekrišanas tie paliek ārpus tiem, un jūs tāpat piedalāties.",
+        "withdrawEffect": "Ja to atsaucat, no šī brīža jūsu balss paliek ārpus publicētā video un publicēto tekstu. Tas, kas jau publicēts, paliek: lai to izņemtu, rakstiet organizatoriem.",
+        "needsRecording": "To var dot pēc piekrišanas ierakstam un atšifrēšanai."
       }
     },
     "recordingQuestion": {
@@ -1091,7 +1098,7 @@
         "recordingDestinationReserved": "Tikai reģistrētajiem",
         "recordingDestinationReservedDesc": "To redz organizatori, kā arī reģistrētie, kamēr tiek glabāti viņu reģistrācijas dati. Tas netiek publicēts. Pēc telpas atvēršanas to vairs nevar padarīt publisku.",
         "recordingDestinationPublic": "Publisks",
-        "recordingDestinationPublicDesc": "To var publicēt pasākuma lapā un video bibliotēkā. Dalībnieki piekrīt arī tam.",
+        "recordingDestinationPublicDesc": "To var publicēt pasākuma lapā un video bibliotēkā. Publicēšana ir atsevišķa piekrišana: kas to nedod, paliek ārpus publicētā video un publicētajiem tekstiem.",
         "recordingDestinationNotSet": "Nav norādīts: pasākums izveidots pirms šīs izvēles ieviešanas.",
         "recordingDestinationStaffOnly": "Kur nonāk ieraksts, izvēlas pasākuma komanda: pagaidām tas nav norādīts.",
         "recordingDestinationStartsReserved": "Ieraksts sākotnēji ir pieejams tikai reģistrētajiem: pasākuma komanda var to padarīt publisku līdz telpas atvēršanai.",
@@ -1422,6 +1429,7 @@
         "consentRecordingNotice": "par ierakstu tikai paziņojums (dalībnieki nerunā un nav redzami)",
         "consentRecordingHostsOnly": "par ierakstu tikai paziņojums (video redzami tikai vadītāji)",
         "consentTranscription": "savas runas atšifrēšana, brīvprātīga",
+        "consentPublication": "publicēšana, brīvprātīga (bez tās balss un runas paliek ārpus publicētā video un tekstiem)",
         "consentsNone": "Nav jālūdz piekrišana: reģistrējoties pietiek ar iepazīšanos ar privātuma politiku.",
         "consentsWithdraw": "Dalībnieki tās var atsaukt telpā ar pogu “Piekrišanas”.",
         "participantListShown": "Dalībnieku saraksts: redzams visiem.",
@@ -1508,6 +1516,8 @@
         "trace": "Ja uzstājas ierakstīšanas laikā, piezīme blakus video norāda, ka trūkst uzstāšanās, un transkripcijā ir *** ar laiku.",
         "anytime": "Piekrišanu var dot un atsaukt telpā jebkurā brīdī.",
         "transcription": "Savu uzstāšanos transkripcija ir atsevišķa, neobligāta piekrišana.",
+        "transcriptionJoined": "Savu runu transkripcija tiek lūgta kopā ar ierakstu, tajā pašā lodziņā; telpā tās atsauc pa vienai.",
+        "publication": "Video ir publisks: publicēšana ir atsevišķa, brīvprātīga piekrišana. Kas to nedod, paliek ārpus publicētā video un publicētajiem tekstiem.",
         "fixedVoice": "Šī instalācija nevar izņemt balsi no video: kas nepiekrīt, paliek tikai klausītājs, un telpas bloķēšana seko piekrišanai.",
         "fixedNotice": "Šī instalācija nevar izņemt balsi no video: kam dod vārdu, nonāk ierakstā, un paziņojums to norāda.",
         "questionTranscription": "Vai ir dota piekrišana transkripcijai?",
@@ -4157,7 +4167,8 @@
       "none": "Šim pasākumam nav piekrišanu ierakstam vai atšifrēšanai.",
       "kinds": {
         "recording": "Ieraksts",
-        "transcription": "Runas atšifrēšana"
+        "transcription": "Runas atšifrēšana",
+        "publication": "Publicēšana"
       },
       "counts": "piekrīt {given} · atsaukuši {withdrawn}",
       "download": "Lejupielādēt sarakstu (CSV)",
@@ -4182,7 +4193,8 @@
         },
         "kinds": {
           "recording": "Ieraksts",
-          "transcription": "Runas atšifrēšana"
+          "transcription": "Runas atšifrēšana",
+          "publication": "Publicēšana"
         },
         "sources": {
           "registration": "reģistrācija",
@@ -4764,6 +4776,15 @@
       "recordingVisible": "Piekrītu šī pasākuma audio/video ierakstīšanai.",
       "recordingVisibleReserved": "Piekrītu šī pasākuma audio un video ierakstīšanai. Video paliek pieejams tikai organizatoriem un reģistrētajiem: tas netiek publicēts. Reģistrētie to var skatīties, kamēr tiek glabāti viņu reģistrācijas dati.",
       "recordingVisiblePublic": "Piekrītu šī pasākuma audio un video ierakstīšanai un ieraksta publicēšanai: video pasākuma lapā un video bibliotēkā var skatīties ikviens.",
+      "recordingAndTranscription": "Piekrītu savu uzstāšanos ierakstīšanai un atšifrēšanai: mana balss, kad es runāju, tiek iekļauta pasākuma ierakstā, un tas, ko es saku, ar manu vārdu tiek iekļauts atšifrējumā pārskatam. Mana seja un mans vārds video nekad neparādās.",
+      "recordingAndTranscriptionVisible": "Piekrītu pasākuma audio un video ierakstīšanai un savu uzstāšanos atšifrēšanai ar manu vārdu pasākuma pārskatam.",
+      "recordingAndTranscriptionNoVideo": "Piekrītu savu uzstāšanos ierakstīšanai un atšifrēšanai ar manu vārdu pasākuma pārskatam. Telpas video netiek ierakstīts.",
+      "tracksNote": "Ja pasākumā katram cilvēkam tiek ierakstīts atsevišķs audio celiņš, mana balss tiek ierakstīta arī tajā, tikai atšifrēšanai, un celiņš pēc atšifrēšanas tiek dzēsts; to neizmanto manas balss identificēšanai vai atveidošanai.",
+      "tracksNoteRetained": "Ja pasākumā katram cilvēkam tiek ierakstīts atsevišķs audio celiņš, mana balss tiek ierakstīta arī tajā, tikai atšifrēšanai, un celiņš tiek glabāts kopā ar pasākuma datiem; to neizmanto manas balss identificēšanai vai atveidošanai.",
+      "reservedNote": "Video paliek pieejams tikai organizatoriem un reģistrētajiem: tas netiek publicēts. Reģistrētie to var skatīties, kamēr tiek glabāti viņu reģistrācijas dati.",
+      "publication": "Piekrītu publicēšanai: mana balss un tas, ko es saku, var parādīties video un no tā veidotajos tekstos, piemēram, atšifrējumā un kopsavilkumā, ko ikviens var redzēt pasākuma lapā un video bibliotēkā.",
+      "publicationOptional": "Tas nav obligāti: bez šīs piekrišanas jūsu balss un jūsu teiktais paliek ārpus publicētā video un publicēto tekstu.",
+      "publicationNeedsConsent": "To dod kopā ar piekrišanu ierakstīšanai un atšifrēšanai.",
       "recordingNoVideo": "Piekrītu pasākuma ierakstīšanai. Telpas video netiek ierakstīts: paliek tikai to personu audio celiņi, kas piekrīt atšifrēšanai, ja pasākumā tie ir paredzēti.",
       "multitrack": "Piekrītu, ka manas uzstāšanās tiek atšifrētas ar manu vārdu pasākuma pārskatam. Ja pasākumā katram cilvēkam tiek ierakstīts atsevišķs audio celiņš, mana balss tiek ierakstīta tikai šim nolūkam un celiņš pēc atšifrēšanas tiek dzēsts; to neizmanto manas balss identificēšanai vai atveidošanai.",
       "multitrackRetained": "Piekrītu, ka manas uzstāšanās tiek atšifrētas ar manu vārdu pasākuma pārskatam. Ja pasākumā katram cilvēkam tiek ierakstīts atsevišķs audio celiņš, mana balss tiek ierakstīta tikai šim nolūkam un celiņš tiek glabāts kopā ar pasākuma datiem; to neizmanto manas balss identificēšanai vai atveidošanai.",
@@ -4905,7 +4926,8 @@
       "proofSuperseded": "Aizstāta ar vēlāku piekrišanu",
       "proofWithdrawEffect": {
         "recording": "Atsaucat arī piekrišanu atšifrēšanai: jūsu teikumi un vārds tiek izņemti no subtitru atšifrējuma. Tas, kas jau ir video, paliek, tāpat kā atšifrējums, kas izveidots no video vai audio celiņiem: lai tos izņemtu, rakstiet datu pārzinim. Šajā lapā atsaukumu nevar atcelt.",
-        "transcription": "Jūsu teikumi un vārds tiek izņemti no subtitru atšifrējuma. Atšifrējums, kas izveidots no video vai audio celiņiem, paliek: lai to izņemtu, rakstiet datu pārzinim. Šajā lapā atsaukumu nevar atcelt."
+        "transcription": "Jūsu teikumi un vārds tiek izņemti no subtitru atšifrējuma. Atšifrējums, kas izveidots no video vai audio celiņiem, paliek: lai to izņemtu, rakstiet datu pārzinim. Šajā lapā atsaukumu nevar atcelt.",
+        "publication": "Atsaukums paliek kopā ar pierādījumu. Tas, kas jau publicēts, video vai teksti, paliek: lai to noņemtu, raksti pārzinim. Atsaukumu šajā lapā nevar atcelt."
       },
       "proofWithdrawHost": "Senāki subtitru atšifrējumi neatpazīst vadītājus: tajos jūsu teikumi un vārds paliek, un, lai tos izņemtu, jums jāraksta datu pārzinim.",
       "roomProofsTitle": "Piekrišanas, kas dotas, vadot pasākumu",

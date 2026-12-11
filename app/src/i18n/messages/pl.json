@@ -717,6 +717,13 @@
         "giveEffect": "Twoje wypowiedzi trafiają do transkrypcji wydarzenia z twoim imieniem. Bez tej zgody nadal uczestniczysz.",
         "withdrawEffect": "Jeśli ją wycofasz, twoje zdania już przetranskrybowane z napisów tracą tekst i imię, a od teraz twój głos nie jest nagrywany na osobnej ścieżce ani transkrybowany. W sprawie transkrypcji wideo, która już powstała, zwróć się do organizatorów.",
         "needsRecording": "Możesz jej udzielić po wyrażeniu zgody na nagrywanie."
+      },
+      "publication": {
+        "title": "Publikacja",
+        "give": "Wyrażam zgodę na publikację",
+        "giveEffect": "Twój głos i twoje wypowiedzi mogą trafić do opublikowanego nagrania wideo i opublikowanych tekstów. Bez tej zgody pozostają poza nimi, a ty nadal uczestniczysz.",
+        "withdrawEffect": "Jeśli ją wycofasz, od teraz twój głos pozostaje poza opublikowanym nagraniem wideo i opublikowanymi tekstami. To, co już zostało opublikowane, pozostaje: aby to usunąć, napisz do organizatorów.",
+        "needsRecording": "Możesz jej udzielić po wyrażeniu zgody na nagrywanie i transkrypcję."
       }
     },
     "recordingQuestion": {
@@ -1091,7 +1098,7 @@
         "recordingDestinationReserved": "Tylko dla zarejestrowanych",
         "recordingDestinationReservedDesc": "Widzą je organizatorzy i osoby zarejestrowane: te ostatnie, dopóki przechowywane są dane ich rejestracji. Nie jest publikowane. Po otwarciu sali nie można go już upublicznić.",
         "recordingDestinationPublic": "Publiczne",
-        "recordingDestinationPublicDesc": "Można je opublikować na stronie wydarzenia i w bibliotece wideo. Uczestnicy wyrażają zgodę również na to.",
+        "recordingDestinationPublicDesc": "Można je opublikować na stronie wydarzenia i w wideotece. Publikacja to osobna zgoda: kto jej nie wyrazi, pozostaje poza opublikowanym nagraniem wideo i opublikowanymi tekstami.",
         "recordingDestinationNotSet": "Nie określono: wydarzenie powstało, zanim wprowadzono ten wybór.",
         "recordingDestinationStaffOnly": "O tym, dokąd trafia nagranie, decyduje zespół wydarzenia: na razie nie zostało to określone.",
         "recordingDestinationStartsReserved": "Nagranie początkowo jest tylko dla zarejestrowanych: zespół wydarzenia może je upublicznić, dopóki sala nie zostanie otwarta.",
@@ -1422,6 +1429,7 @@
         "consentRecordingNotice": "dla nagrywania tylko informacja (uczestnicy nie mówią i się nie pokazują)",
         "consentRecordingHostsOnly": "dla nagrywania tylko informacja (w nagraniu wideo pojawiają się tylko osoby prowadzące)",
         "consentTranscription": "transkrypcja własnych wypowiedzi, dobrowolna",
+        "consentPublication": "publikacja, dobrowolna (bez niej głos i wypowiedzi pozostają poza opublikowanym nagraniem i tekstami)",
         "consentsNone": "Nie trzeba prosić o żadną zgodę: przy rejestracji wystarczy zapoznanie się z polityką prywatności.",
         "consentsWithdraw": "Uczestnicy mogą je wycofać w sali przyciskiem „Zgody”.",
         "participantListShown": "Lista uczestników: widoczna dla wszystkich.",
@@ -1508,6 +1516,8 @@
         "trace": "Jeśli zabierze głos w trakcie nagrywania, adnotacja obok wideo informuje, że brakuje wypowiedzi, a w transkrypcji pojawia się *** z godziną.",
         "anytime": "Zgodę można wyrazić i wycofać w sali w dowolnym momencie.",
         "transcription": "Transkrypcja własnych wypowiedzi to osobna, dobrowolna zgoda.",
+        "transcriptionJoined": "O transkrypcję własnych wypowiedzi pyta się razem z nagraniem, w tym samym polu; w sali wycofuje się je osobno.",
+        "publication": "Nagranie wideo jest publiczne: publikacja to osobna, dobrowolna zgoda. Kto jej nie wyrazi, pozostaje poza opublikowanym nagraniem i opublikowanymi tekstami.",
         "fixedVoice": "Ta instalacja nie może usunąć głosu z wideo: kto nie wyrazi zgody, zostaje tylko słuchaczem, a blokady w sali wynikają ze zgody.",
         "fixedNotice": "Ta instalacja nie może usunąć głosu z wideo: kto otrzyma głos, trafia do nagrania, a powiadomienie o tym informuje.",
         "questionTranscription": "Czy jest zgoda na transkrypcję?",
@@ -4157,7 +4167,8 @@
       "none": "Brak zgód na nagrywanie lub transkrypcję dla tego wydarzenia.",
       "kinds": {
         "recording": "Nagrywanie",
-        "transcription": "Transkrypcja wypowiedzi"
+        "transcription": "Transkrypcja wypowiedzi",
+        "publication": "Publikacja"
       },
       "counts": "zgoda {given} · wycofali {withdrawn}",
       "download": "Pobierz listę (CSV)",
@@ -4182,7 +4193,8 @@
         },
         "kinds": {
           "recording": "Nagrywanie",
-          "transcription": "Transkrypcja wypowiedzi"
+          "transcription": "Transkrypcja wypowiedzi",
+          "publication": "Publikacja"
         },
         "sources": {
           "registration": "rejestracja",
@@ -4764,6 +4776,15 @@
       "recordingVisible": "Wyrażam zgodę na nagrywanie audio/wideo wydarzenia.",
       "recordingVisibleReserved": "Wyrażam zgodę na nagrywanie audio/wideo wydarzenia. Wideo pozostaje dostępne tylko dla organizatorów i osób zarejestrowanych: nie jest publikowane. Osoby zarejestrowane mogą je oglądać, dopóki przechowywane są dane ich rejestracji.",
       "recordingVisiblePublic": "Wyrażam zgodę na nagrywanie audio/wideo wydarzenia i na publikację nagrania: wideo może obejrzeć każdy na stronie wydarzenia i w bibliotece wideo.",
+      "recordingAndTranscription": "Wyrażam zgodę na nagrywanie i transkrypcję moich wypowiedzi: gdy się wypowiadam, mój głos trafia do nagrania wydarzenia, a to, co mówię, trafia wraz z moim imieniem i nazwiskiem do transkrypcji na potrzeby sprawozdania. Moja twarz oraz moje imię i nazwisko nigdy nie pojawiają się w nagraniu wideo.",
+      "recordingAndTranscriptionVisible": "Wyrażam zgodę na nagrywanie audio/wideo wydarzenia oraz na transkrypcję moich wypowiedzi wraz z moim imieniem i nazwiskiem na potrzeby sprawozdania z wydarzenia.",
+      "recordingAndTranscriptionNoVideo": "Wyrażam zgodę na nagrywanie i transkrypcję moich wypowiedzi wraz z moim imieniem i nazwiskiem na potrzeby sprawozdania z wydarzenia. Wideo z sali nie jest nagrywane.",
+      "tracksNote": "Jeśli wydarzenie nagrywa osobną ścieżkę dźwiękową dla każdej osoby, mój głos jest nagrywany również tam, wyłącznie na potrzeby transkrypcji, a ścieżka jest usuwana po transkrypcji; nie służy do rozpoznawania ani odtwarzania mojego głosu.",
+      "tracksNoteRetained": "Jeśli wydarzenie nagrywa osobną ścieżkę dźwiękową dla każdej osoby, mój głos jest nagrywany również tam, wyłącznie na potrzeby transkrypcji, a ścieżka jest przechowywana wraz z danymi wydarzenia; nie służy do rozpoznawania ani odtwarzania mojego głosu.",
+      "reservedNote": "Wideo pozostaje dostępne tylko dla organizatorów i osób zarejestrowanych: nie jest publikowane. Osoby zarejestrowane mogą je oglądać, dopóki przechowywane są dane ich rejestracji.",
+      "publication": "Wyrażam zgodę na publikację: mój głos i to, co mówię, mogą pojawić się w nagraniu wideo i w tekstach powstałych na jego podstawie, takich jak transkrypcja i podsumowanie, które każdy może zobaczyć na stronie wydarzenia i w bibliotece wideo.",
+      "publicationOptional": "To dobrowolne: bez tej zgody twój głos i twoje wypowiedzi pozostają poza opublikowanym nagraniem wideo i opublikowanymi tekstami.",
+      "publicationNeedsConsent": "Udziela się jej razem ze zgodą na nagrywanie i transkrypcję.",
       "recordingNoVideo": "Wyrażam zgodę na nagrywanie wydarzenia. Wideo z sali nie jest nagrywane: pozostają tylko ścieżki audio osób, które wyrażają zgodę na transkrypcję, jeśli wydarzenie je przewiduje.",
       "multitrack": "Zgadzam się na transkrypcję moich wypowiedzi wraz z moim imieniem na potrzeby sprawozdania z wydarzenia. Jeśli wydarzenie nagrywa osobną ścieżkę dźwiękową dla każdej osoby, mój głos jest nagrywany wyłącznie w tym celu, a ścieżka jest usuwana po transkrypcji; nie służy do rozpoznawania ani odtwarzania mojego głosu.",
       "multitrackRetained": "Zgadzam się na transkrypcję moich wypowiedzi wraz z moim imieniem na potrzeby sprawozdania z wydarzenia. Jeśli wydarzenie nagrywa osobną ścieżkę dźwiękową dla każdej osoby, mój głos jest nagrywany wyłącznie w tym celu, a ścieżka jest przechowywana wraz z danymi wydarzenia; nie służy do rozpoznawania ani odtwarzania mojego głosu.",
@@ -4905,7 +4926,8 @@
       "proofSuperseded": "Zastąpiona późniejszą zgodą",
       "proofWithdrawEffect": {
         "recording": "Wycofujesz też zgodę na transkrypcję: Twoje zdania oraz imię i nazwisko znikają z transkrypcji z napisów. To, co jest już w wideo, pozostaje, podobnie jak transkrypcja wykonana z wideo lub ze ścieżek audio: aby je usunąć, napisz do administratora danych. Na tej stronie nie można cofnąć wycofania zgody.",
-        "transcription": "Twoje zdania oraz imię i nazwisko znikają z transkrypcji z napisów. Transkrypcja wykonana z wideo lub ze ścieżek audio pozostaje: aby ją usunąć, napisz do administratora danych. Na tej stronie nie można cofnąć wycofania zgody."
+        "transcription": "Twoje zdania oraz imię i nazwisko znikają z transkrypcji z napisów. Transkrypcja wykonana z wideo lub ze ścieżek audio pozostaje: aby ją usunąć, napisz do administratora danych. Na tej stronie nie można cofnąć wycofania zgody.",
+        "publication": "Wycofanie zostaje zapisane przy dowodzie. To, co już zostało opublikowane, nagranie wideo lub teksty, zostaje: aby to usunąć, napisz do administratora danych. Wycofania nie można cofnąć na tej stronie."
       },
       "proofWithdrawHost": "Starsze transkrypcje z napisów nie rozpoznają osób prowadzących: Twoje zdania oraz imię i nazwisko pozostają w nich, a aby je usunąć, musisz napisać do administratora danych.",
       "roomProofsTitle": "Zgody udzielone podczas prowadzenia wydarzenia",

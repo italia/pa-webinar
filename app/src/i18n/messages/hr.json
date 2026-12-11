@@ -717,6 +717,13 @@
         "giveEffect": "Vaša izlaganja ulaze u transkripciju događaja s vašim imenom. Bez privole svejedno sudjelujete.",
         "withdrawEffect": "Ako je povučete, vaše rečenice već transkribirane iz titlova gube tekst i ime, a od sada se vaš glas ne snima u zaseban zapis niti transkribira. Za već izrađeni transkript videozapisa obratite se organizatorima.",
         "needsRecording": "Možete je dati nakon privole za snimanje."
+      },
+      "publication": {
+        "title": "Objava",
+        "give": "Pristajem na objavu",
+        "giveEffect": "Vaš glas i vaša izlaganja mogu ući u objavljeni videozapis i objavljene tekstove. Bez privole ostaju izvan njih, a vi svejedno sudjelujete.",
+        "withdrawEffect": "Ako je povučete, od sada vaš glas ostaje izvan objavljenog videozapisa i objavljenih tekstova. Ono što je već objavljeno ostaje: za uklanjanje pišite organizatorima.",
+        "needsRecording": "Možete je dati nakon privole za snimanje i transkripciju."
       }
     },
     "recordingQuestion": {
@@ -1091,7 +1098,7 @@
         "recordingDestinationReserved": "Samo za prijavljene",
         "recordingDestinationReservedDesc": "Vide je organizatori i prijavljeni; prijavljeni dok se čuvaju podaci o njihovoj prijavi. Ne objavljuje se. Nakon otvaranja dvorane više se ne može učiniti javnom.",
         "recordingDestinationPublic": "Javna",
-        "recordingDestinationPublicDesc": "Može se objaviti na stranici događaja i u videoteci. Sudionici daju privolu i za to.",
+        "recordingDestinationPublicDesc": "Može se objaviti na stranici događaja i u videoteci. Objava je zasebna privola: tko je ne da, ostaje izvan objavljenog videozapisa i objavljenih tekstova.",
         "recordingDestinationNotSet": "Nije navedeno: događaj je izrađen prije uvođenja ovog izbora.",
         "recordingDestinationStaffOnly": "Kamo ide snimka bira osoblje događaja: zasad nije navedeno.",
         "recordingDestinationStartsReserved": "Snimka je na početku samo za prijavljene: osoblje događaja može je učiniti javnom dok se dvorana ne otvori.",
@@ -1422,6 +1429,7 @@
         "consentRecordingNotice": "za snimanje samo obavijest (sudionici ne govore i ne prikazuju se)",
         "consentRecordingHostsOnly": "za snimanje samo obavijest (u videozapisu su samo voditelji)",
         "consentTranscription": "transkripcija vlastitih izlaganja, neobvezna",
+        "consentPublication": "objava, neobvezna (bez nje glas i izlaganja ostaju izvan objavljenog videozapisa i tekstova)",
         "consentsNone": "Nema privola koje treba tražiti: pri prijavi dovoljno je upoznavanje s politikom privatnosti.",
         "consentsWithdraw": "Sudionici ih mogu povući u dvorani gumbom „Privole”.",
         "participantListShown": "Popis sudionika: vidljiv svima.",
@@ -1508,6 +1516,8 @@
         "trace": "Ako se javi tijekom snimanja, bilješka uz video kaže da nedostaje izlaganje, a transkript bilježi *** s vremenom.",
         "anytime": "Pristanak se daje i povlači u sobi, u bilo kojem trenutku.",
         "transcription": "Transkripcija vlastitih izlaganja zaseban je, neobvezan pristanak.",
+        "transcriptionJoined": "Transkripcija vlastitih izlaganja traži se zajedno sa snimanjem, u istom polju; u sobi se povlače jedna po jedna.",
+        "publication": "Videozapis je javan: objava je zasebna, neobvezna privola. Tko je ne da, ostaje izvan objavljenog videozapisa i objavljenih tekstova.",
         "fixedVoice": "Ova instalacija ne može ukloniti glas iz videa: tko ne pristane, ostaje samo slušatelj, a zaključavanja sobe prate pristanak.",
         "fixedNotice": "Ova instalacija ne može ukloniti glas iz videa: tko dobije riječ, ulazi u snimku, a obavijest to kaže.",
         "questionTranscription": "Je li dana privola za transkripciju?",
@@ -4157,7 +4167,8 @@
       "none": "Za ovaj događaj nema privola za snimanje ili transkripciju.",
       "kinds": {
         "recording": "Snimanje",
-        "transcription": "Transkripcija izlaganja"
+        "transcription": "Transkripcija izlaganja",
+        "publication": "Objava"
       },
       "counts": "pristaju {given} · povukli {withdrawn}",
       "download": "Preuzmi popis (CSV)",
@@ -4182,7 +4193,8 @@
         },
         "kinds": {
           "recording": "Snimanje",
-          "transcription": "Transkripcija izlaganja"
+          "transcription": "Transkripcija izlaganja",
+          "publication": "Objava"
         },
         "sources": {
           "registration": "prijava",
@@ -4764,6 +4776,15 @@
       "recordingVisible": "Pristajem na audio/video snimanje događaja.",
       "recordingVisibleReserved": "Pristajem na audio/video snimanje događaja. Videozapis ostaje dostupan samo organizatorima i prijavljenima: ne objavljuje se. Prijavljeni ga mogu gledati dok se čuvaju podaci o njihovoj prijavi.",
       "recordingVisiblePublic": "Pristajem na audio/video snimanje događaja i na objavu snimke: videozapis može pogledati bilo tko na stranici događaja i u videoteci.",
+      "recordingAndTranscription": "Pristajem na snimanje i transkripciju svojih izlaganja: moj glas, kada govorim, ulazi u snimku događaja, a ono što kažem ulazi s mojim imenom u transkript za izvješće. Moje lice i moje ime nikada se ne pojavljuju u videozapisu.",
+      "recordingAndTranscriptionVisible": "Pristajem na audio/video snimanje događaja i na transkripciju svojih izlaganja s mojim imenom za izvješće o događaju.",
+      "recordingAndTranscriptionNoVideo": "Pristajem na snimanje i transkripciju svojih izlaganja s mojim imenom za izvješće o događaju. Videozapis dvorane ne snima se.",
+      "tracksNote": "Ako događaj snima zaseban audiozapis za svaku osobu, moj se glas snima i ondje, samo za transkripciju, a zapis se briše nakon transkripcije; ne koristi se za prepoznavanje ili oponašanje mog glasa.",
+      "tracksNoteRetained": "Ako događaj snima zaseban audiozapis za svaku osobu, moj se glas snima i ondje, samo za transkripciju, a zapis se čuva s podacima o događaju; ne koristi se za prepoznavanje ili oponašanje mog glasa.",
+      "reservedNote": "Videozapis ostaje dostupan samo organizatorima i prijavljenima: ne objavljuje se. Prijavljeni ga mogu gledati dok se čuvaju podaci o njihovoj prijavi.",
+      "publication": "Pristajem na objavu: moj glas i ono što kažem mogu se pojaviti u videozapisu i u tekstovima izrađenima iz njega, kao što su transkript i sažetak, koje svatko može vidjeti na stranici događaja i u videoteci.",
+      "publicationOptional": "Nije obvezno: bez ove privole vaš glas i vaša izlaganja ostaju izvan objavljenog videozapisa i objavljenih tekstova.",
+      "publicationNeedsConsent": "Daje se zajedno s privolom za snimanje i transkripciju.",
       "recordingNoVideo": "Pristajem na snimanje događaja. Videozapis dvorane ne snima se: ostaju samo audiozapisi osoba koje daju privolu za transkripciju, ako ih događaj predviđa.",
       "multitrack": "Pristajem da se moja izlaganja transkribiraju s mojim imenom za izvješće o događanju. Ako događanje snima zaseban audiozapis za svaku osobu, moj se glas snima samo u tu svrhu, a zapis se briše nakon transkripcije; ne koristi se za prepoznavanje ili oponašanje mog glasa.",
       "multitrackRetained": "Pristajem da se moja izlaganja transkribiraju s mojim imenom za izvješće o događaju. Ako događaj snima zaseban audiozapis za svaku osobu, moj se glas snima samo u tu svrhu, a zapis se čuva s podacima o događaju; ne koristi se za identifikaciju ili reproduciranje mog glasa.",
@@ -4905,7 +4926,8 @@
       "proofSuperseded": "Zamijenjeno kasnijom privolom",
       "proofWithdrawEffect": {
         "recording": "Povlačite i privolu za transkripciju: vaše rečenice i vaše ime uklanjaju se iz transkripta iz titlova. Ono što je već u videozapisu ostaje, kao i transkript izrađen iz videozapisa ili audiozapisa: za njihovo uklanjanje pišite voditelju obrade. S ove stranice povlačenje se ne može poništiti.",
-        "transcription": "Vaše rečenice i vaše ime uklanjaju se iz transkripta iz titlova. Transkript izrađen iz videozapisa ili audiozapisa ostaje: za njegovo uklanjanje pišite voditelju obrade. S ove stranice povlačenje se ne može poništiti."
+        "transcription": "Vaše rečenice i vaše ime uklanjaju se iz transkripta iz titlova. Transkript izrađen iz videozapisa ili audiozapisa ostaje: za njegovo uklanjanje pišite voditelju obrade. S ove stranice povlačenje se ne može poništiti.",
+        "publication": "Povlačenje ostaje uz dokaz. Ono što je već objavljeno, videozapis ili tekstovi, ostaje: da bi se uklonilo, piši voditelju obrade. Povlačenje se ne može poništiti s ove stranice."
       },
       "proofWithdrawHost": "Stariji transkripti iz titlova ne prepoznaju voditelje: u njima vaše rečenice i vaše ime ostaju, a za njihovo uklanjanje morate pisati voditelju obrade.",
       "roomProofsTitle": "Privole dane tijekom vođenja događaja",

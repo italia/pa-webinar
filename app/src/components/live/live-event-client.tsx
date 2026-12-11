@@ -315,6 +315,11 @@ interface LiveEventClientProps {
   /** Lo stesso per il consenso alla registrazione dell'evento: dato
    *  all'iscrizione, o in sala d'attesa a un ingresso precedente. */
   hasRecordingConsent?: boolean;
+  /** Where the video is public: the recording consent of the registration
+   *  stands without the publication, and whether it holds the publication
+   *  (lib/live/consents-in-force `pubblicazioneDeiPosti`). */
+  hasRecordingGiven?: boolean;
+  hasPublication?: boolean;
   /** L'iscrizione risulta entrata in sala (Registration.joinedAt): la
    *  valutazione si propone anche senza il token della sala di questa pagina. */
   registrationJoined?: boolean;
@@ -467,6 +472,8 @@ export default function LiveEventClient({
   isGuest = false,
   hasMultitrackConsent = false,
   hasRecordingConsent = false,
+  hasRecordingGiven = false,
+  hasPublication = false,
   registrationJoined = false,
   registrantOwnsLink = false,
   initialNickname = null,
@@ -699,6 +706,13 @@ export default function LiveEventClient({
   // o altrove, come dice il token: quelli che la pagina aveva trovato dati non
   // valgono piu'.
   const [ritirati, setRitirati] = useState<ProveConsenso>({ registrazione: false, tracce: false });
+  // Where the video is public, as the server reads it: the recording consent
+  // given without the publication, and the publication held. The room shows
+  // the first as given and asks the publication alone.
+  const [statoPubblicazione, setStatoPubblicazione] = useState({
+    registrazioneData: hasRecordingGiven,
+    pubblicazione: hasPublication,
+  });
   const partecipantiInSala = event.partecipantiNelVideo ?? 'visibili';
   // La destinazione del video e il testo che la dichiara: la pagina puo' essere
   // rimasta aperta mentre cambiava, e quella in vigore la riporta ogni risposta
@@ -730,6 +744,18 @@ export default function LiveEventClient({
   // Vale cio' che il server applica: un consenso ritirato altrove o dato su un
   // testo superato smette di contare, e la sala lo richiede.
   const applicaConsensi = useCallback((consensi: ConsensiInVigore) => {
+    if (consensi.recordingGiven !== undefined && consensi.publication !== undefined) {
+      const pubblicazione = {
+        registrazioneData: consensi.recordingGiven,
+        pubblicazione: consensi.publication,
+      };
+      setStatoPubblicazione((s) =>
+        s.registrazioneData === pubblicazione.registrazioneData &&
+        s.pubblicazione === pubblicazione.pubblicazione
+          ? s
+          : pubblicazione,
+      );
+    }
     const ora = { registrazione: consensi.recording, tracce: consensi.transcription };
     setConsensiRegistrati((c) => (stessiConsensi(c, ora) ? c : ora));
     setRitirati((r) => {
@@ -755,9 +781,11 @@ export default function LiveEventClient({
     istantanea: event.eventType === 'INSTANT',
     partecipanti: partecipantiInSala,
   };
+  // Given without the publication, the recording consent is not asked again:
+  // the publication is, alone (`pubblicazioneInSala`).
   const consensoRegistrazione = consensoRegistrazioneIngresso({
     ...argomentiRegistrazione,
-    giaDato: haConsensoRegistrazione,
+    giaDato: haConsensoRegistrazione || statoPubblicazione.registrazioneData,
   });
   // L'evento chiede a questa persona il consenso alla registrazione (dato o
   // no): la finestra «I tuoi consensi» lo mostra.
@@ -1005,6 +1033,7 @@ export default function LiveEventClient({
       ...consensiRegistrati,
       registrazione:
         consensiRegistrati.registrazione ||
+        statoPubblicazione.registrazioneData ||
         ((isModerator || isSpeaker) && hasRecordingConsent && !ritirati.registrazione),
       tracce:
         consensiRegistrati.tracce ||
@@ -1015,9 +1044,14 @@ export default function LiveEventClient({
       body.recordingConsentDestination = testoAcconsentito;
       // Il testo mostrato da questa pagina: dove chi partecipa puo' comparire
       // nel video il server accetta solo quello che lo dice.
-      body.recordingConsentVersion = versioneDellaProva(partecipantiInSala);
+      // Given together with the transcription, it is the joined box's text.
+      body.recordingConsentVersion = versioneDellaProva(partecipantiInSala, dati.tracce);
     }
     if (dati.tracce) body.multitrackConsent = true;
+    // The publication box, given or left empty with the consent it rides on.
+    if ((dati.registrazione || dati.tracce) && joinPrefs.publicationConsent !== undefined) {
+      body.publicationConsent = joinPrefs.publicationConsent;
+    }
     if (repliche.registrazione || repliche.tracce) {
       body.consentReplay = {
         recording: repliche.registrazione,
@@ -1176,14 +1210,22 @@ export default function LiveEventClient({
     }
     // Un clic si manda finche' il server non l'ha salvato: da li' in poi e' una
     // replica, che se rifiutata non si ripresenta come clic.
-    const registrazioneSalvata = consensiOra?.recording ?? !!salvati?.recording;
+    // Given without the publication, the recording consent is saved too.
+    const registrazioneSalvata = consensiOra
+      ? consensiOra.recording || !!consensiOra.recordingGiven
+      : !!salvati?.recording;
     const tracceSalvate = consensiOra?.transcription ?? !!salvati?.multitrack;
     setJoinPrefs((p) => {
       const recordingConsent = !!p.recordingConsent && !registrazioneSalvata;
       const multitrackConsent = !!p.multitrackConsent && !tracceSalvate;
-      return recordingConsent === !!p.recordingConsent && multitrackConsent === !!p.multitrackConsent
+      // The publication travels only with a click: saved with it, it goes.
+      const publicationConsent =
+        recordingConsent || multitrackConsent ? p.publicationConsent : undefined;
+      return recordingConsent === !!p.recordingConsent &&
+        multitrackConsent === !!p.multitrackConsent &&
+        publicationConsent === p.publicationConsent
         ? p
-        : { ...p, recordingConsent, multitrackConsent };
+        : { ...p, recordingConsent, multitrackConsent, publicationConsent };
     });
     // Il server dice quale testo e' in vigore. Se quello su cui si e' acconsentito
     // non lo copre, il consenso non vale: si dimentica, e la persona rilegge il
@@ -1231,6 +1273,7 @@ export default function LiveEventClient({
     markEnded,
     joinPrefs,
     consensiRegistrati,
+    statoPubblicazione.registrazioneData,
     applicaConsensi,
     hasRecordingConsent,
     hasMultitrackConsent,
@@ -1348,9 +1391,16 @@ export default function LiveEventClient({
     };
   }, [localEndpointId, soloAscolto, credentials?.jwt, event.slug]);
   // Il clic vale per il testo mostrato in quel momento.
+  // The recording text read in the room (banners, question, dialog) leaves
+  // the publication to its own row: where the video is public it goes as not
+  // given.
   const acconsentiInSala = useCallback(() => {
     setTestoAcconsentito(destinazioneInVigore);
-    setJoinPrefs((p) => ({ ...p, recordingConsent: true }));
+    setJoinPrefs((p) => ({
+      ...p,
+      recordingConsent: true,
+      ...(destinazioneInVigore === 'PUBLIC' ? { publicationConsent: false } : {}),
+    }));
     setRiconsenso('chiesto');
   }, [destinazioneInVigore]);
   useEffect(() => {
@@ -1441,17 +1491,40 @@ export default function LiveEventClient({
       setPhase('waiting');
     })();
   }, [ricollegamento, richiediCredenziali]);
+  // Where the video is public, for whoever does not lead: the publication
+  // (lib/live/consent-rule). It rides on the recording consent given, or where
+  // the recording is not asked on the transcription one, which go again with it.
+  const pubblicazioneHaSenso = destinazioneInVigore === 'PUBLIC' && !isModerator && !isSpeaker;
+  const pubblicazioneTenuta = statoPubblicazione.pubblicazione || haConsensoRegistrazione;
+  const pubblicazioneSu: 'recording' | 'transcription' | null =
+    haConsensoRegistrazione || statoPubblicazione.registrazioneData
+      ? 'recording'
+      : (voceDallaTrascrizione || !registrazioneChiesta) && haConsensoTracce
+        ? 'transcription'
+        : null;
   const acconsentiInSalaDaFinestra = useCallback(() => {
     setRitiro('no');
     acconsentiInSala();
   }, [acconsentiInSala]);
+  const acconsentiPubblicazioneInSala = useCallback(() => {
+    setRitiro('no');
+    if (pubblicazioneSu === 'recording') {
+      setTestoAcconsentito(destinazioneInVigore);
+      setJoinPrefs((p) => ({ ...p, recordingConsent: true, publicationConsent: true }));
+    } else {
+      setJoinPrefs((p) => ({ ...p, multitrackConsent: true, publicationConsent: true }));
+    }
+    setRiconsenso('chiesto');
+  }, [pubblicazioneSu, destinazioneInVigore]);
   const acconsentiTrascrizioneInSala = useCallback(() => {
     setRitiro('no');
     setJoinPrefs((p) => ({ ...p, multitrackConsent: true }));
     setRiconsenso('chiesto');
   }, []);
   const ritiraInSala = useCallback(
-    async (registrazione: boolean) => {
+    async (cosa: 'registrazione' | 'trascrizione' | 'pubblicazione') => {
+      const registrazione = cosa === 'registrazione';
+      const soloPubblicazione = cosa === 'pubblicazione';
       setRiconsenso((r) => (r === 'errore' || r === 'rileggi' ? 'no' : r));
       setRitiro('in-corso');
       epocaConsensiRef.current += 1;
@@ -1465,7 +1538,11 @@ export default function LiveEventClient({
         await Promise.allSettled(inVolo);
         res = await richiestaJson(`/api/events/${event.slug}/consents/withdraw`, {
           method: 'POST',
-          body: JSON.stringify({ roomTokens: tokenSalaRef.current, recording: registrazione }),
+          body: JSON.stringify({
+            roomTokens: tokenSalaRef.current,
+            recording: registrazione,
+            ...(soloPubblicazione && { publication: true }),
+          }),
         });
       } finally {
         ritiroInVoloRef.current = null;
@@ -1475,6 +1552,22 @@ export default function LiveEventClient({
       if (!res || !res.ok) {
         setRitiro('errore');
         return;
+      }
+      if (soloPubblicazione) {
+        // The recording and the transcription stay; the voice leaves the
+        // public video from the next token.
+        setStatoPubblicazione((s) => ({
+          registrazioneData: s.registrazioneData || haConsensoRegistrazione,
+          pubblicazione: false,
+        }));
+        setConsensiRegistrati((c) => ({ ...c, registrazione: false }));
+        setRitirati((r) => ({ ...r, registrazione: true }));
+        setRitiro('no');
+        setRicollegamento('chiesto');
+        return;
+      }
+      if (registrazione) {
+        setStatoPubblicazione({ registrazioneData: false, pubblicazione: false });
       }
       setRitirati((r) => ({ registrazione: r.registrazione || registrazione, tracce: true }));
       setConsensiRegistrati((c) => ({
@@ -1489,7 +1582,7 @@ export default function LiveEventClient({
       setRitiro('no');
       setRicollegamento('chiesto');
     },
-    [event.slug],
+    [event.slug, haConsensoRegistrazione],
   );
   // I consensi cambiano anche senza un token nuovo: un ritiro dalla pagina dei
   // propri dati, o i sottotitoli accesi dal vivo, che chiedono il testo che
@@ -1581,7 +1674,8 @@ export default function LiveEventClient({
     (registrazioneDaOffrire || haConsensoRegistrazione)
       ? {
           registrazione: {
-            dato: registrazioneData,
+            // Given without the publication, it is given: the publication has its row.
+            dato: registrazioneData || statoPubblicazione.registrazioneData,
             ritiro: effettoRitiro,
             destinazione: destinazioneInVigore,
             partecipanti: partecipantiInSala,
@@ -1601,6 +1695,12 @@ export default function LiveEventClient({
         }
       : {}),
   };
+  if (pubblicazioneHaSenso && (consensiInSala.registrazione || consensiInSala.trascrizione)) {
+    consensiInSala.pubblicazione = {
+      dato: pubblicazioneTenuta,
+      serveConsenso: pubblicazioneSu === null,
+    };
+  }
   const haConsensiInSala = !!consensiInSala.registrazione || !!consensiInSala.trascrizione;
   // La fascia di chi e' fuori dalla registrazione si chiude, e torna solo per dire
   // qualcosa di nuovo: un errore, o un testo da rileggere. Chi l'ha chiusa trova
@@ -2624,6 +2724,11 @@ export default function LiveEventClient({
           recordingAskedInRoom={istantanea && registraInSala && !isModerator && !isSpeaker}
           recordingHostAlways={conduceInVideo}
           recordingConsentText={event.recordingConsentText}
+          publication={
+            pubblicazioneHaSenso
+              ? { held: pubblicazioneTenuta, rides: pubblicazioneSu }
+              : undefined
+          }
           privacy={event.privacy}
           entryAcknowledgement={
             accettazioneChiesta
@@ -3217,7 +3322,8 @@ export default function LiveEventClient({
           consensi={consensiInSala}
           onAcconsentiRegistrazione={acconsentiInSalaDaFinestra}
           onAcconsentiTrascrizione={acconsentiTrascrizioneInSala}
-          onRitira={(registrazione) => void ritiraInSala(registrazione)}
+          onAcconsentiPubblicazione={acconsentiPubblicazioneInSala}
+          onRitira={(cosa) => void ritiraInSala(cosa)}
           inCorso={
             riconsenso === 'in-corso' ||
             riconsenso === 'chiesto' ||

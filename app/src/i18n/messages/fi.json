@@ -717,6 +717,13 @@
         "giveEffect": "Puheenvuorosi tulevat tapahtuman litterointiin nimelläsi. Ilman suostumusta osallistut silti.",
         "withdrawEffect": "Jos peruutat sen, tekstityksestä jo litteroidut lauseesi menettävät tekstinsä ja nimesi, eikä ääntäsi tästä lähtien tallenneta omalle raidalleen eikä litteroida. Jo tuotetun videon litteroinnin osalta ota yhteyttä järjestäjiin.",
         "needsRecording": "Voit antaa sen suostuttuasi tallennukseen."
+      },
+      "publication": {
+        "title": "Julkaiseminen",
+        "give": "Suostun julkaisemiseen",
+        "giveEffect": "Äänesi ja puheenvuorosi voivat tulla mukaan julkaistuun videoon ja julkaistuihin teksteihin. Ilman suostumusta ne jäävät pois, ja osallistut silti.",
+        "withdrawEffect": "Jos peruutat sen, äänesi jää tästä lähtien julkaistun videon ja julkaistujen tekstien ulkopuolelle. Jo julkaistu säilyy: pyydä poistoa järjestäjiltä.",
+        "needsRecording": "Voit antaa sen suostuttuasi tallennukseen ja litterointiin."
       }
     },
     "recordingQuestion": {
@@ -1091,7 +1098,7 @@
         "recordingDestinationReserved": "Vain ilmoittautuneille",
         "recordingDestinationReservedDesc": "Sen näkevät järjestäjät ja ilmoittautuneet, viimeksi mainitut niin kauan kuin heidän ilmoittautumistietojaan säilytetään. Sitä ei julkaista. Huoneen avaamisen jälkeen sitä ei voi enää muuttaa julkiseksi.",
         "recordingDestinationPublic": "Julkinen",
-        "recordingDestinationPublicDesc": "Sen voi julkaista tapahtuman sivulla ja videokirjastossa. Osallistujat antavat suostumuksen myös tähän.",
+        "recordingDestinationPublicDesc": "Sen voi julkaista tapahtuman sivulla ja videokirjastossa. Julkaiseminen on erillinen suostumus: joka ei anna sitä, jää julkaistun videon ja julkaistujen tekstien ulkopuolelle.",
         "recordingDestinationNotSet": "Ei ilmoitettu: tapahtuma luotiin ennen tätä valintaa.",
         "recordingDestinationStaffOnly": "Tapahtuman henkilökunta valitsee, mihin tallenne menee: toistaiseksi sitä ei ole ilmoitettu.",
         "recordingDestinationStartsReserved": "Tallenne on aluksi vain ilmoittautuneille: tapahtuman henkilökunta voi muuttaa sen julkiseksi, kunnes huone avataan.",
@@ -1422,6 +1429,7 @@
         "consentRecordingNotice": "tallennuksesta vain ilmoitus (osallistujat eivät puhu eivätkä näy)",
         "consentRecordingHostsOnly": "tallennuksesta vain ilmoitus (videolla näkyvät vain juontajat)",
         "consentTranscription": "omien puheenvuorojen litterointi, vapaaehtoinen",
+        "consentPublication": "julkaiseminen, vapaaehtoinen (ilman sitä ääni ja puheenvuorot jäävät julkaistun videon ja tekstien ulkopuolelle)",
         "consentsNone": "Ei pyydettäviä suostumuksia: ilmoittautuessa riittää tietosuojaselosteeseen tutustuminen.",
         "consentsWithdraw": "Osallistujat voivat peruuttaa ne huoneessa Suostumukset-painikkeella.",
         "participantListShown": "Osallistujaluettelo: näkyy kaikille.",
@@ -1508,6 +1516,8 @@
         "trace": "Jos hän puhuu tallennuksen aikana, videon vieressä oleva huomautus kertoo puheenvuoron puuttuvan, ja litteraatissa on *** kellonaikoineen.",
         "anytime": "Suostumus annetaan ja peruutetaan huoneessa milloin tahansa.",
         "transcription": "Omien puheenvuorojen litterointi on erillinen, vapaaehtoinen suostumus.",
+        "transcriptionJoined": "Omien puheenvuorojen litterointia kysytään yhdessä tallennuksen kanssa, samassa ruudussa; huoneessa ne perutaan yksitellen.",
+        "publication": "Video on julkinen: julkaiseminen on erillinen, vapaaehtoinen suostumus. Joka ei anna sitä, jää julkaistun videon ja julkaistujen tekstien ulkopuolelle.",
         "fixedVoice": "Tämä asennus ei voi poistaa ääntä videolta: ilman suostumusta jäädään kuuntelijaksi, ja huoneen lukot seuraavat suostumusta.",
         "fixedNotice": "Tämä asennus ei voi poistaa ääntä videolta: puheenvuoron saanut tulee tallenteeseen, ja ilmoitus kertoo sen.",
         "questionTranscription": "Onko litterointiin annettu suostumus?",
@@ -4157,7 +4167,8 @@
       "none": "Tähän tapahtumaan ei ole suostumuksia tallennukseen tai litterointiin.",
       "kinds": {
         "recording": "Tallennus",
-        "transcription": "Puheenvuorojen litterointi"
+        "transcription": "Puheenvuorojen litterointi",
+        "publication": "Julkaiseminen"
       },
       "counts": "suostuneita {given} · peruuttaneita {withdrawn}",
       "download": "Lataa luettelo (CSV)",
@@ -4182,7 +4193,8 @@
         },
         "kinds": {
           "recording": "Tallennus",
-          "transcription": "Puheenvuorojen litterointi"
+          "transcription": "Puheenvuorojen litterointi",
+          "publication": "Julkaiseminen"
         },
         "sources": {
           "registration": "ilmoittautuminen",
@@ -4764,6 +4776,15 @@
       "recordingVisible": "Suostun tämän tapahtuman ääni-/videotallennukseen.",
       "recordingVisibleReserved": "Suostun tapahtuman videotallennukseen (ääni ja kuva). Video pysyy vain järjestäjien ja ilmoittautuneiden nähtävissä: sitä ei julkaista. Ilmoittautuneet voivat katsoa sitä niin kauan kuin heidän ilmoittautumistietojaan säilytetään.",
       "recordingVisiblePublic": "Suostun tapahtuman videotallennukseen (ääni ja kuva) ja sen julkaisemiseen: kuka tahansa voi katsoa videon tapahtuman sivulla ja videokirjastossa.",
+      "recordingAndTranscription": "Suostun puheenvuorojeni tallentamiseen ja litterointiin: kun puhun, ääneni tallentuu tapahtuman tallenteeseen, ja sanomani tulee nimelläni litterointiin raporttia varten. Kasvoni ja nimeni eivät koskaan näy videolla.",
+      "recordingAndTranscriptionVisible": "Suostun tapahtuman videotallennukseen (ääni ja kuva) ja puheenvuorojeni litterointiin nimelläni tapahtuman raporttia varten.",
+      "recordingAndTranscriptionNoVideo": "Suostun puheenvuorojeni tallentamiseen ja litterointiin nimelläni tapahtuman raporttia varten. Huoneen videota ei tallenneta.",
+      "tracksNote": "Jos tapahtuma tallentaa jokaisesta henkilöstä erillisen ääniraidan, ääneni tallennetaan myös sille, vain litterointia varten, ja raita poistetaan litteroinnin jälkeen; sitä ei käytetä ääneni tunnistamiseen tai jäljittelemiseen.",
+      "tracksNoteRetained": "Jos tapahtuma tallentaa jokaisesta henkilöstä erillisen ääniraidan, ääneni tallennetaan myös sille, vain litterointia varten, ja raita säilytetään tapahtuman tietojen mukana; sitä ei käytetä ääneni tunnistamiseen tai jäljittelemiseen.",
+      "reservedNote": "Video pysyy vain järjestäjien ja ilmoittautuneiden nähtävissä: sitä ei julkaista. Ilmoittautuneet voivat katsoa sitä niin kauan kuin heidän ilmoittautumistietojaan säilytetään.",
+      "publication": "Suostun julkaisemiseen: ääneni ja sanomani voivat olla mukana videossa ja siitä tehdyissä teksteissä, kuten litteroinnissa ja tiivistelmässä, jotka kuka tahansa voi nähdä tapahtuman sivulla ja videokirjastossa.",
+      "publicationOptional": "Tämä on vapaaehtoista: ilman sitä äänesi ja puheenvuorosi jäävät julkaistun videon ja julkaistujen tekstien ulkopuolelle.",
+      "publicationNeedsConsent": "Se annetaan samalla kuin suostumus tallennukseen ja litterointiin.",
       "recordingNoVideo": "Suostun tapahtuman tallennukseen. Huoneen videota ei tallenneta: jäljelle jäävät vain litterointiin suostuvien ääniraidat, jos tapahtumassa niitä käytetään.",
       "multitrack": "Annan suostumukseni siihen, että puheenvuoroni litteroidaan nimelläni tapahtuman yhteenvetoa varten. Jos tapahtuma tallentaa jokaisesta henkilöstä erillisen ääniraidan, ääneni tallennetaan vain tätä tarkoitusta varten ja raita poistetaan litteroinnin jälkeen; sitä ei käytetä ääneni tunnistamiseen tai jäljittelemiseen.",
       "multitrackRetained": "Annan suostumukseni siihen, että puheenvuoroni litteroidaan nimelläni tapahtuman raporttia varten. Jos tapahtuma tallentaa jokaisesta henkilöstä erillisen ääniraidan, ääneni tallennetaan vain tätä tarkoitusta varten ja raita säilytetään tapahtuman tietojen mukana; sitä ei käytetä ääneni tunnistamiseen tai jäljittelemiseen.",
@@ -4905,7 +4926,8 @@
       "proofSuperseded": "Korvattu myöhemmällä suostumuksella",
       "proofWithdrawEffect": {
         "recording": "Peruutat samalla suostumuksesi litterointiin: lauseesi ja nimesi poistuvat tekstityksistä tehdystä litteroinnista. Se, mikä on jo videossa, säilyy, samoin videosta tai ääniraidoista tehty litterointi: niiden poistamiseksi kirjoita rekisterinpitäjälle. Tätä peruutusta ei voi kumota tällä sivulla.",
-        "transcription": "Lauseesi ja nimesi poistuvat tekstityksistä tehdystä litteroinnista. Videosta tai ääniraidoista tehty litterointi säilyy: sen poistamiseksi kirjoita rekisterinpitäjälle. Tätä peruutusta ei voi kumota tällä sivulla."
+        "transcription": "Lauseesi ja nimesi poistuvat tekstityksistä tehdystä litteroinnista. Videosta tai ääniraidoista tehty litterointi säilyy: sen poistamiseksi kirjoita rekisterinpitäjälle. Tätä peruutusta ei voi kumota tällä sivulla.",
+        "publication": "Peruutus säilyy todisteen yhteydessä. Jo julkaistu, video tai tekstit, säilyy: pyydä sen poistamista rekisterinpitäjältä. Peruutusta ei voi perua tällä sivulla."
       },
       "proofWithdrawHost": "Vanhemmat tekstityksistä tehdyt litteroinnit eivät tunnista juontajia: niissä lauseesi ja nimesi säilyvät, ja niiden poistamiseksi sinun on kirjoitettava rekisterinpitäjälle.",
       "roomProofsTitle": "Tapahtuman juontajana annetut suostumukset",

@@ -717,6 +717,13 @@
         "giveEffect": "Téann a ndeir tú isteach i dtras-scríbhinn na hócáide faoi d'ainm. Gan é, glacann tú páirt fós.",
         "withdrawEffect": "Má tharraingíonn tú siar é, cailleann d'abairtí atá tras-scríofa cheana ó na fotheidil a dtéacs agus d'ainm, agus as seo amach ní thaifeadtar do ghuth ar rian ar leith ná ní thras-scríobhtar é. Maidir le tras-scríbhinn den fhíseán atá déanta cheana, déan teagmháil leis na heagraithe.",
         "needsRecording": "Is féidir leat é a thabhairt tar éis toiliú leis an taifeadadh."
+      },
+      "publication": {
+        "title": "Foilsiú",
+        "give": "Toilím leis an bhfoilsiú",
+        "giveEffect": "Féadfaidh do ghuth agus a ndeir tú dul isteach san fhíseán foilsithe agus sna téacsanna foilsithe. Gan é, fanann siad lasmuigh, agus glacann tú páirt fós.",
+        "withdrawEffect": "Má tharraingíonn tú siar é, as seo amach fanann do ghuth lasmuigh den fhíseán foilsithe agus de na téacsanna foilsithe. Fanann a bhfuil foilsithe cheana féin: chun é a bhaint, scríobh chuig na heagraithe.",
+        "needsRecording": "Is féidir leat é a thabhairt tar éis toiliú leis an taifeadadh agus leis an tras-scríobh."
       }
     },
     "recordingQuestion": {
@@ -1091,7 +1098,7 @@
         "recordingDestinationReserved": "Do dhaoine cláraithe amháin",
         "recordingDestinationReservedDesc": "Feiceann na heagraithe agus na daoine cláraithe é, na daoine cláraithe fad a choinnítear a sonraí cláraithe. Ní fhoilsítear é. Tar éis an seomra a oscailt ní féidir é a dhéanamh poiblí a thuilleadh.",
         "recordingDestinationPublic": "Poiblí",
-        "recordingDestinationPublicDesc": "Is féidir é a fhoilsiú ar leathanach an imeachta agus sa leabharlann físeán. Toilíonn na rannpháirtithe leis seo freisin.",
+        "recordingDestinationPublicDesc": "Is féidir é a fhoilsiú ar leathanach an imeachta agus sa leabharlann físeán. Toiliú ar leith is ea an foilsiú: fanann an té nach dtugann é lasmuigh den fhíseán foilsithe agus de na téacsanna foilsithe.",
         "recordingDestinationNotSet": "Gan sonrú: cruthaíodh an t-imeacht sula raibh an rogha seo ann.",
         "recordingDestinationStaffOnly": "Is í foireann an imeachta a roghnaíonn cá dtéann an taifeadadh: níl sé sonraithe go fóill.",
         "recordingDestinationStartsReserved": "Tosaíonn an taifeadadh mar thaifeadadh do dhaoine cláraithe amháin: is féidir le foireann an imeachta é a dhéanamh poiblí go dtí go n-osclaítear an seomra.",
@@ -1422,6 +1429,7 @@
         "consentRecordingNotice": "don taifeadadh fógra amháin (ní labhraíonn ná ní thaispeántar na rannpháirtithe)",
         "consentRecordingHostsOnly": "don taifeadadh fógra amháin (ní thaispeántar san fhíseán ach na hóstaigh)",
         "consentTranscription": "tras-scríobh a ndeir siad, roghnach",
+        "consentPublication": "foilsiú, roghnach (gan é, fanann an guth agus an chaint lasmuigh den fhíseán agus de na téacsanna foilsithe)",
         "consentsNone": "Níl aon toiliú le lorg: ag an gclárú is leor admháil an bheartais phríobháideachta.",
         "consentsWithdraw": "Is féidir le rannpháirtithe iad a tharraingt siar sa seomra, leis an gcnaipe “Toilithe”.",
         "participantListShown": "Liosta na rannpháirtithe: infheicthe do chách.",
@@ -1508,6 +1516,8 @@
         "trace": "Má labhraíonn sé le linn an taifeadta, deir nóta cois an fhíseáin go bhfuil intinn ar iarraidh, agus léiríonn an tras-scríbhinn *** leis an am.",
         "anytime": "Tugtar agus tarraingítear toiliú siar sa seomra, tráth ar bith.",
         "transcription": "Is toiliú ar leith, roghnach é tras-scríobh a rannchuidithe féin.",
+        "transcriptionJoined": "Iarrtar tras-scríobh ar do chuid cainte féin in éineacht leis an taifeadadh, sa bhosca céanna; sa seomra, tarraingítear siar iad ceann ar cheann.",
+        "publication": "Tá an físeán poiblí: toiliú ar leith, roghnach is ea an foilsiú. Fanann an té nach dtugann é lasmuigh den fhíseán foilsithe agus de na téacsanna foilsithe.",
         "fixedVoice": "Ní féidir leis an suiteáil seo guth a bhaint den fhíseán: fanann an té nach dtoilíonn ina éisteoir amháin, agus leanann glais an tseomra an toiliú.",
         "fixedNotice": "Ní féidir leis an suiteáil seo guth a bhaint den fhíseán: an té a fhaigheann an focal, téann sé isteach sa taifeadadh, agus deir an fógra é.",
         "questionTranscription": "Ar tugadh toiliú leis an tras-scríobh?",
@@ -4157,7 +4167,8 @@
       "none": "Gan toiliú le taifeadadh ná le tras-scríobh don ócáid seo.",
       "kinds": {
         "recording": "Taifeadadh",
-        "transcription": "Tras-scríobh a ndeirtear"
+        "transcription": "Tras-scríobh a ndeirtear",
+        "publication": "Foilsiú"
       },
       "counts": "ag toiliú {given} · tarraingthe siar {withdrawn}",
       "download": "Íoslódáil an liosta (CSV)",
@@ -4182,7 +4193,8 @@
         },
         "kinds": {
           "recording": "Taifeadadh",
-          "transcription": "Tras-scríobh a ndeirtear"
+          "transcription": "Tras-scríobh a ndeirtear",
+          "publication": "Foilsiú"
         },
         "sources": {
           "registration": "clárú",
@@ -4764,6 +4776,15 @@
       "recordingVisible": "Toilím le taifeadadh fuaime/físe an imeachta seo.",
       "recordingVisibleReserved": "Toilím le taifeadadh fuaime/físe an imeachta seo. Fanann an físeán teoranta do na heagraithe agus do na daoine cláraithe: ní fhoilsítear é. Is féidir le daoine cláraithe féachaint air fad a choinnítear a sonraí cláraithe.",
       "recordingVisiblePublic": "Toilím le taifeadadh fuaime/físe an imeachta seo agus lena fhoilsiú: is féidir le haon duine féachaint ar an bhfíseán ar leathanach an imeachta agus sa leabharlann físeán.",
+      "recordingAndTranscription": "Toilím le taifeadadh agus tras-scríobh a ndeirim: bíonn mo ghuth, nuair a labhraím, i dtaifeadadh an imeachta, agus téann a ndeirim isteach sa tras-scríbhinn don tuarascáil, le m'ainm. Ní thaispeántar m'aghaidh ná m'ainm san fhíseán riamh.",
+      "recordingAndTranscriptionVisible": "Toilím le taifeadadh fuaime/físe an imeachta seo agus le tras-scríobh a ndeirim, le m'ainm, do thuarascáil an imeachta.",
+      "recordingAndTranscriptionNoVideo": "Toilím le taifeadadh agus tras-scríobh a ndeirim, le m'ainm, do thuarascáil an imeachta. Ní thaifeadtar físeán an tseomra.",
+      "tracksNote": "Má thaifeadann an t-imeacht rian fuaime ar leith do gach duine, taifeadtar mo ghuth ansin freisin, don tras-scríobh amháin, agus scriostar an rian tar éis an tras-scríofa; ní úsáidtear é chun mo ghuth a aithint ná a atáirgeadh.",
+      "tracksNoteRetained": "Má thaifeadann an t-imeacht rian fuaime ar leith do gach duine, taifeadtar mo ghuth ansin freisin, don tras-scríobh amháin, agus coinnítear an rian le sonraí an imeachta; ní úsáidtear é chun mo ghuth a aithint ná a atáirgeadh.",
+      "reservedNote": "Fanann an físeán teoranta do na heagraithe agus do na daoine cláraithe: ní fhoilsítear é. Is féidir le daoine cláraithe féachaint air fad a choinnítear a sonraí cláraithe.",
+      "publication": "Toilím leis an bhfoilsiú: féadfaidh mo ghuth agus a ndeirim a bheith san fhíseán agus sna téacsanna a dhéantar as, amhail an tras-scríbhinn agus an achoimre, ar féidir le haon duine iad a fheiceáil ar leathanach an imeachta agus sa leabharlann físeán.",
+      "publicationOptional": "Is roghnach é: gan é, fanann do ghuth agus a ndeir tú lasmuigh den fhíseán foilsithe agus de na téacsanna foilsithe.",
+      "publicationNeedsConsent": "Tugtar é in éineacht leis an toiliú le taifeadadh agus le tras-scríobh.",
       "recordingNoVideo": "Toilím le taifeadadh an imeachta seo. Ní thaifeadtar físeán an tseomra: ní fhanann ach rianta fuaime na ndaoine a thoilíonn leis an tras-scríobh, má úsáideann an t-imeacht iad.",
       "multitrack": "Toilím go ndéanfar tras-scríobh ar mo chuid cainte, le m'ainm, do thuarascáil an imeachta. Má thaifeadann an t-imeacht rian fuaime ar leith do gach duine, ní thaifeadtar mo ghuth ach chun na críche sin agus scriostar an rian tar éis an tras-scríofa; ní úsáidtear é chun mo ghuth a aithint ná a atáirgeadh.",
       "multitrackRetained": "Toilím go ndéanfar tras-scríobh ar mo chuid cainte, le m'ainm, do thuarascáil an imeachta. Má thaifeadann an t-imeacht rian fuaime ar leith do gach duine, ní thaifeadtar mo ghuth ach chun na críche sin agus coinnítear an rian le sonraí an imeachta; ní úsáidtear é chun mo ghuth a aithint ná a atáirgeadh.",
@@ -4905,7 +4926,8 @@
       "proofSuperseded": "Athsholáthraithe ag toiliú níos déanaí",
       "proofWithdrawEffect": {
         "recording": "Tarraingíonn tú siar do thoiliú leis an tras-scríobh freisin: baintear d'abairtí agus d'ainm as an tras-scríbhinn ó na fotheidil. Fanann a bhfuil san fhíseán cheana, mar aon le tras-scríbhinn a rinneadh ón bhfíseán nó ó na rianta fuaime: chun iad a bhaint, scríobh chuig an rialaitheoir sonraí. Ní féidir an tarraingt siar a chealú ón leathanach seo.",
-        "transcription": "Baintear d'abairtí agus d'ainm as an tras-scríbhinn ó na fotheidil. Fanann tras-scríbhinn a rinneadh ón bhfíseán nó ó na rianta fuaime: chun í a bhaint, scríobh chuig an rialaitheoir sonraí. Ní féidir an tarraingt siar a chealú ón leathanach seo."
+        "transcription": "Baintear d'abairtí agus d'ainm as an tras-scríbhinn ó na fotheidil. Fanann tras-scríbhinn a rinneadh ón bhfíseán nó ó na rianta fuaime: chun í a bhaint, scríobh chuig an rialaitheoir sonraí. Ní féidir an tarraingt siar a chealú ón leathanach seo.",
+        "publication": "Fanann an tarraingt siar leis an gcruthúnas. Fanann a bhfuil foilsithe cheana, an físeán nó na téacsanna: chun é a bhaint, scríobh chuig an rialaitheoir sonraí. Ní féidir an tarraingt siar a chealú ón leathanach seo."
       },
       "proofWithdrawHost": "Ní aithníonn tras-scríbhinní níos sine ó na fotheidil na hóstaigh: fanann d'abairtí agus d'ainm iontu, agus chun iad a bhaint ní mór duit scríobh chuig an rialaitheoir sonraí.",
       "roomProofsTitle": "Toilithe a tugadh mar óstach imeachta",

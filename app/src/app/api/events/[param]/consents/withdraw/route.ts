@@ -61,9 +61,16 @@ export const POST = withErrorHandling(async (request, context) => {
   const esito = await ritiraConsensi(event.id, posti, {
     registrazione: parsed.data.recording,
     trascrizione: ritiroPortaTrascrizione(partecipantiNelVideo()),
+    pubblicazione: parsed.data.publication === true,
   });
   return Response.json(
-    { withdrawn: { recording: esito.registrazione, transcription: esito.trascrizione } },
+    {
+      withdrawn: {
+        recording: esito.registrazione,
+        transcription: esito.trascrizione,
+        ...(esito.pubblicazione !== undefined && { publication: esito.pubblicazione }),
+      },
+    },
     { headers: { 'Cache-Control': 'no-store' } }
   );
 });

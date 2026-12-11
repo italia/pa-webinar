@@ -717,6 +717,13 @@
         "giveEffect": "Intervențiile tale intră în transcrierea evenimentului cu numele tău. Fără acest consimțământ participi în continuare.",
         "withdrawEffect": "Dacă îl retragi, frazele tale deja transcrise din subtitrări își pierd textul și numele, iar de acum vocea ta nu mai este înregistrată pe o pistă separată și nici transcrisă. Pentru o transcriere a videoclipului deja realizată, adresează-te organizatorilor.",
         "needsRecording": "Îl poți da după consimțământul la înregistrare."
+      },
+      "publication": {
+        "title": "Publicare",
+        "give": "Sunt de acord cu publicarea",
+        "giveEffect": "Vocea și intervențiile tale pot intra în videoclipul publicat și în textele publicate. Fără acest consimțământ rămân în afara lor, iar tu participi în continuare.",
+        "withdrawEffect": "Dacă îl retragi, de acum vocea ta rămâne în afara videoclipului publicat și a textelor publicate. Ce a fost deja publicat rămâne: pentru a-l elimina, scrie organizatorilor.",
+        "needsRecording": "Îl poți da după consimțământul la înregistrare și transcriere."
       }
     },
     "recordingQuestion": {
@@ -1091,7 +1098,7 @@
         "recordingDestinationReserved": "Rezervată",
         "recordingDestinationReservedDesc": "O văd organizatorii și înscrișii, aceștia din urmă cât timp datele înscrierii lor sunt păstrate. Nu este publicată. După deschiderea sălii nu mai poate fi făcută publică.",
         "recordingDestinationPublic": "Publică",
-        "recordingDestinationPublicDesc": "Se poate publica pe pagina evenimentului și în biblioteca video. Participanții își dau consimțământul și pentru aceasta.",
+        "recordingDestinationPublicDesc": "Poate fi publicată pe pagina evenimentului și în videotecă. Publicarea este un consimțământ separat: cine nu îl dă rămâne în afara videoclipului publicat și a textelor publicate.",
         "recordingDestinationNotSet": "Neindicată: evenimentul a fost creat înainte de această opțiune.",
         "recordingDestinationStaffOnly": "Unde merge înregistrarea decide echipa evenimentului: deocamdată nu este indicată.",
         "recordingDestinationStartsReserved": "Înregistrarea pornește ca rezervată: o poate face publică echipa evenimentului, până la deschiderea sălii.",
@@ -1422,6 +1429,7 @@
         "consentRecordingNotice": "pentru înregistrare doar o informare (participanții nu vorbesc și nu apar)",
         "consentRecordingHostsOnly": "pentru înregistrare doar o informare (în videoclip apar doar moderatorii)",
         "consentTranscription": "transcrierea propriilor intervenții, opțională",
+        "consentPublication": "publicare, opțională (fără ea, vocea și intervențiile rămân în afara videoclipului și a textelor publicate)",
         "consentsNone": "Niciun consimțământ de cerut: la înscriere este suficientă luarea la cunoștință a politicii de confidențialitate.",
         "consentsWithdraw": "Participanții le pot retrage în sală, cu butonul „Consimțăminte”.",
         "participantListShown": "Lista participanților: vizibilă pentru toți.",
@@ -1508,6 +1516,8 @@
         "trace": "Dacă intervine în timpul înregistrării, o notă de lângă video spune că lipsește o intervenție, iar transcrierea marchează *** cu ora.",
         "anytime": "Acordul se dă și se retrage în sală, oricând.",
         "transcription": "Transcrierea propriilor intervenții este un acord separat, facultativ.",
+        "transcriptionJoined": "Transcrierea propriilor intervenții se cere împreună cu înregistrarea, în aceeași căsuță; în sală se retrag pe rând.",
+        "publication": "Videoclipul este public: publicarea este un consimțământ separat, opțional. Cine nu îl dă rămâne în afara videoclipului publicat și a textelor publicate.",
         "fixedVoice": "Această instalare nu poate scoate o voce din video: cine nu este de acord rămâne doar în ascultare, iar blocările sălii urmează acordul.",
         "fixedNotice": "Această instalare nu poate scoate o voce din video: cine primește cuvântul intră în înregistrare, iar notificarea o spune.",
         "questionTranscription": "S-a dat consimțământul pentru transcriere?",
@@ -4157,7 +4167,8 @@
       "none": "Niciun consimțământ la înregistrare sau transcriere pentru acest eveniment.",
       "kinds": {
         "recording": "Înregistrare",
-        "transcription": "Transcrierea intervențiilor"
+        "transcription": "Transcrierea intervențiilor",
+        "publication": "Publicare"
       },
       "counts": "consimt {given} · au retras {withdrawn}",
       "download": "Descarcă lista (CSV)",
@@ -4182,7 +4193,8 @@
         },
         "kinds": {
           "recording": "Înregistrare",
-          "transcription": "Transcrierea intervențiilor"
+          "transcription": "Transcrierea intervențiilor",
+          "publication": "Publicare"
         },
         "sources": {
           "registration": "înscriere",
@@ -4764,6 +4776,15 @@
       "recordingVisible": "Consimt la înregistrarea audio/video a evenimentului.",
       "recordingVisibleReserved": "Consimt la înregistrarea video a evenimentului (audio și video). Videoclipul rămâne rezervat organizatorilor și înscrișilor: nu este publicat. Înscrișii îl pot vedea cât timp datele înscrierii lor sunt păstrate.",
       "recordingVisiblePublic": "Consimt la înregistrarea video a evenimentului (audio și video) și la publicarea acesteia: videoclipul poate fi văzut de oricine pe pagina evenimentului și în biblioteca video.",
+      "recordingAndTranscription": "Consimt la înregistrarea și transcrierea intervențiilor mele: vocea mea, când iau cuvântul, intră în înregistrarea evenimentului, iar ce spun intră cu numele meu în transcrierea pentru raport. Fața și numele meu nu apar niciodată în videoclip.",
+      "recordingAndTranscriptionVisible": "Consimt la înregistrarea video a evenimentului (audio și video) și la transcrierea intervențiilor mele, cu numele meu, pentru raportul evenimentului.",
+      "recordingAndTranscriptionNoVideo": "Consimt la înregistrarea și transcrierea intervențiilor mele, cu numele meu, pentru raportul evenimentului. Videoclipul sălii nu este înregistrat.",
+      "tracksNote": "Dacă evenimentul înregistrează o pistă audio separată pentru fiecare persoană, vocea mea este înregistrată și acolo, numai pentru transcriere, iar pista se șterge după transcriere; nu este folosită pentru a-mi identifica sau reproduce vocea.",
+      "tracksNoteRetained": "Dacă evenimentul înregistrează o pistă audio separată pentru fiecare persoană, vocea mea este înregistrată și acolo, numai pentru transcriere, iar pista se păstrează cu datele evenimentului; nu este folosită pentru a-mi identifica sau reproduce vocea.",
+      "reservedNote": "Videoclipul rămâne rezervat organizatorilor și înscrișilor: nu este publicat. Înscrișii îl pot vedea cât timp datele înscrierii lor sunt păstrate.",
+      "publication": "Consimt la publicare: vocea mea și ce spun pot apărea în videoclip și în textele derivate din acesta, precum transcrierea și rezumatul, pe care oricine le poate vedea pe pagina evenimentului și în biblioteca video.",
+      "publicationOptional": "Este opțional: fără el, vocea și intervențiile tale rămân în afara videoclipului publicat și a textelor publicate.",
+      "publicationNeedsConsent": "Se dă împreună cu consimțământul la înregistrare și transcriere.",
       "recordingNoVideo": "Consimt la înregistrarea evenimentului. Videoclipul sălii nu este înregistrat: rămân doar pistele audio ale celor care își dau consimțământul la transcriere, dacă evenimentul le prevede.",
       "multitrack": "Sunt de acord ca intervențiile mele să fie transcrise, cu numele meu, pentru raportul evenimentului. Dacă evenimentul înregistrează o pistă audio separată pentru fiecare persoană, vocea mea este înregistrată numai în acest scop, iar pista se șterge după transcriere; nu este folosită pentru a-mi identifica sau reproduce vocea.",
       "multitrackRetained": "Sunt de acord ca intervențiile mele să fie transcrise, cu numele meu, pentru raportul evenimentului. Dacă evenimentul înregistrează o pistă audio separată pentru fiecare persoană, vocea mea este înregistrată numai în acest scop, iar pista se păstrează cu datele evenimentului; nu este folosită pentru a-mi identifica sau reproduce vocea.",
@@ -4905,7 +4926,8 @@
       "proofSuperseded": "Înlocuit de un consimțământ ulterior",
       "proofWithdrawEffect": {
         "recording": "Vă retrageți și consimțământul la transcriere: frazele și numele dumneavoastră ies din transcrierea din subtitrări. Ceea ce se află deja în videoclip rămâne, la fel ca o transcriere făcută din videoclip sau din pistele audio: pentru a le elimina, scrieți operatorului de date. Retragerea nu poate fi anulată din această pagină.",
-        "transcription": "Frazele și numele dumneavoastră ies din transcrierea din subtitrări. O transcriere făcută din videoclip sau din pistele audio rămâne: pentru a o elimina, scrieți operatorului de date. Retragerea nu poate fi anulată din această pagină."
+        "transcription": "Frazele și numele dumneavoastră ies din transcrierea din subtitrări. O transcriere făcută din videoclip sau din pistele audio rămâne: pentru a o elimina, scrieți operatorului de date. Retragerea nu poate fi anulată din această pagină.",
+        "publication": "Retragerea rămâne împreună cu dovada. Ce a fost deja publicat, videoclipul sau textele, rămâne: pentru a fi eliminat, scrie operatorului de date. Retragerea nu poate fi anulată din această pagină."
       },
       "proofWithdrawHost": "Transcrierile mai vechi din subtitrări nu îi recunosc pe moderatori: acolo rămân frazele și numele dumneavoastră, iar pentru a le elimina trebuie să scrieți operatorului de date.",
       "roomProofsTitle": "Consimțăminte date la conducerea unui eveniment",

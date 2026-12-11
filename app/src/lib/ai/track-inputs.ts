@@ -77,7 +77,11 @@ export async function tracceUtilizzabili(
     recording.transcriptConsentRule
       ? endpointConConsenso(recording.eventId, endpoint, VERSIONE_TESTO_TRASCRIZIONE)
       : null,
-    recording.transcriptConsentRule ? endpointPubblicabili(db, recording.eventId, endpoint) : null,
+    // Only what is transcribed can be published with the video: the archive of
+    // the tracks stays with the staff, and follows the transcription consent.
+    recording.transcriptConsentRule && daTrascrivere
+      ? endpointPubblicabili(db, recording.eventId, endpoint)
+      : null,
   ]);
   const utilizzabili: TracciaUtilizzabile[] = [];
   for (const tr of tracks) {

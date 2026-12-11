@@ -401,13 +401,66 @@ describe('testo letto', () => {
         // video pubblico, e va dato di nuovo.
         inForce: false,
       },
+      // The video is public: the publication is a box of its own, and it
+      // publishes a recording that is not given yet.
+      publication: { inForce: false, needsConsent: true },
       transcription: null,
       futureCommunications: true,
     });
     expect(corpo.data[1]!.registration.consentOffer).toMatchObject({
       recording: null,
+      publication: null,
       transcription: null,
     });
+  });
+
+  it('offers the publication on its own where the recording was given without it', async () => {
+    vi.stubEnv('RECORDING_VOICE_EXCLUSION', 'true');
+    vi.stubEnv('RECORDING_PARTICIPANT_VOICE', 'true');
+    const evento = {
+      ...iscrizione('x', 'x').event,
+      status: 'PUBLISHED',
+      endsAt: new Date(Date.now() + 3_600_000),
+      eventType: 'SCHEDULED',
+      recordingEnabled: true,
+      participantsCanUnmute: true,
+      recordingDestination: 'PUBLIC',
+      recordingConsentText: null,
+    };
+    const dato = {
+      consentRecording: true,
+      consentRecordingDestination: 'REGISTRANTS',
+      consentRecordingVersion: 4,
+      consentPublication: false,
+      consentPublicationWithdrawnAt: null,
+    };
+    prisma.registration.findMany.mockResolvedValue([
+      iscrizione('r1', 'e1', { ...dato, event: evento }),
+      iscrizione('r2', 'e2', {
+        ...dato,
+        consentRecordingDestination: 'PUBLIC',
+        consentPublication: true,
+        event: evento,
+      }),
+    ]);
+    const corpo = (await (await conToken()).json()) as {
+      data: Array<{
+        registration: {
+          consentOffer: Record<string, { inForce: boolean; needsConsent?: boolean } | null>;
+          consents: Record<string, unknown>;
+        };
+      }>;
+    };
+    vi.unstubAllEnvs();
+    const [senza, con] = corpo.data.map((d) => d.registration);
+    // Given without the publication: the recording stands, the publication is
+    // offered on what it would publish.
+    expect(senza!.consentOffer.recording?.inForce).toBe(true);
+    expect(senza!.consentOffer.publication).toEqual({ inForce: false, needsConsent: false });
+    expect(senza!.consents.publication).toEqual({ dato: false, ritiratoIl: null });
+    expect(con!.consentOffer.recording?.inForce).toBe(true);
+    expect(con!.consentOffer.publication).toEqual({ inForce: true, needsConsent: false });
+    expect(con!.consents.publication).toEqual({ dato: true, ritiratoIl: null });
   });
 
   it('riporta la destinazione e la versione del consenso alla registrazione', async () => {
@@ -752,7 +805,11 @@ describe('le prove di sala di chi conduce', () => {
     expect(prisma.recordingConsent.findMany.mock.calls[0]![0].where.OR).toContainEqual({
       staffAccountId: { in: ['acc-1'] },
     });
-    expect(roomConsentProofs).toMatchObject([{ kind: 'recording', destination: 'PUBLIC' }]);
+    // The public text, written before the publication had a box, carried it.
+    expect(roomConsentProofs).toMatchObject([
+      { kind: 'recording', destination: 'PUBLIC' },
+      { kind: 'publication', destination: 'PUBLIC', textVersion: null },
+    ]);
     expect(prisma.gdprAuditLog.create).toHaveBeenCalledWith({
       data: expect.objectContaining({ eventId: 'ev-sala', action: 'DATA_EXPORTED' }),
     });

@@ -75,3 +75,25 @@ describe('tracceUtilizzabili: the publication on a public video', () => {
     expect(stanza.conPubblicazione).not.toHaveBeenCalled();
   });
 });
+
+describe('tracceUtilizzabili: the archive of the tracks', () => {
+  it('keeps every consented track on a public video: the archive is not published', async () => {
+    const d = db('PUBLIC');
+    const archivio = await tracceUtilizzabili(d, REGISTRAZIONE, { daTrascrivere: false });
+    expect(archivio.map((t) => t.participantId)).toEqual([
+      'ep-host',
+      'ep-con',
+      'ep-senza',
+    ]);
+    expect(stanza.conPubblicazione).not.toHaveBeenCalled();
+    expect(d.event.findUnique).not.toHaveBeenCalled();
+  });
+
+  it('still drops a track whose transcription consent was withdrawn', async () => {
+    stanza.ritirati.mockResolvedValueOnce(new Set(['ep-senza']));
+    const archivio = await tracceUtilizzabili(db('PUBLIC'), REGISTRAZIONE, {
+      daTrascrivere: false,
+    });
+    expect(archivio.map((t) => t.participantId)).toEqual(['ep-host', 'ep-con']);
+  });
+});

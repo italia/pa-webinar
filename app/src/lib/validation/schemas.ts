@@ -375,6 +375,10 @@ export const createRegistrationSchema = z.object({
   // Facoltativo: chi non lo da' si iscrive, ma la sua voce non si registra
   // ne' si trascrive (lo decide il server, voce per voce).
   consentMultitrack: z.boolean().optional(),
+  // The publication box, where the video is public (lib/live/consent-rule).
+  // Absent only from a page opened before it existed, whose public text
+  // included the publication.
+  consentPublication: z.boolean().optional(),
   consentFutureCommunications: z.boolean().default(false),
   // Rubrica (Person address book) opt-in. This is a SEPARATE Art. 6.1.a
   // consent from the event-registration Art. 6.1.b basis — it controls
@@ -459,6 +463,10 @@ export const jitsiTokenRequestSchema = z.object({
   recordingConsentVersion: versioneTestoRegistrazione.optional(),
   /** Consenso alla trascrizione dei propri interventi dato ora con un clic. */
   multitrackConsent: z.boolean().optional(),
+  /** The publication box, given or left empty with the consent above, where the
+   *  video is public (lib/live/consent-rule). Absent only from a page opened
+   *  before it existed, whose public text included the publication. */
+  publicationConsent: z.boolean().optional(),
   /** I consensi gia' dati che la pagina riporta da sola a un nuovo ingresso. Non
    *  valgono come un clic: il server li accetta solo se ne trova ancora la prova,
    *  sui posti dei token della sala di questa visita o sull'account di chi conduce. */
@@ -501,6 +509,8 @@ export type JitsiTokenRequest = z.infer<typeof jitsiTokenRequestSchema>;
 export const consentWithdrawalSchema = z.object({
   roomTokens: z.array(z.string().min(1).max(4096)).min(1).max(50),
   recording: z.boolean(),
+  /** Only the publication (lib/live/consent-withdrawal); not with `recording`. */
+  publication: z.boolean().optional(),
 }).strict();
 
 /**

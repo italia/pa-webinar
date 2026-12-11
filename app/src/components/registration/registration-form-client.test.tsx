@@ -152,42 +152,6 @@ function rispondi(testo: string) {
   });
 }
 
-describe('RegistrationFormClient — consensi', () => {
-  it('togliendo la registrazione, la trascrizione non ricompare gia\' spuntata', () => {
-    act(() => {
-      root.render(
-        <NextIntlClientProvider locale="it" messages={messages} timeZone="Europe/Rome">
-          <RegistrationFormClient
-            eventSlug={SLUG}
-            privacyPolicyUrl="/privacy"
-            preRegistrationQuestionnaire={null}
-            startsAt={new Date(Date.now() + 7 * 24 * 3600_000).toISOString()}
-            waitingRoomLeadMinutes={15}
-            recordingEnabled
-            multitrackRecordingEnabled
-            participantsCanUnmute
-            partecipanti="solo-voce"
-          />
-        </NextIntlClientProvider>,
-      );
-    });
-    const casella = (id: string) => {
-      const el = container.querySelector<HTMLInputElement>(`#${id}`);
-      if (!el) throw new Error(`casella ${id} non trovata`);
-      return el;
-    };
-    act(() => casella('consentRecording').click());
-    act(() => casella('consentMultitrack').click());
-    expect(casella('consentMultitrack').checked).toBe(true);
-
-    act(() => casella('consentRecording').click());
-    expect(casella('consentMultitrack').disabled).toBe(true);
-
-    act(() => casella('consentRecording').click());
-    expect(casella('consentMultitrack').checked).toBe(false);
-  });
-});
-
 type Props = Partial<ComponentProps<typeof RegistrationFormClient>>;
 
 function disegnaCon(props: Props) {
@@ -265,11 +229,12 @@ describe('RegistrationFormClient — il testo della casella segue la destinazion
 
   it.each([
     ['REGISTRANTS', 'solo-voce', consenso.recordingReserved, 'REGISTRANTS'],
-    ['PUBLIC', 'solo-voce', consenso.recordingPublic, 'PUBLIC'],
+    // The publication is a box of its own: the recording text does not include it.
+    ['PUBLIC', 'solo-voce', consenso.recording, 'PUBLIC'],
     [null, 'solo-voce', consenso.recording, null],
     // Dove chi partecipa puo' comparire, il testo non promette che volto e nome restano fuori.
     ['REGISTRANTS', 'visibili', consenso.recordingVisibleReserved, 'REGISTRANTS'],
-    ['PUBLIC', 'visibili', consenso.recordingVisiblePublic, 'PUBLIC'],
+    ['PUBLIC', 'visibili', consenso.recordingVisible, 'PUBLIC'],
     [null, 'visibili', consenso.recordingVisible, null],
     ['REGISTRANTS', 'assente', consenso.recordingNoVideo, null],
     ['PUBLIC', 'assente', consenso.recordingNoVideo, null],
@@ -406,14 +371,106 @@ describe('RegistrationFormClient — casella della trascrizione', () => {
     expect(testoDi('#consentMultitrackNota')).toBe(consenso.multitrackOptional);
   });
 
-  it.each([
-    ['solo-voce', { ...SPUNTA_REGISTRAZIONE, trascrizioneVideo: true, partecipanti: 'solo-voce' }],
-    ['assente', { ...SPUNTA_REGISTRAZIONE, multitrackRecordingEnabled: true, partecipanti: 'assente' }],
-  ] as const)('con voce %s la nota non parla del video', (_nome, props) => {
-    disegnaCon(props);
+  it('with the recording only, the transcription note does not speak of the video', () => {
+    disegnaCon({ multitrackRecordingEnabled: true, partecipanti: 'assente' });
     expect(testoDi('#consentMultitrackNota')).toBe(consenso.multitrackOptionalShort);
-    expect(consenso.multitrackOptional).toContain(consenso.multitrackOptionalShort);
     expect(consenso.multitrackOptionalShort).not.toContain('video');
+  });
+});
+
+describe('RegistrationFormClient — one box for recording and transcription', () => {
+  const consenso = messages.gdpr.consent;
+
+  it.each([
+    ['solo-voce', { ...SPUNTA_REGISTRAZIONE, trascrizioneVideo: true, partecipanti: 'solo-voce' }, consenso.recordingAndTranscription],
+    ['visibili', { ...SPUNTA_REGISTRAZIONE, trascrizioneVideo: true, partecipanti: 'visibili' }, consenso.recordingAndTranscriptionVisible],
+    ['assente', { ...SPUNTA_REGISTRAZIONE, multitrackRecordingEnabled: true, partecipanti: 'assente' }, consenso.recordingAndTranscriptionNoVideo],
+  ] as const)('with participants %s the event asks both in one box', async (voce, props, testo) => {
+    disegnaCon(props);
+    expect(container.querySelector('#consentMultitrack')).toBeNull();
+    const etichetta = testoDi('label[for="consentRecording"]');
+    expect(etichetta).toContain(testo);
+    expect(etichetta).toContain(consenso.tracksNote);
+    spunta('consentRecording');
+    await iscriviti();
+    expect(iscrizioneInviata()).toMatchObject({
+      consentRecording: true,
+      consentMultitrack: true,
+      // Texts 4, 5 and 6 are the joined box's (lib/recording/destination).
+      consentRecordingVersion: voce === 'assente' ? 6 : voce === 'visibili' ? 5 : 4,
+    });
+  });
+
+  it('left empty, it gives neither', async () => {
+    disegnaCon({ ...SPUNTA_REGISTRAZIONE, trascrizioneVideo: true, partecipanti: 'solo-voce' });
+    await iscriviti();
+    expect(iscrizioneInviata()).toMatchObject({ consentRecording: false, consentMultitrack: false });
+  });
+
+  it('says a reserved video is not published', () => {
+    disegnaCon({
+      ...SPUNTA_REGISTRAZIONE,
+      trascrizioneVideo: true,
+      partecipanti: 'solo-voce',
+      recordingDestination: 'REGISTRANTS',
+    });
+    expect(testoDi('label[for="consentRecording"]')).toContain(consenso.reservedNote);
+    expect(container.querySelector('#consentPublication')).toBeNull();
+  });
+});
+
+describe('RegistrationFormClient — publication', () => {
+  const consenso = messages.gdpr.consent;
+  const PUBBLICO = {
+    ...SPUNTA_REGISTRAZIONE,
+    trascrizioneVideo: true,
+    partecipanti: 'solo-voce',
+    recordingDestination: 'PUBLIC',
+  } as const;
+
+  it('is a box of its own on a public video, open only with the recording', () => {
+    disegnaCon(PUBBLICO);
+    const casella = container.querySelector<HTMLInputElement>('#consentPublication');
+    expect(testoDi('label[for="consentPublication"]')).toContain(consenso.publication);
+    expect(casella?.disabled).toBe(true);
+    expect(testoDi('#consentPublicationNota')).toContain(consenso.publicationNeedsConsent);
+    spunta('consentRecording');
+    expect(casella?.disabled).toBe(false);
+  });
+
+  it('is sent given or not, and never without the recording', async () => {
+    disegnaCon(PUBBLICO);
+    spunta('consentRecording');
+    spunta('consentPublication');
+    await iscriviti();
+    expect(iscrizioneInviata()).toMatchObject({
+      consentRecording: true,
+      consentPublication: true,
+      consentRecordingDestination: 'PUBLIC',
+    });
+  });
+
+  it('unticking the recording unticks the publication', async () => {
+    disegnaCon(PUBBLICO);
+    spunta('consentRecording');
+    spunta('consentPublication');
+    spunta('consentRecording');
+    expect(container.querySelector<HTMLInputElement>('#consentPublication')?.checked).toBe(false);
+    await iscriviti();
+    expect(iscrizioneInviata()).toMatchObject({ consentRecording: false, consentPublication: false });
+  });
+
+  it('where only the transcription is asked, it opens with the transcription', () => {
+    disegnaCon({ multitrackRecordingEnabled: true, partecipanti: 'esclusi', recordingDestination: 'PUBLIC' });
+    const casella = container.querySelector<HTMLInputElement>('#consentPublication');
+    expect(casella?.disabled).toBe(true);
+    spunta('consentMultitrack');
+    expect(casella?.disabled).toBe(false);
+  });
+
+  it('is not asked where the video is reserved', () => {
+    disegnaCon({ ...PUBBLICO, recordingDestination: 'REGISTRANTS' });
+    expect(container.querySelector('#consentPublication')).toBeNull();
   });
 });
 

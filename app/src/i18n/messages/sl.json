@@ -717,6 +717,13 @@
         "giveEffect": "Vaši govori pridejo v prepis dogodka z vašim imenom. Brez privolitve vseeno sodelujete.",
         "withdrawEffect": "Če jo prekličete, vaši stavki, že prepisani iz podnapisov, izgubijo besedilo in ime, od zdaj pa se vaš glas ne snema na ločeno sled in se ne prepisuje. Za že izdelan prepis videa se obrnite na organizatorje.",
         "needsRecording": "Date jo lahko po privolitvi v snemanje."
+      },
+      "publication": {
+        "title": "Objava",
+        "give": "Privolim v objavo",
+        "giveEffect": "Vaš glas in vaši prispevki lahko pridejo v objavljeni video in objavljena besedila. Brez privolitve ostanejo zunaj, vi pa vseeno sodelujete.",
+        "withdrawEffect": "Če jo prekličete, od zdaj vaš glas ostane zunaj objavljenega videa in objavljenih besedil. Kar je že objavljeno, ostane: za odstranitev pišite organizatorjem.",
+        "needsRecording": "Date jo lahko po privolitvi v snemanje in prepis."
       }
     },
     "recordingQuestion": {
@@ -1091,7 +1098,7 @@
         "recordingDestinationReserved": "Samo za prijavljene",
         "recordingDestinationReservedDesc": "Vidijo ga organizatorji in prijavljene osebe, slednje, dokler se hranijo podatki o njihovi prijavi. Ne objavi se. Po odprtju dvorane ga ni več mogoče narediti javnega.",
         "recordingDestinationPublic": "Javni",
-        "recordingDestinationPublicDesc": "Objaviti ga je mogoče na strani dogodka in v videoknjižnici. Udeleženci privolijo tudi v to.",
+        "recordingDestinationPublicDesc": "Lahko se objavi na strani dogodka in v videoteki. Objava je ločena privolitev: kdor je ne da, ostane zunaj objavljenega videoposnetka in objavljenih besedil.",
         "recordingDestinationNotSet": "Ni navedeno: dogodek je bil ustvarjen pred uvedbo te izbire.",
         "recordingDestinationStaffOnly": "Komu je posnetek namenjen, izbere osebje dogodka: zaenkrat to ni navedeno.",
         "recordingDestinationStartsReserved": "Posnetek je na začetku samo za prijavljene: javnega ga lahko naredi osebje dogodka, dokler se dvorana ne odpre.",
@@ -1422,6 +1429,7 @@
         "consentRecordingNotice": "za snemanje samo obvestilo (udeleženci ne govorijo in se ne kažejo)",
         "consentRecordingHostsOnly": "za snemanje samo obvestilo (v videu so samo voditelji)",
         "consentTranscription": "prepis lastnih govorov, neobvezen",
+        "consentPublication": "objava, neobvezna (brez nje glas in posegi ostanejo zunaj objavljenega videoposnetka in besedil)",
         "consentsNone": "Privolitve ni treba zahtevati: ob prijavi zadošča seznanitev s politiko zasebnosti.",
         "consentsWithdraw": "Udeleženci jih lahko v dvorani prekličejo z gumbom »Privolitve«.",
         "participantListShown": "Seznam udeležencev: viden vsem.",
@@ -1508,6 +1516,8 @@
         "trace": "Če nastopi med snemanjem, opomba ob videu pove, da manjka prispevek, prepis pa označi *** s časom.",
         "anytime": "Privolitev se da in prekliče v sobi, kadar koli.",
         "transcription": "Prepis lastnih prispevkov je ločena, neobvezna privolitev.",
+        "transcriptionJoined": "Prepis lastnih posegov se zahteva skupaj s snemanjem, v istem polju; v sobi se prekličeta posamično.",
+        "publication": "Videoposnetek je javen: objava je ločena, neobvezna privolitev. Kdor je ne da, ostane zunaj objavljenega videoposnetka in objavljenih besedil.",
         "fixedVoice": "Ta namestitev ne more odstraniti glasu iz videa: kdor ne privoli, ostane le poslušalec, zaklepi sobe pa sledijo privolitvi.",
         "fixedNotice": "Ta namestitev ne more odstraniti glasu iz videa: kdor dobi besedo, vstopi v posnetek, obvestilo pa to pove.",
         "questionTranscription": "Je dano soglasje za prepis?",
@@ -4157,7 +4167,8 @@
       "none": "Za ta dogodek ni privolitev v snemanje ali prepis.",
       "kinds": {
         "recording": "Snemanje",
-        "transcription": "Prepis govorov"
+        "transcription": "Prepis govorov",
+        "publication": "Objava"
       },
       "counts": "privolijo {given} · preklicali {withdrawn}",
       "download": "Prenesi seznam (CSV)",
@@ -4182,7 +4193,8 @@
         },
         "kinds": {
           "recording": "Snemanje",
-          "transcription": "Prepis govorov"
+          "transcription": "Prepis govorov",
+          "publication": "Objava"
         },
         "sources": {
           "registration": "prijava",
@@ -4764,6 +4776,15 @@
       "recordingVisible": "Soglašam z avdio/video snemanjem dogodka.",
       "recordingVisibleReserved": "Privolim v snemanje dogodka (zvok in video). Video ostane na voljo samo organizatorjem in prijavljenim osebam in se ne objavi. Prijavljena oseba si ga lahko ogleda, dokler se hranijo podatki o njeni prijavi.",
       "recordingVisiblePublic": "Privolim v snemanje dogodka (zvok in video) in v objavo posnetka: video si lahko kdor koli ogleda na strani dogodka in v videoknjižnici.",
+      "recordingAndTranscription": "Privolim v snemanje in prepis svojih prispevkov: ko govorim, moj glas pride v posnetek dogodka, kar povem, pa z mojim imenom pride v prepis za poročilo. Moj obraz in moje ime se v videu nikoli ne pojavita.",
+      "recordingAndTranscriptionVisible": "Privolim v snemanje dogodka (zvok in video) in v prepis svojih prispevkov z mojim imenom za poročilo o dogodku.",
+      "recordingAndTranscriptionNoVideo": "Privolim v snemanje in prepis svojih prispevkov z mojim imenom za poročilo o dogodku. Video dvorane se ne snema.",
+      "tracksNote": "Če dogodek snema ločen zvočni posnetek za vsako osebo, se moj glas snema tudi tam, samo za prepis, posnetek pa se po prepisu izbriše; ne uporablja se za prepoznavanje ali posnemanje mojega glasu.",
+      "tracksNoteRetained": "Če dogodek snema ločen zvočni posnetek za vsako osebo, se moj glas snema tudi tam, samo za prepis, posnetek pa se hrani s podatki dogodka; ne uporablja se za prepoznavanje ali posnemanje mojega glasu.",
+      "reservedNote": "Video ostane na voljo samo organizatorjem in prijavljenim osebam in se ne objavi. Prijavljena oseba si ga lahko ogleda, dokler se hranijo podatki o njeni prijavi.",
+      "publication": "Privolim v objavo: moj glas in to, kar povem, se lahko pojavijo v videu in v besedilih, ki nastanejo iz njega, kot sta prepis in povzetek, ki si jih lahko kdor koli ogleda na strani dogodka in v videoknjižnici.",
+      "publicationOptional": "Ni obvezno: brez te privolitve vaš glas in vaši prispevki ostanejo zunaj objavljenega videa in objavljenih besedil.",
+      "publicationNeedsConsent": "Da se skupaj s privolitvijo v snemanje in prepis.",
       "recordingNoVideo": "Privolim v snemanje dogodka. Video dvorane se ne snema: ostanejo samo zvočne sledi oseb, ki privolijo v prepis, če jih dogodek predvideva.",
       "multitrack": "Privolim, da se moji prispevki prepišejo z mojim imenom za poročilo o dogodku. Če dogodek snema ločen zvočni posnetek za vsako osebo, se moj glas snema samo za ta namen, posnetek pa se po prepisu izbriše; ne uporablja se za prepoznavanje ali posnemanje mojega glasu.",
       "multitrackRetained": "Privolim, da se moji prispevki prepišejo z mojim imenom za poročilo o dogodku. Če dogodek snema ločen zvočni posnetek za vsako osebo, se moj glas snema samo za ta namen, posnetek pa se hrani s podatki dogodka; ne uporablja se za prepoznavanje ali posnemanje mojega glasu.",
@@ -4905,7 +4926,8 @@
       "proofSuperseded": "Zamenjana s poznejšo privolitvijo",
       "proofWithdrawEffect": {
         "recording": "Prekličete tudi privolitev v prepis: vaši stavki in vaše ime izginejo iz prepisa iz podnapisov. Kar je že v videu, ostane, prav tako prepis, izdelan iz videa ali zvočnih sledi: za njihovo odstranitev pišite upravljavcu podatkov. S te strani preklica ni mogoče razveljaviti.",
-        "transcription": "Vaši stavki in vaše ime izginejo iz prepisa iz podnapisov. Prepis, izdelan iz videa ali zvočnih sledi, ostane: za njegovo odstranitev pišite upravljavcu podatkov. S te strani preklica ni mogoče razveljaviti."
+        "transcription": "Vaši stavki in vaše ime izginejo iz prepisa iz podnapisov. Prepis, izdelan iz videa ali zvočnih sledi, ostane: za njegovo odstranitev pišite upravljavcu podatkov. S te strani preklica ni mogoče razveljaviti.",
+        "publication": "Preklic ostane z dokazilom. Kar je že objavljeno, videoposnetek ali besedila, ostane: da se odstrani, piši upravljavcu. Preklica na tej strani ni mogoče razveljaviti."
       },
       "proofWithdrawHost": "Starejši prepisi iz podnapisov ne prepoznajo voditeljev: vaši stavki in vaše ime tam ostanejo, za njihovo odstranitev pa morate pisati upravljavcu podatkov.",
       "roomProofsTitle": "Privolitve, dane pri vodenju dogodka",

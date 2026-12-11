@@ -25,7 +25,7 @@ import {
   writeResponse,
   type RenderedQuestionnaire,
 } from '@/lib/questionnaires';
-import { regolaConsenso } from '@/lib/live/consent-rule';
+import { pubblicazioneRichiesta, regolaConsenso } from '@/lib/live/consent-rule';
 import { rispostaVuota } from '@/lib/questionnaires/answers';
 import { rateLimit, getClientIp } from '@/lib/rate-limit';
 import { encryptPII, hashEmail } from '@/lib/crypto/pii';
@@ -41,6 +41,7 @@ import {
   consensiRichiesti,
   trascrizioneDalVideo,
   VERSIONE_TESTO_TRASCRIZIONE,
+  VERSIONE_TESTO_TRASCRIZIONE_UNICA,
 } from '@/lib/registration/consents';
 import { getSettings } from '@/lib/settings';
 import { checkDocumentVersions } from '@/lib/live/entry-acknowledgement';
@@ -49,7 +50,9 @@ import { captionsTranscriptActive } from '@/lib/captions/availability';
 import { localizedUrl } from '@/lib/utils/localized-url';
 import { partecipantiNelVideo, recordingAvailableFor } from '@/lib/recording/availability';
 import {
+  destinazioneConsentitaOra,
   destinazioneDelTesto,
+  testoDellaCasellaUnica,
   testoInVigore,
   testoLetto,
   versioneCopre,
@@ -115,7 +118,7 @@ export const POST = withErrorHandling(async (request, context) => {
   const {
     displayName, email, consentGiven, organization, organizationRole, organizationType,
     consentRecording, consentRecordingDestination, consentRecordingVersion, consentMultitrack,
-    consentFutureCommunications, consentAddressBook,
+    consentPublication, consentFutureCommunications, consentAddressBook,
   } = parsed.data;
 
   // La lingua della pagina da cui ci si iscrive; l'intestazione del browser
@@ -151,6 +154,17 @@ export const POST = withErrorHandling(async (request, context) => {
   // e dall'evento: su invito non dice niente dell'indirizzo.
   const registrazioneData = richiesti.registrazione && consentRecording === true;
   const destinazioneInVigore = destinazioneDelTesto(event.recordingDestination, partecipanti);
+  // The publication (lib/live/consent-rule): asked where the video is public,
+  // and given only together with the recording or the transcription it
+  // publishes. Null where not asked, or from a page opened before its box.
+  const pubblicazioneChiesta =
+    pubblicazioneRichiesta(destinazioneInVigore) && (richiesti.registrazione || richiesti.tracce);
+  const pubblicazioneData = (): boolean =>
+    pubblicazioneChiesta &&
+    consentPublication === true &&
+    (registrazioneData || (richiesti.tracce && consentMultitrack === true));
+  const colonnaPubblicazione =
+    pubblicazioneChiesta && consentPublication !== undefined ? pubblicazioneData() : null;
   // Anche il testo: dove chi partecipa puo' comparire nel video vale solo quello
   // che lo dice, e una pagina aperta prima che l'installazione cambiasse ne
   // mostrava un altro (`versioneCopre`).
@@ -178,9 +192,14 @@ export const POST = withErrorHandling(async (request, context) => {
     versioniAccettate = inForce;
   }
   // La versione del testo mostrato si salva con o senza destinazione
-  // (`versioneLetta`).
+  // (`versioneLetta`). The destination stored is the widest audience consented:
+  // on a public video, PUBLIC only with the publication box
+  // (`destinazioneConsentitaOra`).
   const destinazioneLetta = registrazioneData
-    ? testoLetto(consentRecordingDestination, destinazioneInVigore)
+    ? destinazioneConsentitaOra(
+        testoLetto(consentRecordingDestination, destinazioneInVigore),
+        consentPublication === undefined ? undefined : pubblicazioneData(),
+      )
     : null;
   const versioneDelTesto = registrazioneData
     ? versioneLetta(consentRecordingVersion, partecipanti)
@@ -205,6 +224,11 @@ export const POST = withErrorHandling(async (request, context) => {
     !regola.voceDallaTrascrizione &&
     consentRecording !== true;
   const trascrizioneData = !senzaVoce && consentMultitrack === true;
+  // The joined recording and transcription box stores the transcription text
+  // of its own (lib/registration/consents).
+  const versioneTrascrizione = testoDellaCasellaUnica(versioneDelTesto)
+    ? VERSIONE_TESTO_TRASCRIZIONE_UNICA
+    : VERSIONE_TESTO_TRASCRIZIONE;
 
   // L'ente, quando l'evento lo chiede: la regola del modulo vale anche per chi
   // chiama la rotta direttamente. Ruolo e tipo di ente restano facoltativi.
@@ -290,7 +314,8 @@ export const POST = withErrorHandling(async (request, context) => {
         consentRecordingDestination: destinazioneLetta,
         consentRecordingVersion: versioneDelTesto,
         consentMultitrack: richiesti.tracce ? trascrizioneData : null,
-        consentMultitrackVersion: richiesti.tracce && trascrizioneData ? VERSIONE_TESTO_TRASCRIZIONE : null,
+        consentMultitrackVersion: richiesti.tracce && trascrizioneData ? versioneTrascrizione : null,
+        consentPublication: colonnaPubblicazione,
         consentFutureCommunications: comunicazioniFuture && !spuntaSospesa,
         addressBookPending: inRubrica && spuntaSospesa,
         locale: pageLocale,
@@ -329,7 +354,8 @@ export const POST = withErrorHandling(async (request, context) => {
           // Il consenso e' libero: non e' mai una condizione per iscriversi.
           recordingConsentOptional: richiesti.registrazione,
           consentMultitrack: richiesti.tracce ? trascrizioneData : null,
-          consentMultitrackVersion: richiesti.tracce && trascrizioneData ? VERSIONE_TESTO_TRASCRIZIONE : null,
+          consentMultitrackVersion: richiesti.tracce && trascrizioneData ? versioneTrascrizione : null,
+          consentPublication: colonnaPubblicazione,
           consentFutureCommunications: comunicazioniFuture && !spuntaSospesa,
           consentAddressBook: inRubrica && !spuntaSospesa,
           addressBookPending: inRubrica && spuntaSospesa,

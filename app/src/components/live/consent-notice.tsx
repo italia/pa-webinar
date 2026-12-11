@@ -10,7 +10,7 @@ import ChiudiFascia from '@/components/live/chiudi-fascia';
 import TestoEnteFascia from '@/components/live/testo-ente-fascia';
 import { Icon } from '@/components/ui/icon';
 import { testoConsensoEvento, type PartecipantiNelVideo } from '@/lib/live/consent-rule';
-import { chiaveConsenso, type Destinazione } from '@/lib/recording/destination';
+import { chiaviCasellaConsensi, type Destinazione } from '@/lib/recording/destination';
 
 /**
  * The strip that lets someone who is in the room without consent to the
@@ -67,7 +67,15 @@ export default function ConsentNotice({
         <strong>{title}</strong> {listenOnly ? tl('body') : tv('body')}
         {eventText && <TestoEnteFascia testo={eventText} />}
         <span id={textId} className="d-block small mt-1">
-          {tGdpr(chiaveConsenso(destinazione, partecipanti))}
+          {/* The publication has its own row in the consents window. */}
+          {chiaviCasellaConsensi({
+            registrazione: true,
+            tracce: false,
+            destinazione,
+            partecipanti,
+          })
+            .map((k) => tGdpr(k))
+            .join(' ')}
         </span>
         {/* Listen-only exists where participants may appear in the video: the
             name of someone who only follows may end up there too. */}

@@ -8,7 +8,7 @@ import { useTranslations } from 'next-intl';
 import { Button, Modal, ModalBody, ModalFooter, ModalHeader } from 'design-react-kit';
 
 import { testoConsensoEvento, type PartecipantiNelVideo } from '@/lib/live/consent-rule';
-import { chiaveConsenso, type Destinazione } from '@/lib/recording/destination';
+import { chiaviCasellaConsensi, type Destinazione } from '@/lib/recording/destination';
 
 /**
  * La domanda a chi e' fuori dalla registrazione di una chiamata rapida, quando
@@ -89,7 +89,16 @@ export default function RecordingQuestion({
         <p className="mb-2">{t('question')}</p>
         <p className="small mb-2">{t('body')}</p>
         <p id={idTesto} className="small mb-2 text-secondary">
-          {[testoEvento, tGdpr(chiaveConsenso(destinazione, partecipanti))]
+          {/* The publication has its own row in the consents window. */}
+          {[
+            testoEvento,
+            ...chiaviCasellaConsensi({
+              registrazione: true,
+              tracce: false,
+              destinazione,
+              partecipanti,
+            }).map((k) => tGdpr(k)),
+          ]
             .filter(Boolean)
             .join(' ')}
         </p>

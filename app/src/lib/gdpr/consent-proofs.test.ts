@@ -105,6 +105,7 @@ describe('proveConsensoEvento', () => {
     expect(riepilogoProve(await proveConsensoEvento('e1'))).toEqual({
       recording: { given: 2, withdrawn: 1 },
       transcription: { given: 1, withdrawn: 0 },
+      publication: { given: 0, withdrawn: 0 },
     });
   });
 
@@ -174,11 +175,16 @@ describe('proveConsensoEvento', () => {
     it('resta come prova del suo testo, e il consenso vale una volta', async () => {
       sostituita();
       const righe = await proveConsensoEvento('e1');
-      expect(righe.map((r) => [r.destination, r.withdrawnAt, r.superata])).toEqual([
-        ['REGISTRANTS', null, true],
-        ['PUBLIC', null, false],
+      // The public text, written before the publication had a box, carries it.
+      expect(
+        righe.map((r) => [r.kind, r.destination, r.withdrawnAt, r.superata])
+      ).toEqual([
+        ['recording', 'REGISTRANTS', null, true],
+        ['recording', 'PUBLIC', null, false],
+        ['publication', 'PUBLIC', null, false],
       ]);
       expect(riepilogoProve(righe).recording).toEqual({ given: 1, withdrawn: 0 });
+      expect(riepilogoProve(righe).publication).toEqual({ given: 1, withdrawn: 0 });
     });
 
     it('chi ritira dopo la sostituzione ha ritirato', async () => {
@@ -201,7 +207,8 @@ describe('proveConsensoEvento', () => {
         ],
       });
       const righe = await proveConsensoEvento('e1');
-      expect(righe.map((r) => r.superata)).toEqual([true, false, false]);
+      // The last one is the publication of the public text given again.
+      expect(righe.map((r) => r.superata)).toEqual([true, false, false, false]);
       expect(riepilogoProve(righe).recording).toEqual({ given: 1, withdrawn: 0 });
     });
 
@@ -215,6 +222,7 @@ describe('proveConsensoEvento', () => {
         ],
       });
       expect((await proveConsensoEvento('e1')).map((r) => r.superata)).toEqual([
+        false,
         false,
         false,
       ]);
@@ -288,6 +296,8 @@ describe('proveConsensoEvento', () => {
       [null, null],
       ['REGISTRANTS', 1],
       ['PUBLIC', 1],
+      // The publication the public text carried: no text version of its own.
+      ['PUBLIC', null],
     ]);
   });
 
@@ -354,6 +364,23 @@ describe('periodiSostituiti', () => {
     givenAt: t(givenAt),
     withdrawnAt: withdrawnAt ? t(withdrawnAt) : null,
     ...altri,
+  });
+
+  it('publication periods are replaced as the recording ones, apart from the recording', () => {
+    const [primo, secondo] = [
+      periodo('10:00', null, { kind: 'publication' }),
+      periodo('11:00', null, { kind: 'publication' }),
+    ];
+    const registrazione = periodo('09:00', null);
+    expect([...periodiSostituiti([secondo, registrazione, primo])]).toEqual([primo]);
+  });
+
+  it('a publication given at the same moment on another proof replaces nothing', () => {
+    const [registrazione, trascrizione] = [
+      periodo('10:00', null, { kind: 'publication' }),
+      periodo('10:00', null, { kind: 'publication' }),
+    ];
+    expect(periodiSostituiti([registrazione, trascrizione]).size).toBe(0);
   });
 
   it('un periodo aperto seguito da un altro e’ sostituito; l’ultimo no', () => {
@@ -606,5 +633,345 @@ describe('leggiRigheProve', () => {
       'e1'
     );
     expect(riga).toMatchObject({ role: 'host', emailHash: 'scritta-sulla-prova' });
+  });
+});
+
+describe('leggiRigheProve: the publication', () => {
+  const leggi = () =>
+    leggiRigheProve(db as unknown as Parameters<typeof leggiRigheProve>[0], 'e1');
+  const iscrizione = (altri: Record<string, unknown>) => ({
+    id: REG,
+    displayName: 'iscritta',
+    emailHash: 'impronta-iscritta',
+    locale: 'it',
+    consentTimestamp: t('09:00'),
+    consentRecording: true,
+    consentRecordingDestination: 'PUBLIC',
+    consentRecordingVersion: 4,
+    consentRecordingWithdrawnAt: null,
+    consentMultitrack: false,
+    consentMultitrackWithdrawnAt: null,
+    consentPublication: null,
+    consentPublicationWithdrawnAt: null,
+    ...altri,
+  });
+  const provaDiSala = (altri: Record<string, unknown>) => ({
+    displayName: 'ospite',
+    jitsiUserId: 'guest-1',
+    registrationId: null,
+    eventModeratorId: null,
+    staffAccountId: null,
+    emailHash: null,
+    locale: 'it',
+    consentedAt: t('10:00'),
+    withdrawnAt: null,
+    earlierPeriods: null,
+    destination: 'REGISTRANTS',
+    textVersion: 4,
+    publicationConsentedAt: null,
+    publicationWithdrawnAt: null,
+    registration: null,
+    eventModerator: null,
+    staffAccount: null,
+    ...altri,
+  });
+  const pubblicazioni = (righe: Awaited<ReturnType<typeof leggi>>) =>
+    righe
+      .filter((r) => r.kind === 'publication')
+      .map((r) => [r.holder, r.givenAt, r.withdrawnAt, r.destination, r.textVersion]);
+
+  beforeEach(() => {
+    db.registration.findMany.mockResolvedValue([]);
+    db.recordingConsent.findMany.mockResolvedValue([]);
+    db.multitrackConsent.findMany.mockResolvedValue([]);
+  });
+
+  it('reads the publication columns of every source', async () => {
+    await leggi();
+    expect(db.registration.findMany.mock.calls[0]![0].select).toMatchObject({
+      consentPublication: true,
+      consentPublicationWithdrawnAt: true,
+    });
+    for (const tabella of [db.recordingConsent, db.multitrackConsent]) {
+      expect(tabella.findMany.mock.calls[0]![0].select).toMatchObject({
+        publicationConsentedAt: true,
+        publicationWithdrawnAt: true,
+      });
+    }
+  });
+
+  it('a registration with the publication box gives a row of its own', async () => {
+    db.registration.findMany.mockResolvedValue([iscrizione({ consentPublication: true })]);
+    const righe = await leggi();
+    expect(righe.map((r) => r.kind)).toEqual(['recording', 'publication']);
+    expect(pubblicazioni(righe)).toEqual([
+      [`reg:${REG}`, t('09:00').toISOString(), null, 'PUBLIC', null],
+    ]);
+  });
+
+  it('a registration that left the box empty has no publication row', async () => {
+    db.registration.findMany.mockResolvedValue([
+      iscrizione({ consentPublication: false, consentRecordingDestination: 'REGISTRANTS' }),
+    ]);
+    expect(pubblicazioni(await leggi())).toEqual([]);
+  });
+
+  it('a legacy registration on a public text carries the publication', async () => {
+    db.registration.findMany.mockResolvedValue([
+      iscrizione({ consentRecordingVersion: 1, consentPublication: null }),
+    ]);
+    expect(pubblicazioni(await leggi())).toEqual([
+      [`reg:${REG}`, t('09:00').toISOString(), null, 'PUBLIC', null],
+    ]);
+  });
+
+  it('a legacy registration on a reserved text carries none', async () => {
+    db.registration.findMany.mockResolvedValue([
+      iscrizione({ consentRecordingDestination: 'REGISTRANTS', consentPublication: null }),
+    ]);
+    expect(pubblicazioni(await leggi())).toEqual([]);
+  });
+
+  it('the registration publication ends with its withdrawal, or with the consent', async () => {
+    db.registration.findMany.mockResolvedValue([
+      iscrizione({ consentPublication: true, consentPublicationWithdrawnAt: t('11:00') }),
+    ]);
+    const righe = await leggi();
+    // The recording stays; only the publication was withdrawn.
+    expect(righe.find((r) => r.kind === 'recording')?.withdrawnAt).toBeNull();
+    expect(righe.find((r) => r.kind === 'publication')?.withdrawnAt).toBe(
+      t('11:00').toISOString()
+    );
+
+    db.registration.findMany.mockResolvedValue([
+      iscrizione({ consentPublication: true, consentRecordingWithdrawnAt: t('12:00') }),
+    ]);
+    expect((await leggi()).find((r) => r.kind === 'publication')?.withdrawnAt).toBe(
+      t('12:00').toISOString()
+    );
+  });
+
+  it('where only the transcription was asked, the publication ends with it', async () => {
+    db.registration.findMany.mockResolvedValue([
+      iscrizione({
+        consentRecording: null,
+        consentRecordingDestination: null,
+        consentMultitrack: true,
+        consentMultitrackVersion: 2,
+        consentMultitrackWithdrawnAt: t('12:30'),
+        consentPublication: true,
+      }),
+    ]);
+    const righe = await leggi();
+    expect(righe.map((r) => r.kind)).toEqual(['transcription', 'publication']);
+    expect(righe[1]!.withdrawnAt).toBe(t('12:30').toISOString());
+  });
+
+  it('a room proof with the new box: the row starts when the box was ticked', async () => {
+    db.recordingConsent.findMany.mockResolvedValue([
+      provaDiSala({ destination: 'PUBLIC', publicationConsentedAt: t('10:15') }),
+    ]);
+    const righe = await leggi();
+    expect(righe.map((r) => [r.kind, r.source, r.superata])).toEqual([
+      ['recording', 'room', false],
+      ['publication', 'room', false],
+    ]);
+    expect(pubblicazioni(righe)).toEqual([
+      ['posto:guest-1', t('10:15').toISOString(), null, 'PUBLIC', null],
+    ]);
+  });
+
+  it('a reserved proof given the publication later carries it', async () => {
+    db.recordingConsent.findMany.mockResolvedValue([
+      provaDiSala({ destination: 'REGISTRANTS', publicationConsentedAt: t('10:40') }),
+    ]);
+    expect(pubblicazioni(await leggi())).toEqual([
+      ['posto:guest-1', t('10:40').toISOString(), null, 'PUBLIC', null],
+    ]);
+  });
+
+  it('a legacy room proof on a public text carries it from the consent', async () => {
+    db.recordingConsent.findMany.mockResolvedValue([
+      provaDiSala({ destination: 'PUBLIC', textVersion: 1 }),
+    ]);
+    expect(pubblicazioni(await leggi())).toEqual([
+      ['posto:guest-1', t('10:00').toISOString(), null, 'PUBLIC', null],
+    ]);
+  });
+
+  it('a reserved room proof without the box carries none', async () => {
+    db.recordingConsent.findMany.mockResolvedValue([provaDiSala({})]);
+    expect((await leggi()).map((r) => r.kind)).toEqual(['recording']);
+  });
+
+  it('a withdrawn publication keeps the recording given', async () => {
+    db.recordingConsent.findMany.mockResolvedValue([
+      provaDiSala({
+        destination: 'PUBLIC',
+        publicationConsentedAt: t('10:00'),
+        publicationWithdrawnAt: t('10:50'),
+      }),
+    ]);
+    const righe = await leggi();
+    expect(righe.map((r) => [r.kind, r.withdrawnAt])).toEqual([
+      ['recording', null],
+      ['publication', t('10:50').toISOString()],
+    ]);
+  });
+
+  it('the publication of a withdrawn recording ends with it', async () => {
+    db.recordingConsent.findMany.mockResolvedValue([
+      provaDiSala({
+        destination: 'PUBLIC',
+        publicationConsentedAt: t('10:00'),
+        withdrawnAt: t('11:00'),
+      }),
+    ]);
+    expect((await leggi()).map((r) => [r.kind, r.withdrawnAt])).toEqual([
+      ['recording', t('11:00').toISOString()],
+      ['publication', t('11:00').toISOString()],
+    ]);
+  });
+
+  it('an earlier period keeps its publication, replaced or withdrawn', async () => {
+    db.recordingConsent.findMany.mockResolvedValue([
+      provaDiSala({
+        consentedAt: t('11:00'),
+        destination: 'PUBLIC',
+        publicationConsentedAt: t('11:00'),
+        earlierPeriods: [
+          // Replaced with the publication still standing.
+          {
+            consentedAt: t('09:00').toISOString(),
+            withdrawnAt: null,
+            destination: 'PUBLIC',
+            textVersion: 4,
+            publicationConsentedAt: t('09:05').toISOString(),
+            publicationWithdrawnAt: null,
+          },
+          // Replaced after the publication alone was withdrawn.
+          {
+            consentedAt: t('10:00').toISOString(),
+            withdrawnAt: null,
+            destination: 'PUBLIC',
+            textVersion: 4,
+            publicationConsentedAt: t('10:00').toISOString(),
+            publicationWithdrawnAt: t('10:30').toISOString(),
+          },
+        ],
+      }),
+    ]);
+    const righe = await leggi();
+    expect(
+      righe
+        .filter((r) => r.kind === 'publication')
+        .map((r) => [r.givenAt, r.withdrawnAt, r.superata])
+    ).toEqual([
+      [t('09:05').toISOString(), null, true],
+      [t('10:00').toISOString(), t('10:30').toISOString(), false],
+      [t('11:00').toISOString(), null, false],
+    ]);
+  });
+
+  it('a transcription proof with the publication gives a row of its own', async () => {
+    db.multitrackConsent.findMany.mockResolvedValue([
+      {
+        displayName: 'iscritta',
+        jitsiUserId: `reg-${REG}-aa`,
+        registrationId: REG,
+        eventModeratorId: null,
+        staffAccountId: null,
+        emailHash: null,
+        locale: 'it',
+        consentedAt: t('10:05'),
+        withdrawnAt: null,
+        textVersion: 2,
+        publicationConsentedAt: t('10:06'),
+        publicationWithdrawnAt: null,
+        registration: { emailHash: 'impronta-iscritta' },
+        eventModerator: null,
+        staffAccount: null,
+      },
+      {
+        displayName: 'ospite',
+        jitsiUserId: 'guest-2',
+        registrationId: null,
+        eventModeratorId: null,
+        staffAccountId: null,
+        emailHash: null,
+        locale: 'it',
+        consentedAt: t('10:10'),
+        withdrawnAt: t('10:40'),
+        textVersion: 2,
+        publicationConsentedAt: t('10:10'),
+        publicationWithdrawnAt: null,
+        registration: null,
+        eventModerator: null,
+        staffAccount: null,
+      },
+    ]);
+    const righe = await leggi();
+    expect(righe.map((r) => r.kind)).toEqual([
+      'transcription',
+      'publication',
+      'transcription',
+      'publication',
+    ]);
+    expect(righe[1]).toMatchObject({
+      role: 'registrant',
+      emailHash: 'impronta-iscritta',
+      holder: `reg:${REG}`,
+    });
+    // It ends with its withdrawal, or with the transcription it rides on.
+    expect(pubblicazioni(righe)).toEqual([
+      [`reg:${REG}`, t('10:06').toISOString(), null, 'PUBLIC', null],
+      ['posto:guest-2', t('10:10').toISOString(), t('10:40').toISOString(), 'PUBLIC', null],
+    ]);
+  });
+
+  it('a transcription proof without the publication gives none', async () => {
+    db.multitrackConsent.findMany.mockResolvedValue([
+      {
+        displayName: 'ospite',
+        jitsiUserId: 'guest-2',
+        registrationId: null,
+        eventModeratorId: null,
+        staffAccountId: null,
+        emailHash: null,
+        locale: 'it',
+        consentedAt: t('10:10'),
+        withdrawnAt: null,
+        textVersion: 2,
+        publicationConsentedAt: null,
+        publicationWithdrawnAt: null,
+        registration: null,
+        eventModerator: null,
+        staffAccount: null,
+      },
+    ]);
+    expect((await leggi()).map((r) => r.kind)).toEqual(['transcription']);
+  });
+
+  it('the summary counts the publication per person', async () => {
+    db.registration.findMany.mockResolvedValue([iscrizione({ consentPublication: true })]);
+    db.recordingConsent.findMany.mockResolvedValue([
+      // The same registrant, in the room: one person.
+      provaDiSala({
+        jitsiUserId: `reg-${REG}-bb`,
+        registrationId: REG,
+        destination: 'PUBLIC',
+        publicationConsentedAt: t('10:00'),
+      }),
+      provaDiSala({
+        jitsiUserId: 'guest-3',
+        destination: 'PUBLIC',
+        publicationConsentedAt: t('10:00'),
+        publicationWithdrawnAt: t('10:20'),
+      }),
+    ]);
+    expect(riepilogoProve(await proveConsensoEvento('e1')).publication).toEqual({
+      given: 1,
+      withdrawn: 1,
+    });
   });
 });

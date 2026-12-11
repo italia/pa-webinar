@@ -717,6 +717,13 @@
         "giveEffect": "Vaše príspevky sa dostanú do prepisu podujatia s vaším menom. Bez súhlasu sa zúčastňujete aj tak.",
         "withdrawEffect": "Ak ho odvoláte, vaše vety už prepísané z titulkov prídu o text aj meno a odteraz sa váš hlas nenahráva na samostatnú stopu ani neprepisuje. V prípade už vytvoreného prepisu videa sa obráťte na organizátorov.",
         "needsRecording": "Môžete ho udeliť po súhlase so záznamom."
+      },
+      "publication": {
+        "title": "Zverejnenie",
+        "give": "Súhlasím so zverejnením",
+        "giveEffect": "Váš hlas a vaše príspevky sa môžu dostať do zverejneného videa a zverejnených textov. Bez súhlasu zostanú mimo nich a zúčastňujete sa aj tak.",
+        "withdrawEffect": "Ak ho odvoláte, odteraz váš hlas zostane mimo zverejneného videa a zverejnených textov. Čo už bolo zverejnené, zostáva: o odstránenie požiadajte organizátorov.",
+        "needsRecording": "Môžete ho udeliť po súhlase so záznamom a prepisom."
       }
     },
     "recordingQuestion": {
@@ -1091,7 +1098,7 @@
         "recordingDestinationReserved": "Len pre registrovaných",
         "recordingDestinationReservedDesc": "Vidia ho organizátori a registrovaní; registrovaní dovtedy, kým sa uchovávajú údaje ich registrácie. Nezverejňuje sa. Po otvorení miestnosti ho už nemožno zmeniť na verejný.",
         "recordingDestinationPublic": "Verejný",
-        "recordingDestinationPublicDesc": "Možno ho zverejniť na stránke podujatia a vo videoknižnici. Účastníci súhlasia aj s tým.",
+        "recordingDestinationPublicDesc": "Dá sa zverejniť na stránke podujatia a vo videotéke. Zverejnenie je samostatný súhlas: kto ho nedá, zostane mimo zverejneného videa aj zverejnených textov.",
         "recordingDestinationNotSet": "Neuvedené: podujatie vzniklo pred zavedením tohto výberu.",
         "recordingDestinationStaffOnly": "O tom, kam ide záznam, rozhoduje tím podujatia: zatiaľ to nie je uvedené.",
         "recordingDestinationStartsReserved": "Záznam začína ako „Len pre registrovaných“: tím podujatia ho môže zmeniť na verejný, kým sa miestnosť neotvorí.",
@@ -1422,6 +1429,7 @@
         "consentRecordingNotice": "k záznamu iba upozornenie (účastníci nehovoria ani sa neukazujú)",
         "consentRecordingHostsOnly": "k záznamu iba upozornenie (vo videu sú len moderátori)",
         "consentTranscription": "prepis vlastných príspevkov, dobrovoľný",
+        "consentPublication": "zverejnenie, nepovinné (bez neho zostanú hlas a príspevky mimo zverejneného videa a textov)",
         "consentsNone": "Žiadny súhlas na vyžiadanie: pri registrácii stačí oboznámenie sa so zásadami ochrany osobných údajov.",
         "consentsWithdraw": "Účastníci ich môžu v miestnosti odvolať tlačidlom „Súhlasy“.",
         "participantListShown": "Zoznam účastníkov: viditeľný pre všetkých.",
@@ -1508,6 +1516,8 @@
         "trace": "Ak vystúpi počas nahrávania, poznámka vedľa videa uvedie, že chýba príspevok, a prepis označí *** s časom.",
         "anytime": "Súhlas sa dáva a odvoláva v miestnosti kedykoľvek.",
         "transcription": "Prepis vlastných príspevkov je samostatný, dobrovoľný súhlas.",
+        "transcriptionJoined": "Prepis vlastných príspevkov sa žiada spolu so záznamom, v tom istom políčku; v miestnosti sa odvolávajú jednotlivo.",
+        "publication": "Video je verejné: zverejnenie je samostatný, nepovinný súhlas. Kto ho nedá, zostane mimo zverejneného videa aj zverejnených textov.",
         "fixedVoice": "Táto inštalácia nevie odstrániť hlas z videa: kto nesúhlasí, zostane len poslucháčom a zámky miestnosti sledujú súhlas.",
         "fixedNotice": "Táto inštalácia nevie odstrániť hlas z videa: kto dostane slovo, vstúpi do záznamu a upozornenie to uvádza.",
         "questionTranscription": "Je daný súhlas s transkripciou?",
@@ -4157,7 +4167,8 @@
       "none": "Pre toto podujatie žiadny súhlas so záznamom ani prepisom.",
       "kinds": {
         "recording": "Záznam",
-        "transcription": "Prepis príspevkov"
+        "transcription": "Prepis príspevkov",
+        "publication": "Zverejnenie"
       },
       "counts": "súhlasia {given} · odvolali {withdrawn}",
       "download": "Stiahnuť zoznam (CSV)",
@@ -4182,7 +4193,8 @@
         },
         "kinds": {
           "recording": "Záznam",
-          "transcription": "Prepis príspevkov"
+          "transcription": "Prepis príspevkov",
+          "publication": "Zverejnenie"
         },
         "sources": {
           "registration": "registrácia",
@@ -4764,6 +4776,15 @@
       "recordingVisible": "Súhlasím s audio/video záznamom tejto udalosti.",
       "recordingVisibleReserved": "Súhlasím s videozáznamom podujatia (zvuk a video). Video zostáva len pre organizátorov a registrovaných: nezverejňuje sa. Registrovaní ho môžu vidieť, kým sa uchovávajú údaje ich registrácie.",
       "recordingVisiblePublic": "Súhlasím s videozáznamom podujatia (zvuk a video) a s jeho zverejnením: video môže vidieť ktokoľvek na stránke podujatia a vo videoknižnici.",
+      "recordingAndTranscription": "Súhlasím so záznamom a prepisom svojich príspevkov: keď prehovorím, môj hlas sa dostane do záznamu podujatia a to, čo poviem, sa s mojím menom dostane do prepisu pre správu z podujatia. Moja tvár a moje meno sa vo videu nikdy nezobrazia.",
+      "recordingAndTranscriptionVisible": "Súhlasím s videozáznamom podujatia (zvuk a video) a s prepisom svojich príspevkov so svojím menom na účely správy z podujatia.",
+      "recordingAndTranscriptionNoVideo": "Súhlasím so záznamom a prepisom svojich príspevkov so svojím menom na účely správy z podujatia. Video miestnosti sa nenahráva.",
+      "tracksNote": "Ak podujatie nahráva samostatnú zvukovú stopu každej osoby, môj hlas sa nahráva aj tam, iba na účely prepisu, a stopa sa po prepise vymaže; nepoužíva sa na identifikáciu ani napodobnenie môjho hlasu.",
+      "tracksNoteRetained": "Ak podujatie nahráva samostatnú zvukovú stopu každej osoby, môj hlas sa nahráva aj tam, iba na účely prepisu, a stopa sa uchováva spolu s údajmi podujatia; nepoužíva sa na identifikáciu ani napodobnenie môjho hlasu.",
+      "reservedNote": "Video zostáva len pre organizátorov a registrovaných: nezverejňuje sa. Registrovaní ho môžu vidieť, kým sa uchovávajú údaje ich registrácie.",
+      "publication": "Súhlasím so zverejnením: môj hlas a to, čo poviem, sa môžu objaviť vo videu a v textoch z neho odvodených, ako je prepis a zhrnutie, ktoré môže ktokoľvek vidieť na stránke podujatia a vo videoknižnici.",
+      "publicationOptional": "Je to dobrovoľné: bez tohto súhlasu váš hlas a vaše príspevky zostanú mimo zverejneného videa a zverejnených textov.",
+      "publicationNeedsConsent": "Udeľuje sa spolu so súhlasom so záznamom a prepisom.",
       "recordingNoVideo": "Súhlasím so záznamom podujatia. Video miestnosti sa nenahráva: zostávajú iba zvukové stopy tých, ktorí súhlasia s prepisom, ak ich podujatie používa.",
       "multitrack": "Súhlasím s prepisom svojich príspevkov so svojím menom na účely správy z podujatia. Ak podujatie nahráva samostatnú zvukovú stopu každej osoby, môj hlas sa nahráva iba na tento účel a stopa sa po prepise vymaže; nepoužíva sa na identifikáciu ani napodobnenie môjho hlasu.",
       "multitrackRetained": "Súhlasím s prepisom svojich príspevkov so svojím menom na účely správy z podujatia. Ak podujatie nahráva samostatnú zvukovú stopu každej osoby, môj hlas sa nahráva iba na tento účel a stopa sa uchováva spolu s údajmi podujatia; nepoužíva sa na identifikáciu ani napodobnenie môjho hlasu.",
@@ -4905,7 +4926,8 @@
       "proofSuperseded": "Nahradený neskorším súhlasom",
       "proofWithdrawEffect": {
         "recording": "Odvoláte aj súhlas s prepisom: vaše vety a vaše meno zmiznú z prepisu z titulkov. To, čo už je vo videu, zostáva, rovnako ako prepis vytvorený z videa alebo zo zvukových stôp: ak ich chcete odstrániť, napíšte prevádzkovateľovi osobných údajov. Na tejto stránke odvolanie nemožno vziať späť.",
-        "transcription": "Vaše vety a vaše meno zmiznú z prepisu z titulkov. Prepis vytvorený z videa alebo zo zvukových stôp zostáva: ak ho chcete odstrániť, napíšte prevádzkovateľovi osobných údajov. Na tejto stránke odvolanie nemožno vziať späť."
+        "transcription": "Vaše vety a vaše meno zmiznú z prepisu z titulkov. Prepis vytvorený z videa alebo zo zvukových stôp zostáva: ak ho chcete odstrániť, napíšte prevádzkovateľovi osobných údajov. Na tejto stránke odvolanie nemožno vziať späť.",
+        "publication": "Odvolanie zostáva pri doklade. Čo už bolo zverejnené, video alebo texty, zostáva: na jeho odstránenie napíš prevádzkovateľovi. Odvolanie nie je možné na tejto stránke vrátiť späť."
       },
       "proofWithdrawHost": "Staršie prepisy z titulkov nerozpoznávajú moderátorov: vaše vety a vaše meno v nich zostávajú a ak ich chcete odstrániť, musíte napísať prevádzkovateľovi osobných údajov.",
       "roomProofsTitle": "Súhlasy udelené pri moderovaní podujatia",

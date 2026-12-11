@@ -602,14 +602,17 @@ describe('sala d\'attesa — consenso alla registrazione', () => {
     expect(link?.getAttribute('href')).toBe('/it/privacy');
   });
 
-  it('con la registrazione per partecipante si chiedono entrambi, e nessuno ferma', () => {
+  it('with per-person tracks one box gives both, and neither stops the entry', () => {
     render({
       event: { ...evento, multitrackRecordingEnabled: true },
       defaultName: 'Relatore 1',
       recordingConsentRequired: true,
     });
+    expect($('#waiting-multitrack-consent')).toBeNull();
+    expect($('label[for="waiting-recording-consent"]')?.textContent).toContain(
+      messages.gdpr.consent.recordingAndTranscription,
+    );
     premi($<HTMLInputElement>('#waiting-recording-consent')!);
-    premi($<HTMLInputElement>('#waiting-multitrack-consent')!);
     premi(pulsante(t.joinNowBtn));
     expect(onEnterLive).toHaveBeenCalledWith('Relatore 1', {
       cameraOn: false,
@@ -910,8 +913,9 @@ describe('sala d\'attesa — il testo segue la destinazione', () => {
   it('la casella dichiara dove va il video', () => {
     render({ ...ingresso, recordingDestination: 'REGISTRANTS' });
     expect(etichetta()).toBe(g.recordingReserved);
+    // The publication is a box of its own: the recording text does not include it.
     render({ ...ingresso, recordingDestination: 'PUBLIC' });
-    expect(etichetta()).toBe(g.recordingPublic);
+    expect(etichetta()).toBe(g.recording);
     render({ ...ingresso, recordingDestination: null });
     expect(etichetta()).toBe(g.recording);
   });
@@ -963,7 +967,7 @@ describe('sala d\'attesa — il testo segue la destinazione', () => {
     render({ ...ingresso, recordingDestination: 'REGISTRANTS' });
     premi($<HTMLInputElement>('#waiting-recording-consent')!);
     render({ ...ingresso, recordingDestination: 'PUBLIC' });
-    expect(etichetta()).toBe(g.recordingPublic);
+    expect(etichetta()).toBe(g.recording);
     premi(pulsante(t.joinNowBtn));
     expect(onEnterLive.mock.calls[0]?.[1]).toMatchObject({
       recordingConsentDestination: 'REGISTRANTS',
@@ -985,6 +989,68 @@ describe('sala d\'attesa — il testo segue la destinazione', () => {
     expect(container.textContent).toContain(g.recordingHostAlwaysPublic);
     render({ ...conduce, recordingDestination: null });
     expect(container.textContent).toContain(g.recordingHostAlways);
+  });
+});
+
+describe('waiting room — publication', () => {
+  const evento: Evento = { ...eventoLive, recordingEnabled: true };
+  const pubblico = {
+    event: evento,
+    defaultName: 'Relatore 1',
+    recordingConsentRequired: true,
+    recordingDestination: 'PUBLIC' as const,
+    publication: { held: false, rides: null },
+  };
+  const casella = () => $<HTMLInputElement>('#waiting-publication-consent');
+
+  it('is a box of its own, open only with the recording', () => {
+    render(pubblico);
+    expect($('label[for="waiting-publication-consent"]')?.textContent).toBe(
+      messages.gdpr.consent.publication,
+    );
+    expect(casella()?.disabled).toBe(true);
+    premi($<HTMLInputElement>('#waiting-recording-consent')!);
+    expect(casella()?.disabled).toBe(false);
+  });
+
+  it('travels given, or left empty, with the recording', () => {
+    render(pubblico);
+    premi($<HTMLInputElement>('#waiting-recording-consent')!);
+    premi(casella()!);
+    premi(pulsante(t.joinNowBtn));
+    expect(onEnterLive.mock.calls[0]?.[1]).toMatchObject({
+      recordingConsent: true,
+      recordingConsentDestination: 'PUBLIC',
+      publicationConsent: true,
+    });
+  });
+
+  it('left empty, it says so', () => {
+    render(pubblico);
+    premi($<HTMLInputElement>('#waiting-recording-consent')!);
+    premi(pulsante(t.joinNowBtn));
+    expect(onEnterLive.mock.calls[0]?.[1]).toMatchObject({
+      recordingConsent: true,
+      publicationConsent: false,
+    });
+  });
+
+  it('on a recording already given, it is asked alone and sends that consent again', () => {
+    render({ ...pubblico, recordingConsentRequired: false, publication: { held: false, rides: 'recording' } });
+    expect($('#waiting-recording-consent')).toBeNull();
+    expect(casella()?.disabled).toBe(false);
+    premi(casella()!);
+    premi(pulsante(t.joinNowBtn));
+    expect(onEnterLive.mock.calls[0]?.[1]).toMatchObject({
+      recordingConsent: true,
+      recordingConsentDestination: 'PUBLIC',
+      publicationConsent: true,
+    });
+  });
+
+  it('is not asked again once given', () => {
+    render({ ...pubblico, recordingConsentRequired: false, publication: { held: true, rides: 'recording' } });
+    expect(casella()).toBeNull();
   });
 });
 

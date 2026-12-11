@@ -12,7 +12,7 @@ import { getLocalized, type LocalizedField } from '@/lib/utils/locale';
 export interface ProvaConservataVista {
   id: string;
   eventId: string;
-  kind: 'recording' | 'transcription';
+  kind: 'recording' | 'transcription' | 'publication';
   role: 'registrant' | 'guest' | 'host';
   /** Il nome conservato: null dopo una cancellazione, o se non si legge piu'. */
   name: string | null;

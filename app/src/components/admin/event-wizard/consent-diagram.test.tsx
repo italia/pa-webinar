@@ -140,12 +140,28 @@ describe('ConsentDiagram', () => {
   });
 
   it("la trascrizione compare solo se l'evento la chiede", () => {
-    expect(apri()).not.toContain(testi.transcription);
-    expect(apri({ captionsTranscript: true })).toContain(testi.transcription);
+    expect(apri()).not.toContain(testi.transcriptionJoined);
+    // Asked with the recording, it shares its box.
+    expect(apri({ captionsTranscript: true })).toContain(testi.transcriptionJoined);
   });
 
   it('la trascrizione del video chiede il suo consenso, senza tracce per persona', () => {
-    expect(apri()).not.toContain(testi.transcription);
-    expect(apri({ trascrizioneVideo: true })).toContain(testi.transcription);
+    expect(apri()).not.toContain(testi.transcriptionJoined);
+    expect(apri({ trascrizioneVideo: true })).toContain(testi.transcriptionJoined);
+  });
+
+  it('without the recording question, the transcription is a box of its own', () => {
+    const testo = apri({
+      captionsTranscript: true,
+      participantsCanUnmute: false,
+      participantsCanStartVideo: false,
+    });
+    expect(testo).toContain(testi.transcription);
+    expect(testo).not.toContain(testi.transcriptionJoined);
+  });
+
+  it('on a public video the publication is a consent of its own', () => {
+    expect(apri()).not.toContain(testi.publication);
+    expect(apri({ pubblico: true })).toContain(testi.publication);
   });
 });

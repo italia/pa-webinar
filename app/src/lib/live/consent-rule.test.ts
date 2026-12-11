@@ -69,7 +69,10 @@ describe('effettoDeiConsensi: the truth table of the three consents', () => {
           const pubblicabile = destinazione !== 'PUBLIC' || pubblicazione;
           it(`destination ${destinazione}, recording ${registrazione}, transcription ${trascrizione}, publication ${pubblicazione}`, () => {
             expect(
-              effettoDeiConsensi({ registrazione, trascrizione, pubblicazione }, destinazione)
+              effettoDeiConsensi(
+                { registrazione, trascrizione, pubblicazione },
+                destinazione
+              )
             ).toEqual({
               video: registrazione && pubblicabile,
               tracce: trascrizione,
@@ -90,7 +93,10 @@ describe('effettoDeiConsensi: the truth table of the three consents', () => {
 
   it('without the publication, nothing of the person reaches a public video or its texts', () => {
     expect(
-      effettoDeiConsensi({ registrazione: true, trascrizione: true, pubblicazione: false }, 'PUBLIC')
+      effettoDeiConsensi(
+        { registrazione: true, trascrizione: true, pubblicazione: false },
+        'PUBLIC'
+      )
     ).toEqual({ video: false, tracce: true, testiPubblicati: false });
   });
 });

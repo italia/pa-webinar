@@ -25,7 +25,9 @@ import type { Destinazione, PeriodoConsenso } from '@/lib/recording/destination'
  * interviene.
  */
 
-export type TipoConsenso = 'recording' | 'transcription';
+/** `publication`: the publication of a public video and of its texts, given on
+ *  its own box or, before that box existed, with a public video's text. */
+export type TipoConsenso = 'recording' | 'transcription' | 'publication';
 /** `self-service`: dato di nuovo dalla pagina dei propri dati (lib/gdpr/consent-giving),
  *  con la stessa prova di quello dato in sala. */
 export type OrigineConsenso = 'registration' | 'room' | 'self-service';
@@ -137,6 +139,8 @@ export function periodoSostituito(p: {
   withdrawnAt: Date | null;
   destination: Destinazione;
   textVersion: number | null;
+  publicationConsentedAt?: Date | null;
+  publicationWithdrawnAt?: Date | null;
 }) {
   // Il tipo resta quello del letterale: un'interfaccia non passa come JSON a Prisma.
   return {
@@ -144,6 +148,10 @@ export function periodoSostituito(p: {
     withdrawnAt: p.withdrawnAt?.toISOString() ?? null,
     destination: p.destination,
     textVersion: p.textVersion,
+    ...(p.publicationConsentedAt && {
+      publicationConsentedAt: p.publicationConsentedAt.toISOString(),
+      publicationWithdrawnAt: p.publicationWithdrawnAt?.toISOString() ?? null,
+    }),
     ...(origineDelPosto(p.jitsiUserId) === 'self-service' && { source: 'self-service' as const }),
   } satisfies PeriodoConsenso;
 }
@@ -286,22 +294,33 @@ interface PeriodoConservato {
  * il successivo, uno sostituito no. Un ritiro che arriva dopo la copia segna
  * tutti i periodi ancora aperti, e non cambia questa lettura. Gli altri titolari
  * possono avere piu' prove di sala insieme, una per posto, e restano fuori.
+ * The publication follows the periods of the proofs it rides on: one given
+ * at the same moment on another proof (the transcription) replaces nothing.
  */
 export function periodiSostituiti<T extends PeriodoConservato>(
   righe: readonly T[]
 ): Set<T> {
   const perTitolare = new Map<string, T[]>();
   for (const r of righe) {
-    if (r.kind !== 'recording' || r.source === 'registration' || r.role !== 'registrant')
+    if (
+      (r.kind !== 'recording' && r.kind !== 'publication') ||
+      r.source === 'registration' ||
+      r.role !== 'registrant'
+    )
       continue;
-    perTitolare.set(r.holderHash, [...(perTitolare.get(r.holderHash) ?? []), r]);
+    const chiave = `${r.kind}:${r.holderHash}`;
+    perTitolare.set(chiave, [...(perTitolare.get(chiave) ?? []), r]);
   }
   const sostituiti = new Set<T>();
   for (const periodi of perTitolare.values()) {
     periodi.sort((a, b) => a.givenAt.getTime() - b.givenAt.getTime());
     periodi.forEach((periodo, i) => {
       const dopo = periodi[i + 1];
-      if (dopo && (!periodo.withdrawnAt || periodo.withdrawnAt > dopo.givenAt)) {
+      if (
+        dopo &&
+        (periodo.kind !== 'publication' || dopo.givenAt > periodo.givenAt) &&
+        (!periodo.withdrawnAt || periodo.withdrawnAt > dopo.givenAt)
+      ) {
         sostituiti.add(periodo);
       }
     });
@@ -354,6 +373,8 @@ export async function leggiRigheProve(
         consentMultitrack: true,
         consentMultitrackVersion: true,
         consentMultitrackWithdrawnAt: true,
+        consentPublication: true,
+        consentPublicationWithdrawnAt: true,
       },
     }),
     db.recordingConsent.findMany({
@@ -371,6 +392,8 @@ export async function leggiRigheProve(
         earlierPeriods: true,
         destination: true,
         textVersion: true,
+        publicationConsentedAt: true,
+        publicationWithdrawnAt: true,
         registration: { select: { emailHash: true } },
         eventModerator: { select: { emailHash: true } },
         staffAccount: { select: { emailHash: true } },
@@ -389,6 +412,8 @@ export async function leggiRigheProve(
         consentedAt: true,
         withdrawnAt: true,
         textVersion: true,
+        publicationConsentedAt: true,
+        publicationWithdrawnAt: true,
         registration: { select: { emailHash: true } },
         eventModerator: { select: { emailHash: true } },
         staffAccount: { select: { emailHash: true } },
@@ -425,6 +450,21 @@ export async function leggiRigheProve(
         destination: null,
       });
     }
+    // The publication: on its own box, or with a public video's text before it.
+    // It ends with its withdrawal, or with the consent it rides on.
+    const pubblicazione =
+      r.consentPublication ??
+      (r.consentRecording === true && r.consentRecordingDestination === 'PUBLIC');
+    if (pubblicazione) {
+      const fine = r.consentRecording ? r.consentRecordingWithdrawnAt : r.consentMultitrackWithdrawnAt;
+      righe.push({
+        ...base,
+        kind: 'publication',
+        withdrawnAt: (r.consentPublicationWithdrawnAt ?? fine)?.toISOString() ?? null,
+        textVersion: null,
+        destination: 'PUBLIC',
+      });
+    }
   }
   for (const p of registrazione) {
     const base = {
@@ -447,6 +487,21 @@ export async function leggiRigheProve(
         textVersion: periodo.textVersion ?? null,
         destination: periodo.destination ?? null,
       });
+      const pubblicazione = rigaPubblicazione({
+        consentedAt: periodo.consentedAt,
+        withdrawnAt: periodo.withdrawnAt ?? null,
+        destination: periodo.destination,
+        publicationConsentedAt: periodo.publicationConsentedAt,
+        publicationWithdrawnAt: periodo.publicationWithdrawnAt,
+      });
+      if (pubblicazione) {
+        righe.push({
+          ...base,
+          ...pubblicazione,
+          source: periodo.source ?? 'room',
+          superata: !periodo.withdrawnAt && !pubblicazione.withdrawnAt,
+        });
+      }
     }
     righe.push({
       ...base,
@@ -457,6 +512,16 @@ export async function leggiRigheProve(
       textVersion: p.textVersion ?? null,
       destination: p.destination ?? null,
     });
+    const pubblicazione = rigaPubblicazione({
+      consentedAt: p.consentedAt.toISOString(),
+      withdrawnAt: p.withdrawnAt?.toISOString() ?? null,
+      destination: p.destination ?? undefined,
+      publicationConsentedAt: p.publicationConsentedAt?.toISOString() ?? null,
+      publicationWithdrawnAt: p.publicationWithdrawnAt?.toISOString() ?? null,
+    });
+    if (pubblicazione) {
+      righe.push({ ...base, ...pubblicazione, source: origineDelPosto(p.jitsiUserId), superata: false });
+    }
   }
   for (const p of trascrizione) {
     righe.push({
@@ -473,8 +538,47 @@ export async function leggiRigheProve(
       destination: null,
       holder: titolareDiSala(p),
     });
+    if (p.publicationConsentedAt) {
+      righe.push({
+        kind: 'publication',
+        source: origineDelPosto(p.jitsiUserId),
+        role: ruoloDiSala(p),
+        displayName: p.displayName ?? null,
+        emailHash: improntaDiSala(p),
+        locale: p.locale ?? null,
+        superata: false,
+        givenAt: p.publicationConsentedAt.toISOString(),
+        withdrawnAt: (p.publicationWithdrawnAt ?? p.withdrawnAt)?.toISOString() ?? null,
+        textVersion: null,
+        destination: 'PUBLIC',
+        holder: titolareDiSala(p),
+      });
+    }
   }
   return righe;
+}
+
+/**
+ * The publication row of a recording consent's period: given on its own box
+ * (`publicationConsentedAt`) or, before that box existed, with a public
+ * video's text, from the consent's own time. It ends with its withdrawal or
+ * with the consent. Null: that period carried no publication.
+ */
+function rigaPubblicazione(p: {
+  consentedAt: string;
+  withdrawnAt: string | null;
+  destination: Destinazione | undefined;
+  publicationConsentedAt?: string | null;
+  publicationWithdrawnAt?: string | null;
+}) {
+  if (!p.publicationConsentedAt && p.destination !== 'PUBLIC') return null;
+  return {
+    kind: 'publication' as const,
+    givenAt: p.publicationConsentedAt ?? p.consentedAt,
+    withdrawnAt: p.publicationWithdrawnAt ?? p.withdrawnAt,
+    textVersion: null,
+    destination: 'PUBLIC' as const,
+  };
 }
 
 /**
@@ -598,6 +702,7 @@ export function riepilogoProve(
   const conta = {
     recording: { given: 0, withdrawn: 0 },
     transcription: { given: 0, withdrawn: 0 },
+    publication: { given: 0, withdrawn: 0 },
   };
   for (const [chiave, valido] of stato) {
     const kind = chiave.split('|')[0] as TipoConsenso;

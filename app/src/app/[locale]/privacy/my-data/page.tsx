@@ -102,7 +102,7 @@ interface ExportGrant {
 
 /** Un consenso dato entrando in sala con un ruolo nell'evento. */
 interface ExportRoomProof {
-  kind: 'recording' | 'transcription';
+  kind: 'recording' | 'transcription' | 'publication';
   givenAt: string;
   withdrawnAt: string | null;
   superseded: boolean;

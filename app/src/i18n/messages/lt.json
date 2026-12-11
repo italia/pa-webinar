@@ -717,6 +717,13 @@
         "giveEffect": "Jūsų pasisakymai patenka į renginio nuorašą su jūsų vardu. Be sutikimo vis tiek dalyvaujate.",
         "withdrawEffect": "Jei jį atšauksite, jūsų jau iš subtitrų transkribuoti sakiniai neteks teksto ir vardo, o nuo šiol jūsų balsas nebus nei įrašomas atskirame takelyje, nei transkribuojamas. Dėl jau parengtos vaizdo įrašo transkripcijos kreipkitės į organizatorius.",
         "needsRecording": "Jį galite duoti sutikę su įrašymu."
+      },
+      "publication": {
+        "title": "Paskelbimas",
+        "give": "Sutinku su paskelbimu",
+        "giveEffect": "Jūsų balsas ir pasisakymai gali patekti į paskelbtą vaizdo įrašą ir paskelbtus tekstus. Be sutikimo jie į juos nepatenka, o jūs vis tiek dalyvaujate.",
+        "withdrawEffect": "Jei jį atšauksite, nuo šiol jūsų balsas nepateks į paskelbtą vaizdo įrašą ir paskelbtus tekstus. Tai, kas jau paskelbta, lieka: norėdami tai pašalinti, parašykite organizatoriams.",
+        "needsRecording": "Jį galite duoti sutikę su įrašymu ir transkripcija."
       }
     },
     "recordingQuestion": {
@@ -1091,7 +1098,7 @@
         "recordingDestinationReserved": "Tik užsiregistravusiems",
         "recordingDestinationReservedDesc": "Jį mato organizatoriai ir užsiregistravusieji, pastarieji – kol saugomi jų registracijos duomenys. Jis neskelbiamas. Atidarius salę jo nebegalima padaryti viešo.",
         "recordingDestinationPublic": "Viešas",
-        "recordingDestinationPublicDesc": "Galima paskelbti renginio puslapyje ir vaizdo įrašų bibliotekoje. Dalyviai sutinka ir su tuo.",
+        "recordingDestinationPublicDesc": "Jį galima paskelbti renginio puslapyje ir vaizdo įrašų bibliotekoje. Paskelbimas yra atskiras sutikimas: kas jo neduoda, lieka už paskelbto vaizdo įrašo ir paskelbtų tekstų ribų.",
         "recordingDestinationNotSet": "Nenurodyta: renginys sukurtas anksčiau, nei atsirado šis pasirinkimas.",
         "recordingDestinationStaffOnly": "Kam skirtas įrašas, pasirenka renginio komanda: kol kas tai nenurodyta.",
         "recordingDestinationStartsReserved": "Iš pradžių įrašas skirtas tik užsiregistravusiems: renginio komanda gali padaryti jį viešą, kol salė neatidaryta.",
@@ -1422,6 +1429,7 @@
         "consentRecordingNotice": "dėl įrašymo tik pranešimas (dalyviai nekalba ir nesirodo)",
         "consentRecordingHostsOnly": "dėl įrašymo tik pranešimas (vaizdo įraše rodomi tik vedėjai)",
         "consentTranscription": "savo pasisakymų transkripcija, neprivaloma",
+        "consentPublication": "paskelbimas, neprivalomas (be jo balsas ir pasisakymai lieka už paskelbto vaizdo įrašo ir tekstų ribų)",
         "consentsNone": "Sutikimų prašyti nereikia: registruojantis pakanka susipažinti su privatumo politika.",
         "consentsWithdraw": "Dalyviai gali juos atšaukti salėje mygtuku „Sutikimai“.",
         "participantListShown": "Dalyvių sąrašas: matomas visiems.",
@@ -1508,6 +1516,8 @@
         "trace": "Jei kalba įrašymo metu, šalia vaizdo esanti pastaba nurodo, kad trūksta pasisakymo, o stenograma nurodo *** su laiku.",
         "anytime": "Sutikimą galima duoti ir atšaukti kambaryje bet kada.",
         "transcription": "Savo pasisakymų transkripcija yra atskiras, neprivalomas sutikimas.",
+        "transcriptionJoined": "Savo pasisakymų transkripcijos prašoma kartu su įrašu, tame pačiame laukelyje; kambaryje jie atšaukiami po vieną.",
+        "publication": "Vaizdo įrašas viešas: paskelbimas yra atskiras, neprivalomas sutikimas. Kas jo neduoda, lieka už paskelbto vaizdo įrašo ir paskelbtų tekstų ribų.",
         "fixedVoice": "Ši diegtis negali pašalinti balso iš vaizdo įrašo: nesutikęs lieka tik klausytojas, o kambario užraktai seka sutikimą.",
         "fixedNotice": "Ši diegtis negali pašalinti balso iš vaizdo įrašo: gavęs žodį patenka į įrašą, o pranešime tai nurodoma.",
         "questionTranscription": "Ar duotas sutikimas dėl transkripcijos?",
@@ -4157,7 +4167,8 @@
       "none": "Šiam renginiui nėra sutikimų įrašymui ar transkripcijai.",
       "kinds": {
         "recording": "Įrašymas",
-        "transcription": "Pasisakymų transkripcija"
+        "transcription": "Pasisakymų transkripcija",
+        "publication": "Paskelbimas"
       },
       "counts": "sutinka {given} · atšaukė {withdrawn}",
       "download": "Atsisiųsti sąrašą (CSV)",
@@ -4182,7 +4193,8 @@
         },
         "kinds": {
           "recording": "Įrašymas",
-          "transcription": "Pasisakymų transkripcija"
+          "transcription": "Pasisakymų transkripcija",
+          "publication": "Paskelbimas"
         },
         "sources": {
           "registration": "registracija",
@@ -4764,6 +4776,15 @@
       "recordingVisible": "Sutinku su šio renginio garso/vaizdo įrašymu.",
       "recordingVisibleReserved": "Sutinku su renginio vaizdo įrašymu (garsas ir vaizdas). Vaizdo įrašas lieka skirtas tik organizatoriams ir užsiregistravusiems: jis neskelbiamas. Užsiregistravusieji gali jį žiūrėti, kol saugomi jų registracijos duomenys.",
       "recordingVisiblePublic": "Sutinku su renginio vaizdo įrašymu (garsas ir vaizdas) ir įrašo paskelbimu: vaizdo įrašą gali žiūrėti bet kas renginio puslapyje ir vaizdo įrašų bibliotekoje.",
+      "recordingAndTranscription": "Sutinku, kad mano pasisakymai būtų įrašomi ir transkribuojami: kai kalbu, mano balsas patenka į renginio įrašą, o tai, ką sakau, su mano vardu patenka į transkripciją ataskaitai. Mano veidas ir vardas niekada nerodomi vaizdo įraše.",
+      "recordingAndTranscriptionVisible": "Sutinku su renginio vaizdo įrašymu (garsas ir vaizdas) ir su mano pasisakymų transkribavimu su mano vardu renginio ataskaitai.",
+      "recordingAndTranscriptionNoVideo": "Sutinku, kad mano pasisakymai būtų įrašomi ir transkribuojami su mano vardu renginio ataskaitai. Salės vaizdas neįrašomas.",
+      "tracksNote": "Jei renginyje kiekvienam asmeniui įrašomas atskiras garso takelis, mano balsas įrašomas ir ten, tik transkripcijai, o takelis ištrinamas po transkribavimo; jis nenaudojamas mano balsui atpažinti ar atkurti.",
+      "tracksNoteRetained": "Jei renginyje kiekvienam asmeniui įrašomas atskiras garso takelis, mano balsas įrašomas ir ten, tik transkripcijai, o takelis saugomas kartu su renginio duomenimis; jis nenaudojamas mano balsui atpažinti ar atkurti.",
+      "reservedNote": "Vaizdo įrašas lieka skirtas tik organizatoriams ir užsiregistravusiems: jis neskelbiamas. Užsiregistravusieji gali jį žiūrėti, kol saugomi jų registracijos duomenys.",
+      "publication": "Sutinku su paskelbimu: mano balsas ir tai, ką sakau, gali būti vaizdo įraše ir iš jo parengtuose tekstuose, pavyzdžiui, transkripcijoje ir santraukoje, kuriuos bet kas gali matyti renginio puslapyje ir vaizdo įrašų bibliotekoje.",
+      "publicationOptional": "Tai neprivaloma: be šio sutikimo jūsų balsas ir pasisakymai nepateks į paskelbtą vaizdo įrašą ir paskelbtus tekstus.",
+      "publicationNeedsConsent": "Jis duodamas kartu su sutikimu dėl įrašymo ir transkripcijos.",
       "recordingNoVideo": "Sutinku su renginio įrašymu. Salės vaizdas neįrašomas: lieka tik garso takeliai tų, kurie sutinka su transkripcija, jei renginyje tokie takeliai numatyti.",
       "multitrack": "Sutinku, kad mano pasisakymai būtų transkribuoti su mano vardu renginio ataskaitai. Jei renginyje kiekvienam asmeniui įrašomas atskiras garso takelis, mano balsas įrašomas tik šiuo tikslu, o takelis ištrinamas po transkribavimo; jis nenaudojamas mano balsui atpažinti ar atkurti.",
       "multitrackRetained": "Sutinku, kad mano pasisakymai būtų transkribuoti su mano vardu renginio ataskaitai. Jei renginyje kiekvienam asmeniui įrašomas atskiras garso takelis, mano balsas įrašomas tik šiuo tikslu, o takelis saugomas kartu su renginio duomenimis; jis nenaudojamas mano balsui atpažinti ar atkurti.",
@@ -4905,7 +4926,8 @@
       "proofSuperseded": "Pakeistas vėlesniu sutikimu",
       "proofWithdrawEffect": {
         "recording": "Atšaukiate ir sutikimą su transkripcija: jūsų sakiniai ir vardas pašalinami iš subtitrų transkripcijos. Tai, kas jau yra vaizdo įraše, lieka, kaip ir transkripcija, parengta iš vaizdo įrašo ar garso takelių: norėdami tai pašalinti, rašykite duomenų valdytojui. Šiame puslapyje atšaukimo panaikinti negalima.",
-        "transcription": "Jūsų sakiniai ir vardas pašalinami iš subtitrų transkripcijos. Transkripcija, parengta iš vaizdo įrašo ar garso takelių, lieka: norėdami ją pašalinti, rašykite duomenų valdytojui. Šiame puslapyje atšaukimo panaikinti negalima."
+        "transcription": "Jūsų sakiniai ir vardas pašalinami iš subtitrų transkripcijos. Transkripcija, parengta iš vaizdo įrašo ar garso takelių, lieka: norėdami ją pašalinti, rašykite duomenų valdytojui. Šiame puslapyje atšaukimo panaikinti negalima.",
+        "publication": "Atšaukimas lieka kartu su įrodymu. Tai, kas jau paskelbta, vaizdo įrašas ar tekstai, lieka: kad tai būtų pašalinta, rašykite duomenų valdytojui. Atšaukimo šiame puslapyje anuliuoti negalima."
       },
       "proofWithdrawHost": "Senesnės subtitrų transkripcijos neatpažįsta vedėjų: jose jūsų sakiniai ir vardas lieka, o norėdami juos pašalinti turite rašyti duomenų valdytojui.",
       "roomProofsTitle": "Sutikimai, duoti vedant renginį",

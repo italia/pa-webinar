@@ -717,6 +717,13 @@
         "giveEffect": "Vos interventions entrent dans la transcription de l'événement avec votre nom. Sans ce consentement, vous participez quand même.",
         "withdrawEffect": "Si vous le retirez, vos phrases déjà transcrites à partir des sous-titres perdent leur texte et votre nom, et désormais votre voix n'est plus enregistrée sur une piste séparée ni transcrite. Pour une transcription de la vidéo déjà produite, adressez-vous aux organisateurs.",
         "needsRecording": "Vous pouvez le donner après avoir consenti à l'enregistrement."
+      },
+      "publication": {
+        "title": "Publication",
+        "give": "Je consens à la publication",
+        "giveEffect": "Votre voix et vos interventions peuvent figurer dans la vidéo publiée et dans les textes publiés. Sans ce consentement, elles en restent exclues et vous participez quand même.",
+        "withdrawEffect": "Si vous le retirez, à partir de maintenant votre voix reste hors de la vidéo publiée et des textes publiés. Ce qui a déjà été publié reste : pour le faire retirer, écrivez aux organisateurs.",
+        "needsRecording": "Vous pouvez le donner après avoir consenti à l'enregistrement et à la transcription."
       }
     },
     "recordingQuestion": {
@@ -1091,7 +1098,7 @@
         "recordingDestinationReserved": "Réservé",
         "recordingDestinationReservedDesc": "Les organisateurs et les inscrits peuvent le voir, ces derniers tant que les données de leur inscription sont conservées. Il n'est pas publié. Après l'ouverture de la salle, il ne peut plus être rendu public.",
         "recordingDestinationPublic": "Public",
-        "recordingDestinationPublicDesc": "Il peut être publié sur la page de l'événement et dans la vidéothèque. Les participants y consentent également.",
+        "recordingDestinationPublicDesc": "Elle peut être publiée sur la page de l'événement et dans la vidéothèque. La publication est un consentement à part : qui ne le donne pas reste en dehors de la vidéo publiée et des textes publiés.",
         "recordingDestinationNotSet": "Non indiqué : l'événement a été créé avant ce choix.",
         "recordingDestinationStaffOnly": "L'équipe de l'événement choisit où va l'enregistrement : pour l'instant, ce n'est pas indiqué.",
         "recordingDestinationStartsReserved": "L'enregistrement est d'abord réservé : l'équipe de l'événement peut le rendre public tant que la salle n'est pas ouverte.",
@@ -1422,6 +1429,7 @@
         "consentRecordingNotice": "pour l'enregistrement, seulement un avis (les participants ne parlent ni ne se montrent)",
         "consentRecordingHostsOnly": "pour l'enregistrement, seulement un avis (seuls les animateurs apparaissent dans la vidéo)",
         "consentTranscription": "transcription de ses interventions, facultative",
+        "consentPublication": "publication, facultative (sans elle, la voix et les interventions restent en dehors de la vidéo et des textes publiés)",
         "consentsNone": "Aucun consentement à demander : à l'inscription, la prise de connaissance de la politique de confidentialité suffit.",
         "consentsWithdraw": "Les participants peuvent les retirer dans la salle, avec le bouton « Consentements ».",
         "participantListShown": "Liste des participants : visible par tous.",
@@ -1508,6 +1516,8 @@
         "trace": "Si elle intervient pendant l'enregistrement, une note près de la vidéo signale une intervention manquante, et la transcription indique *** avec l'heure.",
         "anytime": "Le consentement se donne et se retire dans la salle, à tout moment.",
         "transcription": "La transcription de ses propres interventions est un consentement distinct, facultatif.",
+        "transcriptionJoined": "La transcription de ses propres interventions est demandée avec l'enregistrement, dans la même case ; dans la salle, on les retire une par une.",
+        "publication": "La vidéo est publique : la publication est un consentement à part, facultatif. Qui ne le donne pas reste en dehors de la vidéo publiée et des textes publiés.",
         "fixedVoice": "Cette installation ne peut pas retirer une voix de la vidéo : sans consentement, on reste en écoute seule, et les verrous de la salle suivent le consentement.",
         "fixedNotice": "Cette installation ne peut pas retirer une voix de la vidéo : qui reçoit la parole entre dans l'enregistrement, et l'avis le dit.",
         "questionTranscription": "La personne a-t-elle consenti à la transcription ?",
@@ -4157,7 +4167,8 @@
       "none": "Aucun consentement à l'enregistrement ou à la transcription pour cet événement.",
       "kinds": {
         "recording": "Enregistrement",
-        "transcription": "Transcription des interventions"
+        "transcription": "Transcription des interventions",
+        "publication": "Publication"
       },
       "counts": "consentent {given} · ont retiré {withdrawn}",
       "download": "Télécharger la liste (CSV)",
@@ -4182,7 +4193,8 @@
         },
         "kinds": {
           "recording": "Enregistrement",
-          "transcription": "Transcription des interventions"
+          "transcription": "Transcription des interventions",
+          "publication": "Publication"
         },
         "sources": {
           "registration": "inscription",
@@ -4764,6 +4776,15 @@
       "recordingVisible": "Je consens à l'enregistrement audio/vidéo de cet événement.",
       "recordingVisibleReserved": "Je consens à l'enregistrement vidéo de l'événement (audio et vidéo). La vidéo reste réservée aux organisateurs et aux inscrits : elle n'est pas publiée. Les inscrits peuvent la voir tant que les données de leur inscription sont conservées.",
       "recordingVisiblePublic": "Je consens à l'enregistrement vidéo de l'événement (audio et vidéo) et à sa publication : la vidéo peut être vue par toute personne sur la page de l'événement et dans la vidéothèque.",
+      "recordingAndTranscription": "Je consens à l'enregistrement et à la transcription de mes interventions : ma voix, lorsque j'interviens, entre dans l'enregistrement de l'événement, et ce que je dis entre avec mon nom dans la transcription pour le compte rendu. Mon visage et mon nom n'apparaissent jamais dans la vidéo.",
+      "recordingAndTranscriptionVisible": "Je consens à l'enregistrement vidéo de l'événement (audio et vidéo) et à la transcription de mes interventions, avec mon nom, pour le compte rendu de l'événement.",
+      "recordingAndTranscriptionNoVideo": "Je consens à l'enregistrement et à la transcription de mes interventions, avec mon nom, pour le compte rendu de l'événement. La vidéo de la salle n'est pas enregistrée.",
+      "tracksNote": "Si l'événement enregistre une piste audio distincte pour chaque personne, ma voix y est aussi enregistrée, uniquement pour la transcription, et la piste est supprimée après la transcription ; elle n'est pas utilisée pour identifier ou reproduire ma voix.",
+      "tracksNoteRetained": "Si l'événement enregistre une piste audio distincte pour chaque personne, ma voix y est aussi enregistrée, uniquement pour la transcription, et la piste est conservée avec les données de l'événement ; elle n'est pas utilisée pour identifier ou reproduire ma voix.",
+      "reservedNote": "La vidéo reste réservée aux organisateurs et aux inscrits : elle n'est pas publiée. Les inscrits peuvent la voir tant que les données de leur inscription sont conservées.",
+      "publication": "Je consens à la publication : ma voix et ce que je dis peuvent apparaître dans la vidéo et dans les textes qui en sont tirés, comme la transcription et la synthèse, que toute personne peut voir sur la page de l'événement et dans la vidéothèque.",
+      "publicationOptional": "C'est facultatif : sans ce consentement, votre voix et vos interventions restent hors de la vidéo publiée et des textes publiés.",
+      "publicationNeedsConsent": "Il se donne avec le consentement à l'enregistrement et à la transcription.",
       "recordingNoVideo": "Je consens à l'enregistrement de l'événement. La vidéo de la salle n'est pas enregistrée : seules restent les pistes audio des personnes qui consentent à la transcription, si l'événement les prévoit.",
       "multitrack": "J'accepte que mes interventions soient transcrites, avec mon nom, pour le compte rendu de l'événement. Si l'événement enregistre une piste audio distincte pour chaque personne, ma voix est enregistrée à cette seule fin et la piste est supprimée après la transcription ; elle n'est pas utilisée pour identifier ou reproduire ma voix.",
       "multitrackRetained": "J'accepte que mes interventions soient transcrites, avec mon nom, pour le compte rendu de l'événement. Si l'événement enregistre une piste audio distincte pour chaque personne, ma voix est enregistrée à cette seule fin et la piste est conservée avec les données de l'événement ; elle n'est pas utilisée pour identifier ou reproduire ma voix.",
@@ -4905,7 +4926,8 @@
       "proofSuperseded": "Remplacé par un consentement ultérieur",
       "proofWithdrawEffect": {
         "recording": "Vous retirez aussi votre consentement à la transcription : vos phrases et votre nom sortent de la transcription issue des sous-titres. Ce qui figure déjà dans la vidéo reste, de même qu'une transcription réalisée à partir de la vidéo ou des pistes audio : pour les faire retirer, écrivez au responsable du traitement. Depuis cette page, le retrait ne peut pas être annulé.",
-        "transcription": "Vos phrases et votre nom sortent de la transcription issue des sous-titres. Une transcription réalisée à partir de la vidéo ou des pistes audio reste : pour la faire retirer, écrivez au responsable du traitement. Depuis cette page, le retrait ne peut pas être annulé."
+        "transcription": "Vos phrases et votre nom sortent de la transcription issue des sous-titres. Une transcription réalisée à partir de la vidéo ou des pistes audio reste : pour la faire retirer, écrivez au responsable du traitement. Depuis cette page, le retrait ne peut pas être annulé.",
+        "publication": "Le retrait reste avec la preuve. Ce qui a déjà été publié, la vidéo ou les textes, reste : pour le faire retirer, écrivez au responsable du traitement. Le retrait ne peut pas être annulé depuis cette page."
       },
       "proofWithdrawHost": "Les transcriptions les plus anciennes issues des sous-titres ne reconnaissent pas les animateurs : vos phrases et votre nom y restent, et pour les faire retirer vous devez écrire au responsable du traitement.",
       "roomProofsTitle": "Consentements donnés en animant un événement",

@@ -392,12 +392,16 @@ describe('tipiDiProvaDiCioCheEsiste', () => {
     expect(tipiDiProvaDiCioCheEsiste({ ...niente, ...stato })).toEqual([
       'recording',
       'transcription',
+      'publication',
     ]);
   });
 
   it('la sola trascrizione tiene la sua prova, anche non pubblicata', () => {
+    // The publication covers the texts of the video too, so its proof stays
+    // with the transcription.
     expect(tipiDiProvaDiCioCheEsiste({ ...niente, trascrizioneEsiste: true })).toEqual([
       'transcription',
+      'publication',
     ]);
   });
 

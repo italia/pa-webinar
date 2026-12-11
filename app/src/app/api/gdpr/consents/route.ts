@@ -55,14 +55,14 @@ const schema = z.union([
     .object({
       token,
       registrationId: z.guid(),
-      consent: z.enum(['recording', 'transcription', 'futureCommunications']),
+      consent: z.enum(['recording', 'transcription', 'publication', 'futureCommunications']),
     })
     .strict(),
   z
     .object({
       token,
       proofId: z.guid(),
-      consent: z.enum(['recording', 'transcription']),
+      consent: z.enum(['recording', 'transcription', 'publication']),
     })
     .strict(),
   z
@@ -76,10 +76,13 @@ const schema = z.union([
     .object({
       token,
       registrationId: z.guid(),
-      consent: z.enum(['recording', 'transcription', 'futureCommunications']),
+      consent: z.enum(['recording', 'transcription', 'publication', 'futureCommunications']),
       give: z.literal(true),
       recordingDestination: destinatariVideo.nullable().optional(),
       recordingVersion: versioneTestoRegistrazione.optional(),
+      // The publication box, given with the recording consent or left empty
+      // (lib/live/consent-rule). Absent from a page opened before it existed.
+      publication: z.boolean().optional(),
       transcriptionText: z.enum(['multitrack', 'multitrackRetained']).optional(),
       locale: z.string().max(10).optional(),
     })
@@ -121,6 +124,7 @@ export const POST = withErrorHandling(async (request) => {
         destinazione: corpo.recordingDestination ?? null,
         versione: corpo.recordingVersion,
         trascrizione: corpo.transcriptionText,
+        pubblicazione: corpo.publication,
       },
       locale: linguaPagina(corpo.locale),
     });
@@ -164,7 +168,11 @@ export const POST = withErrorHandling(async (request) => {
     await ritiraConsensi(
       iscrizione.eventId,
       [],
-      { registrazione: consent === 'recording', trascrizione: conTrascrizione },
+      {
+        registrazione: consent === 'recording',
+        trascrizione: conTrascrizione,
+        pubblicazione: consent === 'publication',
+      },
       new Date(),
       {
         iscrizioni: [iscrizione.id],

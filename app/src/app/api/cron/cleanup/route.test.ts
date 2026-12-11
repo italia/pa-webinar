@@ -1554,7 +1554,8 @@ describe('GET /api/cron/cleanup — prove dei consensi', () => {
     const { data } = db.retainedConsentProof.createMany.mock.calls[0]![0] as {
       data: Array<Record<string, unknown>>;
     };
-    expect(data.map((r) => r.kind)).toEqual(['recording', 'transcription']);
+    // The public text, written before the publication had a box, carried it.
+    expect(data.map((r) => r.kind)).toEqual(['recording', 'transcription', 'publication']);
     expect(data[0]).toMatchObject({
       eventId: 'evt-vecchio',
       displayName: 'nome-cifrato',
@@ -1564,7 +1565,8 @@ describe('GET /api/cron/cleanup — prove dei consensi', () => {
       textVersion: 1,
       withdrawnAt: null,
     });
-    expect(body.consentProofsRetained).toBe(2);
+    expect(data[2]).toMatchObject({ destination: 'PUBLIC', textVersion: null, withdrawnAt: null });
+    expect(body.consentProofsRetained).toBe(3);
   });
 
   it('il video non pubblicato conserva tutto: la registrazione resta', async () => {
@@ -1578,7 +1580,7 @@ describe('GET /api/cron/cleanup — prove dei consensi', () => {
     const { data } = db.retainedConsentProof.createMany.mock.calls[0]![0] as {
       data: Array<Record<string, unknown>>;
     };
-    expect(data.map((r) => r.kind)).toEqual(['recording', 'transcription']);
+    expect(data.map((r) => r.kind)).toEqual(['recording', 'transcription', 'publication']);
     expect(data[0]).toMatchObject({ displayName: 'nome-cifrato', nameRemovedAt: null });
   });
 
@@ -1592,9 +1594,10 @@ describe('GET /api/cron/cleanup — prove dei consensi', () => {
     const { data } = db.retainedConsentProof.createMany.mock.calls[0]![0] as {
       data: Array<Record<string, unknown>>;
     };
-    expect(data.map((r) => r.kind)).toEqual(['transcription']);
+    // The publication covers the texts too: its proof stays with them.
+    expect(data.map((r) => r.kind)).toEqual(['transcription', 'publication']);
     expect(db.retainedConsentProof.deleteMany).toHaveBeenCalledWith({
-      where: { eventId: 'evt-vecchio', kind: { notIn: ['transcription'] } },
+      where: { eventId: 'evt-vecchio', kind: { notIn: ['transcription', 'publication'] } },
     });
   });
 

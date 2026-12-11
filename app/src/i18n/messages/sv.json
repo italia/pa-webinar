@@ -717,6 +717,13 @@
         "giveEffect": "Dina inlägg kommer med i evenemangets transkription med ditt namn. Utan samtycke deltar du ändå.",
         "withdrawEffect": "Om du återkallar det förlorar dina meningar som redan transkriberats från undertexterna text och namn, och från och med nu spelas din röst varken in på ett eget spår eller transkriberas. För en transkription av videon som redan har tagits fram, vänd dig till arrangörerna.",
         "needsRecording": "Du kan ge det efter samtycke till inspelningen."
+      },
+      "publication": {
+        "title": "Publicering",
+        "give": "Jag samtycker till publiceringen",
+        "giveEffect": "Din röst och dina inlägg kan komma med i den publicerade videon och i de publicerade texterna. Utan samtycke hålls de utanför, och du deltar ändå.",
+        "withdrawEffect": "Om du återkallar det hålls din röst från och med nu utanför den publicerade videon och de publicerade texterna. Det som redan har publicerats finns kvar: skriv till arrangörerna för att få det borttaget.",
+        "needsRecording": "Du kan ge det efter samtycke till inspelningen och transkriptionen."
       }
     },
     "recordingQuestion": {
@@ -1091,7 +1098,7 @@
         "recordingDestinationReserved": "Endast för anmälda",
         "recordingDestinationReservedDesc": "Arrangörerna och de anmälda kan se den, de anmälda så länge uppgifterna om deras anmälan sparas. Den publiceras inte. När rummet har öppnats kan den inte längre göras offentlig.",
         "recordingDestinationPublic": "Offentlig",
-        "recordingDestinationPublicDesc": "Den kan publiceras på evenemangets sida och i videobiblioteket. Deltagarna samtycker även till detta.",
+        "recordingDestinationPublicDesc": "Den kan publiceras på evenemangssidan och i videobiblioteket. Publicering är ett separat samtycke: den som inte ger det hålls utanför den publicerade videon och de publicerade texterna.",
         "recordingDestinationNotSet": "Inte angiven: evenemanget skapades innan det här valet fanns.",
         "recordingDestinationStaffOnly": "Evenemangets personal väljer vart inspelningen ska: för tillfället är det inte angivet.",
         "recordingDestinationStartsReserved": "Inspelningen är från början endast för anmälda: evenemangets personal kan göra den offentlig tills rummet öppnas.",
@@ -1422,6 +1429,7 @@
         "consentRecordingNotice": "för inspelningen bara ett meddelande (deltagarna varken talar eller syns)",
         "consentRecordingHostsOnly": "för inspelningen bara ett meddelande (i videon syns bara moderatorerna)",
         "consentTranscription": "transkription av egna inlägg, frivillig",
+        "consentPublication": "publicering, frivillig (utan den hålls röst och inlägg utanför den publicerade videon och texterna)",
         "consentsNone": "Inget samtycke behöver begäras: vid anmälan räcker kännedom om integritetspolicyn.",
         "consentsWithdraw": "Deltagarna kan återkalla dem i rummet med knappen ”Samtycken”.",
         "participantListShown": "Deltagarlista: synlig för alla.",
@@ -1508,6 +1516,8 @@
         "trace": "Om personen talar under inspelningen anger en notering bredvid videon att ett inlägg saknas, och utskriften markerar *** med klockslaget.",
         "anytime": "Samtycke ges och återkallas i rummet, när som helst.",
         "transcription": "Utskrift av de egna inläggen är ett separat, frivilligt samtycke.",
+        "transcriptionJoined": "Transkribering av egna inlägg efterfrågas tillsammans med inspelningen, i samma ruta; i rummet återkallas de var för sig.",
+        "publication": "Videon är offentlig: publicering är ett separat, frivilligt samtycke. Den som inte ger det hålls utanför den publicerade videon och de publicerade texterna.",
         "fixedVoice": "Den här installationen kan inte ta bort en röst från videon: den som inte samtycker förblir enbart lyssnare, och rummets lås följer samtycket.",
         "fixedNotice": "Den här installationen kan inte ta bort en röst från videon: den som får ordet hamnar i inspelningen, och avisering anger det.",
         "questionTranscription": "Finns samtycke till transkriberingen?",
@@ -4157,7 +4167,8 @@
       "none": "Inga samtycken till inspelning eller transkription för detta evenemang.",
       "kinds": {
         "recording": "Inspelning",
-        "transcription": "Transkription av inlägg"
+        "transcription": "Transkription av inlägg",
+        "publication": "Publicering"
       },
       "counts": "samtycker {given} · har återkallat {withdrawn}",
       "download": "Ladda ned listan (CSV)",
@@ -4182,7 +4193,8 @@
         },
         "kinds": {
           "recording": "Inspelning",
-          "transcription": "Transkription av inlägg"
+          "transcription": "Transkription av inlägg",
+          "publication": "Publicering"
         },
         "sources": {
           "registration": "anmälan",
@@ -4764,6 +4776,15 @@
       "recordingVisible": "Jag samtycker till ljud-/videoinspelning av detta evenemang.",
       "recordingVisibleReserved": "Jag samtycker till ljud-/videoinspelning av detta evenemang. Videon förblir förbehållen arrangörerna och de anmälda: den publiceras inte. De anmälda kan se den så länge uppgifterna om deras anmälan sparas.",
       "recordingVisiblePublic": "Jag samtycker till ljud-/videoinspelning av detta evenemang och till att den publiceras: videon kan ses av vem som helst på evenemangets sida och i videobiblioteket.",
+      "recordingAndTranscription": "Jag samtycker till inspelning och transkription av mina inlägg: min röst kommer med i inspelningen av evenemanget när jag talar, och det jag säger kommer med mitt namn i transkriptionen för rapporten. Mitt ansikte och mitt namn syns aldrig i videon.",
+      "recordingAndTranscriptionVisible": "Jag samtycker till ljud-/videoinspelning av detta evenemang och till transkription av mina inlägg med mitt namn för evenemangets rapport.",
+      "recordingAndTranscriptionNoVideo": "Jag samtycker till inspelning och transkription av mina inlägg med mitt namn för evenemangets rapport. Rummets video spelas inte in.",
+      "tracksNote": "Om evenemanget spelar in ett separat ljudspår för varje person spelas min röst in även där, enbart för transkriptionen, och spåret raderas efter transkriberingen; det används inte för att identifiera eller återskapa min röst.",
+      "tracksNoteRetained": "Om evenemanget spelar in ett separat ljudspår för varje person spelas min röst in även där, enbart för transkriptionen, och spåret sparas tillsammans med evenemangets uppgifter; det används inte för att identifiera eller återskapa min röst.",
+      "reservedNote": "Videon förblir förbehållen arrangörerna och de anmälda: den publiceras inte. De anmälda kan se den så länge uppgifterna om deras anmälan sparas.",
+      "publication": "Jag samtycker till publicering: min röst och det jag säger kan förekomma i videon och i de texter som tas fram ur den, till exempel transkriptionen och sammanfattningen, vilka vem som helst kan se på evenemangets sida och i videobiblioteket.",
+      "publicationOptional": "Det är frivilligt: utan det hålls din röst och dina inlägg utanför den publicerade videon och de publicerade texterna.",
+      "publicationNeedsConsent": "Det ges tillsammans med samtycket till inspelning och transkription.",
       "recordingNoVideo": "Jag samtycker till inspelningen av evenemanget. Rummets video spelas inte in: endast ljudspåren från dem som samtycker till transkription blir kvar, om evenemanget använder sådana.",
       "multitrack": "Jag samtycker till att mina inlägg transkriberas med mitt namn för evenemangets sammanfattning. Om evenemanget spelar in ett separat ljudspår för varje person spelas min röst in enbart i detta syfte och spåret raderas efter transkriberingen; det används inte för att identifiera eller återskapa min röst.",
       "multitrackRetained": "Jag samtycker till att mina inlägg transkriberas med mitt namn för evenemangets rapport. Om evenemanget spelar in ett separat ljudspår för varje person spelas min röst in enbart i detta syfte och spåret sparas tillsammans med evenemangets uppgifter; det används inte för att identifiera eller återskapa min röst.",
@@ -4905,7 +4926,8 @@
       "proofSuperseded": "Ersatt av ett senare samtycke",
       "proofWithdrawEffect": {
         "recording": "Du återkallar också ditt samtycke till transkription: dina meningar och ditt namn tas bort från transkriptionen baserad på undertexterna. Det som redan finns i videon blir kvar, liksom en transkription som gjorts från videon eller ljudspåren: för att få dem borttagna, skriv till den personuppgiftsansvarige. Återkallelsen kan inte ångras från den här sidan.",
-        "transcription": "Dina meningar och ditt namn tas bort från transkriptionen baserad på undertexterna. En transkription som gjorts från videon eller ljudspåren blir kvar: för att få den borttagen, skriv till den personuppgiftsansvarige. Återkallelsen kan inte ångras från den här sidan."
+        "transcription": "Dina meningar och ditt namn tas bort från transkriptionen baserad på undertexterna. En transkription som gjorts från videon eller ljudspåren blir kvar: för att få den borttagen, skriv till den personuppgiftsansvarige. Återkallelsen kan inte ångras från den här sidan.",
+        "publication": "Återkallelsen sparas tillsammans med beviset. Det som redan har publicerats, videon eller texterna, finns kvar: skriv till den personuppgiftsansvarige för att få det borttaget. Återkallelsen kan inte ångras från den här sidan."
       },
       "proofWithdrawHost": "Äldre transkriptioner baserade på undertexterna känner inte igen moderatorerna: där står dina meningar och ditt namn kvar, och för att få dem borttagna måste du skriva till den personuppgiftsansvarige.",
       "roomProofsTitle": "Samtycken givna som moderator för ett evenemang",

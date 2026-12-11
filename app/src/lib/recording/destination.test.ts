@@ -37,6 +37,18 @@ import {
   registrazioneRiservata,
   DESTINAZIONE_DI_PARTENZA,
   videoDaDestinare,
+  chiaviCasellaConsensi,
+  consensoOraCopre,
+  destinazioneConsentitaOra,
+  iscrizioneCopre,
+  pubblicazioneOra,
+  registrazioneData,
+  testoDellaCasellaUnica,
+  versioneCopre,
+  VERSIONE_TESTO_UNICO,
+  VERSIONE_TESTO_UNICO_SENZA_VIDEO,
+  VERSIONE_TESTO_UNICO_VISIBILI,
+  type CasellaConsensi,
 } from './destination';
 
 const DESTINAZIONI: Destinazione[] = ['PUBLIC', 'REGISTRANTS', null];
@@ -740,24 +752,37 @@ describe('the publication consent', () => {
   const ritirata = new Date('2026-12-01T10:00:00Z');
 
   it('a withdrawn publication narrows the consent to a reserved video, and keeps the recording', () => {
-    expect(destinazioneConsentita({ destination: 'PUBLIC', publicationWithdrawnAt: ritirata })).toBe(
-      'REGISTRANTS'
-    );
+    expect(
+      destinazioneConsentita({ destination: 'PUBLIC', publicationWithdrawnAt: ritirata })
+    ).toBe('REGISTRANTS');
     expect(destinazioneConsentita({ destination: 'PUBLIC' })).toBe('PUBLIC');
-    expect(destinazioneConsentita({ destination: 'REGISTRANTS', publicationWithdrawnAt: ritirata })).toBe(
-      'REGISTRANTS'
-    );
-    const prova = { destination: 'PUBLIC' as const, textVersion: 2, publicationWithdrawnAt: ritirata };
+    expect(
+      destinazioneConsentita({
+        destination: 'REGISTRANTS',
+        publicationWithdrawnAt: ritirata,
+      })
+    ).toBe('REGISTRANTS');
+    const prova = {
+      destination: 'PUBLIC' as const,
+      textVersion: 2,
+      publicationWithdrawnAt: ritirata,
+    };
     expect(provaCopre(prova, 'PUBLIC', 'solo-voce')).toBe(false);
     expect(provaCopre(prova, 'REGISTRANTS', 'solo-voce')).toBe(true);
   });
 
   it('a proof holds the publication while its destination is public and nothing is withdrawn', () => {
-    const base = { withdrawnAt: null, destination: 'PUBLIC' as const, publicationWithdrawnAt: null };
+    const base = {
+      withdrawnAt: null,
+      destination: 'PUBLIC' as const,
+      publicationWithdrawnAt: null,
+    };
     expect(pubblicazioneDellaProva(base)).toBe(true);
     expect(pubblicazioneDellaProva({ ...base, destination: 'REGISTRANTS' })).toBe(false);
     expect(pubblicazioneDellaProva({ ...base, withdrawnAt: ritirata })).toBe(false);
-    expect(pubblicazioneDellaProva({ ...base, publicationWithdrawnAt: ritirata })).toBe(false);
+    expect(pubblicazioneDellaProva({ ...base, publicationWithdrawnAt: ritirata })).toBe(
+      false
+    );
   });
 
   it('at registration: the box when asked, the public text before it existed', () => {
@@ -770,12 +795,22 @@ describe('the publication consent', () => {
     };
     // Before the box: the recording consent on a public video's text included it.
     expect(pubblicazioneDellIscrizione(iscrizione)).toBe(true);
-    expect(pubblicazioneDellIscrizione({ ...iscrizione, consentRecordingDestination: 'REGISTRANTS' })).toBe(
-      false
-    );
-    expect(pubblicazioneDellIscrizione({ ...iscrizione, consentRecordingWithdrawnAt: ritirata })).toBe(false);
+    expect(
+      pubblicazioneDellIscrizione({
+        ...iscrizione,
+        consentRecordingDestination: 'REGISTRANTS',
+      })
+    ).toBe(false);
+    expect(
+      pubblicazioneDellIscrizione({
+        ...iscrizione,
+        consentRecordingWithdrawnAt: ritirata,
+      })
+    ).toBe(false);
     // The box decides once it was asked.
-    expect(pubblicazioneDellIscrizione({ ...iscrizione, consentPublication: false })).toBe(false);
+    expect(
+      pubblicazioneDellIscrizione({ ...iscrizione, consentPublication: false })
+    ).toBe(false);
     expect(
       pubblicazioneDellIscrizione({
         ...iscrizione,
@@ -790,5 +825,428 @@ describe('the publication consent', () => {
         consentPublicationWithdrawnAt: ritirata,
       })
     ).toBe(false);
+  });
+});
+
+describe('the publication box', () => {
+  const data = new Date('2026-12-01T09:00:00Z');
+  const ritirata = new Date('2026-12-01T10:00:00Z');
+  const PARTECIPANTI = ['assente', 'solo-voce', 'esclusi', 'visibili'] as const;
+
+  describe('registrazioneData and provaCopre', () => {
+    const riservata = {
+      destination: 'REGISTRANTS' as const,
+      textVersion: VERSIONE_TESTO_UNICO,
+    };
+
+    it('a reserved proof is given on a public video, but covers it only with the publication', () => {
+      expect(registrazioneData(riservata, 'PUBLIC', 'solo-voce')).toBe(true);
+      expect(provaCopre(riservata, 'PUBLIC', 'solo-voce')).toBe(false);
+      const conPubblicazione = { ...riservata, publicationConsentedAt: data };
+      expect(registrazioneData(conPubblicazione, 'PUBLIC', 'solo-voce')).toBe(true);
+      expect(provaCopre(conPubblicazione, 'PUBLIC', 'solo-voce')).toBe(true);
+      expect(destinazioneConsentita(conPubblicazione)).toBe('PUBLIC');
+      expect(pubblicazioneDellaProva({ ...conPubblicazione, withdrawnAt: null })).toBe(
+        true
+      );
+    });
+
+    it('a withdrawn publication keeps the consent given, and stops covering a public video', () => {
+      const ritirataProva = {
+        ...riservata,
+        publicationConsentedAt: data,
+        publicationWithdrawnAt: ritirata,
+      };
+      expect(registrazioneData(ritirataProva, 'PUBLIC', 'solo-voce')).toBe(true);
+      expect(provaCopre(ritirataProva, 'PUBLIC', 'solo-voce')).toBe(false);
+      expect(provaCopre(ritirataProva, 'REGISTRANTS', 'solo-voce')).toBe(true);
+      expect(destinazioneConsentita(ritirataProva)).toBe('REGISTRANTS');
+      // A legacy public proof loses it the same way.
+      const pubblica = {
+        destination: 'PUBLIC' as const,
+        textVersion: VERSIONE_TESTO_REGISTRAZIONE,
+        publicationWithdrawnAt: ritirata,
+      };
+      expect(registrazioneData(pubblica, 'PUBLIC', 'solo-voce')).toBe(true);
+      expect(provaCopre(pubblica, 'PUBLIC', 'solo-voce')).toBe(false);
+    });
+
+    it('a legacy proof on a public text carries the publication', () => {
+      const pubblica = {
+        destination: 'PUBLIC' as const,
+        textVersion: VERSIONE_TESTO_REGISTRAZIONE,
+      };
+      expect(provaCopre(pubblica, 'PUBLIC', 'solo-voce')).toBe(true);
+      expect(pubblicazioneDellaProva({ ...pubblica, withdrawnAt: null })).toBe(true);
+      expect(pubblicazioneDellaProva({ ...pubblica, withdrawnAt: ritirata })).toBe(false);
+    });
+
+    it('a text without a destination does not cover a declared one, publication or not', () => {
+      const senza = {
+        destination: null,
+        textVersion: null,
+        publicationConsentedAt: data,
+      };
+      expect(registrazioneData(senza, 'PUBLIC', 'solo-voce')).toBe(false);
+      expect(provaCopre(senza, 'PUBLIC', 'solo-voce')).toBe(false);
+      expect(destinazioneConsentita(senza)).toBeNull();
+      expect(pubblicazioneDellaProva({ ...senza, withdrawnAt: null })).toBe(false);
+      // Without a destination in force every consent covers.
+      expect(provaCopre(senza, null, 'solo-voce')).toBe(true);
+    });
+
+    it('on a reserved video the publication does not matter', () => {
+      expect(provaCopre(riservata, 'REGISTRANTS', 'solo-voce')).toBe(true);
+      expect(
+        provaCopre(
+          { ...riservata, publicationWithdrawnAt: ritirata },
+          'REGISTRANTS',
+          'solo-voce'
+        )
+      ).toBe(true);
+    });
+
+    it('the text version still decides, whatever the publication', () => {
+      const vecchio = {
+        destination: 'PUBLIC' as const,
+        textVersion: VERSIONE_TESTO_REGISTRAZIONE,
+        publicationConsentedAt: data,
+      };
+      expect(registrazioneData(vecchio, 'PUBLIC', 'visibili')).toBe(false);
+      expect(provaCopre(vecchio, 'PUBLIC', 'visibili')).toBe(false);
+    });
+  });
+
+  describe('iscrizioneCopre', () => {
+    const iscrizione = {
+      consentRecording: true as boolean | null,
+      consentRecordingWithdrawnAt: null as Date | null,
+      consentRecordingDestination: 'PUBLIC' as Destinazione,
+      consentRecordingVersion: VERSIONE_TESTO_UNICO as number | null,
+      consentPublication: true as boolean | null,
+      consentPublicationWithdrawnAt: null as Date | null,
+    };
+
+    it('with the publication it covers a public video', () => {
+      expect(iscrizioneCopre(iscrizione, 'PUBLIC', 'solo-voce')).toBe(true);
+      expect(iscrizioneCopre(iscrizione, 'REGISTRANTS', 'solo-voce')).toBe(true);
+    });
+
+    it('without the publication it covers only a reserved video', () => {
+      const senza = {
+        ...iscrizione,
+        consentRecordingDestination: 'REGISTRANTS' as const,
+        consentPublication: false,
+      };
+      expect(iscrizioneCopre(senza, 'PUBLIC', 'solo-voce')).toBe(false);
+      expect(iscrizioneCopre(senza, 'REGISTRANTS', 'solo-voce')).toBe(true);
+    });
+
+    it('a publication given later covers a public video', () => {
+      const dopo = {
+        ...iscrizione,
+        consentRecordingDestination: 'REGISTRANTS' as const,
+        consentPublication: true,
+      };
+      expect(iscrizioneCopre(dopo, 'PUBLIC', 'solo-voce')).toBe(true);
+    });
+
+    it('a withdrawn publication covers only a reserved video', () => {
+      const ritiro = { ...iscrizione, consentPublicationWithdrawnAt: ritirata };
+      expect(iscrizioneCopre(ritiro, 'PUBLIC', 'solo-voce')).toBe(false);
+      expect(iscrizioneCopre(ritiro, 'REGISTRANTS', 'solo-voce')).toBe(true);
+    });
+
+    it('a legacy registration on a public text covers a public video', () => {
+      const vecchia = {
+        ...iscrizione,
+        consentRecordingVersion: VERSIONE_TESTO_REGISTRAZIONE,
+        consentPublication: null,
+      };
+      expect(iscrizioneCopre(vecchia, 'PUBLIC', 'solo-voce')).toBe(true);
+      expect(
+        iscrizioneCopre(
+          { ...vecchia, consentRecordingDestination: 'REGISTRANTS' },
+          'PUBLIC',
+          'solo-voce'
+        )
+      ).toBe(false);
+    });
+
+    it('without a recording consent standing nothing covers', () => {
+      expect(
+        iscrizioneCopre(
+          { ...iscrizione, consentRecording: false },
+          'REGISTRANTS',
+          'solo-voce'
+        )
+      ).toBe(false);
+      expect(
+        iscrizioneCopre({ ...iscrizione, consentRecording: null }, null, 'solo-voce')
+      ).toBe(false);
+      expect(
+        iscrizioneCopre(
+          { ...iscrizione, consentRecordingWithdrawnAt: ritirata },
+          'REGISTRANTS',
+          'solo-voce'
+        )
+      ).toBe(false);
+    });
+
+    it('follows the text version of the joined box', () => {
+      expect(
+        iscrizioneCopre(
+          { ...iscrizione, consentRecordingVersion: VERSIONE_TESTO_UNICO_VISIBILI },
+          'PUBLIC',
+          'visibili'
+        )
+      ).toBe(true);
+      expect(iscrizioneCopre(iscrizione, 'PUBLIC', 'visibili')).toBe(false);
+      expect(
+        iscrizioneCopre(
+          { ...iscrizione, consentRecordingVersion: VERSIONE_TESTO_UNICO_SENZA_VIDEO },
+          'PUBLIC',
+          'solo-voce'
+        )
+      ).toBe(false);
+    });
+  });
+
+  it('destinazioneConsentitaOra: a public text is PUBLIC only with the publication', () => {
+    expect(destinazioneConsentitaOra('PUBLIC', false)).toBe('REGISTRANTS');
+    expect(destinazioneConsentitaOra('PUBLIC', true)).toBe('PUBLIC');
+    // A page opened before the box existed: its public text included it.
+    expect(destinazioneConsentitaOra('PUBLIC', undefined)).toBe('PUBLIC');
+    // Any other text keeps its own.
+    expect(destinazioneConsentitaOra('REGISTRANTS', true)).toBe('REGISTRANTS');
+    expect(destinazioneConsentitaOra('REGISTRANTS', false)).toBe('REGISTRANTS');
+    expect(destinazioneConsentitaOra(null, false)).toBeNull();
+  });
+
+  describe('consensoOraCopre', () => {
+    const dato = {
+      recordingConsent: true,
+      recordingConsentDestination: 'PUBLIC' as const,
+      recordingConsentVersion: VERSIONE_TESTO_UNICO,
+    };
+
+    it('on a public video it needs the publication box', () => {
+      expect(
+        consensoOraCopre({ ...dato, publicationConsent: true }, 'PUBLIC', 'solo-voce')
+      ).toBe(true);
+      expect(
+        consensoOraCopre({ ...dato, publicationConsent: false }, 'PUBLIC', 'solo-voce')
+      ).toBe(false);
+      // The consent itself stands: it covers a reserved video.
+      expect(consensoOra({ ...dato }, 'PUBLIC', 'solo-voce')).toBe(true);
+    });
+
+    it('a page that sends no box covers as before', () => {
+      expect(consensoOraCopre(dato, 'PUBLIC', 'solo-voce')).toBe(true);
+    });
+
+    it('on a reserved video, or without a destination, the box does not matter', () => {
+      expect(
+        consensoOraCopre(
+          { ...dato, publicationConsent: false },
+          'REGISTRANTS',
+          'solo-voce'
+        )
+      ).toBe(true);
+      expect(
+        consensoOraCopre(
+          { ...dato, recordingConsentDestination: null, publicationConsent: false },
+          null,
+          'solo-voce'
+        )
+      ).toBe(true);
+    });
+
+    it('without the recording consent the publication alone covers nothing', () => {
+      expect(
+        consensoOraCopre(
+          { recordingConsent: false, publicationConsent: true },
+          'PUBLIC',
+          'solo-voce'
+        )
+      ).toBe(false);
+      expect(
+        consensoOraCopre({ publicationConsent: true }, 'REGISTRANTS', 'solo-voce')
+      ).toBe(false);
+    });
+  });
+
+  describe('the joined box texts', () => {
+    it('have their own versions, with the promises of 1, 2 and 3', () => {
+      expect(versioneDellaProva('solo-voce', true)).toBe(VERSIONE_TESTO_UNICO);
+      expect(versioneDellaProva('esclusi', true)).toBe(VERSIONE_TESTO_UNICO);
+      expect(versioneDellaProva('visibili', true)).toBe(VERSIONE_TESTO_UNICO_VISIBILI);
+      expect(versioneDellaProva('assente', true)).toBe(VERSIONE_TESTO_UNICO_SENZA_VIDEO);
+      expect([
+        VERSIONE_TESTO_UNICO,
+        VERSIONE_TESTO_UNICO_VISIBILI,
+        VERSIONE_TESTO_UNICO_SENZA_VIDEO,
+      ]).toEqual([4, 5, 6]);
+    });
+
+    it.each([
+      // [version, participants, covers]
+      [VERSIONE_TESTO_UNICO, 'solo-voce', true],
+      [VERSIONE_TESTO_UNICO, 'esclusi', true],
+      [VERSIONE_TESTO_UNICO, 'visibili', false],
+      [VERSIONE_TESTO_UNICO, 'assente', true],
+      [VERSIONE_TESTO_UNICO_VISIBILI, 'solo-voce', true],
+      [VERSIONE_TESTO_UNICO_VISIBILI, 'esclusi', true],
+      [VERSIONE_TESTO_UNICO_VISIBILI, 'visibili', true],
+      [VERSIONE_TESTO_UNICO_VISIBILI, 'assente', true],
+      [VERSIONE_TESTO_UNICO_SENZA_VIDEO, 'solo-voce', false],
+      [VERSIONE_TESTO_UNICO_SENZA_VIDEO, 'esclusi', false],
+      [VERSIONE_TESTO_UNICO_SENZA_VIDEO, 'visibili', false],
+      [VERSIONE_TESTO_UNICO_SENZA_VIDEO, 'assente', true],
+    ] as const)('versioneCopre(%s, %s) is %s', (versione, partecipanti, copre) => {
+      expect(versioneCopre(versione, partecipanti)).toBe(copre);
+    });
+
+    it('cover like the separate texts with the same promise', () => {
+      const pari = [
+        [VERSIONE_TESTO_UNICO, VERSIONE_TESTO_REGISTRAZIONE],
+        [VERSIONE_TESTO_UNICO_VISIBILI, VERSIONE_TESTO_VISIBILI],
+        [VERSIONE_TESTO_UNICO_SENZA_VIDEO, VERSIONE_TESTO_SENZA_VIDEO],
+      ];
+      for (const [unica, separata] of pari) {
+        for (const partecipanti of PARTECIPANTI) {
+          expect(versioneCopre(unica, partecipanti)).toBe(
+            versioneCopre(separata, partecipanti)
+          );
+        }
+      }
+    });
+
+    it('testoDellaCasellaUnica recognises only them', () => {
+      for (const v of [4, 5, 6]) expect(testoDellaCasellaUnica(v)).toBe(true);
+      for (const v of [1, 2, 3, 7, null, undefined])
+        expect(testoDellaCasellaUnica(v)).toBe(false);
+    });
+  });
+
+  it('pubblicazioneOra: given with a public text, and any earlier withdrawal cleared', () => {
+    expect(pubblicazioneOra('PUBLIC', data)).toEqual({
+      publicationConsentedAt: data,
+      publicationWithdrawnAt: null,
+    });
+    expect(pubblicazioneOra('REGISTRANTS', data)).toEqual({
+      publicationConsentedAt: null,
+      publicationWithdrawnAt: null,
+    });
+    expect(pubblicazioneOra(null, data)).toEqual({
+      publicationConsentedAt: null,
+      publicationWithdrawnAt: null,
+    });
+  });
+
+  describe('chiaviCasellaConsensi', () => {
+    const casella = (over: Partial<CasellaConsensi> = {}): CasellaConsensi => ({
+      registrazione: true,
+      tracce: true,
+      destinazione: 'PUBLIC',
+      partecipanti: 'solo-voce',
+      ...over,
+    });
+
+    it('where both are asked: one box, with the note on the per-person tracks', () => {
+      expect(chiaviCasellaConsensi(casella())).toEqual([
+        'recordingAndTranscription',
+        'tracksNote',
+      ]);
+      expect(chiaviCasellaConsensi(casella({ tracceConservate: true }))).toEqual([
+        'recordingAndTranscription',
+        'tracksNoteRetained',
+      ]);
+    });
+
+    it('a reserved video says so', () => {
+      expect(chiaviCasellaConsensi(casella({ destinazione: 'REGISTRANTS' }))).toEqual([
+        'recordingAndTranscription',
+        'tracksNote',
+        'reservedNote',
+      ]);
+      // Without a video of the room there is nothing reserved to say.
+      expect(
+        chiaviCasellaConsensi(
+          casella({ destinazione: 'REGISTRANTS', partecipanti: 'assente' })
+        )
+      ).toEqual(['recordingAndTranscriptionNoVideo', 'tracksNote']);
+    });
+
+    it('follows what the video shows', () => {
+      expect(
+        chiaviCasellaConsensi(casella({ partecipanti: 'assente', destinazione: null }))
+      ).toEqual(['recordingAndTranscriptionNoVideo', 'tracksNote']);
+      expect(chiaviCasellaConsensi(casella({ partecipanti: 'visibili' }))).toEqual([
+        'recordingAndTranscriptionVisible',
+        'tracksNote',
+      ]);
+      expect(
+        chiaviCasellaConsensi(
+          casella({ partecipanti: 'visibili', destinazione: 'REGISTRANTS' })
+        )
+      ).toEqual(['recordingAndTranscriptionVisible', 'tracksNote', 'reservedNote']);
+    });
+
+    it('the recording alone: its own text, without the publication', () => {
+      expect(chiaviCasellaConsensi(casella({ tracce: false }))).toEqual(['recording']);
+      expect(
+        chiaviCasellaConsensi(casella({ tracce: false, destinazione: 'REGISTRANTS' }))
+      ).toEqual(['recordingReserved']);
+      expect(
+        chiaviCasellaConsensi(casella({ tracce: false, partecipanti: 'visibili' }))
+      ).toEqual(['recordingVisible']);
+      expect(
+        chiaviCasellaConsensi(casella({ tracce: false, partecipanti: 'assente' }))
+      ).toEqual(['recordingNoVideo']);
+    });
+
+    it('the transcription alone: its own text', () => {
+      expect(chiaviCasellaConsensi(casella({ registrazione: false }))).toEqual([
+        'multitrack',
+      ]);
+      expect(
+        chiaviCasellaConsensi(casella({ registrazione: false, tracceConservate: true }))
+      ).toEqual(['multitrackRetained']);
+    });
+
+    it('nothing asked: nothing to show', () => {
+      expect(
+        chiaviCasellaConsensi(casella({ registrazione: false, tracce: false }))
+      ).toEqual([]);
+    });
+
+    it('every key exists in the catalogue, and none promises the publication', () => {
+      for (const destinazione of DESTINAZIONI) {
+        for (const partecipanti of PARTECIPANTI) {
+          for (const [registrazione, tracce] of [
+            [true, true],
+            [true, false],
+            [false, true],
+          ] as const) {
+            for (const tracceConservate of [false, true]) {
+              const chiavi = chiaviCasellaConsensi({
+                registrazione,
+                tracce,
+                destinazione,
+                partecipanti,
+                tracceConservate,
+              });
+              for (const chiave of chiavi) {
+                const testo = (messages.gdpr.consent as Record<string, string>)[chiave];
+                expect(testo, chiave).toBeTruthy();
+              }
+              expect(chiavi).not.toContain('recordingPublic');
+              expect(chiavi).not.toContain('recordingVisiblePublic');
+            }
+          }
+        }
+      }
+    });
   });
 });

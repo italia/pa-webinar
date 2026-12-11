@@ -69,7 +69,12 @@ vi.mock('@/lib/db', () => ({
     eventModerator: { findUnique: vi.fn() },
     staffAccount: { findUnique: vi.fn() },
     siteSetting: { findUnique: vi.fn() },
-    multitrackConsent: { create: vi.fn(), findFirst: vi.fn() },
+    multitrackConsent: {
+      create: vi.fn(),
+      findFirst: vi.fn(),
+      findMany: vi.fn(async () => []),
+      update: vi.fn(),
+    },
     recordingConsent: {
       createMany: vi.fn(),
       updateMany: vi.fn(async () => ({ count: 0 })),
@@ -2179,6 +2184,222 @@ describe('POST jitsi/token — il testo del consenso e la destinazione del video
       conEvento({ aiTranscriptEnabled: true, eventType: 'INSTANT' });
       await post({ guestName: 'Ospite', multitrackConsent: true });
       expect(prisma.multitrackConsent.create).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('the publication box', () => {
+    const prima = new Date('2026-11-01T10:00:00Z');
+    const ritiro = new Date('2026-11-01T10:30:00Z');
+    /** The joined recording and transcription box, read on a public video. */
+    const casella = (publicationConsent?: boolean) => ({
+      recordingConsent: true,
+      recordingConsentDestination: 'PUBLIC' as const,
+      recordingConsentVersion: 4,
+      ...(publicationConsent !== undefined && { publicationConsent }),
+    });
+    const rigaCompleta = () =>
+      (vi.mocked(prisma.recordingConsent.createMany).mock.calls[0]![0] as {
+        data: Record<string, unknown>[];
+      }).data[0]!;
+
+    it('left empty on a public video: the proof is reserved and the voice stays out', async () => {
+      conEvento({ recordingDestination: 'PUBLIC' });
+      const { body, user } = await minted(await post({ guestName: 'Ospite', ...casella(false) }));
+      expect(rigaCompleta()).toMatchObject({
+        destination: 'REGISTRANTS',
+        textVersion: 4,
+        publicationConsentedAt: null,
+        publicationWithdrawnAt: null,
+      });
+      // The consent was written, but it does not cover the public video.
+      expect(body.consentsRecorded?.recording).toBe(false);
+      expect(body.voiceExcluded).toBe(true);
+      expect(user.voiceExcluded).toBe(true);
+    });
+
+    it('ticked on a public video: the proof is public and carries the publication', async () => {
+      conEvento({ recordingDestination: 'PUBLIC' });
+      const { body } = await minted(await post({ guestName: 'Ospite', ...casella(true) }));
+      expect(rigaCompleta()).toMatchObject({
+        destination: 'PUBLIC',
+        textVersion: 4,
+        publicationConsentedAt: expect.any(Date),
+        publicationWithdrawnAt: null,
+      });
+      expect(body.consentsRecorded?.recording).toBe(true);
+      expect(body.voiceExcluded).toBe(false);
+    });
+
+    it('a page opened before the box: the public text included it', async () => {
+      conEvento({ recordingDestination: 'PUBLIC' });
+      const { body } = await minted(
+        await post({ guestName: 'Ospite', ...casella(), recordingConsentVersion: 2 }),
+      );
+      expect(rigaCompleta()).toMatchObject({
+        destination: 'PUBLIC',
+        textVersion: 2,
+        publicationConsentedAt: expect.any(Date),
+      });
+      expect(body.consentsRecorded?.recording).toBe(true);
+    });
+
+    it('on a reserved video the box is not asked and changes nothing', async () => {
+      conEvento({ recordingDestination: 'REGISTRANTS' });
+      const { body } = await minted(
+        await post({
+          guestName: 'Ospite',
+          ...casella(false),
+          recordingConsentDestination: 'REGISTRANTS',
+        }),
+      );
+      expect(rigaCompleta()).toMatchObject({
+        destination: 'REGISTRANTS',
+        publicationConsentedAt: null,
+      });
+      expect(body.consentsRecorded?.recording).toBe(true);
+      expect(body.voiceExcluded).toBe(false);
+    });
+
+    it('the transcription proof of the joined box has its own text and carries the publication', async () => {
+      conEvento({ recordingDestination: 'PUBLIC', multitrackRecordingEnabled: true });
+      await post({ guestName: 'Ospite', ...casella(true), multitrackConsent: true });
+      expect(vi.mocked(prisma.multitrackConsent.create).mock.calls[0]![0].data).toMatchObject({
+        textVersion: 3,
+        publicationConsentedAt: expect.any(Date),
+      });
+      vi.mocked(prisma.multitrackConsent.create).mockClear();
+      // Without the publication the voice stays out of a public video: there is
+      // nothing of it to transcribe.
+      const { body } = await minted(
+        await post({ guestName: 'Ospite', ...casella(false), multitrackConsent: true }),
+      );
+      expect(body.voiceExcluded).toBe(true);
+      expect(body.consentsRecorded).toEqual({ recording: false, multitrack: false });
+      expect(prisma.multitrackConsent.create).not.toHaveBeenCalled();
+    });
+
+    it('a transcription already given gains the publication ticked now', async () => {
+      conEvento({ recordingDestination: 'PUBLIC', multitrackRecordingEnabled: true });
+      await iscritto();
+      // Only the lookup of the proof to update has a text version.
+      vi.mocked(prisma.multitrackConsent.findFirst).mockImplementation((async (args: {
+        where: { textVersion?: unknown };
+      }) =>
+        args.where.textVersion
+          ? { id: 'mt-1', publicationConsentedAt: null, publicationWithdrawnAt: null }
+          : null) as never);
+      vi.mocked(prisma.multitrackConsent.update).mockResolvedValue({} as never);
+      await post({ accessToken: ACCESS_TOKEN, ...casella(true), multitrackConsent: true });
+      expect(prisma.multitrackConsent.create).not.toHaveBeenCalled();
+      expect(prisma.multitrackConsent.update).toHaveBeenCalledWith({
+        where: { id: 'mt-1' },
+        data: { publicationConsentedAt: expect.any(Date), publicationWithdrawnAt: null },
+      });
+      vi.mocked(prisma.multitrackConsent.findFirst).mockReset();
+    });
+
+    it('re-ticked after its withdrawal: the proof is given again, the withdrawal cleared', async () => {
+      conEvento({ recordingDestination: 'PUBLIC' });
+      await iscritto();
+      vi.mocked(prisma.recordingConsent.findFirst).mockResolvedValueOnce({
+        jitsiUserId: `reg-${REGISTRATION_ID}-aaaa1111`,
+        consentedAt: prima,
+        withdrawnAt: null,
+        earlierPeriods: null,
+        destination: 'PUBLIC',
+        textVersion: 4,
+        publicationConsentedAt: prima,
+        publicationWithdrawnAt: ritiro,
+      } as never);
+      vi.mocked(prisma.recordingConsent.updateMany).mockResolvedValueOnce({ count: 1 } as never);
+
+      const { body } = await minted(await post({ accessToken: ACCESS_TOKEN, ...casella(true) }));
+
+      const { where, data } = vi.mocked(prisma.recordingConsent.updateMany).mock.calls[0]![0] as {
+        where: Record<string, unknown>;
+        data: Record<string, unknown>;
+      };
+      expect(where).toEqual({
+        eventId: EVENT_ID,
+        registrationId: REGISTRATION_ID,
+        withdrawnAt: null,
+        destination: 'PUBLIC',
+        textVersion: 4,
+      });
+      expect(data).toMatchObject({
+        withdrawnAt: null,
+        destination: 'PUBLIC',
+        textVersion: 4,
+        publicationConsentedAt: expect.any(Date),
+        publicationWithdrawnAt: null,
+      });
+      // The period replaced keeps its publication and the withdrawal of it.
+      expect(data.earlierPeriods).toEqual([
+        {
+          consentedAt: prima.toISOString(),
+          withdrawnAt: null,
+          destination: 'PUBLIC',
+          textVersion: 4,
+          publicationConsentedAt: prima.toISOString(),
+          publicationWithdrawnAt: ritiro.toISOString(),
+        },
+      ]);
+      expect(body.consentsRecorded?.recording).toBe(true);
+      expect(body.voiceExcluded).toBe(false);
+    });
+
+    it('a reserved consent ticked again on a public video leaves the proof as it is', async () => {
+      conEvento({ recordingDestination: 'PUBLIC' });
+      await iscritto();
+      vi.mocked(prisma.recordingConsent.findFirst).mockResolvedValueOnce({
+        jitsiUserId: `reg-${REGISTRATION_ID}-aaaa1111`,
+        consentedAt: prima,
+        withdrawnAt: null,
+        earlierPeriods: null,
+        destination: 'REGISTRANTS',
+        textVersion: 4,
+        publicationConsentedAt: null,
+        publicationWithdrawnAt: null,
+      } as never);
+      const { body } = await minted(await post({ accessToken: ACCESS_TOKEN, ...casella(false) }));
+      expect(prisma.recordingConsent.updateMany).not.toHaveBeenCalled();
+      expect(prisma.gdprAuditLog.create).not.toHaveBeenCalled();
+      expect(body.consentsRecorded?.recording).toBe(false);
+    });
+
+    it('a reserved proof gains the publication ticked later', async () => {
+      conEvento({ recordingDestination: 'PUBLIC' });
+      await iscritto();
+      vi.mocked(prisma.recordingConsent.findFirst).mockResolvedValueOnce({
+        jitsiUserId: `reg-${REGISTRATION_ID}-aaaa1111`,
+        consentedAt: prima,
+        withdrawnAt: null,
+        earlierPeriods: null,
+        destination: 'REGISTRANTS',
+        textVersion: 4,
+        publicationConsentedAt: null,
+        publicationWithdrawnAt: null,
+      } as never);
+      vi.mocked(prisma.recordingConsent.updateMany).mockResolvedValueOnce({ count: 1 } as never);
+      const { body } = await minted(await post({ accessToken: ACCESS_TOKEN, ...casella(true) }));
+      const { data } = vi.mocked(prisma.recordingConsent.updateMany).mock.calls[0]![0] as {
+        data: Record<string, unknown>;
+      };
+      expect(data).toMatchObject({
+        destination: 'PUBLIC',
+        publicationConsentedAt: expect.any(Date),
+        publicationWithdrawnAt: null,
+      });
+      // No publication was recorded with the period replaced.
+      expect(data.earlierPeriods).toEqual([
+        {
+          consentedAt: prima.toISOString(),
+          withdrawnAt: null,
+          destination: 'REGISTRANTS',
+          textVersion: 4,
+        },
+      ]);
+      expect(body.consentsRecorded?.recording).toBe(true);
     });
   });
 });

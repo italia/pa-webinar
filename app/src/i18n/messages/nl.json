@@ -717,6 +717,13 @@
         "giveEffect": "Je bijdragen komen met je naam in de transcriptie van het evenement. Zonder toestemming doe je gewoon mee.",
         "withdrawEffect": "Als je hem intrekt, verliezen je zinnen die al uit de ondertitels zijn getranscribeerd hun tekst en je naam, en vanaf nu wordt je stem niet meer op een apart spoor opgenomen of getranscribeerd. Voor een transcriptie van de video die al is gemaakt, neem je contact op met de organisatoren.",
         "needsRecording": "Je kunt hem geven na toestemming voor de opname."
+      },
+      "publication": {
+        "title": "Publicatie",
+        "give": "Ik geef toestemming voor de publicatie",
+        "giveEffect": "Je stem en wat je zegt kunnen in de gepubliceerde video en in de gepubliceerde teksten komen. Zonder toestemming blijven ze erbuiten en doe je gewoon mee.",
+        "withdrawEffect": "Als je hem intrekt, blijft je stem vanaf nu buiten de gepubliceerde video en de gepubliceerde teksten. Wat al is gepubliceerd, blijft staan: schrijf de organisatoren om het te laten verwijderen.",
+        "needsRecording": "Je kunt hem geven na toestemming voor de opname en de transcriptie."
       }
     },
     "recordingQuestion": {
@@ -1091,7 +1098,7 @@
         "recordingDestinationReserved": "Alleen voor ingeschrevenen",
         "recordingDestinationReservedDesc": "De organisatoren en de ingeschrevenen kunnen haar zien; de ingeschrevenen zolang de gegevens van hun inschrijving worden bewaard. Ze wordt niet gepubliceerd. Na de opening van de zaal kan ze niet meer openbaar worden gemaakt.",
         "recordingDestinationPublic": "Openbaar",
-        "recordingDestinationPublicDesc": "Kan worden gepubliceerd op de pagina van het evenement en in de videobibliotheek. Deelnemers stemmen ook daarmee in.",
+        "recordingDestinationPublicDesc": "Ze kan worden gepubliceerd op de evenementpagina en in de videobibliotheek. Publicatie is een aparte toestemming: wie die niet geeft, blijft buiten de gepubliceerde video en de gepubliceerde teksten.",
         "recordingDestinationNotSet": "Niet aangegeven: het evenement is aangemaakt vóór deze keuze.",
         "recordingDestinationStaffOnly": "Waar de opname terechtkomt, kiest het team van het evenement: voorlopig is dat niet aangegeven.",
         "recordingDestinationStartsReserved": "De opname begint als ‘Alleen voor ingeschrevenen’: het team van het evenement kan haar openbaar maken zolang de zaal niet is geopend.",
@@ -1422,6 +1429,7 @@
         "consentRecordingNotice": "voor de opname alleen een melding (deelnemers spreken niet en tonen zich niet)",
         "consentRecordingHostsOnly": "voor de opname alleen een melding (alleen de moderatoren komen in de video)",
         "consentTranscription": "transcriptie van de eigen bijdragen, optioneel",
+        "consentPublication": "publicatie, vrijwillig (zonder blijven stem en bijdragen buiten de gepubliceerde video en teksten)",
         "consentsNone": "Geen toestemming te vragen: bij de inschrijving volstaat kennisneming van het privacybeleid.",
         "consentsWithdraw": "Deelnemers kunnen ze in de zaal intrekken met de knop ‘Toestemmingen’.",
         "participantListShown": "Deelnemerslijst: zichtbaar voor iedereen.",
@@ -1508,6 +1516,8 @@
         "trace": "Wie tijdens de opname spreekt, krijgt naast de video een opmerking dat er een bijdrage ontbreekt, en in het transcript staat *** met het tijdstip.",
         "anytime": "Toestemming geef en trek je in de zaal op elk moment in.",
         "transcription": "Het transcript van je eigen bijdragen is een aparte, vrijwillige toestemming.",
+        "transcriptionJoined": "De transcriptie van de eigen bijdragen wordt samen met de opname gevraagd, in hetzelfde vakje; in de ruimte worden ze een voor een ingetrokken.",
+        "publication": "De video is openbaar: publicatie is een aparte, vrijwillige toestemming. Wie die niet geeft, blijft buiten de gepubliceerde video en de gepubliceerde teksten.",
         "fixedVoice": "Deze installatie kan geen stem uit de video halen: wie geen toestemming geeft, blijft alleen luisteren, en de blokkades in de zaal volgen de toestemming.",
         "fixedNotice": "Deze installatie kan geen stem uit de video halen: wie het woord krijgt, komt in de opname, en de melding zegt dat.",
         "questionTranscription": "Is er toestemming voor de transcriptie?",
@@ -4157,7 +4167,8 @@
       "none": "Geen toestemming voor opname of transcriptie voor dit evenement.",
       "kinds": {
         "recording": "Opname",
-        "transcription": "Transcriptie van bijdragen"
+        "transcription": "Transcriptie van bijdragen",
+        "publication": "Publicatie"
       },
       "counts": "stemmen in {given} · ingetrokken {withdrawn}",
       "download": "Lijst downloaden (CSV)",
@@ -4182,7 +4193,8 @@
         },
         "kinds": {
           "recording": "Opname",
-          "transcription": "Transcriptie van bijdragen"
+          "transcription": "Transcriptie van bijdragen",
+          "publication": "Publicatie"
         },
         "sources": {
           "registration": "inschrijving",
@@ -4764,6 +4776,15 @@
       "recordingVisible": "Ik stem in met de audio-/video-opname van het evenement.",
       "recordingVisibleReserved": "Ik stem in met de video-opname van het evenement (audio en video). De video blijft voorbehouden aan de organisatoren en de ingeschrevenen: hij wordt niet gepubliceerd. De ingeschrevenen kunnen hem bekijken zolang de gegevens van hun inschrijving worden bewaard.",
       "recordingVisiblePublic": "Ik stem in met de video-opname van het evenement (audio en video) en met de publicatie ervan: de video kan door iedereen worden bekeken op de pagina van het evenement en in de videobibliotheek.",
+      "recordingAndTranscription": "Ik stem in met de opname en transcriptie van mijn bijdragen: mijn stem komt, wanneer ik spreek, in de opname van het evenement, en wat ik zeg komt met mijn naam in de transcriptie voor het verslag. Mijn gezicht en mijn naam komen nooit in de video.",
+      "recordingAndTranscriptionVisible": "Ik stem in met de video-opname van het evenement (audio en video) en met de transcriptie van mijn bijdragen, met mijn naam, voor het verslag van het evenement.",
+      "recordingAndTranscriptionNoVideo": "Ik stem in met de opname en transcriptie van mijn bijdragen, met mijn naam, voor het verslag van het evenement. De video van de zaal wordt niet opgenomen.",
+      "tracksNote": "Als het evenement voor elke persoon een apart audiospoor opneemt, wordt mijn stem ook daar opgenomen, alleen voor de transcriptie, en wordt het spoor na de transcriptie verwijderd; het wordt niet gebruikt om mijn stem te herkennen of na te bootsen.",
+      "tracksNoteRetained": "Als het evenement voor elke persoon een apart audiospoor opneemt, wordt mijn stem ook daar opgenomen, alleen voor de transcriptie, en wordt het spoor bewaard met de gegevens van het evenement; het wordt niet gebruikt om mijn stem te herkennen of na te bootsen.",
+      "reservedNote": "De video blijft voorbehouden aan de organisatoren en de ingeschrevenen: hij wordt niet gepubliceerd. De ingeschrevenen kunnen hem bekijken zolang de gegevens van hun inschrijving worden bewaard.",
+      "publication": "Ik stem in met publicatie: mijn stem en wat ik zeg kunnen voorkomen in de video en in de teksten die daarvan worden gemaakt, zoals de transcriptie en de samenvatting, die iedereen kan bekijken op de pagina van het evenement en in de videobibliotheek.",
+      "publicationOptional": "Dit is vrijwillig: zonder deze toestemming blijven je stem en wat je zegt buiten de gepubliceerde video en de gepubliceerde teksten.",
+      "publicationNeedsConsent": "Deze wordt samen met de toestemming voor opname en transcriptie gegeven.",
       "recordingNoVideo": "Ik stem in met de opname van het evenement. De video van de zaal wordt niet opgenomen: alleen de audiosporen van wie toestemming geeft voor de transcriptie blijven over, als het evenement daarin voorziet.",
       "multitrack": "Ik geef toestemming om mijn bijdragen met mijn naam te transcriberen voor het verslag van het evenement. Als het evenement voor elke persoon een apart audiospoor opneemt, wordt mijn stem alleen daarvoor opgenomen en wordt het spoor na de transcriptie verwijderd; het wordt niet gebruikt om mijn stem te herkennen of na te bootsen.",
       "multitrackRetained": "Ik geef toestemming om mijn bijdragen met mijn naam te transcriberen voor het verslag van het evenement. Als het evenement voor elke persoon een apart audiospoor opneemt, wordt mijn stem alleen daarvoor opgenomen en wordt het spoor bewaard met de gegevens van het evenement; het wordt niet gebruikt om mijn stem te herkennen of na te bootsen.",
@@ -4905,7 +4926,8 @@
       "proofSuperseded": "Vervangen door een latere toestemming",
       "proofWithdrawEffect": {
         "recording": "U trekt ook uw toestemming voor de transcriptie in: uw zinnen en uw naam verdwijnen uit de transcriptie op basis van de ondertitels. Wat al in de video staat, blijft staan, net als een transcriptie die van de video of de audiosporen is gemaakt: om die te laten verwijderen, schrijft u naar de verwerkingsverantwoordelijke. Deze intrekking kan op deze pagina niet ongedaan worden gemaakt.",
-        "transcription": "Uw zinnen en uw naam verdwijnen uit de transcriptie op basis van de ondertitels. Een transcriptie die van de video of de audiosporen is gemaakt, blijft bestaan: om die te laten verwijderen, schrijft u naar de verwerkingsverantwoordelijke. Deze intrekking kan op deze pagina niet ongedaan worden gemaakt."
+        "transcription": "Uw zinnen en uw naam verdwijnen uit de transcriptie op basis van de ondertitels. Een transcriptie die van de video of de audiosporen is gemaakt, blijft bestaan: om die te laten verwijderen, schrijft u naar de verwerkingsverantwoordelijke. Deze intrekking kan op deze pagina niet ongedaan worden gemaakt.",
+        "publication": "De intrekking blijft bij het bewijs. Wat al is gepubliceerd, de video of de teksten, blijft: schrijf de verwerkingsverantwoordelijke om het te laten verwijderen. De intrekking kan op deze pagina niet ongedaan worden gemaakt."
       },
       "proofWithdrawHost": "Oudere transcripties op basis van de ondertitels herkennen de moderatoren niet: daarin blijven uw zinnen en uw naam staan, en om die te laten verwijderen, moet u schrijven naar de verwerkingsverantwoordelijke.",
       "roomProofsTitle": "Toestemmingen gegeven als moderator van een evenement",

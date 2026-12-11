@@ -10,7 +10,7 @@ import { Button, Modal, ModalBody, ModalFooter, ModalHeader } from 'design-react
 import { testoConsensoEvento, type PartecipantiNelVideo } from '@/lib/live/consent-rule';
 import {
   chiaveAvvisoConduce,
-  chiaveConsenso,
+  chiaviCasellaConsensi,
   type Destinazione,
 } from '@/lib/recording/destination';
 import type { chiaveConsensoTrascrizione } from '@/lib/registration/consents';
@@ -69,9 +69,21 @@ export interface ConsensiInSala {
     testo: ReturnType<typeof chiaveConsensoTrascrizione>;
     partecipanti: PartecipantiNelVideo;
   };
+  /** Where the video is public: the publication of the video and of its texts.
+   *  `serveConsenso`: nothing to publish yet, the recording comes first. */
+  pubblicazione?: {
+    dato: boolean;
+    serveConsenso: boolean;
+  };
 }
 
-type Azione = 'ritiraRegistrazione' | 'ritiraTrascrizione';
+type Azione = 'ritiraRegistrazione' | 'ritiraTrascrizione' | 'ritiraPubblicazione';
+
+const COSA_RITIRATA = {
+  ritiraRegistrazione: 'registrazione',
+  ritiraTrascrizione: 'trascrizione',
+  ritiraPubblicazione: 'pubblicazione',
+} as const;
 
 /** Dove il consenso non cambia cio' che si fa in sala, la riga e' la stessa. */
 const senzaConsenso = (ritiro: EffettoRitiroRegistrazione) =>
@@ -83,6 +95,7 @@ export default function ConsentsDialog({
   consensi,
   onAcconsentiRegistrazione,
   onAcconsentiTrascrizione,
+  onAcconsentiPubblicazione,
   onRitira,
   inCorso,
   errore,
@@ -94,8 +107,10 @@ export default function ConsentsDialog({
   consensi: ConsensiInSala;
   onAcconsentiRegistrazione: () => void;
   onAcconsentiTrascrizione: () => void;
-  /** `registrazione`: ritira anche il consenso alla registrazione. */
-  onRitira: (registrazione: boolean) => void;
+  onAcconsentiPubblicazione?: () => void;
+  /** What is withdrawn: the recording (with the transcription that depends on
+   *  it), the transcription, or the publication alone. */
+  onRitira: (cosa: 'registrazione' | 'trascrizione' | 'pubblicazione') => void;
   inCorso: boolean;
   errore: boolean;
   /** Il consenso e' arrivato su un testo non piu' in vigore: va riletto. */
@@ -110,7 +125,7 @@ export default function ConsentsDialog({
     setConferma(null);
     onChiudi();
   };
-  const { registrazione, trascrizione, conduce } = consensi;
+  const { registrazione, trascrizione, pubblicazione, conduce } = consensi;
   const testoEvento = registrazione
     ? testoConsensoEvento(registrazione.testoEvento, registrazione.partecipanti)
     : null;
@@ -179,7 +194,7 @@ export default function ConsentsDialog({
           disabled={inCorso}
           onClick={() => {
             setConferma(null);
-            onRitira(azione === 'ritiraRegistrazione');
+            onRitira(COSA_RITIRATA[azione]);
             restaQui(id);
           }}
         >
@@ -241,7 +256,15 @@ export default function ConsentsDialog({
               registrazione.dato,
               effettoRegistrazione(registrazione),
               !registrazione.dato
-                ? [testoEvento, tGdpr(chiaveConsenso(registrazione.destinazione, registrazione.partecipanti))]
+                ? [
+                    testoEvento,
+                    ...chiaviCasellaConsensi({
+                      registrazione: true,
+                      tracce: false,
+                      destinazione: registrazione.destinazione,
+                      partecipanti: registrazione.partecipanti,
+                    }).map((k) => tGdpr(k)),
+                  ]
                     .filter(Boolean)
                     .join(' ')
                 : registrazione.ritiro !== 'conduce' && registrazione.ritiro !== 'assente'
@@ -298,6 +321,34 @@ export default function ConsentsDialog({
                   aria-describedby="live-consents-tr-effetto live-consents-tr-nota"
                 >
                   {t('transcription.give')}
+                </Button>
+              )
+            )}
+          {pubblicazione &&
+            blocco(
+              'live-consents-pub',
+              t('publication.title'),
+              pubblicazione.dato,
+              pubblicazione.dato
+                ? t('publication.withdrawEffect')
+                : pubblicazione.serveConsenso
+                  ? t('publication.needsRecording')
+                  : t('publication.giveEffect'),
+              pubblicazione.dato ? null : tGdpr('publication'),
+              pubblicazione.dato ? (
+                confermaRitiro('live-consents-pub', 'ritiraPubblicazione', t('withdraw'))
+              ) : (
+                <Button
+                  color="primary"
+                  size="sm"
+                  disabled={inCorso || pubblicazione.serveConsenso || !onAcconsentiPubblicazione}
+                  onClick={() => {
+                    onAcconsentiPubblicazione?.();
+                    restaQui('live-consents-pub');
+                  }}
+                  aria-describedby="live-consents-pub-effetto live-consents-pub-nota"
+                >
+                  {t('publication.give')}
                 </Button>
               )
             )}

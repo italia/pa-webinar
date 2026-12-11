@@ -265,7 +265,7 @@ export function tipiDiProvaDiCioCheEsiste(evt: StatoEsistenzaProve): TipoConsens
     evt.fileDiSessione ||
     evt.tracceArrivate
   ) {
-    return ['recording', 'transcription'];
+    return ['recording', 'transcription', 'publication'];
   }
-  return evt.trascrizioneEsiste ? ['transcription'] : [];
+  return evt.trascrizioneEsiste ? ['transcription', 'publication'] : [];
 }

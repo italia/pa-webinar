@@ -717,6 +717,13 @@
         "giveEffect": "A hozzászólásai a nevével együtt bekerülnek az esemény átiratába. Hozzájárulás nélkül is részt vehet.",
         "withdrawEffect": "Ha visszavonja, a feliratokból már átírt mondatai elveszítik a szövegüket és a nevét, és mostantól a hangját sem külön sávon nem rögzítjük, sem át nem írjuk. A videó már elkészült átirata ügyében forduljon a szervezőkhöz.",
         "needsRecording": "A felvételhez adott hozzájárulás után adhatja meg."
+      },
+      "publication": {
+        "title": "Közzététel",
+        "give": "Hozzájárulok a közzétételhez",
+        "giveEffect": "A hangja és a hozzászólásai bekerülhetnek a közzétett videóba és a közzétett szövegekbe. Enélkül kimaradnak belőlük, Ön pedig ugyanúgy részt vesz.",
+        "withdrawEffect": "Ha visszavonja, mostantól a hangja kimarad a közzétett videóból és a közzétett szövegekből. Ami már megjelent, az megmarad: az eltávolításért írjon a szervezőknek.",
+        "needsRecording": "A felvételhez és az átíráshoz adott hozzájárulás után adhatja meg."
       }
     },
     "recordingQuestion": {
@@ -1091,7 +1098,7 @@
         "recordingDestinationReserved": "Csak regisztráltaknak",
         "recordingDestinationReservedDesc": "A szervezők és a regisztráltak láthatják, ez utóbbiak addig, amíg a regisztrációs adataikat megőrizzük. Nem kerül közzétételre. A terem megnyitása után már nem tehető nyilvánossá.",
         "recordingDestinationPublic": "Nyilvános",
-        "recordingDestinationPublicDesc": "Közzétehető az esemény oldalán és a videótárban. A résztvevők ehhez is hozzájárulnak.",
+        "recordingDestinationPublicDesc": "Közzétehető az esemény oldalán és a videótárban. A közzététel külön hozzájárulás: aki nem adja meg, kimarad a közzétett videóból és a közzétett szövegekből.",
         "recordingDestinationNotSet": "Nincs megadva: az esemény e választási lehetőség bevezetése előtt jött létre.",
         "recordingDestinationStaffOnly": "Azt, hogy hová kerül a felvétel, az esemény munkatársai választják ki: egyelőre nincs megadva.",
         "recordingDestinationStartsReserved": "A felvétel kezdetben csak regisztráltaknak szól: az esemény munkatársai a terem megnyitásáig nyilvánossá tehetik.",
@@ -1422,6 +1429,7 @@
         "consentRecordingNotice": "a felvételhez csak tájékoztatás (a résztvevők nem beszélnek és nem látszanak)",
         "consentRecordingHostsOnly": "a felvételhez csak tájékoztatás (a videón csak a moderátorok jelennek meg)",
         "consentTranscription": "a saját hozzászólások átirata, önkéntes",
+        "consentPublication": "közzététel, önkéntes (nélküle a hang és a felszólalások kimaradnak a közzétett videóból és szövegekből)",
         "consentsNone": "Nincs kérendő hozzájárulás: a regisztrációkor elegendő az adatvédelmi tájékoztató tudomásulvétele.",
         "consentsWithdraw": "A résztvevők a teremben a „Hozzájárulások” gombbal vonhatják vissza őket.",
         "participantListShown": "Résztvevők listája: mindenki számára látható.",
@@ -1508,6 +1516,8 @@
         "trace": "Ha felszólal a felvétel alatt, a videó melletti megjegyzés jelzi, hogy egy hozzászólás hiányzik, az átirat pedig *** jelet tesz az időponttal.",
         "anytime": "A hozzájárulást a teremben bármikor meg lehet adni és vissza lehet vonni.",
         "transcription": "A saját hozzászólások átirata külön, választható hozzájárulás.",
+        "transcriptionJoined": "A saját felszólalások átirata a felvétellel együtt, ugyanabban a mezőben kérhető; a teremben egyenként vonhatók vissza.",
+        "publication": "A videó nyilvános: a közzététel külön, önkéntes hozzájárulás. Aki nem adja meg, kimarad a közzétett videóból és a közzétett szövegekből.",
         "fixedVoice": "Ez a telepítés nem tud eltávolítani egy hangot a videóból: aki nem járul hozzá, csak hallgató marad, és a terem zárai a hozzájárulást követik.",
         "fixedNotice": "Ez a telepítés nem tud eltávolítani egy hangot a videóból: aki szót kap, bekerül a felvételbe, és az értesítés ezt közli.",
         "questionTranscription": "Hozzájárult az átiratkészítéshez?",
@@ -4157,7 +4167,8 @@
       "none": "Ehhez az eseményhez nincs hozzájárulás felvételhez vagy átirathoz.",
       "kinds": {
         "recording": "Felvétel",
-        "transcription": "A hozzászólások átirata"
+        "transcription": "A hozzászólások átirata",
+        "publication": "Közzététel"
       },
       "counts": "hozzájárult {given} · visszavonta {withdrawn}",
       "download": "Lista letöltése (CSV)",
@@ -4182,7 +4193,8 @@
         },
         "kinds": {
           "recording": "Felvétel",
-          "transcription": "A hozzászólások átirata"
+          "transcription": "A hozzászólások átirata",
+          "publication": "Közzététel"
         },
         "sources": {
           "registration": "regisztráció",
@@ -4764,6 +4776,15 @@
       "recordingVisible": "Hozzájárulok az esemény audió/videó felvételéhez.",
       "recordingVisibleReserved": "Hozzájárulok az esemény videófelvételének elkészítéséhez (hang és kép). A videó csak a szervezők és a regisztráltak számára érhető el: nem kerül közzétételre. A regisztráltak addig nézhetik meg, amíg a regisztrációs adataikat megőrizzük.",
       "recordingVisiblePublic": "Hozzájárulok az esemény videófelvételének elkészítéséhez (hang és kép) és közzétételéhez: a videót bárki megnézheti az esemény oldalán és a videótárban.",
+      "recordingAndTranscription": "Hozzájárulok a felszólalásaim rögzítéséhez és átírásához: a hangom, amikor felszólalok, bekerül az esemény felvételébe, amit pedig mondok, a nevemmel együtt bekerül az átiratba a beszámolóhoz. Az arcom és a nevem soha nem jelenik meg a videón.",
+      "recordingAndTranscriptionVisible": "Hozzájárulok az esemény videófelvételének elkészítéséhez (hang és kép), valamint a felszólalásaim átírásához a nevemmel az esemény beszámolójához.",
+      "recordingAndTranscriptionNoVideo": "Hozzájárulok a felszólalásaim rögzítéséhez és átírásához a nevemmel az esemény beszámolójához. A terem videójáról nem készül felvétel.",
+      "tracksNote": "Ha az esemény minden résztvevőről külön hangsávot rögzít, a hangomat ott is rögzítik, kizárólag az átíráshoz, és a sáv az átírás után törlődik; nem használják a hangom azonosítására vagy utánzására.",
+      "tracksNoteRetained": "Ha az esemény minden résztvevőről külön hangsávot rögzít, a hangomat ott is rögzítik, kizárólag az átíráshoz, és a sávot az esemény adataival együtt őrzik meg; nem használják a hangom azonosítására vagy utánzására.",
+      "reservedNote": "A videó csak a szervezők és a regisztráltak számára érhető el: nem kerül közzétételre. A regisztráltak addig nézhetik meg, amíg a regisztrációs adataikat megőrizzük.",
+      "publication": "Hozzájárulok a közzétételhez: a hangom és az, amit mondok, megjelenhet a videóban és az abból készült szövegekben, például az átiratban és az összefoglalóban, amelyeket bárki megnézhet az esemény oldalán és a videótárban.",
+      "publicationOptional": "Nem kötelező: enélkül a hangja és a hozzászólásai kimaradnak a közzétett videóból és a közzétett szövegekből.",
+      "publicationNeedsConsent": "A felvételhez és az átíráshoz adott hozzájárulással együtt adható meg.",
       "recordingNoVideo": "Hozzájárulok az esemény felvételéhez. A terem videójáról nem készül felvétel: csak azok hangsávjai maradnak meg, akik hozzájárulnak az átíráshoz, ha az esemény ilyeneket használ.",
       "multitrack": "Hozzájárulok, hogy a felszólalásaimat a nevemmel átírják az esemény beszámolójához. Ha az esemény minden résztvevőről külön hangsávot rögzít, a hangomat csak erre a célra rögzítik, és a sáv az átírás után törlődik; nem használják a hangom azonosítására vagy utánzására.",
       "multitrackRetained": "Hozzájárulok, hogy a felszólalásaimat a nevemmel átírják az esemény beszámolójához. Ha az esemény minden résztvevőről külön hangsávot rögzít, a hangomat csak erre a célra rögzítik, és a sávot az esemény adataival együtt őrzik meg; nem használják a hangom azonosítására vagy utánzására.",
@@ -4905,7 +4926,8 @@
       "proofSuperseded": "Egy későbbi hozzájárulás váltotta fel",
       "proofWithdrawEffect": {
         "recording": "Az átirathoz adott hozzájárulását is visszavonja: a mondatai és a neve kikerülnek a feliratokból készült átiratból. Ami már a videóban van, az megmarad, ahogy a videóból vagy a hangsávokból készült átirat is: az eltávolításukhoz írjon az adatkezelőnek. A visszavonást erről az oldalról nem lehet semmissé tenni.",
-        "transcription": "A mondatai és a neve kikerülnek a feliratokból készült átiratból. A videóból vagy a hangsávokból készült átirat megmarad: az eltávolításához írjon az adatkezelőnek. A visszavonást erről az oldalról nem lehet semmissé tenni."
+        "transcription": "A mondatai és a neve kikerülnek a feliratokból készült átiratból. A videóból vagy a hangsávokból készült átirat megmarad: az eltávolításához írjon az adatkezelőnek. A visszavonást erről az oldalról nem lehet semmissé tenni.",
+        "publication": "A visszavonás a bizonyítékkal együtt megmarad. Ami már megjelent, a videó vagy a szövegek, megmarad: az eltávolításához írj az adatkezelőnek. A visszavonás erről az oldalról nem vonható vissza."
       },
       "proofWithdrawHost": "A feliratokból készült régebbi átiratok nem ismerik fel a moderátorokat: ott a mondatai és a neve megmaradnak, és az eltávolításukhoz írnia kell az adatkezelőnek.",
       "roomProofsTitle": "Egy esemény vezetésekor adott hozzájárulások",

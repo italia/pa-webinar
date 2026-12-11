@@ -299,6 +299,16 @@ async function restoDellaTrascrizione(recordingId: string) {
 
 /** Una persona dello staff o una concessione con il consenso dato in sala: le due
  *  prove, con i legami e l'impronta che scrive l'ingresso in sala. */
+/** The fixture registrant's proofs: recording and transcription at registration
+ *  (2), the room recording with an earlier period (2), the room transcription
+ *  (1), and the publication the public video's text included, on the
+ *  registration and on each room period (3). */
+const PROVE_DELL_ISCRITTA = 8;
+/** What stays with the transcript alone: the transcription at registration and
+ *  in the room (2), and the publication, which also covers the published texts
+ *  (3). */
+const PROVE_DELLA_TRASCRIZIONE = 5;
+
 async function proveDiSala(
   eventId: string,
   legami: { eventModeratorId?: string; staffAccountId?: string; emailHash?: string },
@@ -397,11 +407,12 @@ describe('pulizia dei dati', () => {
     expect(await prisma.multitrackConsent.count()).toBe(0);
     const righe = await prove(evento.id);
     // Iscrizione (2), sala con un periodo precedente (2), trascrizione in sala
-    // (1), ospite (1).
-    expect(righe).toHaveLength(6);
-    expect(esito.consentProofsRetained).toBe(6);
+    // (1), ospite (1), and the publication the public text included: on the
+    // registration and on each room period (3).
+    expect(righe).toHaveLength(9);
+    expect(esito.consentProofsRetained).toBe(9);
     const conIndirizzo = righe.filter((r) => r.emailHash === emailHash);
-    expect(conIndirizzo).toHaveLength(5);
+    expect(conIndirizzo).toHaveLength(8);
     for (const r of conIndirizzo) {
       expect(tryDecryptPII(r.displayName!)).toBe('Anna Bianchi');
       expect(r.nameRemovedAt).toBeNull();
@@ -442,7 +453,7 @@ describe('pulizia dei dati', () => {
     await giroDiPulizia();
     expect(
       await prisma.retainedConsentProof.count({ where: { eventId: evento.id } })
-    ).toBe(5);
+    ).toBe(PROVE_DELL_ISCRITTA);
   });
 
   it('niente registrato: nessuna prova resta', async () => {
@@ -458,7 +469,7 @@ describe('pulizia dei dati', () => {
     await iscritta(evento.id);
     await giroDiPulizia();
     const righe = await prove(evento.id);
-    expect(righe).toHaveLength(5);
+    expect(righe).toHaveLength(PROVE_DELL_ISCRITTA);
     expect(righe.every((r) => r.nameRemovedAt === null && r.displayName !== null)).toBe(
       true
     );
@@ -473,7 +484,7 @@ describe('pulizia dei dati', () => {
 
     const righe = await prove(evento.id);
     expect(righe.length).toBeGreaterThan(0);
-    expect(righe.every((r) => r.kind === 'transcription')).toBe(true);
+    expect(righe.every((r) => r.kind !== 'recording')).toBe(true);
   });
 
   it('la sola trascrizione pubblicata tiene la sua prova, se l’artefatto c’e’', async () => {
@@ -485,7 +496,7 @@ describe('pulizia dei dati', () => {
 
     const righe = await prove(evento.id);
     expect(righe.length).toBeGreaterThan(0);
-    expect(righe.every((r) => r.kind === 'transcription')).toBe(true);
+    expect(righe.every((r) => r.kind !== 'recording')).toBe(true);
   });
 
   it('il flag della trascrizione senza artefatto non tiene le prove', async () => {
@@ -499,7 +510,7 @@ describe('pulizia dei dati', () => {
     const evento = await creaEvento(PUBBLICATO);
     await iscritta(evento.id);
     await giroDiPulizia();
-    expect(await prisma.retainedConsentProof.count()).toBe(5);
+    expect(await prisma.retainedConsentProof.count()).toBe(PROVE_DELL_ISCRITTA);
 
     await prisma.event.update({
       where: { id: evento.id },
@@ -507,13 +518,15 @@ describe('pulizia dei dati', () => {
     });
     const esito = await giroDiPulizia();
 
-    expect(esito.retainedConsentProofsDeleted).toBe(5);
+    expect(esito.retainedConsentProofsDeleted).toBe(PROVE_DELL_ISCRITTA);
     expect(await prisma.retainedConsentProof.count()).toBe(0);
     const righe = await prisma.gdprAuditLog.findMany({
       where: { eventId: evento.id, action: 'DATA_DELETED' },
       orderBy: { createdAt: 'desc' },
     });
-    expect(JSON.parse(righe[0]!.details!)).toMatchObject({ retainedConsentProofs: 5 });
+    expect(JSON.parse(righe[0]!.details!)).toMatchObject({
+      retainedConsentProofs: PROVE_DELL_ISCRITTA,
+    });
   });
 
   it('video tolto e trascrizione pubblicata: resta solo la prova della trascrizione', async () => {
@@ -531,7 +544,7 @@ describe('pulizia dei dati', () => {
 
     const righe = await prove(evento.id);
     expect(righe.length).toBeGreaterThan(0);
-    expect(righe.every((r) => r.kind === 'transcription')).toBe(true);
+    expect(righe.every((r) => r.kind !== 'recording')).toBe(true);
   });
 
   it('una concessione porta l’indirizzo sulla prova, e se ne va nella stessa transazione', async () => {
@@ -585,19 +598,23 @@ describe('cancellazione chiesta dalla persona', () => {
     const prima = Date.now();
     const risposta = await chiediCancellazione(emailHash);
 
-    expect(risposta).toMatchObject({ deleted: 1, consentProofsKept: 5 });
+    expect(risposta).toMatchObject({
+      deleted: 1,
+      consentProofsKept: PROVE_DELL_ISCRITTA,
+    });
     expect(await prisma.registration.count({ where: { id: reg.id } })).toBe(0);
     expect(await prisma.recordingConsent.count()).toBe(0);
     const righe = await prove(evento.id);
-    expect(righe).toHaveLength(5);
+    expect(righe).toHaveLength(PROVE_DELL_ISCRITTA);
     for (const r of righe) {
       expect(r.displayName).toBeNull();
       expect(r.nameRemovedAt).not.toBeNull();
       expect(r.emailHash).toBe(emailHash);
       expect(r.withdrawnAt).not.toBeNull();
     }
+    // All but the earlier room period, withdrawn before, and its publication.
     const nuovi = righe.filter((r) => r.withdrawnAt!.getTime() >= prima);
-    expect(nuovi).toHaveLength(4);
+    expect(nuovi).toHaveLength(PROVE_DELL_ISCRITTA - 2);
   });
 
   it('senza niente di pubblicato non resta niente', async () => {
@@ -621,7 +638,10 @@ describe('cancellazione chiesta dalla persona', () => {
 
     const risposta = await chiediCancellazione(emailHash);
 
-    expect(risposta).toMatchObject({ deleted: 0, consentProofsKept: 5 });
+    expect(risposta).toMatchObject({
+      deleted: 0,
+      consentProofsKept: PROVE_DELL_ISCRITTA,
+    });
     const righe = await prove(evento.id);
     expect(righe.every((r) => r.displayName === null && r.nameRemovedAt !== null)).toBe(
       true
@@ -640,7 +660,9 @@ describe('cancellazione chiesta dalla persona', () => {
     const prima = await prove(evento.id);
     const righeRegistro = await prisma.gdprAuditLog.count();
 
-    expect(await chiediCancellazione(emailHash)).toMatchObject({ consentProofsKept: 5 });
+    expect(await chiediCancellazione(emailHash)).toMatchObject({
+      consentProofsKept: PROVE_DELL_ISCRITTA,
+    });
 
     expect(await prove(evento.id)).toEqual(prima);
     expect(await prisma.gdprAuditLog.count()).toBe(righeRegistro);
@@ -657,7 +679,7 @@ describe('cancellazione chiesta dalla persona', () => {
     const altre = await prisma.retainedConsentProof.findMany({
       where: { emailHash: luca.emailHash },
     });
-    expect(altre).toHaveLength(5);
+    expect(altre).toHaveLength(PROVE_DELL_ISCRITTA);
     expect(altre.every((r) => tryDecryptPII(r.displayName!) === 'Luca Verdi')).toBe(true);
   });
 
@@ -721,9 +743,12 @@ describe('cancellazione chiesta dalla persona', () => {
     );
 
     expect(res.status).toBe(200);
-    expect(await res.json()).toMatchObject({ registrations: 1, consentProofsKept: 5 });
+    expect(await res.json()).toMatchObject({
+      registrations: 1,
+      consentProofsKept: PROVE_DELL_ISCRITTA,
+    });
     const righe = await prove(evento.id);
-    expect(righe).toHaveLength(5);
+    expect(righe).toHaveLength(PROVE_DELL_ISCRITTA);
     expect(righe.every((r) => r.displayName === null)).toBe(true);
   });
 
@@ -742,22 +767,26 @@ describe('cancellazione chiesta dalla persona', () => {
       },
     });
 
+    // The staff proof was given on the public text, which included the publication.
     expect(await chiediCancellazione(account.emailHash)).toMatchObject({
       deleted: 0,
-      consentProofsKept: 1,
+      consentProofsKept: 2,
     });
     await giroDiPulizia();
 
     expect(await prisma.recordingConsent.count()).toBe(0);
+    // The recording and the publication its public text included.
     const righe = await prove(evento.id);
-    expect(righe).toHaveLength(1);
-    expect(righe[0]).toMatchObject({
-      role: 'host',
-      displayName: null,
-      emailHash: account.emailHash,
-    });
-    expect(righe[0]!.nameRemovedAt).not.toBeNull();
-    expect(righe[0]!.withdrawnAt).not.toBeNull();
+    expect(righe.map((r) => r.kind).sort()).toEqual(['publication', 'recording']);
+    for (const riga of righe) {
+      expect(riga).toMatchObject({
+        role: 'host',
+        displayName: null,
+        emailHash: account.emailHash,
+      });
+      expect(riga.nameRemovedAt).not.toBeNull();
+      expect(riga.withdrawnAt).not.toBeNull();
+    }
     // L'account resta: la cancellazione riguarda i dati dei partecipanti.
     expect(await prisma.staffAccount.count({ where: { id: account.id } })).toBe(1);
   });
@@ -791,7 +820,9 @@ describe('cancellazione chiesta dalla persona', () => {
     const { reg, emailHash } = await iscritta(evento.id);
     await chiediCancellazione(emailHash);
     await prisma.registration.deleteMany({ where: { id: reg.id } });
-    expect(await prisma.retainedConsentProof.count({ where: { emailHash } })).toBe(5);
+    expect(await prisma.retainedConsentProof.count({ where: { emailHash } })).toBe(
+      PROVE_DELL_ISCRITTA
+    );
   });
 });
 
@@ -1362,7 +1393,7 @@ describe('un video che esiste e non e’ pubblicato', () => {
     await giroDiPulizia();
 
     const righe = await prove(evento.id);
-    expect(righe).toHaveLength(5);
+    expect(righe).toHaveLength(PROVE_DELL_ISCRITTA);
     expect(righe.every((r) => r.displayName === null && r.withdrawnAt !== null)).toBe(
       true
     );
@@ -1383,11 +1414,11 @@ describe('un video che esiste e non e’ pubblicato', () => {
     await chiediCancellazione(due.emailHash);
     await giroDiPulizia();
 
-    expect(await prove(temporanea.id)).toHaveLength(5);
-    expect(
-      (await prove(conTrascrizione.id)).every((r) => r.kind === 'transcription')
-    ).toBe(true);
-    expect(await prove(conTrascrizione.id)).toHaveLength(2);
+    expect(await prove(temporanea.id)).toHaveLength(PROVE_DELL_ISCRITTA);
+    expect((await prove(conTrascrizione.id)).every((r) => r.kind !== 'recording')).toBe(
+      true
+    );
+    expect(await prove(conTrascrizione.id)).toHaveLength(PROVE_DELLA_TRASCRIZIONE);
   });
 
   it('la cancellazione dallo staff conserva la prova', async () => {
@@ -1404,7 +1435,7 @@ describe('un video che esiste e non e’ pubblicato', () => {
     );
 
     expect(res.status).toBe(200);
-    expect(await prove(evento.id)).toHaveLength(5);
+    expect(await prove(evento.id)).toHaveLength(PROVE_DELL_ISCRITTA);
   });
 
   it('senza video e senza trascrizione non resta niente', async () => {
@@ -1426,7 +1457,7 @@ describe('un video che esiste e non e’ pubblicato', () => {
     await giroDiPulizia();
 
     const righe = await prove(evento.id);
-    expect(righe).toHaveLength(5);
+    expect(righe).toHaveLength(PROVE_DELL_ISCRITTA);
     expect(righe.every((r) => r.displayName === null && r.withdrawnAt !== null)).toBe(
       true
     );
@@ -1445,7 +1476,7 @@ describe('prove non piu’ coperte su un evento ancora in conservazione', () => 
     const evento = await creaEvento(LUNGA);
     const { emailHash } = await iscritta(evento.id);
     await chiediCancellazione(emailHash);
-    expect(await prove(evento.id)).toHaveLength(5);
+    expect(await prove(evento.id)).toHaveLength(PROVE_DELL_ISCRITTA);
 
     await prisma.event.update({
       where: { id: evento.id },
@@ -1454,7 +1485,7 @@ describe('prove non piu’ coperte su un evento ancora in conservazione', () => 
     const conti = await giroDiPulizia();
 
     expect(await prove(evento.id)).toHaveLength(0);
-    expect(conti.retainedConsentProofsDeleted).toBe(5);
+    expect(conti.retainedConsentProofsDeleted).toBe(PROVE_DELL_ISCRITTA);
     const [riga] = await prisma.gdprAuditLog.findMany({
       where: {
         eventId: evento.id,
@@ -1462,7 +1493,7 @@ describe('prove non piu’ coperte su un evento ancora in conservazione', () => 
         details: { contains: 'retainedConsentProofs' },
       },
     });
-    expect(riga?.recordCount).toBe(5);
+    expect(riga?.recordCount).toBe(PROVE_DELL_ISCRITTA);
   });
 
   it('una registrazione rimasta dopo aver tolto il video non le tiene', async () => {
@@ -1493,8 +1524,8 @@ describe('prove non piu’ coperte su un evento ancora in conservazione', () => 
     await giroDiPulizia();
 
     const righe = await prove(evento.id);
-    expect(righe).toHaveLength(2);
-    expect(righe.every((r) => r.kind === 'transcription')).toBe(true);
+    expect(righe).toHaveLength(PROVE_DELLA_TRASCRIZIONE);
+    expect(righe.every((r) => r.kind !== 'recording')).toBe(true);
   });
 
   it('con il video al suo posto il giro non cambia niente e non scrive nel registro', async () => {
@@ -1505,7 +1536,7 @@ describe('prove non piu’ coperte su un evento ancora in conservazione', () => 
 
     expect((await giroDiPulizia()).retainedConsentProofsDeleted).toBe(0);
 
-    expect(await prove(evento.id)).toHaveLength(5);
+    expect(await prove(evento.id)).toHaveLength(PROVE_DELL_ISCRITTA);
     expect(await prisma.gdprAuditLog.count()).toBe(righe);
   });
 });
@@ -1570,14 +1601,14 @@ describe('un evento con piu’ sessioni registrate', () => {
     const { evento, prima, seconda } = await dueSessioni();
     const { emailHash } = await iscritta(evento.id);
     await chiediCancellazione(emailHash);
-    expect(await prove(evento.id)).toHaveLength(5);
+    expect(await prove(evento.id)).toHaveLength(PROVE_DELL_ISCRITTA);
 
     await cancellaSessione(evento, seconda);
     await giroDiPulizia();
 
     const dopo = await prisma.event.findUniqueOrThrow({ where: { id: evento.id } });
     expect(dopo.recordingUrl).toBeNull();
-    expect(await prove(evento.id)).toHaveLength(5);
+    expect(await prove(evento.id)).toHaveLength(PROVE_DELL_ISCRITTA);
 
     await cancellaSessione(evento, prima);
     await giroDiPulizia();
@@ -1591,7 +1622,7 @@ describe('un evento con piu’ sessioni registrate', () => {
 
     await chiediCancellazione(emailHash);
 
-    expect(await prove(evento.id)).toHaveLength(5);
+    expect(await prove(evento.id)).toHaveLength(PROVE_DELL_ISCRITTA);
   });
 
   it('togliere il video dell’evento toglie il file dalla sua sessione, non dall’altra', async () => {
@@ -1616,7 +1647,7 @@ describe('un evento con piu’ sessioni registrate', () => {
       recordingUrl: PRIMO,
       recordingFilename: 'recordings/prima-sessione.mp4',
     });
-    expect(await prove(evento.id)).toHaveLength(5);
+    expect(await prove(evento.id)).toHaveLength(PROVE_DELL_ISCRITTA);
   });
 
   it('con una sola sessione, togliere il video porta via le prove al giro dopo', async () => {
@@ -1716,7 +1747,7 @@ describe('un evento con piu’ sessioni registrate', () => {
     });
     const { emailHash } = await iscritta(evento.id);
     await chiediCancellazione(emailHash);
-    expect(await prove(evento.id)).toHaveLength(5);
+    expect(await prove(evento.id)).toHaveLength(PROVE_DELL_ISCRITTA);
 
     await giroDiPulizia();
 
@@ -1772,7 +1803,7 @@ describe('tracce per persona senza un video', () => {
     await giroDiPulizia();
 
     expect(new Set((await prove(evento.id)).map((p) => p.kind))).toEqual(
-      new Set(['recording', 'transcription'])
+      new Set(['recording', 'transcription', 'publication'])
     );
   });
 
@@ -1785,8 +1816,8 @@ describe('tracce per persona senza un video', () => {
     await chiediCancellazione(emailHash);
 
     const righe = await prove(evento.id);
-    expect(righe).toHaveLength(2);
-    expect(righe.every((r) => r.kind === 'transcription')).toBe(true);
+    expect(righe).toHaveLength(PROVE_DELLA_TRASCRIZIONE);
+    expect(righe.every((r) => r.kind !== 'recording')).toBe(true);
   });
 
   it('l’audio cancellato dopo la cancellazione toglie la prova della registrazione al giro dopo', async () => {
@@ -1804,8 +1835,8 @@ describe('tracce per persona senza un video', () => {
     await giroDiPulizia();
 
     const righe = await prove(evento.id);
-    expect(righe).toHaveLength(2);
-    expect(righe.every((r) => r.kind === 'transcription')).toBe(true);
+    expect(righe).toHaveLength(PROVE_DELLA_TRASCRIZIONE);
+    expect(righe.every((r) => r.kind !== 'recording')).toBe(true);
   });
 });
 
@@ -1822,7 +1853,7 @@ describe('pulizia e cancellazione insieme', () => {
       true
     );
     // Una riga per consenso, non una per ciascuna delle due transazioni.
-    expect(righe).toHaveLength(5);
+    expect(righe).toHaveLength(PROVE_DELL_ISCRITTA);
   });
 
   it('pulizia e cancellazione di molti iscritti insieme non si bloccano a vicenda', async () => {
@@ -1833,7 +1864,7 @@ describe('pulizia e cancellazione insieme', () => {
     await Promise.all([giroDiPulizia(), ...persone.map(chiediCancellazione)]);
 
     const righe = await prove(evento.id);
-    expect(righe).toHaveLength(5 * persone.length);
+    expect(righe).toHaveLength(PROVE_DELL_ISCRITTA * persone.length);
     expect(righe.every((r) => r.displayName === null)).toBe(true);
     expect(await prisma.chatMessage.count()).toBe(0);
   });
@@ -1863,11 +1894,14 @@ describe('pulizia e cancellazione insieme', () => {
     lettura.mockRestore();
 
     expect(res.status).toBe(200);
-    expect(await res.json()).toMatchObject({ registrations: 0, consentProofsKept: 5 });
+    expect(await res.json()).toMatchObject({
+      registrations: 0,
+      consentProofsKept: PROVE_DELL_ISCRITTA,
+    });
     const sue = await prisma.retainedConsentProof.findMany({
       where: { emailHash: { not: altra.emailHash } },
     });
-    expect(sue).toHaveLength(5);
+    expect(sue).toHaveLength(PROVE_DELL_ISCRITTA);
     expect(sue.every((r) => r.displayName === null && r.nameRemovedAt !== null)).toBe(
       true
     );
@@ -1935,7 +1969,7 @@ describe('pulizia e ritiro insieme', () => {
     expect((await risposta).status).toBe(200);
     expect(await prisma.registration.count({ where: { eventId: evento.id } })).toBe(0);
     const sue = await prisma.retainedConsentProof.findMany({ where: { emailHash } });
-    expect(sue).toHaveLength(5);
+    expect(sue).toHaveLength(PROVE_DELL_ISCRITTA);
     // Il periodo gia' ritirato conserva la sua ora; gli altri sono ritirati ora.
     expect(sue.every((r) => r.withdrawnAt !== null)).toBe(true);
     const altrui = await prisma.retainedConsentProof.findMany({
@@ -2024,7 +2058,7 @@ describe('i propri dati', () => {
 
     const dati = await chiediDati(emailHash);
     expect(dati.data).toEqual([]);
-    expect(dati.retainedConsentProofs).toHaveLength(5);
+    expect(dati.retainedConsentProofs).toHaveLength(PROVE_DELL_ISCRITTA);
     expect(dati.retainedConsentProofs[0]).toMatchObject({
       name: 'Anna Bianchi',
       nameRemoved: false,
@@ -2050,7 +2084,7 @@ describe('i propri dati', () => {
 
     expect(res.status).toBe(200);
     const righe = await prove(evento.id);
-    expect(righe).toHaveLength(5);
+    expect(righe).toHaveLength(PROVE_DELL_ISCRITTA);
     expect(righe.every((r) => r.withdrawnAt !== null)).toBe(true);
     // Il nome resta: il ritiro non e' una cancellazione.
     expect(righe.every((r) => r.displayName !== null)).toBe(true);
@@ -2116,7 +2150,7 @@ describe('i propri dati', () => {
 
     const dati = await chiediDati(emailHash);
 
-    expect(dati.retainedConsentProofs).toHaveLength(5);
+    expect(dati.retainedConsentProofs).toHaveLength(PROVE_DELL_ISCRITTA);
     expect(
       dati.retainedConsentProofs.every(
         (p) => p.name === null && p.nameRemoved && p.withdrawnAt
@@ -2151,12 +2185,13 @@ describe('i propri dati', () => {
       contesto({ id: evento.id })
     );
     expect(await res.json()).toMatchObject({
-      total: 5,
-      retained: 5,
+      total: PROVE_DELL_ISCRITTA,
+      retained: PROVE_DELL_ISCRITTA,
       // Una persona sola, nonostante le righe.
       summary: {
         recording: { given: 1, withdrawn: 0 },
         transcription: { given: 1, withdrawn: 0 },
+        publication: { given: 1, withdrawn: 0 },
       },
     });
   });

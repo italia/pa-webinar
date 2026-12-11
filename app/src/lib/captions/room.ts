@@ -298,9 +298,10 @@ export async function endpointRitirati(
  * leads the event (a `mod-` seat) is in the public video by the controller's
  * decision, not by consent, and counts as holding it. A registrant holds it
  * from the registration (`pubblicazioneDellIscrizione`) or from a proof of the
- * registration; anyone else from a proof of that seat. A proof holds it while
- * its recording consent stands with a PUBLIC destination and the publication
- * was not withdrawn (`pubblicazioneDellaProva`).
+ * registration; anyone else from a proof of that seat. A recording proof holds
+ * it while it stands with a PUBLIC destination and the publication was not
+ * withdrawn (`pubblicazioneDellaProva`); a transcription proof while its own
+ * publication stands, where no recording consent was asked.
  */
 export async function postiConPubblicazione(
   eventId: string,
@@ -311,7 +312,11 @@ export async function postiConPubblicazione(
   const iscrizioni = [
     ...new Set(posti.map((s) => iscrizioneDelPosto(s)).filter((r): r is string => r !== null)),
   ];
-  const [registrazioni, prove] = await Promise.all([
+  const diChi = [
+    ...(iscrizioni.length > 0 ? [{ registrationId: { in: iscrizioni } }] : []),
+    { jitsiUserId: { in: posti } },
+  ];
+  const [registrazioni, prove, proveTrascrizione] = await Promise.all([
     iscrizioni.length > 0
       ? prisma.registration.findMany({
           where: { eventId, id: { in: iscrizioni } },
@@ -329,21 +334,33 @@ export async function postiConPubblicazione(
       where: {
         eventId,
         withdrawnAt: null,
-        destination: 'PUBLIC',
         publicationWithdrawnAt: null,
-        OR: [
-          ...(iscrizioni.length > 0 ? [{ registrationId: { in: iscrizioni } }] : []),
-          { jitsiUserId: { in: posti } },
+        AND: [
+          { OR: diChi },
+          // `pubblicazioneDellaProva`: its own box, or a public text before it.
+          { OR: [{ publicationConsentedAt: { not: null } }, { destination: 'PUBLIC' }] },
         ],
       },
       select: { registrationId: true, jitsiUserId: true },
     }),
+    // Where only the transcription is asked, its proof carries the publication.
+    prisma.multitrackConsent.findMany({
+      where: {
+        eventId,
+        withdrawnAt: null,
+        publicationConsentedAt: { not: null },
+        publicationWithdrawnAt: null,
+        OR: diChi,
+      },
+      select: { registrationId: true, jitsiUserId: true },
+    }),
   ]);
+  const tutte = [...prove, ...proveTrascrizione];
   const iscrizioniConPubblicazione = new Set([
     ...registrazioni.filter((r) => pubblicazioneDellIscrizione(r)).map((r) => r.id),
-    ...prove.map((p) => p.registrationId).filter((r): r is string => r !== null),
+    ...tutte.map((p) => p.registrationId).filter((r): r is string => r !== null),
   ]);
-  const postiConProva = new Set(prove.map((p) => p.jitsiUserId));
+  const postiConProva = new Set(tutte.map((p) => p.jitsiUserId));
   return new Set(
     posti.filter((posto) => {
       if (posto.startsWith(PREFISSO_POSTO_MODERATORE)) return true;

@@ -28,6 +28,7 @@ export default function ConsentDiagram({
   participantsCanStartVideo,
   participantsCanShareScreen,
   partecipanti,
+  pubblico = false,
 }: {
   multitrackRecordingEnabled: boolean;
   captionsTranscript: boolean;
@@ -38,6 +39,8 @@ export default function ConsentDiagram({
   participantsCanShareScreen: boolean;
   /** Come compaiono nel video i partecipanti (lib/recording/availability). */
   partecipanti: PartecipantiNelVideo;
+  /** The destination is public: the publication is a consent of its own. */
+  pubblico?: boolean;
 }) {
   const t = useTranslations('admin.wizard.consentMap');
   const id = useId();
@@ -74,7 +77,9 @@ export default function ConsentDiagram({
     regola.voceDallaTrascrizione && t('hostsOnly'),
     puoRestareFuori && t('trace'),
     conRami && t('anytime'),
-    !soloTracce && consensi.tracce && t('transcription'),
+    // Asked together with the recording, the transcription shares its box.
+    !soloTracce && consensi.tracce && t(regola.richiesto ? 'transcriptionJoined' : 'transcription'),
+    pubblico && (regola.richiesto || consensi.tracce) && t('publication'),
   ].filter((nota): nota is string => !!nota);
   const fuori = regola.soloAscolto
     ? t('fixedNotRecorded')

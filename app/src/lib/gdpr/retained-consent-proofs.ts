@@ -260,7 +260,7 @@ export async function ritiraProveDelleIscrizioni(
   tx: Pick<Prisma.TransactionClient, 'retainedConsentProof'>,
   eventId: string,
   registrationIds: readonly string[],
-  cosa: { registrazione: boolean; trascrizione: boolean },
+  cosa: { registrazione: boolean; trascrizione: boolean; pubblicazione?: boolean },
   adesso: Date
 ): Promise<Record<TipoConsenso, number>> {
   const holderHash = {
@@ -273,9 +273,12 @@ export async function ritiraProveDelleIscrizioni(
         data: { withdrawnAt: adesso },
       })
     ).count;
+  // The publication ends with the recording it rides on.
   return {
     recording: cosa.registrazione ? await ritira('recording') : 0,
     transcription: cosa.trascrizione ? await ritira('transcription') : 0,
+    publication:
+      cosa.registrazione || cosa.pubblicazione ? await ritira('publication') : 0,
   };
 }
 
@@ -301,8 +304,9 @@ export async function ritiraProvaConservata(
   { trascrizione = true }: { trascrizione?: boolean } = {}
 ): Promise<boolean> {
   // Il ritiro della trascrizione la ritira sempre; quello della registrazione,
-  // salvo `trascrizione: false`.
-  const conTrascrizione = consent === 'transcription' || trascrizione;
+  // salvo `trascrizione: false`; quello della pubblicazione, mai.
+  const conTrascrizione =
+    consent === 'transcription' || (consent === 'recording' && trascrizione);
   return prisma.$transaction(
     async (tx) => {
       const prova = await tx.retainedConsentProof.findFirst({
@@ -321,14 +325,24 @@ export async function ritiraProvaConservata(
         ).count;
       const recording = consent === 'recording' ? await ritira('recording') : 0;
       const transcription = conTrascrizione ? await ritira('transcription') : 0;
+      // The publication ends with the recording it rides on.
+      const publication =
+        consent === 'recording' || consent === 'publication'
+          ? await ritira('publication')
+          : 0;
       if (conTrascrizione) await togliDalleTrascrizioni(tx, eventId, emailHash);
-      if (recording + transcription > 0) {
+      if (recording + transcription + publication > 0) {
         await tx.gdprAuditLog.create({
           data: {
             eventId,
             action: 'CONSENT_WITHDRAWN',
-            recordCount: recording + transcription,
-            details: JSON.stringify({ source: 'self-service', recording, transcription }),
+            recordCount: recording + transcription + publication,
+            details: JSON.stringify({
+              source: 'self-service',
+              recording,
+              transcription,
+              publication,
+            }),
           },
         });
       }

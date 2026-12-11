@@ -717,6 +717,13 @@
         "giveEffect": "Ihre Beiträge kommen mit Ihrem Namen in das Transkript der Veranstaltung. Ohne Einwilligung nehmen Sie trotzdem teil.",
         "withdrawEffect": "Wenn Sie sie widerrufen, verlieren Ihre bereits aus den Untertiteln transkribierten Sätze Text und Namen, und ab jetzt wird Ihre Stimme weder auf einer eigenen Spur aufgezeichnet noch transkribiert. Wenden Sie sich für ein bereits erstelltes Transkript des Videos an die Veranstalter.",
         "needsRecording": "Sie können sie nach der Einwilligung in die Aufzeichnung erteilen."
+      },
+      "publication": {
+        "title": "Veröffentlichung",
+        "give": "Ich willige in die Veröffentlichung ein",
+        "giveEffect": "Ihre Stimme und Ihre Beiträge können in das veröffentlichte Video und in die veröffentlichten Texte aufgenommen werden. Ohne Einwilligung bleiben sie außen vor, und Sie nehmen trotzdem teil.",
+        "withdrawEffect": "Wenn Sie sie widerrufen, bleibt Ihre Stimme ab jetzt außerhalb des veröffentlichten Videos und der veröffentlichten Texte. Bereits Veröffentlichtes bleibt bestehen: Wenden Sie sich für die Entfernung an die Veranstalter.",
+        "needsRecording": "Sie können sie nach der Einwilligung in Aufzeichnung und Transkription erteilen."
       }
     },
     "recordingQuestion": {
@@ -1091,7 +1098,7 @@
         "recordingDestinationReserved": "Nur für Angemeldete",
         "recordingDestinationReservedDesc": "Sichtbar für die Veranstalter und die Angemeldeten, für Letztere, solange ihre Anmeldedaten aufbewahrt werden. Sie wird nicht veröffentlicht. Nach der Öffnung des Raums kann sie nicht mehr öffentlich gemacht werden.",
         "recordingDestinationPublic": "Öffentlich",
-        "recordingDestinationPublicDesc": "Kann auf der Seite der Veranstaltung und in der Videothek veröffentlicht werden. Die Teilnehmenden willigen auch darin ein.",
+        "recordingDestinationPublicDesc": "Sie kann auf der Veranstaltungsseite und in der Videothek veröffentlicht werden. Die Veröffentlichung ist eine eigene Einwilligung: Wer sie nicht gibt, bleibt außerhalb des veröffentlichten Videos und der veröffentlichten Texte.",
         "recordingDestinationNotSet": "Nicht angegeben: Die Veranstaltung wurde vor Einführung dieser Auswahl erstellt.",
         "recordingDestinationStaffOnly": "Wohin die Aufzeichnung geht, entscheidet das Team der Veranstaltung: Vorerst ist es nicht angegeben.",
         "recordingDestinationStartsReserved": "Die Aufzeichnung ist zunächst auf Angemeldete beschränkt: Das Team der Veranstaltung kann sie öffentlich machen, solange der Raum nicht geöffnet ist.",
@@ -1422,6 +1429,7 @@
         "consentRecordingNotice": "für die Aufzeichnung nur ein Hinweis (Teilnehmende sprechen nicht und zeigen sich nicht)",
         "consentRecordingHostsOnly": "für die Aufzeichnung nur ein Hinweis (im Video erscheint nur die Moderation)",
         "consentTranscription": "Transkription der eigenen Beiträge, freiwillig",
+        "consentPublication": "Veröffentlichung, freiwillig (ohne sie bleiben Stimme und Beiträge außerhalb des veröffentlichten Videos und der Texte)",
         "consentsNone": "Keine Einwilligung einzuholen: Bei der Anmeldung genügt die Kenntnisnahme der Datenschutzerklärung.",
         "consentsWithdraw": "Teilnehmende können sie im Raum über die Schaltfläche „Einwilligungen“ widerrufen.",
         "participantListShown": "Teilnehmerliste: für alle sichtbar.",
@@ -1508,6 +1516,8 @@
         "trace": "Wer während der Aufzeichnung spricht: Ein Hinweis neben dem Video nennt einen fehlenden Beitrag, und das Transkript zeigt *** mit der Uhrzeit.",
         "anytime": "Die Einwilligung wird im Raum jederzeit erteilt und widerrufen.",
         "transcription": "Die Transkription der eigenen Beiträge ist eine getrennte, freiwillige Einwilligung.",
+        "transcriptionJoined": "Die Transkription der eigenen Beiträge wird zusammen mit der Aufzeichnung erfragt, im selben Kästchen; im Raum werden sie einzeln widerrufen.",
+        "publication": "Das Video ist öffentlich: Die Veröffentlichung ist eine eigene, freiwillige Einwilligung. Wer sie nicht gibt, bleibt außerhalb des veröffentlichten Videos und der veröffentlichten Texte.",
         "fixedVoice": "Diese Installation kann keine Stimme aus dem Video entfernen: Wer nicht einwilligt, bleibt beim Zuhören, und die Sperren im Raum folgen der Einwilligung.",
         "fixedNotice": "Diese Installation kann keine Stimme aus dem Video entfernen: Wer das Wort erhält, kommt in die Aufzeichnung, und der Hinweis sagt es.",
         "questionTranscription": "Liegt die Einwilligung in die Transkription vor?",
@@ -4157,7 +4167,8 @@
       "none": "Keine Einwilligung in Aufzeichnung oder Transkription für diese Veranstaltung.",
       "kinds": {
         "recording": "Aufzeichnung",
-        "transcription": "Transkription der Beiträge"
+        "transcription": "Transkription der Beiträge",
+        "publication": "Veröffentlichung"
       },
       "counts": "eingewilligt {given} · widerrufen {withdrawn}",
       "download": "Liste herunterladen (CSV)",
@@ -4182,7 +4193,8 @@
         },
         "kinds": {
           "recording": "Aufzeichnung",
-          "transcription": "Transkription der Beiträge"
+          "transcription": "Transkription der Beiträge",
+          "publication": "Veröffentlichung"
         },
         "sources": {
           "registration": "Anmeldung",
@@ -4764,6 +4776,15 @@
       "recordingVisible": "Ich stimme der Audio-/Videoaufzeichnung dieser Veranstaltung zu.",
       "recordingVisibleReserved": "Ich willige in die Videoaufzeichnung der Veranstaltung (Audio und Video) ein. Das Video bleibt den Veranstaltern und den Angemeldeten vorbehalten: Es wird nicht veröffentlicht. Angemeldete können es ansehen, solange ihre Anmeldedaten aufbewahrt werden.",
       "recordingVisiblePublic": "Ich willige in die Videoaufzeichnung der Veranstaltung (Audio und Video) und in ihre Veröffentlichung ein: Das Video kann von allen auf der Seite der Veranstaltung und in der Videothek angesehen werden.",
+      "recordingAndTranscription": "Ich willige in die Aufzeichnung und Transkription meiner Wortbeiträge ein: Meine Stimme ist, wenn ich spreche, in der Aufzeichnung der Veranstaltung, und was ich sage, kommt mit meinem Namen in das Transkript für den Bericht. Mein Gesicht und mein Name erscheinen nie im Video.",
+      "recordingAndTranscriptionVisible": "Ich willige in die Videoaufzeichnung der Veranstaltung (Audio und Video) und in die Transkription meiner Wortbeiträge mit meinem Namen für den Bericht der Veranstaltung ein.",
+      "recordingAndTranscriptionNoVideo": "Ich willige in die Aufzeichnung und Transkription meiner Wortbeiträge mit meinem Namen für den Bericht der Veranstaltung ein. Das Video des Raums wird nicht aufgezeichnet.",
+      "tracksNote": "Zeichnet die Veranstaltung für jede Person eine eigene Tonspur auf, wird meine Stimme auch dort aufgezeichnet, nur für die Transkription, und die Spur wird nach der Transkription gelöscht; sie wird nicht verwendet, um meine Stimme zu identifizieren oder nachzubilden.",
+      "tracksNoteRetained": "Zeichnet die Veranstaltung für jede Person eine eigene Tonspur auf, wird meine Stimme auch dort aufgezeichnet, nur für die Transkription, und die Spur wird zusammen mit den Daten der Veranstaltung aufbewahrt; sie wird nicht verwendet, um meine Stimme zu identifizieren oder nachzubilden.",
+      "reservedNote": "Das Video bleibt den Veranstaltern und den Angemeldeten vorbehalten: Es wird nicht veröffentlicht. Angemeldete können es ansehen, solange ihre Anmeldedaten aufbewahrt werden.",
+      "publication": "Ich willige in die Veröffentlichung ein: Meine Stimme und was ich sage, können im Video und in den daraus erstellten Texten erscheinen, etwa im Transkript und in der Zusammenfassung, die alle auf der Seite der Veranstaltung und in der Videothek sehen können.",
+      "publicationOptional": "Freiwillig: Ohne diese Einwilligung bleiben Ihre Stimme und Ihre Beiträge außerhalb des veröffentlichten Videos und der veröffentlichten Texte.",
+      "publicationNeedsConsent": "Sie wird zusammen mit der Einwilligung in Aufzeichnung und Transkription erteilt.",
       "recordingNoVideo": "Ich willige in die Aufzeichnung der Veranstaltung ein. Das Video des Raums wird nicht aufgezeichnet: Es bleiben nur die Tonspuren der Personen, die in die Transkription einwilligen, sofern die Veranstaltung diese vorsieht.",
       "multitrack": "Ich willige ein, dass meine Wortbeiträge mit meinem Namen für den Bericht der Veranstaltung transkribiert werden. Zeichnet die Veranstaltung für jede Person eine eigene Tonspur auf, wird meine Stimme nur zu diesem Zweck aufgezeichnet und die Spur nach der Transkription gelöscht; sie wird nicht verwendet, um meine Stimme zu identifizieren oder nachzubilden.",
       "multitrackRetained": "Ich willige ein, dass meine Wortbeiträge mit meinem Namen für den Bericht der Veranstaltung transkribiert werden. Zeichnet die Veranstaltung für jede Person eine eigene Tonspur auf, wird meine Stimme nur zu diesem Zweck aufgezeichnet und die Spur zusammen mit den Daten der Veranstaltung aufbewahrt; sie wird nicht verwendet, um meine Stimme zu identifizieren oder nachzubilden.",
@@ -4905,7 +4926,8 @@
       "proofSuperseded": "Durch eine spätere Einwilligung ersetzt",
       "proofWithdrawEffect": {
         "recording": "Sie widerrufen auch Ihre Einwilligung in die Transkription: Ihre Sätze und Ihr Name werden aus dem Untertitel-Transkript entfernt. Was bereits im Video enthalten ist, bleibt, ebenso ein aus dem Video oder den Tonspuren erstelltes Transkript: Um sie entfernen zu lassen, schreiben Sie an den Verantwortlichen für die Datenverarbeitung. Auf dieser Seite kann der Widerruf nicht rückgängig gemacht werden.",
-        "transcription": "Ihre Sätze und Ihr Name werden aus dem Untertitel-Transkript entfernt. Ein aus dem Video oder den Tonspuren erstelltes Transkript bleibt: Um es entfernen zu lassen, schreiben Sie an den Verantwortlichen für die Datenverarbeitung. Auf dieser Seite kann der Widerruf nicht rückgängig gemacht werden."
+        "transcription": "Ihre Sätze und Ihr Name werden aus dem Untertitel-Transkript entfernt. Ein aus dem Video oder den Tonspuren erstelltes Transkript bleibt: Um es entfernen zu lassen, schreiben Sie an den Verantwortlichen für die Datenverarbeitung. Auf dieser Seite kann der Widerruf nicht rückgängig gemacht werden.",
+        "publication": "Der Widerruf bleibt beim Nachweis. Was bereits veröffentlicht wurde, das Video oder die Texte, bleibt: Um es entfernen zu lassen, schreibe an den Verantwortlichen. Der Widerruf kann auf dieser Seite nicht rückgängig gemacht werden."
       },
       "proofWithdrawHost": "Ältere Untertitel-Transkripte erkennen die Moderation nicht: Dort bleiben Ihre Sätze und Ihr Name, und um sie entfernen zu lassen, müssen Sie an den Verantwortlichen für die Datenverarbeitung schreiben.",
       "roomProofsTitle": "Beim Moderieren einer Veranstaltung erteilte Einwilligungen",

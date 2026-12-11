@@ -46,6 +46,7 @@ import { TIMEOUT_DOPO_PULIZIA_MS } from '@/lib/gdpr/cleanup-selection';
 import { periodoSostituito, postoDaIMieiDati } from '@/lib/gdpr/consent-proofs';
 import { isEventOpenForRegistration } from '@/lib/events/visibility';
 import {
+  pubblicazioneRichiesta,
   regolaConsenso,
   testoConsensoEvento,
   voceDi,
@@ -59,8 +60,14 @@ import {
   recordingAvailableFor,
 } from '@/lib/recording/availability';
 import {
+  destinazioneConsentitaOra,
   destinazioneDelTesto,
+  iscrizioneCopre,
   provaCopre,
+  pubblicazioneDellaProva,
+  pubblicazioneDellIscrizione,
+  pubblicazioneOra,
+  registrazioneData,
   testoInVigore,
   testoLetto,
   versioneCopre,
@@ -77,7 +84,8 @@ import {
 } from '@/lib/registration/consents';
 import { getSettings } from '@/lib/settings';
 
-export type ConsensoDaDare = 'recording' | 'transcription' | 'futureCommunications';
+export type ConsensoDaDare =
+  'recording' | 'transcription' | 'publication' | 'futureCommunications';
 
 /** I campi dell'evento che decidono cosa si puo' dare: li legge anche l'export. */
 export const CAMPI_EVENTO_CONSENSI = {
@@ -125,8 +133,16 @@ export interface OffertaConsensi {
     /** Il testo scelto per l'evento, che precede quello della casella. */
     eventText: string | null;
     /** Un consenso dato vale per il testo in vigore. Uno dato su un testo che non
-     *  lo copre resta dato, ma non vale: si da' di nuovo. */
+     *  lo copre resta dato, ma non vale: si da' di nuovo. On a public video the
+     *  publication is a consent of its own (`publication`). */
     inForce: boolean;
+  } | null;
+  /** Where the video is public: the publication of the video and of its texts,
+   *  given on what the registration holds (lib/live/consent-rule). */
+  publication: {
+    inForce: boolean;
+    /** Nothing to publish yet: the recording or the transcription comes first. */
+    needsConsent: boolean;
   } | null;
   transcription: {
     /** Il testo della casella: la pagina lo rimanda con il consenso. */
@@ -146,6 +162,7 @@ export interface ConsensiDellIscrizione {
   consentRecordingWithdrawnAt: Date | null;
   consentRecordingDestination: Destinazione;
   consentRecordingVersion: number | null;
+  consentPublication: boolean | null;
   consentPublicationWithdrawnAt: Date | null;
   consentMultitrack: boolean | null;
   consentMultitrackVersion: number | null;
@@ -156,9 +173,15 @@ export interface ConsensiDellIscrizione {
     withdrawnAt: Date | null;
     destination: Destinazione;
     textVersion: number | null;
+    publicationConsentedAt: Date | null;
     publicationWithdrawnAt: Date | null;
   }[];
-  multitrackConsents: readonly { withdrawnAt: Date | null; textVersion: number }[];
+  multitrackConsents: readonly {
+    withdrawnAt: Date | null;
+    textVersion: number;
+    publicationConsentedAt: Date | null;
+    publicationWithdrawnAt: Date | null;
+  }[];
 }
 
 /**
@@ -173,20 +196,37 @@ export function consensiInVigore(
   destinazione: Destinazione,
   versioneTrascrizione: number,
   partecipanti: PartecipantiNelVideo
-): { recording: boolean; transcription: boolean } {
+): {
+  recording: boolean;
+  transcription: boolean;
+  recordingGiven: boolean;
+  publication: boolean;
+} {
   return {
-    recording:
+    // Given on a text in force, the publication aside: on a public video the
+    // publication is a consent of its own (lib/live/consent-rule).
+    recordingGiven:
       (c.consentRecording === true &&
         !c.consentRecordingWithdrawnAt &&
-        provaCopre(
+        registrazioneData(
           {
             destination: c.consentRecordingDestination,
             textVersion: c.consentRecordingVersion,
-            publicationWithdrawnAt: c.consentPublicationWithdrawnAt,
           },
           destinazione,
           partecipanti
         )) ||
+      c.recordingConsents.some(
+        (p) => !p.withdrawnAt && registrazioneData(p, destinazione, partecipanti)
+      ),
+    publication:
+      pubblicazioneDellIscrizione(c) ||
+      c.recordingConsents.some((p) => pubblicazioneDellaProva(p)) ||
+      c.multitrackConsents.some(
+        (p) => !p.withdrawnAt && !!p.publicationConsentedAt && !p.publicationWithdrawnAt
+      ),
+    recording:
+      iscrizioneCopre(c, destinazione, partecipanti) ||
       c.recordingConsents.some(
         (p) => !p.withdrawnAt && provaCopre(p, destinazione, partecipanti)
       ),
@@ -253,7 +293,16 @@ export function offertaConsensi(
             participants: r.partecipanti,
             textVersion: versioneDellaProva(r.partecipanti),
             eventText: testoConsensoEvento(evento.recordingConsentText, r.partecipanti),
-            inForce: vigore.recording,
+            inForce: vigore.recording || vigore.recordingGiven,
+          }
+        : null,
+    publication:
+      r.aperto &&
+      pubblicazioneRichiesta(r.destinazione) &&
+      (r.richiesti.registrazione || r.richiesti.tracce)
+        ? {
+            inForce: vigore.publication,
+            needsConsent: !vigore.recordingGiven && !vigore.transcription,
           }
         : null,
     transcription:
@@ -289,6 +338,8 @@ export interface TestoLetto {
   destinazione?: Destinazione;
   versione?: number;
   trascrizione?: ReturnType<typeof chiaveConsensoTrascrizione>;
+  /** The publication box given with the recording consent (`destinazioneConsentitaOra`). */
+  pubblicazione?: boolean;
 }
 
 const CAMPI_ISCRIZIONE = {
@@ -299,6 +350,7 @@ const CAMPI_ISCRIZIONE = {
   consentRecordingWithdrawnAt: true,
   consentRecordingDestination: true,
   consentRecordingVersion: true,
+  consentPublication: true,
   consentPublicationWithdrawnAt: true,
   consentMultitrack: true,
   consentMultitrackVersion: true,
@@ -306,9 +358,22 @@ const CAMPI_ISCRIZIONE = {
   consentFutureCommunications: true,
   consentFutureCommunicationsWithdrawnAt: true,
   recordingConsents: {
-    select: { withdrawnAt: true, destination: true, textVersion: true, publicationWithdrawnAt: true },
+    select: {
+      withdrawnAt: true,
+      destination: true,
+      textVersion: true,
+      publicationConsentedAt: true,
+      publicationWithdrawnAt: true,
+    },
   },
-  multitrackConsents: { select: { withdrawnAt: true, textVersion: true } },
+  multitrackConsents: {
+    select: {
+      withdrawnAt: true,
+      textVersion: true,
+      publicationConsentedAt: true,
+      publicationWithdrawnAt: true,
+    },
+  },
   event: { select: CAMPI_EVENTO_CONSENSI },
 } as const satisfies Prisma.RegistrationSelect;
 
@@ -341,9 +406,14 @@ async function daiRegistrazione(
 ): Promise<EsitoConsensoDato> {
   // Il testo letto, destinazione e versione, come nel modulo d'iscrizione: la
   // versione si salva con o senza destinazione (`versioneLetta`).
+  const destinazioneData = destinazioneConsentitaOra(
+    testoLetto(letto.destinazione, destinazione),
+    letto.pubblicazione
+  );
   const testo = {
-    destination: testoLetto(letto.destinazione, destinazione),
+    destination: destinazioneData,
     textVersion: versioneLetta(letto.versione, partecipanti),
+    ...pubblicazioneOra(destinazioneData, new Date()),
   };
   // La prova dell'iscrizione e' una sola (vincolo unico): torna valida con l'ora
   // nuova, e il periodo di prima resta nella prova, come per il consenso ridato
@@ -358,6 +428,8 @@ async function daiRegistrazione(
       earlierPeriods: true,
       destination: true,
       textVersion: true,
+      publicationConsentedAt: true,
+      publicationWithdrawnAt: true,
     },
   });
   if (esistente) {
@@ -448,6 +520,55 @@ async function daiTrascrizione(
 }
 
 /**
+ * The publication given from the page of one's own data, on what the
+ * registration already holds: the recording consent, given at registration or
+ * in the room, and the transcription one. The consents stay as they are; the
+ * registration and its proofs carry the publication from now
+ * (lib/recording/destination `pubblicazioneDellIscrizione`,
+ * `pubblicazioneDellaProva`).
+ */
+async function daiPubblicazione(
+  tx: Prisma.TransactionClient,
+  iscrizione: IscrizioneConsensi
+): Promise<EsitoConsensoDato> {
+  const adesso = new Date();
+  const dove = {
+    eventId: iscrizione.eventId,
+    registrationId: iscrizione.id,
+    withdrawnAt: null,
+  };
+  const daRidare = {
+    OR: [{ publicationConsentedAt: null }, { publicationWithdrawnAt: { not: null } }],
+  };
+  const [registrazione, trascrizione, colonne] = await Promise.all([
+    tx.recordingConsent.updateMany({
+      where: { ...dove, destination: { not: null }, ...daRidare },
+      data: { publicationConsentedAt: adesso, publicationWithdrawnAt: null },
+    }),
+    tx.multitrackConsent.updateMany({
+      where: { ...dove, ...daRidare },
+      data: { publicationConsentedAt: adesso, publicationWithdrawnAt: null },
+    }),
+    tx.registration.updateMany({
+      where: {
+        id: iscrizione.id,
+        OR: [
+          { consentRecording: true, consentRecordingWithdrawnAt: null },
+          { consentMultitrack: true, consentMultitrackWithdrawnAt: null },
+        ],
+      },
+      data: { consentPublication: true, consentPublicationWithdrawnAt: null },
+    }),
+  ]);
+  if (registrazione.count + trascrizione.count + colonne.count === 0) return 'gia';
+  await registro(tx, iscrizione.eventId, {
+    kind: 'publication',
+    givenAgain: !!iscrizione.consentPublicationWithdrawnAt,
+  });
+  return 'dato';
+}
+
+/**
  * Da' di nuovo un consenso di un'iscrizione dell'indirizzo provato dal token.
  * `letto` e' il testo che la pagina ha mostrato, come nel modulo d'iscrizione: se
  * nel frattempo e' cambiato, non vale.
@@ -511,7 +632,7 @@ export async function daiConsenso(
         ) {
           return 'testoCambiato';
         }
-        if (vigore.recording) return 'gia';
+        if (vigore.recording || vigore.recordingGiven) return 'gia';
         return daiRegistrazione(
           tx,
           iscrizione,
@@ -520,6 +641,13 @@ export async function daiConsenso(
           r.partecipanti,
           locale
         );
+      }
+      if (consenso === 'publication') {
+        if (!pubblicazioneRichiesta(r.destinazione)) return 'nonOfferto';
+        if (vigore.publication) return 'gia';
+        // It publishes a recording or a transcription already given.
+        if (!vigore.recordingGiven && !vigore.transcription) return 'serveRegistrazione';
+        return daiPubblicazione(tx, iscrizione);
       }
       if (!r.richiesti.tracce) return 'nonOfferto';
       const testo = chiaveConsensoTrascrizione(

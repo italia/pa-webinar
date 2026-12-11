@@ -227,22 +227,28 @@ The form groups the boxes under **Privacy notice and consents** and marks each o
 #### The recording box follows the destination
 
 An event has one recording box, and it says where the video goes
-(`chiaveConsenso` in `app/src/lib/recording/destination.ts`). The form, the
-waiting room and the room use the same key:
+(`chiaviCasellaConsensi` in `app/src/lib/recording/destination.ts`). The form,
+the waiting room and the room use the same keys:
 
 | The event | Key |
 |---|---|
 | Reserved recording | `gdpr.consent.recordingReserved` |
-| Public recording | `gdpr.consent.recordingPublic` |
+| Public recording | `gdpr.consent.recording`, and the publication box `gdpr.consent.publication` |
 | No declared destination | `gdpr.consent.recording` |
 | The installation records no room video, whatever the destination | `gdpr.consent.recordingNoVideo` |
+| Recording and transcription both asked | `gdpr.consent.recordingAndTranscription` (or `…Visible`, `…NoVideo`), then `gdpr.consent.tracksNote` or `tracksNoteRetained`, and `gdpr.consent.reservedNote` on a reserved recording |
+
+The publication, where the video is public, is a separate and optional
+consent: the notice lists it as a purpose of its own, beside the recording and
+the transcription.
 
 A custom translation of `gdpr.consent.recording` therefore reaches only events
 with no declared destination. It does not apply to the texts with a
 destination, which are the ones every new event that records uses: repeat the
-change on `gdpr.consent.recordingReserved` and `gdpr.consent.recordingPublic`,
-in each enabled language, and on `gdpr.consent.recordingNoVideo` if the
-installation has no room video.
+change on `gdpr.consent.recordingReserved`, on the `gdpr.consent.recordingAndTranscription`
+texts and their notes, and on `gdpr.consent.publication`, in each enabled
+language, and on `gdpr.consent.recordingNoVideo` if the installation has no
+room video.
 
 A consent is stored with the destination of the text the person read and its
 version (`VERSIONE_TESTO_REGISTRAZIONE`), not with its wording. A custom

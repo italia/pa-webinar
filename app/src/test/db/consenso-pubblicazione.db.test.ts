@@ -13,6 +13,8 @@ import { endpointConPubblicazione, postiConPubblicazione } from '@/lib/captions/
 import { costruisciTrascrizioneDaiSottotitoli } from '@/lib/captions/transcript';
 import { prisma } from '@/lib/db';
 import { encryptPII, tryDecryptPII } from '@/lib/crypto/pii';
+import { daiConsenso } from '@/lib/gdpr/consent-giving';
+import { ritiraConsensi } from '@/lib/live/consent-withdrawal';
 import { registrazioneDellIscrizione } from '@/lib/live/consents-in-force';
 
 import { creaEvento, creaIscrizione, svuotaDatabase } from './fixtures';
@@ -187,5 +189,241 @@ describe('the transcript from live captions of a public video', () => {
   it('a reserved video asks no publication', async () => {
     const corpo = await costruita('REGISTRANTS');
     expect(corpo).toContain('Frase di Senza pubblicazione');
+  });
+});
+
+describe("the publication given from the page of one's own data", () => {
+  beforeEach(() => {
+    vi.stubEnv('RECORDING_VOICE_EXCLUSION', 'true');
+    vi.stubEnv('RECORDING_PARTICIPANT_VOICE', 'true');
+  });
+  afterEach(() => vi.unstubAllEnvs());
+
+  const PUBBLICO = {
+    recordingEnabled: true,
+    participantsCanUnmute: true,
+    multitrackRecordingEnabled: true,
+    recordingDestination: 'PUBLIC' as const,
+  };
+
+  const dai = (r: { id: string; emailHash: string }) =>
+    daiConsenso(r.emailHash, r.id, 'publication', { letto: { pubblicazione: true } });
+
+  it('is not offered where the video is not public', async () => {
+    const e = await creaEvento({ ...PUBBLICO, recordingDestination: 'REGISTRANTS' });
+    const r = await iscrizione(e.id, {
+      consentRecording: true,
+      consentRecordingDestination: 'REGISTRANTS',
+      consentRecordingVersion: 4,
+    });
+    expect(await dai(r)).toBe('nonOfferto');
+    expect(
+      (await prisma.registration.findUniqueOrThrow({ where: { id: r.id } }))
+        .consentPublication
+    ).toBeNull();
+  });
+
+  it('needs a recording or a transcription to publish', async () => {
+    const e = await creaEvento(PUBBLICO);
+    const r = await iscrizione(e.id, {
+      consentRecording: false,
+      consentMultitrack: false,
+    });
+    expect(await dai(r)).toBe('serveRegistrazione');
+    expect(
+      await prisma.gdprAuditLog.count({ where: { action: 'CONSENT_RECORDED' } })
+    ).toBe(0);
+  });
+
+  it('already held: nothing is written', async () => {
+    const e = await creaEvento(PUBBLICO);
+    const r = await iscrizione(e.id, {
+      consentRecording: true,
+      consentRecordingDestination: 'PUBLIC',
+      consentRecordingVersion: 4,
+      consentPublication: true,
+    });
+    expect(await dai(r)).toBe('gia');
+    expect(
+      await prisma.gdprAuditLog.count({ where: { action: 'CONSENT_RECORDED' } })
+    ).toBe(0);
+  });
+
+  it('a recording given without it gains it, on the registration and on its proofs', async () => {
+    const e = await creaEvento(PUBBLICO);
+    const r = await iscrizione(e.id, {
+      consentRecording: true,
+      consentRecordingDestination: 'REGISTRANTS',
+      consentRecordingVersion: 4,
+      consentPublication: false,
+      consentMultitrack: true,
+      consentMultitrackVersion: 3,
+    });
+    await provaDiSala(e.id, `reg-${r.id}-aaaa1111`, {
+      registrationId: r.id,
+      destination: 'REGISTRANTS',
+      textVersion: 4,
+    });
+    await prisma.multitrackConsent.create({
+      data: {
+        eventId: e.id,
+        jitsiUserId: `reg-${r.id}-aaaa1111`,
+        displayName: encryptPII('Ospite'),
+        registrationId: r.id,
+        textVersion: 3,
+      },
+    });
+    expect(await registrazioneDellIscrizione(e, r, 'PUBLIC', 'solo-voce')).toBe(false);
+
+    expect(await dai(r)).toBe('dato');
+
+    const dopo = await prisma.registration.findUniqueOrThrow({ where: { id: r.id } });
+    expect(dopo).toMatchObject({
+      consentPublication: true,
+      consentPublicationWithdrawnAt: null,
+    });
+    // The consents themselves stay as they were.
+    expect(dopo).toMatchObject({
+      consentRecordingDestination: 'REGISTRANTS',
+      consentRecordingWithdrawnAt: null,
+      consentMultitrackWithdrawnAt: null,
+    });
+    const prova = await prisma.recordingConsent.findFirstOrThrow({
+      where: { registrationId: r.id },
+    });
+    expect(prova.publicationConsentedAt).not.toBeNull();
+    expect(prova).toMatchObject({ withdrawnAt: null, destination: 'REGISTRANTS' });
+    const tracce = await prisma.multitrackConsent.findFirstOrThrow({
+      where: { registrationId: r.id },
+    });
+    expect(tracce.publicationConsentedAt).not.toBeNull();
+    expect(await registrazioneDellIscrizione(e, dopo, 'PUBLIC', 'solo-voce')).toBe(true);
+    const [riga] = await prisma.gdprAuditLog.findMany({
+      where: { action: 'CONSENT_RECORDED' },
+    });
+    expect(JSON.parse(riga!.details!)).toEqual({
+      source: 'self-service',
+      kind: 'publication',
+      givenAgain: false,
+    });
+
+    // A second click finds it held.
+    expect(await dai(r)).toBe('gia');
+  });
+
+  it('given again after its withdrawal', async () => {
+    const e = await creaEvento(PUBBLICO);
+    const r = await iscrizione(e.id, {
+      consentRecording: true,
+      consentRecordingDestination: 'PUBLIC',
+      consentRecordingVersion: 4,
+      consentPublication: true,
+      consentPublicationWithdrawnAt: ORA,
+    });
+    expect(await dai(r)).toBe('dato');
+    const dopo = await prisma.registration.findUniqueOrThrow({ where: { id: r.id } });
+    expect(dopo).toMatchObject({
+      consentPublication: true,
+      consentPublicationWithdrawnAt: null,
+    });
+    const [riga] = await prisma.gdprAuditLog.findMany({
+      where: { action: 'CONSENT_RECORDED' },
+    });
+    expect(JSON.parse(riga!.details!)).toMatchObject({
+      kind: 'publication',
+      givenAgain: true,
+    });
+  });
+
+  it('where only the transcription was given, it publishes the transcription', async () => {
+    const e = await creaEvento(PUBBLICO);
+    const r = await iscrizione(e.id, {
+      consentRecording: false,
+      consentMultitrack: true,
+      consentMultitrackVersion: 2,
+    });
+    expect(await dai(r)).toBe('dato');
+    expect(
+      (await prisma.registration.findUniqueOrThrow({ where: { id: r.id } }))
+        .consentPublication
+    ).toBe(true);
+  });
+});
+
+describe('the publication withdrawn on its own', () => {
+  it('stamps the publication and keeps the recording and transcription proofs', async () => {
+    const e = await creaEvento({
+      recordingEnabled: true,
+      recordingDestination: 'PUBLIC',
+    });
+    const r = await iscrizione(e.id, {
+      consentRecording: true,
+      consentRecordingDestination: 'PUBLIC',
+      consentRecordingVersion: 4,
+      consentPublication: true,
+      consentMultitrack: true,
+      consentMultitrackVersion: 3,
+    });
+    const posto = `reg-${r.id}-bbbb2222`;
+    await provaDiSala(e.id, posto, {
+      registrationId: r.id,
+      textVersion: 4,
+      publicationConsentedAt: ORA,
+    });
+    await prisma.multitrackConsent.create({
+      data: {
+        eventId: e.id,
+        jitsiUserId: posto,
+        displayName: encryptPII('Ospite'),
+        registrationId: r.id,
+        textVersion: 3,
+        publicationConsentedAt: ORA,
+      },
+    });
+
+    const esito = await ritiraConsensi(
+      e.id,
+      [],
+      { registrazione: false, trascrizione: true, pubblicazione: true },
+      new Date(),
+      { iscrizioni: [r.id], origine: 'self-service' }
+    );
+    expect(esito).toEqual({
+      registrazione: false,
+      trascrizione: false,
+      pubblicazione: true,
+    });
+
+    const dopo = await prisma.registration.findUniqueOrThrow({ where: { id: r.id } });
+    expect(dopo.consentPublicationWithdrawnAt).not.toBeNull();
+    expect(dopo).toMatchObject({
+      consentRecordingWithdrawnAt: null,
+      consentMultitrackWithdrawnAt: null,
+    });
+    const prova = await prisma.recordingConsent.findFirstOrThrow({
+      where: { registrationId: r.id },
+    });
+    expect(prova.withdrawnAt).toBeNull();
+    expect(prova.publicationWithdrawnAt).not.toBeNull();
+    const tracce = await prisma.multitrackConsent.findFirstOrThrow({
+      where: { registrationId: r.id },
+    });
+    expect(tracce.withdrawnAt).toBeNull();
+    expect(tracce.publicationWithdrawnAt).not.toBeNull();
+    // The recording still covers a reserved video, not a public one.
+    expect(await registrazioneDellIscrizione(e, dopo, 'PUBLIC', 'solo-voce')).toBe(false);
+    expect(await registrazioneDellIscrizione(e, dopo, 'REGISTRANTS', 'solo-voce')).toBe(
+      true
+    );
+    expect([...(await postiConPubblicazione(e.id, [posto]))]).toEqual([]);
+    const [riga] = await prisma.gdprAuditLog.findMany({
+      where: { action: 'CONSENT_WITHDRAWN' },
+    });
+    expect(JSON.parse(riga!.details!)).toMatchObject({
+      source: 'self-service',
+      recording: 0,
+      transcription: 0,
+      publication: 3,
+    });
   });
 });

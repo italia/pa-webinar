@@ -73,6 +73,7 @@ describe('POST consents/withdraw', () => {
     expect(ritira).toHaveBeenCalledWith('e1', ['guest-a', 'mod-e1-b'], {
       registrazione: true,
       trascrizione: true,
+      pubblicazione: false,
     });
     expect(res.headers.get('Cache-Control')).toBe('no-store');
   });
@@ -85,6 +86,7 @@ describe('POST consents/withdraw', () => {
       expect(ritira).toHaveBeenCalledWith('e1', ['guest-a'], {
         registrazione: true,
         trascrizione: false,
+        pubblicazione: false,
       });
     } finally {
       vi.unstubAllEnvs();
@@ -111,7 +113,48 @@ describe('POST consents/withdraw', () => {
     expect(ritira).toHaveBeenCalledWith('e1', ['guest-a'], {
       registrazione: false,
       trascrizione: true,
+      pubblicazione: false,
     });
+  });
+
+  it('withdraws only the publication, and reports it', async () => {
+    ritira.mockResolvedValueOnce({
+      registrazione: false,
+      trascrizione: false,
+      pubblicazione: true,
+    });
+    const res = await post({
+      roomTokens: [await tokenSala('guest-a')],
+      recording: false,
+      publication: true,
+    });
+    expect(res.status).toBe(200);
+    expect(ritira).toHaveBeenCalledWith('e1', ['guest-a'], {
+      registrazione: false,
+      trascrizione: true,
+      pubblicazione: true,
+    });
+    expect(await res.json()).toEqual({
+      withdrawn: { recording: false, transcription: false, publication: true },
+    });
+  });
+
+  it('without the publication the response carries no publication key', async () => {
+    const res = await post({ roomTokens: [await tokenSala('guest-a')], recording: true });
+    expect(Object.keys(((await res.json()) as { withdrawn: object }).withdrawn)).toEqual([
+      'recording',
+      'transcription',
+    ]);
+  });
+
+  it('the publication is a boolean', async () => {
+    const res = await post({
+      roomTokens: [await tokenSala('guest-a')],
+      recording: false,
+      publication: 'yes',
+    });
+    expect(res.status).toBe(422);
+    expect(ritira).not.toHaveBeenCalled();
   });
 
   it('corpo non valido: 422, nessun ritiro', async () => {

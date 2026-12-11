@@ -22,6 +22,7 @@ describe('consensiDellIscrizione', () => {
     expect(consensiDellIscrizione(BASE)).toEqual({
       recording: null,
       transcription: null,
+      publication: null,
       futureCommunications: null,
       addressBookPending: false,
     });
@@ -91,5 +92,160 @@ describe('consensiDellIscrizione', () => {
       dato: false,
       ritiratoIl: RITIRO.toISOString(),
     });
+  });
+});
+
+describe('consensiDellIscrizione: the publication', () => {
+  const DATA = new Date('2026-11-05T09:00:00.000Z');
+
+  it('refused at registration, it never reads as withdrawn, not even with the recording', () => {
+    const r = consensiDellIscrizione({
+      ...BASE,
+      consentRecording: true,
+      consentRecordingDestination: 'REGISTRANTS',
+      consentRecordingWithdrawnAt: DATA,
+      consentPublication: false,
+    });
+    expect(r.publication).toEqual({ dato: false, ritiratoIl: null });
+  });
+
+  it('given on its own box at registration', () => {
+    const r = consensiDellIscrizione({
+      ...BASE,
+      consentRecording: true,
+      consentRecordingDestination: 'PUBLIC',
+      consentPublication: true,
+    });
+    expect(r.publication).toEqual({ dato: true, ritiratoIl: null });
+  });
+
+  it('a legacy consent on a public text carries it', () => {
+    const r = consensiDellIscrizione({
+      ...BASE,
+      consentRecording: true,
+      consentRecordingDestination: 'PUBLIC',
+      consentPublication: null,
+    });
+    expect(r.publication).toEqual({ dato: true, ritiratoIl: null });
+  });
+
+  it('a legacy consent on a reserved text was never asked it', () => {
+    const r = consensiDellIscrizione({
+      ...BASE,
+      consentRecording: true,
+      consentRecordingDestination: 'REGISTRANTS',
+      consentPublication: null,
+    });
+    expect(r.publication).toBeNull();
+  });
+
+  it('a box left empty is not given and not withdrawn', () => {
+    const r = consensiDellIscrizione({
+      ...BASE,
+      consentRecording: true,
+      consentRecordingDestination: 'REGISTRANTS',
+      consentPublication: false,
+    });
+    expect(r.publication).toEqual({ dato: false, ritiratoIl: null });
+    expect(r.recording).toEqual({ dato: true, ritiratoIl: null });
+  });
+
+  it('withdrawn on its own: the recording stays given', () => {
+    const r = consensiDellIscrizione({
+      ...BASE,
+      consentRecording: true,
+      consentRecordingDestination: 'PUBLIC',
+      consentPublication: true,
+      consentPublicationWithdrawnAt: RITIRO,
+    });
+    expect(r.publication).toEqual({ dato: false, ritiratoIl: RITIRO.toISOString() });
+    expect(r.recording).toEqual({ dato: true, ritiratoIl: null });
+  });
+
+  it('ends with the recording it rides on', () => {
+    const r = consensiDellIscrizione({
+      ...BASE,
+      consentRecording: true,
+      consentRecordingDestination: 'PUBLIC',
+      consentRecordingWithdrawnAt: RITIRO,
+      consentPublication: true,
+    });
+    expect(r.publication).toEqual({ dato: false, ritiratoIl: RITIRO.toISOString() });
+  });
+
+  it('where only the transcription is asked, ends with the transcription', () => {
+    const r = consensiDellIscrizione({
+      ...BASE,
+      consentMultitrack: true,
+      consentMultitrackWithdrawnAt: RITIRO,
+      consentPublication: true,
+    });
+    expect(r.publication).toEqual({ dato: false, ritiratoIl: RITIRO.toISOString() });
+  });
+
+  it('given in the room on a recording proof, also a reserved one', () => {
+    const r = consensiDellIscrizione({
+      ...BASE,
+      recordingConsents: [
+        { withdrawnAt: null, destination: 'REGISTRANTS', publicationConsentedAt: DATA },
+      ],
+    });
+    expect(r.publication).toEqual({ dato: true, ritiratoIl: null });
+  });
+
+  it('a legacy room proof on a public text carries it', () => {
+    const r = consensiDellIscrizione({
+      ...BASE,
+      recordingConsents: [{ withdrawnAt: null, destination: 'PUBLIC' }],
+    });
+    expect(r.publication).toEqual({ dato: true, ritiratoIl: null });
+  });
+
+  it('a reserved room proof without the box does not carry it', () => {
+    const r = consensiDellIscrizione({
+      ...BASE,
+      recordingConsents: [{ withdrawnAt: null, destination: 'REGISTRANTS' }],
+    });
+    expect(r.publication).toBeNull();
+  });
+
+  it('withdrawn from a room proof, which keeps the recording', () => {
+    const r = consensiDellIscrizione({
+      ...BASE,
+      recordingConsents: [
+        {
+          withdrawnAt: null,
+          destination: 'PUBLIC',
+          publicationConsentedAt: DATA,
+          publicationWithdrawnAt: RITIRO,
+        },
+      ],
+    });
+    expect(r.publication).toEqual({ dato: false, ritiratoIl: RITIRO.toISOString() });
+    expect(r.recording).toEqual({ dato: true, ritiratoIl: null });
+  });
+
+  it('given on a transcription proof, where no recording consent carries it', () => {
+    const r = consensiDellIscrizione({
+      ...BASE,
+      multitrackConsents: [{ withdrawnAt: null, publicationConsentedAt: DATA }],
+    });
+    expect(r.publication).toEqual({ dato: true, ritiratoIl: null });
+    const ritirata = consensiDellIscrizione({
+      ...BASE,
+      multitrackConsents: [{ withdrawnAt: RITIRO, publicationConsentedAt: DATA }],
+    });
+    expect(ritirata.publication).toEqual({
+      dato: false,
+      ritiratoIl: RITIRO.toISOString(),
+    });
+  });
+
+  it('a transcription proof without the publication does not carry it', () => {
+    const r = consensiDellIscrizione({
+      ...BASE,
+      multitrackConsents: [{ withdrawnAt: null }],
+    });
+    expect(r.publication).toBeNull();
   });
 });

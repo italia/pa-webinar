@@ -16,7 +16,11 @@ import { getSettings } from '@/lib/settings';
 import { partecipantiNelVideo, recordingAvailableFor } from '@/lib/recording/availability';
 import { accessoRegistrazione, vedeVideo } from '@/lib/recording/audience';
 import { destinazioneDelTesto, recuperoAperto } from '@/lib/recording/destination';
-import { registrazioneDellIscrizione } from '@/lib/live/consents-in-force';
+import { participantJitsiId } from '@/lib/auth/jwt';
+import {
+  pubblicazioneDeiPosti,
+  registrazioneDellIscrizione,
+} from '@/lib/live/consents-in-force';
 import { informativaEvento } from '@/lib/events/privacy-notice';
 import { schedaPrivacyEvento, testoIaDelSito } from '@/lib/events/privacy-sheet';
 import LiveEventClient from '@/components/live/live-event-client';
@@ -320,6 +324,9 @@ export default async function LivePage({ params, searchParams }: LivePageProps) 
   let hasMultitrackConsent = false;
   // Lo stesso per il consenso alla registrazione dell'evento.
   let hasRecordingConsent = false;
+  // Where the video is public: the recording consent given without the
+  // publication, and the publication held (lib/live/consents-in-force).
+  let statoPubblicazione: { recordingGiven?: boolean; publication?: boolean } = {};
   // L'iscritto e' gia' entrato in sala (anche in una visita precedente): la
   // valutazione di fine evento gli si puo' proporre anche senza il token
   // della sala di questa pagina.
@@ -345,6 +352,7 @@ export default async function LivePage({ params, searchParams }: LivePageProps) 
         consentMultitrackVersion: true,
         consentRecordingWithdrawnAt: true,
         consentMultitrackWithdrawnAt: true,
+        consentPublication: true,
         consentPublicationWithdrawnAt: true,
         joinedAt: true,
       },
@@ -394,14 +402,21 @@ export default async function LivePage({ params, searchParams }: LivePageProps) 
       (registration.consentMultitrackVersion ?? 1) >= versioneMinima;
     // La stessa regola del token (lib/live/consents-in-force): l'iscrizione, poi
     // la prova data in sala.
-    const [proveTracce, registrazioneValida] = ownsToken
+    const [proveTracce, registrazioneValida, pubblicazione] = ownsToken
       ? await Promise.all([
           !datoAllIscrizione && chiedeConsensoPerVoce(event, settings)
             ? prisma.multitrackConsent.count({ where: { ...prove, textVersion: { gte: versioneMinima } } })
             : 0,
           registrazioneDellIscrizione(event, registration, destinazione, partecipanti),
+          pubblicazioneDeiPosti(
+            event,
+            [participantJitsiId(registration.id)],
+            destinazione,
+            partecipanti,
+          ),
         ])
-      : ([0, false] as const);
+      : ([0, false, {}] as const);
+    statoPubblicazione = pubblicazione;
     hasMultitrackConsent = ownsToken && (datoAllIscrizione || proveTracce > 0);
     hasRecordingConsent = ownsToken && registrazioneValida;
     // Solo per chi ha il proprio link: un link inoltrato non risponde a nome
@@ -511,6 +526,8 @@ export default async function LivePage({ params, searchParams }: LivePageProps) 
       isGuest={false}
       hasMultitrackConsent={hasMultitrackConsent}
       hasRecordingConsent={hasRecordingConsent}
+      hasRecordingGiven={statoPubblicazione.recordingGiven}
+      hasPublication={statoPubblicazione.publication}
       registrationJoined={iscrizioneEntrata}
       registrantOwnsLink={linkDellIscritto}
       initialNickname={nicknameDellIscritto}

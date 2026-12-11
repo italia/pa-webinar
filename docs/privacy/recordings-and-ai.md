@@ -128,7 +128,7 @@ recording box. The rules are in `app/src/lib/recording/destination.ts`.
 | Destination | Who can see the video | Box |
 |---|---|---|
 | Reserved (`REGISTRANTS`) | The organizers of the event, and registrants for as long as their registration exists. It is not public and not in the video library | `gdpr.consent.recordingReserved` |
-| Public (`PUBLIC`) | Anyone, once staff publish it | `gdpr.consent.recordingPublic` |
+| Public (`PUBLIC`) | Anyone, once staff publish it | `gdpr.consent.recording`, and the publication box `gdpr.consent.publication` |
 | Not declared (null) | What staff decide after the event, with a warning when they publish. Only events that recorded before the choice existed, events that received a file after their room opened, instant calls, and imported archives, which publish with no warning | `gdpr.consent.recording` |
 
 - **Starting value.** Staff choose it, or the event's format and template
@@ -150,19 +150,40 @@ recording box. The rules are in `app/src/lib/recording/destination.ts`.
   waiting room, and stays out of the video without a new consent. A page left
   open while the destination changes is told so: the registration form asks to
   read the text again, and the waiting room shows the current text.
-- **The publication.** Where the video is public, the voice of a participant
-  reaches it, and the texts published with it, only with the publication consent
-  as well (`effettoDeiConsensi` in `app/src/lib/live/consent-rule.ts`). A recording
-  consent's destination is the widest audience the person consented to: `PUBLIC`
-  carries the publication, and a consent given on the public video's text before
-  the publication had its own box included it. A withdrawn publication
-  (`Registration.consentPublicationWithdrawnAt`,
-  `RecordingConsent.publicationWithdrawnAt`) narrows the consent to a reserved
-  video and keeps the recording. On a public video the AI pipeline's per-person
-  tracks and the transcript from live captions keep only who holds the
-  publication, and whoever leads the event, who is in the video by the
-  controller's decision; only recordings made under the consent rule
-  (`transcriptConsentRule`) are filtered.
+- **The boxes.** A person sees at most four: the required one, recording and
+  transcription, publication, address book. Where an event asks both the
+  recording and the transcription of a person who does not lead it, one box
+  gives both (`chiaviCasellaConsensi` in `app/src/lib/recording/destination.ts`,
+  text versions 4, 5 and 6 for the recording and 3 for the transcription); in
+  the room and in **My data** they stay separate rows, withdrawn one by one.
+  Where only one of them is asked, its box stands alone.
+- **The publication.** Where the video is public, the publication is a box of
+  its own, optional, opened only once the recording or the transcription is
+  ticked. The recording text no longer includes it. The voice of a participant
+  reaches the public video, and the texts published with it, only with the
+  publication as well (`effettoDeiConsensi` in `app/src/lib/live/consent-rule.ts`);
+  without it the person is recorded and transcribed for a reserved use. It is
+  given on the registration form, in the waiting room, from the room's
+  **Consents** window and from **My data**, and each of them withdraws it on its
+  own. A recording consent's destination is the widest audience the person
+  consented to: a public text read with the publication box left empty is stored
+  as `REGISTRANTS`. The publication has its own columns:
+  `Registration.consentPublication` (null where it was not asked) and
+  `consentPublicationWithdrawnAt`, `publicationConsentedAt` and
+  `publicationWithdrawnAt` on `RecordingConsent` and `MultitrackConsent`. A
+  consent given on the public video's text before the publication had its own
+  box included it, and still does. Giving the publication later stamps the
+  proofs it rides on; withdrawing it narrows the consent to a reserved video and
+  keeps the recording and the transcription. It ends with the consent it rides
+  on: the recording where one was given, otherwise the transcription. On a
+  public video the AI pipeline's per-person tracks, when they are transcribed,
+  and the transcript from live captions keep only who holds the publication,
+  and whoever leads the event, who is in the video by the controller's
+  decision; only recordings made under the consent rule (`transcriptConsentRule`)
+  are filtered. A transcription consent given before the publication had a box
+  of its own, where participants never enter the video (`esclusi`), carries no
+  publication: on a public video that person's sentences leave the published
+  texts until they give it.
 - **The guard.** On a reserved event the API refuses with `409`
   (`RECORDING_DESTINATION_NOT_COVERED`) a recording shown to everyone, a video or
   transcript published for everyone, a new external video or catch-up address,

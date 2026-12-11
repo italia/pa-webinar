@@ -183,12 +183,38 @@ export const VERSIONE_TESTO_SENZA_VIDEO = 3;
  * stata data prima che i testi la dichiarassero, quando ogni testo con un video
  * diceva audio e video.
  */
-export function versioneDellaProva(partecipanti: PartecipantiNelVideo): number {
+export function versioneDellaProva(
+  partecipanti: PartecipantiNelVideo,
+  unica = false
+): number {
+  if (unica) {
+    if (partecipanti === 'assente') return VERSIONE_TESTO_UNICO_SENZA_VIDEO;
+    return partecipanti === 'visibili'
+      ? VERSIONE_TESTO_UNICO_VISIBILI
+      : VERSIONE_TESTO_UNICO;
+  }
   if (partecipanti === 'assente') return VERSIONE_TESTO_SENZA_VIDEO;
   return partecipanti === 'visibili'
     ? VERSIONE_TESTO_VISIBILI
     : VERSIONE_TESTO_REGISTRAZIONE;
 }
+
+/**
+ * The texts of the recording and transcription box (`chiaviCasellaConsensi`),
+ * where an event asks both: one box, so its own versions. They follow the
+ * three above, with the same promises: 4 for the voice only, 5 where
+ * participants may appear in the video, 6 without a video of the room. The
+ * publication is a box of its own, so none of them includes it.
+ */
+export const VERSIONE_TESTO_UNICO = 4;
+export const VERSIONE_TESTO_UNICO_VISIBILI = 5;
+export const VERSIONE_TESTO_UNICO_SENZA_VIDEO = 6;
+
+const TESTI_SENZA_VIDEO = new Set([
+  VERSIONE_TESTO_SENZA_VIDEO,
+  VERSIONE_TESTO_UNICO_SENZA_VIDEO,
+]);
+const TESTI_VISIBILI = new Set([VERSIONE_TESTO_VISIBILI, VERSIONE_TESTO_UNICO_VISIBILI]);
 
 /**
  * Se un consenso dato sul testo `versione` vale per il video di questa
@@ -204,12 +230,8 @@ export function versioneCopre(
   partecipanti: PartecipantiNelVideo
 ): boolean {
   if (partecipanti === 'assente') return true;
-  if (versione === VERSIONE_TESTO_SENZA_VIDEO) return false;
-  return (
-    partecipanti !== 'visibili' ||
-    versione == null ||
-    versione === VERSIONE_TESTO_VISIBILI
-  );
+  if (versione != null && TESTI_SENZA_VIDEO.has(versione)) return false;
+  return partecipanti !== 'visibili' || versione == null || TESTI_VISIBILI.has(versione);
 }
 
 /**
@@ -218,45 +240,78 @@ export function versioneCopre(
  * entra fuori dal video, o in solo ascolto, e lo si richiede in sala, sul testo
  * che dice cosa riprende il video.
  */
-export function provaCopre(
-  prova: {
-    destination: Destinazione | undefined;
-    textVersion?: number | null;
-    publicationWithdrawnAt?: Date | null;
-  },
+/**
+ * The recording consent stands on a text in force, its publication aside: what
+ * the recording and transcription box shows as given. On a public video it
+ * covers the video only with the publication too (`provaCopre`); without, the
+ * room asks the publication alone (lib/live/consents-in-force).
+ */
+export function registrazioneData(
+  prova: { destination: Destinazione | undefined; textVersion?: number | null },
   inVigore: Destinazione | undefined,
   partecipanti: PartecipantiNelVideo
 ): boolean {
+  const senzaPubblicazione = inVigore === 'PUBLIC' ? 'REGISTRANTS' : inVigore;
   return (
-    consensoCopre(destinazioneConsentita(prova), inVigore) &&
+    consensoCopre(prova.destination, senzaPubblicazione) &&
     versioneCopre(prova.textVersion, partecipanti)
   );
 }
 
-/**
- * The widest audience a recording consent covers now: its destination, which
- * is PUBLIC only with the publication (lib/live/consent-rule), narrowed to
- * REGISTRANTS once the publication is withdrawn. The recording itself stays.
- */
-export function destinazioneConsentita(prova: {
+/** The publication columns of a recording proof. */
+export interface PubblicazioneDellaProva {
   destination: Destinazione | undefined;
+  publicationConsentedAt?: Date | null;
   publicationWithdrawnAt?: Date | null;
-}): Destinazione | undefined {
-  return prova.publicationWithdrawnAt && prova.destination === 'PUBLIC'
-    ? 'REGISTRANTS'
-    : prova.destination;
 }
 
 /**
- * The publication consent of a proof, in force: a recording consent not
- * withdrawn whose destination is still PUBLIC (`destinazioneConsentita`).
+ * A recording consent covers the video in force: given on a text in force
+ * (`registrazioneData`) and, on a public video, with the publication
+ * (lib/live/consent-rule).
  */
-export function pubblicazioneDellaProva(prova: {
-  withdrawnAt: Date | null;
-  destination: Destinazione | undefined;
-  publicationWithdrawnAt?: Date | null;
-}): boolean {
-  return !prova.withdrawnAt && destinazioneConsentita(prova) === 'PUBLIC';
+export function provaCopre(
+  prova: PubblicazioneDellaProva & { textVersion?: number | null },
+  inVigore: Destinazione | undefined,
+  partecipanti: PartecipantiNelVideo
+): boolean {
+  return (
+    registrazioneData(prova, inVigore, partecipanti) &&
+    (inVigore !== 'PUBLIC' || conPubblicazione(prova))
+  );
+}
+
+/**
+ * The publication a recording proof carries, until withdrawn: given on its own
+ * box (`publicationConsentedAt`, with the consent or later), or on a proof
+ * written before that box existed, with the public video's text, which
+ * included it.
+ */
+function conPubblicazione(prova: PubblicazioneDellaProva): boolean {
+  return (
+    !prova.publicationWithdrawnAt &&
+    prova.destination != null &&
+    (prova.publicationConsentedAt != null || prova.destination === 'PUBLIC')
+  );
+}
+
+/**
+ * The widest audience a recording consent covers now: PUBLIC with the
+ * publication, REGISTRANTS without, none for a text that declared no
+ * destination. The recording itself stays.
+ */
+export function destinazioneConsentita(
+  prova: PubblicazioneDellaProva
+): Destinazione | undefined {
+  if (prova.destination == null) return prova.destination;
+  return conPubblicazione(prova) ? 'PUBLIC' : 'REGISTRANTS';
+}
+
+/** The publication consent of a recording proof, in force (`conPubblicazione`). */
+export function pubblicazioneDellaProva(
+  prova: PubblicazioneDellaProva & { withdrawnAt: Date | null }
+): boolean {
+  return !prova.withdrawnAt && conPubblicazione(prova);
 }
 
 /**
@@ -282,6 +337,33 @@ export function pubblicazioneDellIscrizione(r: {
 }
 
 /**
+ * The recording consent given at registration covers the video in force: as
+ * `provaCopre`, with the publication of the registration
+ * (`pubblicazioneDellIscrizione`), which a later box or a withdrawal changes.
+ */
+export function iscrizioneCopre(
+  r: Parameters<typeof pubblicazioneDellIscrizione>[0] & {
+    consentRecordingVersion: number | null;
+  },
+  inVigore: Destinazione | undefined,
+  partecipanti: PartecipantiNelVideo
+): boolean {
+  return (
+    r.consentRecording === true &&
+    !r.consentRecordingWithdrawnAt &&
+    registrazioneData(
+      {
+        destination: r.consentRecordingDestination,
+        textVersion: r.consentRecordingVersion,
+      },
+      inVigore,
+      partecipanti
+    ) &&
+    (inVigore !== 'PUBLIC' || pubblicazioneDellIscrizione(r))
+  );
+}
+
+/**
  * Un elemento di RecordingConsent.earlierPeriods, il periodo di un consenso
  * sostituito da uno successivo: porta anche il testo di quel periodo, perche'
  * la prova deve dire a cosa si era acconsentito allora. Gli elementi scritti
@@ -301,6 +383,10 @@ export interface PeriodoConsenso {
   /** Dove era stato dato: in sala o dalla pagina dei propri dati. Assente nei
    *  periodi scritti prima che si annotasse: in sala. */
   source?: 'room' | 'self-service';
+  /** The publication given with that period, and its withdrawal: absent where
+   *  none was recorded (lib/live/consent-rule). */
+  publicationConsentedAt?: string | null;
+  publicationWithdrawnAt?: string | null;
 }
 
 /**
@@ -401,6 +487,23 @@ export function consensoOra(
     },
     inVigore,
     partecipanti
+  );
+}
+
+/**
+ * The recording consent given now covers the video: on the text in force
+ * (`consensoOra`), and on a public video with the publication too. A page
+ * opened before the publication had a box sends none: its public text
+ * included it (`destinazioneConsentitaOra`).
+ */
+export function consensoOraCopre(
+  corpo: Parameters<typeof consensoOra>[0] & { publicationConsent?: boolean },
+  inVigore: Destinazione | undefined,
+  partecipanti: PartecipantiNelVideo
+): boolean {
+  return (
+    consensoOra(corpo, inVigore, partecipanti) &&
+    (inVigore !== 'PUBLIC' || corpo.publicationConsent !== false)
   );
 }
 
@@ -580,4 +683,83 @@ export function puoCambiareDestinazione(
   const attuale = prima ?? null;
   if (dopo === null) return attuale === null;
   return attuale === dopo || !salaGiaAperta || dopo === 'REGISTRANTS';
+}
+
+/** What the recording and transcription box covers for this person. */
+export interface CasellaConsensi {
+  /** The recording consent is asked (`consensiRichiesti(...).registrazione`). */
+  registrazione: boolean;
+  /** The transcription consent is asked (`consensiRichiesti(...).tracce`). */
+  tracce: boolean;
+  /** The destination its text declares (`destinazioneDelTesto`). */
+  destinazione: Destinazione | undefined;
+  partecipanti: PartecipantiNelVideo;
+  /** The per-person tracks are kept with the event's data. */
+  tracceConservate?: boolean;
+}
+
+/**
+ * The text of the recording and transcription box, as keys under
+ * `gdpr.consent` to show one after the other: the same in the registration
+ * form and in the waiting room. One box covers what the event asks
+ * (lib/live/consent-rule): where it asks both, the joined text and the note on
+ * the per-person tracks; otherwise the text of the one it asks. The
+ * publication is never part of it: where the video is public it is a box of
+ * its own (`pubblicazioneRichiesta`), and the recording text says no
+ * destination. A reserved video says so. Empty: nothing is asked.
+ */
+export function chiaviCasellaConsensi(c: CasellaConsensi): string[] {
+  const tracce = c.tracceConservate ? 'tracksNoteRetained' : 'tracksNote';
+  const riservata = c.destinazione === 'REGISTRANTS' && c.partecipanti !== 'assente';
+  if (c.registrazione && c.tracce) {
+    const unica =
+      c.partecipanti === 'assente'
+        ? 'recordingAndTranscriptionNoVideo'
+        : c.partecipanti === 'visibili'
+          ? 'recordingAndTranscriptionVisible'
+          : 'recordingAndTranscription';
+    return [unica, tracce, ...(riservata ? ['reservedNote'] : [])];
+  }
+  if (c.registrazione) {
+    return [
+      chiaveConsenso(c.destinazione === 'PUBLIC' ? null : c.destinazione, c.partecipanti),
+    ];
+  }
+  if (c.tracce) return [c.tracceConservate ? 'multitrackRetained' : 'multitrack'];
+  return [];
+}
+
+/**
+ * The destination to store with a recording consent given now: the widest
+ * audience consented (lib/live/consent-rule). On a public video's text it is
+ * PUBLIC only with the publication, REGISTRANTS when its box was left empty;
+ * any other text keeps its own. A page opened before the publication had a
+ * box sends none: its public text included it.
+ */
+export function destinazioneConsentitaOra(
+  letta: Destinazione,
+  pubblicazione: boolean | undefined
+): Destinazione {
+  return letta === 'PUBLIC' && pubblicazione === false ? 'REGISTRANTS' : letta;
+}
+
+/** The recording text version is one of the joined box (`chiaviCasellaConsensi`). */
+export function testoDellaCasellaUnica(versione: number | null | undefined): boolean {
+  return (
+    versione === VERSIONE_TESTO_UNICO ||
+    versione === VERSIONE_TESTO_UNICO_VISIBILI ||
+    versione === VERSIONE_TESTO_UNICO_SENZA_VIDEO
+  );
+}
+
+/**
+ * The publication columns of a recording proof written now: given with the
+ * consent on a public video's text (`destinazioneConsentitaOra`), and any
+ * earlier withdrawal of it cleared, because the proof starts a new period.
+ */
+export function pubblicazioneOra(destinazione: Destinazione, ora: Date) {
+  return {
+    publicationConsentedAt: destinazione === 'PUBLIC' ? ora : null,
+    publicationWithdrawnAt: null,
+  };
 }

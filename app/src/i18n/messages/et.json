@@ -717,6 +717,13 @@
         "giveEffect": "Sinu sõnavõtud lähevad ürituse transkriptsiooni sinu nimega. Ilma nõusolekuta osaled ikka.",
         "withdrawEffect": "Kui võtad selle tagasi, kaotavad su subtiitritest juba transkribeeritud laused teksti ja nime ning nüüdsest su häält ei salvestata eraldi rajale ega transkribeerita. Juba loodud video transkriptsiooni puhul pöördu korraldajate poole.",
         "needsRecording": "Saad selle anda pärast nõusolekut salvestamiseks."
+      },
+      "publication": {
+        "title": "Avaldamine",
+        "give": "Annan nõusoleku avaldamiseks",
+        "giveEffect": "Sinu hääl ja sõnavõtud võivad jõuda avaldatud videosse ja avaldatud tekstidesse. Ilma selleta jäävad need välja ja osaled ikka.",
+        "withdrawEffect": "Kui võtad selle tagasi, jääb sinu hääl nüüdsest avaldatud videost ja avaldatud tekstidest välja. Juba avaldatu jääb alles: eemaldamiseks kirjuta korraldajatele.",
+        "needsRecording": "Saad selle anda pärast nõusolekut salvestamiseks ja transkribeerimiseks."
       }
     },
     "recordingQuestion": {
@@ -1091,7 +1098,7 @@
         "recordingDestinationReserved": "Ainult registreerunutele",
         "recordingDestinationReservedDesc": "Seda näevad korraldajad ja registreerunud, viimased seni, kuni nende registreerumisandmeid säilitatakse. Seda ei avaldata. Pärast ruumi avamist ei saa seda enam avalikuks muuta.",
         "recordingDestinationPublic": "Avalik",
-        "recordingDestinationPublicDesc": "Saab avaldada ürituse lehel ja videoteegis. Osalejad annavad nõusoleku ka selleks.",
+        "recordingDestinationPublicDesc": "Selle saab avaldada ürituse lehel ja videoteegis. Avaldamine on eraldi nõusolek: kes seda ei anna, jääb avaldatud videost ja avaldatud tekstidest välja.",
         "recordingDestinationNotSet": "Määramata: üritus loodi enne selle valiku lisamist.",
         "recordingDestinationStaffOnly": "Kuhu salvestis läheb, valib ürituse meeskond: praegu pole see määratud.",
         "recordingDestinationStartsReserved": "Salvestis on alguses ainult registreerunutele: ürituse meeskond saab selle avalikuks muuta kuni ruumi avamiseni.",
@@ -1422,6 +1429,7 @@
         "consentRecordingNotice": "salvestamise kohta ainult teade (osalejad ei räägi ega paista)",
         "consentRecordingHostsOnly": "salvestamise kohta ainult teade (videol on ainult juhid)",
         "consentTranscription": "oma sõnavõttude transkribeerimine, vabatahtlik",
+        "consentPublication": "avaldamine, vabatahtlik (ilma selleta jäävad hääl ja sõnavõtud avaldatud videost ja tekstidest välja)",
         "consentsNone": "Nõusolekut pole vaja küsida: registreerumisel piisab privaatsuspoliitikaga tutvumisest.",
         "consentsWithdraw": "Osalejad saavad need ruumis tagasi võtta nupuga „Nõusolekud”.",
         "participantListShown": "Osalejate loend: nähtav kõigile.",
@@ -1508,6 +1516,8 @@
         "trace": "Kui ta salvestuse ajal sõna võtab, märgib video kõrval olev märkus puuduvat sõnavõttu ning transkriptsioonis on *** koos kellaajaga.",
         "anytime": "Nõusolekut antakse ja võetakse tagasi ruumis, igal ajal.",
         "transcription": "Oma sõnavõttude transkribeerimine on eraldi vabatahtlik nõusolek.",
+        "transcriptionJoined": "Oma sõnavõttude transkriptsiooni küsitakse koos salvestusega, samas kastis; ruumis võetakse need tagasi ükshaaval.",
+        "publication": "Video on avalik: avaldamine on eraldi, vabatahtlik nõusolek. Kes seda ei anna, jääb avaldatud videost ja avaldatud tekstidest välja.",
         "fixedVoice": "See paigaldus ei saa häält videost eemaldada: nõustumata jäädakse kuulajaks ja ruumi lukud järgivad nõusolekut.",
         "fixedNotice": "See paigaldus ei saa häält videost eemaldada: sõna saanu satub salvestusse ja teavitus ütleb seda.",
         "questionTranscription": "Kas transkriptsiooniks on antud nõusolek?",
@@ -4157,7 +4167,8 @@
       "none": "Sellele üritusele pole salvestamise ega transkribeerimise nõusolekuid.",
       "kinds": {
         "recording": "Salvestamine",
-        "transcription": "Sõnavõttude transkribeerimine"
+        "transcription": "Sõnavõttude transkribeerimine",
+        "publication": "Avaldamine"
       },
       "counts": "nõus {given} · tagasi võtnud {withdrawn}",
       "download": "Laadi loend alla (CSV)",
@@ -4182,7 +4193,8 @@
         },
         "kinds": {
           "recording": "Salvestamine",
-          "transcription": "Sõnavõttude transkribeerimine"
+          "transcription": "Sõnavõttude transkribeerimine",
+          "publication": "Avaldamine"
         },
         "sources": {
           "registration": "registreerimine",
@@ -4764,6 +4776,15 @@
       "recordingVisible": "Nõustun selle ürituse heli-/videosalvestamisega.",
       "recordingVisibleReserved": "Nõustun ürituse videosalvestamisega (heli ja video). Video jääb ainult korraldajatele ja registreerunutele: seda ei avaldata. Registreerunud saavad seda vaadata seni, kuni nende registreerumisandmeid säilitatakse.",
       "recordingVisiblePublic": "Nõustun ürituse videosalvestamisega (heli ja video) ja selle avaldamisega: videot saab vaadata igaüks ürituse lehel ja videoteegis.",
+      "recordingAndTranscription": "Nõustun oma sõnavõttude salvestamise ja transkribeerimisega: kui ma räägin, jõuab minu hääl ürituse salvestisse ja see, mida ma ütlen, läheb koos minu nimega transkriptsiooni ülevaate jaoks. Minu nägu ja nimi ei ilmu kunagi videole.",
+      "recordingAndTranscriptionVisible": "Nõustun ürituse videosalvestamisega (heli ja video) ning oma sõnavõttude transkribeerimisega koos minu nimega ürituse ülevaate jaoks.",
+      "recordingAndTranscriptionNoVideo": "Nõustun oma sõnavõttude salvestamise ja transkribeerimisega koos minu nimega ürituse ülevaate jaoks. Ruumi videot ei salvestata.",
+      "tracksNote": "Kui üritus salvestab iga inimese jaoks eraldi heliraja, salvestatakse minu häält ka sinna, ainult transkribeerimiseks, ja helirada kustutatakse pärast transkribeerimist; seda ei kasutata minu hääle tuvastamiseks ega taasesitamiseks.",
+      "tracksNoteRetained": "Kui üritus salvestab iga inimese jaoks eraldi heliraja, salvestatakse minu häält ka sinna, ainult transkribeerimiseks, ja helirada säilitatakse koos ürituse andmetega; seda ei kasutata minu hääle tuvastamiseks ega taasesitamiseks.",
+      "reservedNote": "Video jääb ainult korraldajatele ja registreerunutele: seda ei avaldata. Registreerunud saavad seda vaadata seni, kuni nende registreerumisandmeid säilitatakse.",
+      "publication": "Nõustun avaldamisega: minu hääl ja see, mida ma ütlen, võivad jõuda videosse ja sellest tehtud tekstidesse, nagu transkriptsioon ja kokkuvõte, mida igaüks saab vaadata ürituse lehel ja videoteegis.",
+      "publicationOptional": "See on vabatahtlik: ilma selleta jäävad sinu hääl ja sõnavõtud avaldatud videost ja avaldatud tekstidest välja.",
+      "publicationNeedsConsent": "See antakse koos nõusolekuga salvestamiseks ja transkribeerimiseks.",
       "recordingNoVideo": "Nõustun ürituse salvestamisega. Ruumi videot ei salvestata: alles jäävad ainult nende helirajad, kes nõustuvad transkribeerimisega, kui üritusel on need ette nähtud.",
       "multitrack": "Nõustun, et minu sõnavõtud transkribeeritakse koos minu nimega ürituse kokkuvõtte jaoks. Kui üritus salvestab iga inimese jaoks eraldi helirea, salvestatakse minu häält ainult sel eesmärgil ja helirida kustutatakse pärast transkribeerimist; seda ei kasutata minu hääle tuvastamiseks ega taasesitamiseks.",
       "multitrackRetained": "Nõustun, et minu sõnavõtud transkribeeritakse koos minu nimega ürituse ülevaate jaoks. Kui üritus salvestab iga inimese jaoks eraldi heliraja, salvestatakse minu häält ainult sel eesmärgil ja heliraja säilitatakse koos ürituse andmetega; seda ei kasutata minu hääle tuvastamiseks ega taasesitamiseks.",
@@ -4905,7 +4926,8 @@
       "proofSuperseded": "Asendatud hilisema nõusolekuga",
       "proofWithdrawEffect": {
         "recording": "Võtate tagasi ka nõusoleku transkribeerimiseks: teie laused ja nimi eemaldatakse subtiitritest tehtud transkriptsioonist. See, mis on juba videos, jääb alles, nagu ka videost või helirajadest tehtud transkriptsioon: nende eemaldamiseks kirjutage vastutavale töötlejale. Sellel lehel ei saa tagasivõtmist tühistada.",
-        "transcription": "Teie laused ja nimi eemaldatakse subtiitritest tehtud transkriptsioonist. Videost või helirajadest tehtud transkriptsioon jääb alles: selle eemaldamiseks kirjutage vastutavale töötlejale. Sellel lehel ei saa tagasivõtmist tühistada."
+        "transcription": "Teie laused ja nimi eemaldatakse subtiitritest tehtud transkriptsioonist. Videost või helirajadest tehtud transkriptsioon jääb alles: selle eemaldamiseks kirjutage vastutavale töötlejale. Sellel lehel ei saa tagasivõtmist tühistada.",
+        "publication": "Tagasivõtmine jääb tõendi juurde. See, mis on juba avaldatud, video või tekstid, jääb alles: selle eemaldamiseks kirjuta vastutavale töötlejale. Tagasivõtmist ei saa sellel lehel tühistada."
       },
       "proofWithdrawHost": "Vanemad subtiitritest tehtud transkriptsioonid ei tunne juhte ära: neis jäävad teie laused ja nimi alles ning nende eemaldamiseks peate kirjutama vastutavale töötlejale.",
       "roomProofsTitle": "Ürituse juhina antud nõusolekud",

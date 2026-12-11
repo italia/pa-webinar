@@ -95,7 +95,7 @@ describe('POST /api/gdpr/consents', () => {
     expect(mocks.ritiraConsensi).toHaveBeenCalledWith(
       'evento-1',
       [],
-      { registrazione: true, trascrizione: true },
+      { registrazione: true, trascrizione: true, pubblicazione: false },
       expect.any(Date),
       { iscrizioni: [ISCRIZIONE], origine: 'self-service' }
     );
@@ -108,7 +108,7 @@ describe('POST /api/gdpr/consents', () => {
     expect(mocks.ritiraConsensi).toHaveBeenCalledWith(
       'evento-1',
       [],
-      { registrazione: true, trascrizione: false },
+      { registrazione: true, trascrizione: false, pubblicazione: false },
       expect.any(Date),
       { iscrizioni: [ISCRIZIONE], origine: 'self-service' }
     );
@@ -127,10 +127,37 @@ describe('POST /api/gdpr/consents', () => {
     expect(mocks.ritiraConsensi).toHaveBeenCalledWith(
       'evento-1',
       [],
-      { registrazione: false, trascrizione: true },
+      { registrazione: false, trascrizione: true, pubblicazione: false },
       expect.any(Date),
       { iscrizioni: [ISCRIZIONE], origine: 'self-service' }
     );
+  });
+
+  it('withdraws only the publication', async () => {
+    const res = await richiesta({ registrationId: ISCRIZIONE, consent: 'publication' });
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ withdrawn: 'publication' });
+    expect(mocks.ritiraConsensi).toHaveBeenCalledWith(
+      'evento-1',
+      [],
+      { registrazione: false, trascrizione: true, pubblicazione: true },
+      expect.any(Date),
+      { iscrizioni: [ISCRIZIONE], origine: 'self-service' }
+    );
+    expect(mocks.ritiraComunicazioni).not.toHaveBeenCalled();
+  });
+
+  it('withdraws the publication of a retained proof', async () => {
+    const res = await richiesta({ proofId: PROVA, consent: 'publication' });
+    expect(res.status).toBe(200);
+    expect(mocks.ritiraProvaConservata).toHaveBeenCalledWith(
+      'impronta',
+      PROVA,
+      'publication',
+      expect.any(Date),
+      { trascrizione: true }
+    );
+    expect(mocks.ritiraConsensi).not.toHaveBeenCalled();
   });
 
   it('ritira le comunicazioni future', async () => {
@@ -322,6 +349,58 @@ describe('POST /api/gdpr/consents', () => {
         give: true,
       });
       expect(res.status).toBe(200);
+    });
+
+    it('passes the publication box read with the recording consent', async () => {
+      await richiesta({
+        registrationId: ISCRIZIONE,
+        consent: 'recording',
+        give: true,
+        recordingDestination: 'PUBLIC',
+        recordingVersion: 4,
+        publication: false,
+      });
+      expect(mocks.daiConsenso).toHaveBeenLastCalledWith('impronta', ISCRIZIONE, 'recording', {
+        letto: {
+          destinazione: 'PUBLIC',
+          versione: 4,
+          trascrizione: undefined,
+          pubblicazione: false,
+        },
+        locale: null,
+      });
+    });
+
+    it('gives the publication on its own', async () => {
+      const res = await richiesta({
+        registrationId: ISCRIZIONE,
+        consent: 'publication',
+        give: true,
+        publication: true,
+      });
+      expect(res.status).toBe(200);
+      expect(await res.json()).toEqual({ given: 'publication' });
+      expect(mocks.daiConsenso).toHaveBeenLastCalledWith('impronta', ISCRIZIONE, 'publication', {
+        letto: {
+          destinazione: null,
+          versione: undefined,
+          trascrizione: undefined,
+          pubblicazione: true,
+        },
+        locale: null,
+      });
+    });
+
+    it('the publication box is a boolean', async () => {
+      const res = await richiesta({
+        registrationId: ISCRIZIONE,
+        consent: 'recording',
+        give: true,
+        recordingDestination: 'PUBLIC',
+        publication: 'yes',
+      });
+      expect(res.status).toBe(422);
+      expect(mocks.daiConsenso).not.toHaveBeenCalled();
     });
 
     it('non si da da una prova conservata', async () => {

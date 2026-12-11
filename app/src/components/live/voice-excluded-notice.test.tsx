@@ -69,7 +69,7 @@ describe('VoiceExcludedNotice', () => {
     disegna({ destinazione: 'REGISTRANTS' });
     expect(container.textContent).toContain(g.recordingReserved);
     disegna({ destinazione: 'PUBLIC' });
-    expect(container.textContent).toContain(g.recordingPublic);
+    expect(container.textContent).toContain(g.recording);
     disegna({ destinazione: null });
     expect(container.textContent).toContain(g.recording);
     disegna({ destinazione: 'PUBLIC', partecipanti: 'assente' });
@@ -95,7 +95,7 @@ describe('VoiceExcludedNotice', () => {
   it("il pulsante e' descritto da quel testo, e il clic acconsente", () => {
     const onAcconsenti = disegna({ destinazione: 'PUBLIC' });
     const id = pulsante().getAttribute('aria-describedby');
-    expect(document.getElementById(id ?? '')?.textContent).toBe(g.recordingPublic);
+    expect(document.getElementById(id ?? '')?.textContent).toBe(g.recording);
     act(() => pulsante().click());
     expect(onAcconsenti).toHaveBeenCalledTimes(1);
   });
@@ -122,6 +122,6 @@ describe('VoiceExcludedNotice', () => {
   it("il testo dell'ente resta, accanto a quello della destinazione", () => {
     disegna({ testoConsenso: "Testo dell'ente.", destinazione: 'PUBLIC' });
     expect(container.textContent).toContain("Testo dell'ente.");
-    expect(container.textContent).toContain(g.recordingPublic);
+    expect(container.textContent).toContain(g.recording);
   });
 });

@@ -14,7 +14,7 @@ import {
   type VoceNelVideo,
 } from '@/lib/live/consent-rule';
 import { MESI_RUBRICA_PREDEFINITI } from '@/lib/persons/retention';
-import { chiaveConsenso, type Destinazione } from '@/lib/recording/destination';
+import { chiaviCasellaConsensi, type Destinazione } from '@/lib/recording/destination';
 
 interface StatoConsensoVista {
   dato: boolean;
@@ -24,6 +24,9 @@ interface StatoConsensoVista {
 export interface ConsensiVista {
   recording: StatoConsensoVista | null;
   transcription: StatoConsensoVista | null;
+  /** The publication, where the video is public (lib/gdpr/consent-state).
+   *  Absent from older answers. */
+  publication?: StatoConsensoVista | null;
   futureCommunications: StatoConsensoVista | null;
   /** La spunta della rubrica che aspetta una conferma (lib/persons/spunta-in-attesa). */
   addressBookPending?: boolean;
@@ -51,10 +54,16 @@ export interface OffertaVista {
     needsRecording: boolean;
     inForce?: boolean;
   } | null;
+  /** Where the video is public: the publication, given on its own once the
+   *  recording or the transcription is given. Absent from older answers. */
+  publication?: {
+    inForce: boolean;
+    needsConsent: boolean;
+  } | null;
   futureCommunications: boolean;
 }
 
-type Chiave = 'recording' | 'transcription' | 'futureCommunications';
+type Chiave = 'recording' | 'transcription' | 'publication' | 'futureCommunications';
 
 /**
  * I consensi di un'iscrizione nella pagina dei propri dati: si ritirano uno
@@ -135,13 +144,22 @@ export default function RegistrationConsents({
 
   // Il testo a cui si acconsente, lo stesso della casella del modulo e della sala.
   const testoDaDare: Record<Chiave, string | null> = {
+    // The publication has its own row: the recording text does not include it.
     recording: offerta?.recording
       ? [
           offerta.recording.eventText,
-          tGdpr(chiaveConsenso(offerta.recording.destination, offerta.recording.participants)),
+          ...chiaviCasellaConsensi({
+            registrazione: true,
+            tracce: false,
+            destinazione: offerta.recording.destination,
+            partecipanti: offerta.recording.participants,
+          }).map((k) => tGdpr(k)),
         ]
           .filter(Boolean)
           .join(' ')
+      : null,
+    publication: offerta?.publication
+      ? [tGdpr('publication'), tGdpr('publicationOptional')].join(' ')
       : null,
     transcription: offerta?.transcription
       ? [
@@ -166,6 +184,7 @@ export default function RegistrationConsents({
   const etichettaDai: Record<Chiave, string> = {
     recording: tl('recording.give'),
     transcription: tl('transcription.give'),
+    publication: tl('publication.give'),
     futureCommunications: t('consentFutureGive'),
   };
   // Vale per il testo in vigore: lo dice il server alla lettura, poi cio' che la
@@ -184,6 +203,12 @@ export default function RegistrationConsents({
   // La trascrizione senza la registrazione non avrebbe la voce: va data dopo.
   const serveRegistrazione =
     !!offerta?.transcription?.needsRecording && !inVigore('recording');
+  // The publication rides on the recording or on the transcription.
+  const pubblicazioneSenzaBase =
+    !!offerta?.publication && !inVigore('recording') && !inVigore('transcription');
+  const bloccato = (chiave: Chiave) =>
+    (chiave === 'transcription' && serveRegistrazione) ||
+    (chiave === 'publication' && pubblicazioneSenzaBase);
 
   const voci: Array<{ chiave: Chiave; titolo: string; effetto: string; nota?: string }> =
     [
@@ -209,18 +234,29 @@ export default function RegistrationConsents({
         effetto: tl('transcription.withdrawEffect'),
       },
       {
+        chiave: 'publication',
+        titolo: tl('publication.title'),
+        effetto: tl('publication.withdrawEffect'),
+      },
+      {
         chiave: 'futureCommunications',
         titolo: t('consentFuture'),
         effetto: t('consentFutureEffect'),
       },
     ];
-  const visibili = voci.filter((v) => stati[v.chiave] !== null);
+  // A publication never given shows only where the page offers it.
+  const visibili = voci.filter((v) =>
+    v.chiave === 'publication'
+      ? !!stati.publication || !!offerta?.publication
+      : stati[v.chiave] !== null,
+  );
   if (visibili.length === 0 && !stati.addressBookPending && !errore) return null;
 
   const invia = async (
     azione: Record<string, unknown>,
     fatto: () => void,
-    nonTrovato?: () => void
+    nonTrovato?: () => void,
+    senzaBase = tl('transcription.needsRecording'),
   ) => {
     setInCorso(true);
     setErrore(null);
@@ -241,7 +277,7 @@ export default function RegistrationConsents({
           code === 'CONSENT_TEXT_CHANGED'
             ? t('consentGiveTextChanged')
             : code === 'RECORDING_CONSENT_REQUIRED'
-              ? tl('transcription.needsRecording')
+              ? senzaBase
               : t('consentGiveClosed')
         );
       }
@@ -265,6 +301,10 @@ export default function RegistrationConsents({
         ...(chiave === 'recording' && ritiroConTrascrizione && prima.transcription?.dato
           ? { transcription: { dato: false, ritiratoIl: adesso } }
           : {}),
+        // The publication goes with the recording it published.
+        ...(chiave === 'recording' && prima.publication?.dato
+          ? { publication: { dato: false, ritiratoIl: adesso } }
+          : {}),
         // Il ritiro delle comunicazioni toglie anche la spunta in attesa.
         ...(chiave === 'futureCommunications' ? { addressBookPending: false } : {}),
       }));
@@ -274,6 +314,7 @@ export default function RegistrationConsents({
           ...prima,
           [chiave]: false,
           ...(chiave === 'recording' && ritiroConTrascrizione ? { transcription: false } : {}),
+          ...(chiave === 'recording' ? { publication: false } : {}),
         }));
       }
       setConferma(null);
@@ -289,6 +330,8 @@ export default function RegistrationConsents({
           ? {
               recordingDestination: offerta?.recording?.destination ?? null,
               recordingVersion: offerta?.recording?.textVersion,
+              // The text read leaves the publication to its own row.
+              ...(offerta?.publication ? { publication: false } : {}),
             }
           : {}),
         ...(chiave === 'transcription' ? { transcriptionText: offerta?.transcription?.text } : {}),
@@ -309,7 +352,9 @@ export default function RegistrationConsents({
           onRubricaConfermata?.();
         }
         setDato(chiave);
-      }
+      },
+      undefined,
+      chiave === 'publication' ? tl('publication.needsRecording') : undefined,
     );
 
   const confermaRubrica = () =>
@@ -365,7 +410,7 @@ export default function RegistrationConsents({
           </li>
         )}
         {visibili.map(({ chiave, titolo, effetto, nota }) => {
-          const stato = stati[chiave]!;
+          const stato = stati[chiave] ?? { dato: false, ritiratoIl: null };
           return (
             <li key={chiave} className="mb-3">
               <div className="fw-semibold">{titolo}</div>
@@ -430,12 +475,15 @@ export default function RegistrationConsents({
                   {chiave === 'transcription' && serveRegistrazione && (
                     <div className="text-muted">{tl('transcription.needsRecording')}</div>
                   )}
+                  {chiave === 'publication' && pubblicazioneSenzaBase && (
+                    <div className="text-muted">{tl('publication.needsRecording')}</div>
+                  )}
                   <Button
                     className="mt-1"
                     color="primary"
                     outline
                     size="sm"
-                    disabled={inCorso || (chiave === 'transcription' && serveRegistrazione)}
+                    disabled={inCorso || bloccato(chiave)}
                     aria-describedby={`${registrationId}-${chiave}-testo`}
                     onClick={() => void dai(chiave)}
                   >

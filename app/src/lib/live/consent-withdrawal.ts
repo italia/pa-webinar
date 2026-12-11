@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: EUPL-1.2
 // SPDX-FileCopyrightText: 2026 Dipartimento per la Trasformazione Digitale
 
+import type { Prisma } from '@prisma/client';
+
 import { prisma } from '@/lib/db';
 import { iscrizioneDelPosto } from '@/lib/captions/room';
 import { bloccaTrascrizioneEvento, togliPersoneDalleTrascrizioni } from '@/lib/captions/transcript';
@@ -56,6 +58,8 @@ export interface EsitoRitiro {
   /** Il consenso alla registrazione e' stato ritirato (c'era qualcosa da ritirare). */
   registrazione: boolean;
   trascrizione: boolean;
+  /** The publication was withdrawn on its own (`DaRitirare.pubblicazione`). */
+  pubblicazione?: boolean;
 }
 
 export interface OpzioniRitiro {
@@ -68,10 +72,15 @@ export interface OpzioniRitiro {
 /**
  * Cosa si ritira: la registrazione, se `registrazione`, e la trascrizione dei
  * propri interventi, salvo `trascrizione: false` (solo con `registrazione`).
+ * `pubblicazione` without `registrazione` withdraws only the publication
+ * (lib/live/consent-rule), whatever `trascrizione` says: the recording and the
+ * transcription stay, the voice leaves the public video and the published
+ * texts from now on.
  */
 export interface DaRitirare {
   registrazione: boolean;
   trascrizione?: boolean;
+  pubblicazione?: boolean;
 }
 
 export async function ritiraConsensi(
@@ -84,8 +93,10 @@ export async function ritiraConsensi(
   if (posti.length === 0 && dalleIscrizioni.length === 0) {
     return { registrazione: false, trascrizione: false };
   }
-  // Senza la registrazione da ritirare resta solo la trascrizione: c'e' sempre.
-  const conTrascrizione = !cosa.registrazione || cosa.trascrizione !== false;
+  // Senza la registrazione da ritirare resta solo la trascrizione, salvo il
+  // ritiro della sola pubblicazione.
+  const soloPubblicazione = !cosa.registrazione && !!cosa.pubblicazione;
+  const conTrascrizione = cosa.registrazione ? cosa.trascrizione !== false : !soloPubblicazione;
   return prisma.$transaction(
     async (tx) => {
       // In fila con le costruzioni della trascrizione e con le cancellazioni, per
@@ -131,6 +142,14 @@ export async function ritiraConsensi(
         ...new Set([...posti, ...postiConduce.map((p) => p.jitsiUserId)]),
       ];
       const listaIscrizioni = [...iscrizioni];
+      const diChi = [
+        { jitsiUserId: { in: tuttiIPosti } },
+        ...(listaIscrizioni.length > 0 ? [{ registrationId: { in: listaIscrizioni } }] : []),
+        ...(account.length > 0 ? [{ staffAccountId: { in: account } }] : []),
+      ];
+      const pubblicazioniRitirate = soloPubblicazione
+        ? await ritiraPubblicazione(tx, eventId, diChi, listaIscrizioni, adesso)
+        : 0;
 
       let proveRegistrazione = 0;
       if (cosa.registrazione) {
@@ -191,6 +210,30 @@ export async function ritiraConsensi(
               data: { consentMultitrackWithdrawnAt: adesso },
             })
           : { count: 0 };
+      // The publication box of the registration ends with the consent it rides
+      // on: the recording where it was given, otherwise the transcription. The
+      // proofs end with their own withdrawal.
+      if (!soloPubblicazione && listaIscrizioni.length > 0 && (cosa.registrazione || conTrascrizione)) {
+        await tx.registration.updateMany({
+          where: {
+            eventId,
+            id: { in: listaIscrizioni },
+            consentPublication: true,
+            consentPublicationWithdrawnAt: null,
+            OR: [
+              ...(cosa.registrazione ? [{ consentRecording: true }] : []),
+              ...(conTrascrizione
+                ? [
+                    { consentRecording: null },
+                    { consentRecording: false },
+                    { consentRecordingWithdrawnAt: { not: null } },
+                  ]
+                : []),
+            ],
+          },
+          data: { consentPublicationWithdrawnAt: adesso },
+        });
+      }
       // Dopo l'evento la trascrizione puo' essere gia' costruita: la persona se ne
       // va anche da li'.
       if (conTrascrizione && (listaIscrizioni.length > 0 || account.length > 0)) {
@@ -223,32 +266,102 @@ export async function ritiraConsensi(
               tx,
               eventId,
               listaIscrizioni,
-              { registrazione: cosa.registrazione, trascrizione: conTrascrizione },
+              {
+                registrazione: cosa.registrazione,
+                trascrizione: conTrascrizione,
+                pubblicazione: soloPubblicazione,
+              },
               adesso
             )
-          : { recording: 0, transcription: 0 };
+          : { recording: 0, transcription: 0, publication: 0 };
       proveRegistrazione += conservate.recording;
       const proveTrascrizione =
         proveTracce.count + tracceAllIscrizione.count + conservate.transcription;
-      if (proveRegistrazione + proveTrascrizione + frasi.count > 0) {
+      const provePubblicazione =
+        pubblicazioniRitirate + (soloPubblicazione ? conservate.publication : 0);
+      if (proveRegistrazione + proveTrascrizione + provePubblicazione + frasi.count > 0) {
         await tx.gdprAuditLog.create({
           data: {
             eventId,
             action: 'CONSENT_WITHDRAWN',
-            recordCount: proveRegistrazione + proveTrascrizione,
+            recordCount: proveRegistrazione + proveTrascrizione + provePubblicazione,
             details: JSON.stringify({
               source: origine,
               recording: proveRegistrazione,
               transcription: proveTrascrizione,
+              ...(soloPubblicazione && { publication: provePubblicazione }),
               captionSegmentsCleared: frasi.count,
             }),
           },
         });
       }
-      return { registrazione: proveRegistrazione > 0, trascrizione: proveTrascrizione > 0 };
+      return {
+        registrazione: proveRegistrazione > 0,
+        trascrizione: proveTrascrizione > 0,
+        ...(soloPubblicazione && { pubblicazione: provePubblicazione > 0 }),
+      };
     },
     { timeout: TIMEOUT_DOPO_PULIZIA_MS }
   );
+}
+
+/**
+ * The publication withdrawn on its own: the recording and transcription proofs
+ * of the person, and the registrations, keep their consent and stop carrying
+ * the publication from `adesso` (lib/recording/destination
+ * `pubblicazioneDellaProva`, `pubblicazioneDellIscrizione`). Returns how many
+ * carried it.
+ */
+async function ritiraPubblicazione(
+  tx: Prisma.TransactionClient,
+  eventId: string,
+  diChi: Prisma.RecordingConsentWhereInput[],
+  iscrizioni: readonly string[],
+  adesso: Date
+): Promise<number> {
+  const registrazione = await tx.recordingConsent.updateMany({
+    where: {
+      eventId,
+      withdrawnAt: null,
+      publicationWithdrawnAt: null,
+      AND: [
+        { OR: diChi },
+        { OR: [{ publicationConsentedAt: { not: null } }, { destination: 'PUBLIC' }] },
+      ],
+    },
+    data: { publicationWithdrawnAt: adesso },
+  });
+  const trascrizione = await tx.multitrackConsent.updateMany({
+    where: {
+      eventId,
+      withdrawnAt: null,
+      publicationWithdrawnAt: null,
+      publicationConsentedAt: { not: null },
+      OR: diChi as Prisma.MultitrackConsentWhereInput[],
+    },
+    data: { publicationWithdrawnAt: adesso },
+  });
+  const dateAllIscrizione =
+    iscrizioni.length > 0
+      ? await tx.registration.updateMany({
+          where: {
+            eventId,
+            id: { in: [...iscrizioni] },
+            consentPublicationWithdrawnAt: null,
+            OR: [
+              { consentPublication: true },
+              {
+                consentPublication: null,
+                consentRecording: true,
+                consentRecordingWithdrawnAt: null,
+                consentRecordingDestination: 'PUBLIC',
+              },
+            ],
+          },
+          data: { consentPublicationWithdrawnAt: adesso },
+        })
+      : { count: 0 };
+  return registrazione.count + trascrizione.count + dateAllIscrizione.count;
 }
 
 /**

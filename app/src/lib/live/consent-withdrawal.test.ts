@@ -301,6 +301,179 @@ describe('ritiraConsensi', () => {
     });
     expect(tx.recordingConsent.findMany).not.toHaveBeenCalled();
   });
+
+  describe('the publication box of the registration', () => {
+    const pubblicazioneFinita = () =>
+      tx.registration.updateMany.mock.calls
+        .map((c) => c[0])
+        .find((a) => 'consentPublicationWithdrawnAt' in a.data);
+
+    it('ends with the recording it rode on', async () => {
+      await ritiraConsensi(EVENTO, [], { registrazione: true }, ADESSO, {
+        iscrizioni: [ISCRIZIONE],
+        origine: 'self-service',
+      });
+      expect(pubblicazioneFinita()?.where).toMatchObject({
+        id: { in: [ISCRIZIONE] },
+        consentPublication: true,
+        consentPublicationWithdrawnAt: null,
+      });
+      expect(pubblicazioneFinita()?.where.OR).toContainEqual({ consentRecording: true });
+    });
+
+    it('without the recording, ends with the transcription', async () => {
+      await ritiraConsensi(EVENTO, [], { registrazione: false }, ADESSO, {
+        iscrizioni: [ISCRIZIONE],
+        origine: 'self-service',
+      });
+      expect(pubblicazioneFinita()?.where.OR).toEqual([
+        { consentRecording: null },
+        { consentRecording: false },
+        { consentRecordingWithdrawnAt: { not: null } },
+      ]);
+    });
+  });
+
+  describe('the publication alone', () => {
+    const diChi = [
+      { jitsiUserId: { in: [] } },
+      { registrationId: { in: [ISCRIZIONE] } },
+    ];
+
+    it('stamps only the publication: recording and transcription stay given', async () => {
+      tx.recordingConsent.updateMany.mockResolvedValue({ count: 1 });
+      tx.multitrackConsent.updateMany.mockResolvedValue({ count: 1 });
+      tx.registration.updateMany.mockResolvedValue({ count: 1 });
+      tx.retainedConsentProof.updateMany.mockResolvedValue({ count: 1 });
+      // As the page of one's own data asks it (api/gdpr/consents).
+      const esito = await ritiraConsensi(
+        EVENTO,
+        [],
+        { registrazione: false, trascrizione: true, pubblicazione: true },
+        ADESSO,
+        { iscrizioni: [ISCRIZIONE], origine: 'self-service' }
+      );
+      expect(esito).toEqual({ registrazione: false, trascrizione: false, pubblicazione: true });
+
+      expect(tx.recordingConsent.updateMany.mock.calls.map((c) => c[0])).toEqual([
+        {
+          where: {
+            eventId: EVENTO,
+            withdrawnAt: null,
+            publicationWithdrawnAt: null,
+            AND: [
+              { OR: diChi },
+              { OR: [{ publicationConsentedAt: { not: null } }, { destination: 'PUBLIC' }] },
+            ],
+          },
+          data: { publicationWithdrawnAt: ADESSO },
+        },
+      ]);
+      expect(tx.multitrackConsent.updateMany.mock.calls.map((c) => c[0])).toEqual([
+        {
+          where: {
+            eventId: EVENTO,
+            withdrawnAt: null,
+            publicationWithdrawnAt: null,
+            publicationConsentedAt: { not: null },
+            OR: diChi,
+          },
+          data: { publicationWithdrawnAt: ADESSO },
+        },
+      ]);
+      expect(tx.registration.updateMany.mock.calls.map((c) => c[0])).toEqual([
+        {
+          where: {
+            eventId: EVENTO,
+            id: { in: [ISCRIZIONE] },
+            consentPublicationWithdrawnAt: null,
+            OR: [
+              { consentPublication: true },
+              {
+                consentPublication: null,
+                consentRecording: true,
+                consentRecordingWithdrawnAt: null,
+                consentRecordingDestination: 'PUBLIC',
+              },
+            ],
+          },
+          data: { consentPublicationWithdrawnAt: ADESSO },
+        },
+      ]);
+      // No proof loses its consent: nothing writes `withdrawnAt`.
+      for (const tabella of [tx.recordingConsent, tx.multitrackConsent]) {
+        for (const [chiamata] of tabella.updateMany.mock.calls) {
+          expect(chiamata.data).not.toHaveProperty('withdrawnAt');
+        }
+      }
+      // The person stays in the transcription and in the captions.
+      expect(tx.captionSegment.updateMany).not.toHaveBeenCalled();
+      expect(trascrizione.togliPersoneDalleTrascrizioni).not.toHaveBeenCalled();
+      // The retained proofs: only the publication.
+      expect(tx.retainedConsentProof.updateMany.mock.calls.map((c) => c[0].where.kind)).toEqual([
+        'publication',
+      ]);
+      const riga = tx.gdprAuditLog.create.mock.calls[0]![0].data;
+      expect(riga).toMatchObject({ eventId: EVENTO, action: 'CONSENT_WITHDRAWN', recordCount: 4 });
+      expect(JSON.parse(riga.details)).toEqual({
+        source: 'self-service',
+        recording: 0,
+        transcription: 0,
+        publication: 4,
+        captionSegmentsCleared: 0,
+      });
+    });
+
+    it('from a seat in the room reaches the seat and its registration', async () => {
+      const posto = `reg-${ISCRIZIONE}-ab12cd34`;
+      const esito = await ritiraConsensi(
+        EVENTO,
+        [posto],
+        { registrazione: false, pubblicazione: true },
+        ADESSO
+      );
+      // Nothing carried it: nothing withdrawn, no line in the register.
+      expect(esito).toEqual({ registrazione: false, trascrizione: false, pubblicazione: false });
+      expect(tx.gdprAuditLog.create).not.toHaveBeenCalled();
+      const where = tx.recordingConsent.updateMany.mock.calls[0]![0].where as {
+        AND: Array<{ OR: unknown[] }>;
+      };
+      expect(where.AND[0]!.OR).toEqual([
+        { jitsiUserId: { in: [posto] } },
+        { registrationId: { in: [ISCRIZIONE] } },
+      ]);
+      expect(tx.multitrackConsent.updateMany).toHaveBeenCalledTimes(1);
+      expect(tx.captionSegment.updateMany).not.toHaveBeenCalled();
+    });
+
+    it('a guest without a registration touches no registration', async () => {
+      await ritiraConsensi(EVENTO, ['guest-1'], { registrazione: false, pubblicazione: true }, ADESSO);
+      expect(tx.registration.updateMany).not.toHaveBeenCalled();
+      expect(tx.retainedConsentProof.updateMany).not.toHaveBeenCalled();
+    });
+
+    it('withdrawing the recording ends the retained publication too, without stamping it alone', async () => {
+      tx.registration.updateMany.mockResolvedValue({ count: 1 });
+      const esito = await ritiraConsensi(
+        EVENTO,
+        [],
+        { registrazione: true, pubblicazione: true },
+        ADESSO,
+        { iscrizioni: [ISCRIZIONE], origine: 'self-service' }
+      );
+      expect(esito).toEqual({ registrazione: true, trascrizione: true });
+      for (const [chiamata] of tx.recordingConsent.updateMany.mock.calls) {
+        expect(chiamata.data).not.toHaveProperty('publicationWithdrawnAt');
+      }
+      expect(tx.retainedConsentProof.updateMany.mock.calls.map((c) => c[0].where.kind)).toEqual([
+        'recording',
+        'transcription',
+        'publication',
+      ]);
+      const dettagli = JSON.parse(tx.gdprAuditLog.create.mock.calls[0]![0].data.details);
+      expect(dettagli).not.toHaveProperty('publication');
+    });
+  });
 });
 
 describe('ritiraComunicazioni', () => {

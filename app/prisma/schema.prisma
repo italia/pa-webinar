@@ -2879,6 +2879,12 @@ model MultitrackConsent {
   // comprendesse la trascrizione con il nome hanno 1 (vedi
   // Registration.consentMultitrackVersion).
   textVersion    Int      @default(2) @map("text_version")
+  // The publication consent given with this proof, where no recording consent
+  // carries it: an installation that keeps participants out of the video asks
+  // only the transcription, whose texts a public video publishes
+  // (lib/live/consent-rule).
+  publicationConsentedAt DateTime? @map("publication_consented_at")
+  publicationWithdrawnAt DateTime? @map("publication_withdrawn_at")
 
   event          Event           @relation(fields: [eventId], references: [id], onDelete: Cascade)
   registration   Registration?   @relation(fields: [registrationId], references: [id], onDelete: Cascade)

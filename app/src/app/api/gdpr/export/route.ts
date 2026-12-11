@@ -103,7 +103,14 @@ export const GET = withErrorHandling(async (request) => {
       // Le prove del consenso alla registrazione per partecipante date in sala
       // d'attesa: quando e in quale lingua (il nome e' quello dell'iscrizione).
       multitrackConsents: {
-        select: { consentedAt: true, locale: true, withdrawnAt: true, textVersion: true },
+        select: {
+          consentedAt: true,
+          locale: true,
+          withdrawnAt: true,
+          textVersion: true,
+          publicationConsentedAt: true,
+          publicationWithdrawnAt: true,
+        },
         orderBy: { consentedAt: 'asc' },
       },
       // Lo stesso per il consenso alla registrazione dell'evento dato in sala
@@ -364,6 +371,8 @@ export const GET = withErrorHandling(async (request) => {
           consentedAt: c.consentedAt.toISOString(),
           locale: c.locale,
           withdrawnAt: c.withdrawnAt?.toISOString() ?? null,
+          publicationConsentedAt: c.publicationConsentedAt?.toISOString() ?? null,
+          publicationWithdrawnAt: c.publicationWithdrawnAt?.toISOString() ?? null,
         })),
         recordingConsentsInRoom: (r.recordingConsents ?? []).map((c) => ({
           consentedAt: c.consentedAt.toISOString(),

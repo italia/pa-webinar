@@ -280,8 +280,10 @@ describe('la registrazione oltre la conservazione dei dati', () => {
     expect(prove.every((p) => p.displayName !== null && p.nameRemovedAt === null)).toBe(
       true
     );
+    // The fixture's consents are on the public video's text, which included
+    // the publication: its proof stays with the others.
     expect(new Set(prove.map((p) => p.kind))).toEqual(
-      new Set(['recording', 'transcription'])
+      new Set(['recording', 'transcription', 'publication'])
     );
   });
 
