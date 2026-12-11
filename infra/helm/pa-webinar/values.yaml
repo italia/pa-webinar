@@ -51,6 +51,14 @@ app:
     repository: ghcr.io/italia/pa-webinar
     # Image tag — defaults to Chart.appVersion if empty
     tag: ""
+    # Image digest (sha256:<64 hex>), optional. When set, the pod pulls
+    # repository:tag@digest: the digest decides what runs, and a tag that
+    # moves later changes nothing. The digest of a release, and how to verify
+    # its signature, are in SECURITY.md. The auxiliary images (recorder,
+    # recorder controller, post-production workers, captions) take a digest
+    # through their own `image` value, written in full:
+    # ghcr.io/italia/pa-webinar-recorder@sha256:...
+    digest: ""
     pullPolicy: IfNotPresent
 
   # ── Database migration image ──
@@ -62,6 +70,7 @@ app:
     image:
       repository: ghcr.io/italia/pa-webinar
       tag: ""  # Defaults to Chart.appVersion + "-migrate" suffix
+      digest: ""  # Optional, as app.image.digest: the migration image's own digest
       pullPolicy: IfNotPresent
 
   # Image pull secrets for private registries (e.g. ACR, ECR, GCR)

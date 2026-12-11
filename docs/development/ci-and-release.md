@@ -13,9 +13,9 @@ Other pages own the neighboring topics:
 
 - **`ci.yml` is the gate on the way to `main`.** It runs on pull requests into `main`, on pushes to `main` and on manual dispatch. It does not run on `dev`. A red run stops a merge through the branch protection of `main`, not through the workflow files (see [What a red check blocks](#what-a-red-check-blocks)).
 - **`dev.yml` publishes development images** on every push to `dev`: moving `:dev` tags plus an immutable `:dev-<sha>` per build. No SBOM, chart or GitHub Release comes out of it.
-- **`release.yml` publishes a release** when a `vX.Y.Z` tag is pushed: the app and migration images, an SPDX SBOM, the packaged Helm chart and a GitHub Release.
+- **`release.yml` publishes a release** when a `vX.Y.Z` tag is pushed: the app and migration images, an SPDX SBOM, the packaged Helm chart and a GitHub Release. It scans the app image before pushing it, and signs every image it publishes, each carrying its own SBOM and provenance.
 - **Auxiliary images follow the release.** The recorder bot, the recorder controller, the AI post-production workers and the captions gateway and engine are published as `:dev` from `dev` and with the release version from `release.yml`; the chart derives their tag from the app's. The patched Jitsi web image has its own workflow and its own tags.
-- **Published images are never scanned.** Trivy scans the repository and a local build of the app image in `ci.yml`, never what reaches the registry (see [What is not scanned](#what-is-not-scanned)).
+- **Published images are scanned before and after.** `release.yml` scans the app image before pushing it, and `image-scan.yml` scans every image of the latest release once a week (see [What is not scanned](#what-is-not-scanned)).
 - **CI builds and never deploys.** No workflow applies anything to a cluster.
 
 ## Workflows
@@ -82,7 +82,8 @@ flowchart LR
 |---|---|---|---|---|
 | [`ci.yml`](../../.github/workflows/ci.yml) | Pull requests into `main`, pushes to `main`, manual dispatch | GitHub-hosted for pull requests, self-hosted otherwise | Check results and a Playwright report | A red check on the pull request or on `main`. E2E is non-blocking |
 | [`dev.yml`](../../.github/workflows/dev.yml) | Pushes to `dev`, manual dispatch | Self-hosted | Development images in GHCR | The `:dev` images were not updated |
-| [`release.yml`](../../.github/workflows/release.yml) | Any pushed tag matching `v*` | Self-hosted, except the attestation job (GitHub-hosted) | Release images, SBOM, chart, GitHub Release | The release is incomplete (see [If something goes wrong](#if-something-goes-wrong)) |
+| [`release.yml`](../../.github/workflows/release.yml) | Any pushed tag matching `v*` | Self-hosted, except the attestation and signing jobs (GitHub-hosted) | Release images with their signatures, SBOMs and provenance, chart, GitHub Release | The release is incomplete (see [If something goes wrong](#if-something-goes-wrong)) |
+| [`image-scan.yml`](../../.github/workflows/image-scan.yml) | Weekly, manual dispatch | GitHub-hosted | A Trivy result per image of the latest release | A fixable CRITICAL or HIGH finding in a published image: a patch release would ship the fix |
 | [`jitsi-web.yml`](../../.github/workflows/jitsi-web.yml) | Pushes to `dev` that change `infra/jitsi-web-patched/` or the workflow itself, manual dispatch | Self-hosted | The patched Jitsi web image | The image was not published |
 | [`codeql.yml`](../../.github/workflows/codeql.yml) | Pushes and pull requests to `main` or `dev`, weekly | GitHub-hosted | Code-scanning results | Nothing: the job is non-blocking |
 | [`scorecard.yml`](../../.github/workflows/scorecard.yml) | Pushes to `main`, weekly | GitHub-hosted | Scorecard results on scorecard.dev, and in the Security tab when code scanning is enabled (see [below](#codeqlyml-and-scorecardyml-code-analysis)) | Nothing: the Scorecard step is non-blocking |
@@ -149,18 +150,23 @@ The local command for each job, and when a job may be skipped, are in [CI parity
 
 `release.yml` runs on every pushed tag that matches `v*`. It does not run lint, tests or scans: it trusts that the tagged commit already passed `ci.yml`. That is why a release is tagged on `main` after the pull request from `dev` has merged (see [Cutting a release](#cutting-a-release)).
 
-The workflow has four jobs:
+The workflow has five jobs:
 
 1. **Build & Push Docker Image.**
-   - Builds and pushes the app image. The tags come from `docker/metadata-action`: `X.Y.Z`, `X.Y`, `sha-<sha>` and `latest`. The OCI labels include `org.opencontainers.image.revision`, the full commit SHA.
+   - Builds the app image into the runner's Docker daemon and scans it with Trivy, with the severities and `.trivyignore` of `ci.yml`. A CRITICAL or HIGH finding stops the release before anything is pushed: one published after the tagged commit passed CI is caught here.
+   - Builds and pushes the app image, from the same builder and cache, so every layer published is one that was scanned. The tags come from `docker/metadata-action`: `X.Y.Z`, `X.Y`, `sha-<sha>` and `latest`. The OCI labels include `org.opencontainers.image.revision`, the full commit SHA.
    - Builds and pushes the migration image (the Dockerfile's `builder` stage) as `X.Y.Z-migrate` and `vX.Y.Z-migrate`.
+   - Each image carries, in its image index, an SPDX SBOM and a SLSA provenance attestation (`sbom: true`, `provenance: mode=max`). The provenance lists the build's materials and arguments, none of which is secret.
    - Generates `sbom.spdx.json`, an SPDX SBOM of the published app image, with `anchore/sbom-action`.
    - Tries to generate `npm-sbom.json`, a CycloneDX SBOM of the `app` workspace. This step is best effort (see [SBOMs](#sboms)).
    - Writes the release notes from `git log` (see [Release notes and the changelog](#release-notes-and-the-changelog)).
    - Creates the GitHub Release with those notes and attaches the SBOM files.
 2. **Package Helm Chart**, after the first job. It builds the subcharts from `Chart.lock` with the same Helm version the `ci.yml` chart job validates with, packages `infra/helm/pa-webinar` with `--version X.Y.Z --app-version X.Y.Z`, and attaches `pa-webinar-X.Y.Z.tgz` to the same GitHub Release. The packaged chart therefore carries the release version whatever `Chart.yaml` says, and it includes its subcharts.
-3. **Attest Release Files**, after the first two jobs, on a GitHub-hosted runner without a checkout. It attests, with `actions/attest-build-provenance`, the SHA-256 digests that the first two jobs computed for the files they attached, not copies downloaded later from the release: a SLSA provenance attestation signed keylessly with the workflow's identity and stored on GitHub. It attaches the bundle as `pa-webinar-X.Y.Z.intoto.jsonl`. It is the only job with `id-token: write`, so the signing token never sits next to the npm install scripts and tools of the build jobs. If it fails, the release is complete except for the provenance.
-4. **Build & Push \<component\>**, a matrix job for the auxiliary images: the recorder, the recorder controller, the two post-production workers and the two live-captions components, each as `ghcr.io/italia/pa-webinar-<component>:X.Y.Z` (see [Auxiliary components](#auxiliary-components)).
+3. **Attest Release Files**, after the first two jobs, on a GitHub-hosted runner without a checkout. It attests, with `actions/attest-build-provenance`, the SHA-256 digests that the first two jobs computed for the files they attached, not copies downloaded later from the release: a SLSA provenance attestation signed keylessly with the workflow's identity and stored on GitHub. It attaches the bundle as `pa-webinar-X.Y.Z.intoto.jsonl`. If it fails, the release is complete except for the provenance.
+4. **Build & Push \<component\>**, a matrix job for the auxiliary images: the recorder, the recorder controller, the two post-production workers and the two live-captions components, each as `ghcr.io/italia/pa-webinar-<component>:X.Y.Z` (see [Auxiliary components](#auxiliary-components)), with its SBOM and provenance like the app image. Each leg reports its digest as an output of its own name.
+5. **Sign Images**, after the app and auxiliary jobs, on a GitHub-hosted runner without a checkout. It signs with cosign, keylessly with the workflow's identity, each image by the digest its build job pushed, not by what a tag points to when it runs: the app, the migration image and the six auxiliary images. The signature covers the index, so the SBOM and provenance in it too. It signs whatever was built even when an auxiliary build failed, and fails when an image has no digest. To verify, see [SECURITY.md](../../SECURITY.md#release-artifacts-and-sboms).
+
+The attestation and signing jobs are the only ones with `id-token: write`, so the signing token never sits next to the npm install scripts and tools of the build jobs.
 
 The app image is built for `linux/amd64` only, and the migration image for the runner's own platform.
 
@@ -196,14 +202,14 @@ Every build rewrites its cache tag, so the previous cache manifest stays in `pa-
 
 The workflows name the upstream repository's own infrastructure. A fork that wants its own builds changes these places:
 
-- **The self-hosted runner label.** Jobs on trusted events run on `arc-runner-pa-webinar`: the non-pull-request branch of every `runs-on` in `ci.yml`, every job in `dev.yml` and `jitsi-web.yml`, and every job in `release.yml` except the attestation job. Without a runner with that label, those jobs stay queued. Replace the label with your own runner's, or with `ubuntu-latest`. In `ci.yml`, keep the conditional so that pull requests still run on GitHub-hosted runners (see [Runner and permission policy](#runner-and-permission-policy)). `scorecard.yml` and the attestation job of `release.yml` already run on `ubuntu-latest`: keep them there, because scorecard-action publishes results only from GitHub-hosted runners and the attestation job keeps its signing token off the build runner.
+- **The self-hosted runner label.** Jobs on trusted events run on `arc-runner-pa-webinar`: the non-pull-request branch of every `runs-on` in `ci.yml`, every job in `dev.yml` and `jitsi-web.yml`, and every job in `release.yml` except the attestation and signing jobs. Without a runner with that label, those jobs stay queued. Replace the label with your own runner's, or with `ubuntu-latest`. In `ci.yml`, keep the conditional so that pull requests still run on GitHub-hosted runners (see [Runner and permission policy](#runner-and-permission-policy)). `scorecard.yml`, `image-scan.yml` and the attestation and signing jobs of `release.yml` already run on `ubuntu-latest`: keep them there, because scorecard-action publishes results only from GitHub-hosted runners and the attestation and signing jobs keep their signing token off the build runner. `image-scan.yml` names the image prefix in `IMAGE_PREFIX`.
 - **The image names.** `IMAGE_NAME` and the other `*_IMAGE_NAME` values in the `env` blocks of `dev.yml`, `release.yml` and `jitsi-web.yml` point to `italia/…`. A workflow's token can push only to its own owner's packages, so set them to your namespace. Then point the chart at your images (see [Deploying with Helm](../DEPLOYMENT.md)).
 - **Optional secrets.** `DOCKERHUB_USERNAME` and `DOCKERHUB_TOKEN` lift the Docker Hub pull limit for the chart and E2E jobs. `SCORECARD_TOKEN` is used only when the default token cannot run Scorecard.
 - **Code scanning.** Enable it in the repository settings if you want CodeQL results.
 
 ## What is not scanned
 
-Trivy runs only in `ci.yml`, on the repository and on a local app build that is never pushed. `release.yml` rebuilds the images from the tag, so the published digest is a different build, possibly on a newer base layer, and no workflow scans it or any `:dev` image. The scanner coverage and its limits are in [SECURITY.md](../../SECURITY.md#scanners).
+Trivy scans the repository and a local app build in `ci.yml`; the release app image before it is pushed, in `release.yml`; and every image of the latest release once a week, in `image-scan.yml`, which fails on fixable CRITICAL and HIGH findings and reads only public images with a read-only token. The migration and auxiliary images are therefore scanned only after they are published, `:dev` images and the patched Jitsi web image never. The scanner coverage and its limits are in [SECURITY.md](../../SECURITY.md#scanners).
 
 ## Runner and permission policy
 
@@ -212,7 +218,7 @@ The self-hosted runner lives inside a Kubernetes cluster, where code could reach
 - `ci.yml` sends `pull_request` events to GitHub-hosted runners through its conditional `runs-on`, and keeps the self-hosted runner for pushes and dispatches.
 - The publishing workflows start only on trusted events: pushes to `dev` or `main`, tags, manual dispatch or a schedule. No workflow uses `pull_request_target`.
 - Every `uses:` is pinned to a full commit SHA, with the tag in a trailing comment.
-- Workflow-level permissions are read-only in every workflow (`ci.yml`, `codeql.yml`, `scorecard.yml`, `dev.yml`, `release.yml`, `buildcache-cleanup.yml`, `jitsi-web.yml`). Only the jobs that publish images, prune the layer cache or attach files to a release get `packages: write` or `contents: write`; jobs with no block, such as the change-detection jobs of `dev.yml`, take the workflow's read-only default.
+- Workflow-level permissions are read-only in every workflow (`ci.yml`, `codeql.yml`, `scorecard.yml`, `dev.yml`, `release.yml`, `image-scan.yml`, `buildcache-cleanup.yml`, `jitsi-web.yml`). Only the jobs that publish images, prune the layer cache or attach files to a release get `packages: write` or `contents: write`; jobs with no block, such as the change-detection jobs of `dev.yml`, take the workflow's read-only default.
 
 Any new workflow that a pull request can trigger must keep the same conditional runner. The complete policy, including the permission table and fork approval, is in [SECURITY.md](../../SECURITY.md#where-ci-code-runs).
 
@@ -437,11 +443,15 @@ The tag is strict Semantic Versioning, `vX.Y.Z` with no suffix. `release.yml` st
   docker buildx imagetools inspect ghcr.io/italia/pa-webinar:vX.Y.Z-migrate
   ```
 
+- The **Sign Images** job is green, and a signature verifies with the command in [SECURITY.md](../../SECURITY.md#release-artifacts-and-sboms), for the app image and for one auxiliary image at least.
+- The image carries its SBOM: `docker buildx imagetools inspect ghcr.io/italia/pa-webinar:X.Y.Z --format '{{json .SBOM.SPDX}}'` prints a document, not `null`.
+
 - On an installation that runs the release, `/api/health` reports `X.Y.Z`, and on `/changelog` the entry shows **Current version**. Expand **Technical detail** on it and check that the **SBOM** button opens the component list. The disclosure appears only when the `githubUrl` site setting points at the GitHub repository.
 
 ### If something goes wrong
 
 - **The workflow failed partway.** Images can exist without a GitHub Release, or a release without its chart. Re-run the failed jobs from the Actions page: they build again from the same tagged commit and push the same tags. The tags then move to the new build, which may have a different digest, because the base image is referenced by tag, not by digest. Record the digests after the successful run, not before.
+- **Sign Images failed** (Sigstore or the registry did not answer). Re-run it: it signs the digests the build jobs of that run pushed. When a build job is re-run, the signing job runs again after it and signs the new digest.
 - **`sbom.spdx.json` is missing.** Remove the `sbom` flag from the release's entry in `releases.json` in a follow-up commit, so the viewer does not offer an SBOM that does not exist.
 - **The release itself is faulty.** Publish a fix as a new patch release. `X.Y` and `latest` move to it. Supported versions are defined in [SECURITY.md](../../SECURITY.md#supported-versions).
 

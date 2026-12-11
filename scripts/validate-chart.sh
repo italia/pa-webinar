@@ -2081,6 +2081,24 @@ if ! helm template videocall "$CHART" -n videocall "${comuni[@]}" \
   errore "conference text replaced without Jibri: render fails: $(head -2 "$OUT/guardia.err" | tr '\n' ' ')"
 fi
 
+# Pinning by digest: the app and the migration image are pulled as
+# repository:tag@digest, and a digest of the wrong form stops the render.
+digest_app="sha256:$(printf 'app' | sha256sum | cut -c1-64)"
+digest_migr="sha256:$(printf 'migrate' | sha256sum | cut -c1-64)"
+if ! reso_digest=$(helm template videocall "$CHART" -n videocall "${comuni[@]}" \
+    -f "$CHART/examples/values-simple.yaml" --set app.image.tag=1.2.3 \
+    --set "app.image.digest=$digest_app" --set "app.migration.image.digest=$digest_migr" 2>"$OUT/guardia.err"); then
+  errore "images pinned by digest: render fails: $(head -2 "$OUT/guardia.err" | tr '\n' ' ')"
+else
+  grep -q "image: ghcr.io/italia/pa-webinar:1.2.3@$digest_app\$" <<<"$reso_digest" ||
+    errore "images pinned by digest: the app container does not pull by digest"
+  grep -q "image: ghcr.io/italia/pa-webinar:1.2.3-migrate@$digest_migr\$" <<<"$reso_digest" ||
+    errore "images pinned by digest: the migration container does not pull by digest"
+fi
+deve_fallire "app image digest of the wrong form" "app.image.digest" --set app.image.digest=sha256:abc
+deve_fallire "migration image digest with a tag in it" "app.migration.image.digest" \
+  --set "app.migration.image.digest=1.2.3@$digest_migr"
+
 echo
 if [ "$fallimenti" -gt 0 ]; then
   echo "$fallimenti problemi"

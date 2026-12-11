@@ -76,12 +76,30 @@ ServiceAccount name.
 {{- end }}
 
 {{/*
-Container image reference: "repository:tag"
-Defaults tag to Chart.appVersion if not set.
+An image reference with its digest, when one is given: "reference@digest".
+A digest of the wrong form stops the render rather than a pull at deploy.
+Use: include "pa-webinar.withDigest" (list "<repository:tag>" "<digest>" "<values key>")
+*/}}
+{{- define "pa-webinar.withDigest" -}}
+{{- $ref := index . 0 -}}
+{{- $digest := index . 1 -}}
+{{- if $digest -}}
+{{- if not (regexMatch "^sha256:[a-f0-9]{64}$" $digest) -}}
+{{- fail (printf "%s must be sha256: followed by 64 lowercase hex digits, not %q" (index . 2) $digest) -}}
+{{- end -}}
+{{- printf "%s@%s" $ref $digest -}}
+{{- else -}}
+{{- $ref -}}
+{{- end -}}
+{{- end }}
+
+{{/*
+Container image reference: "repository:tag", or "repository:tag@digest"
+with app.image.digest. Defaults tag to Chart.appVersion if not set.
 */}}
 {{- define "pa-webinar.image" -}}
 {{- $tag := default .Chart.AppVersion .Values.app.image.tag -}}
-{{- printf "%s:%s" .Values.app.image.repository $tag -}}
+{{- include "pa-webinar.withDigest" (list (printf "%s:%s" .Values.app.image.repository $tag) .Values.app.image.digest "app.image.digest") -}}
 {{- end }}
 
 {{/*
@@ -122,7 +140,7 @@ Defaults tag to Chart.appVersion + "-migrate" if not set.
 */}}
 {{- $tag = printf "%s-migrate" (default .Chart.AppVersion .Values.app.image.tag) -}}
 {{- end -}}
-{{- printf "%s:%s" .Values.app.migration.image.repository $tag -}}
+{{- include "pa-webinar.withDigest" (list (printf "%s:%s" .Values.app.migration.image.repository $tag) .Values.app.migration.image.digest "app.migration.image.digest") -}}
 {{- end }}
 
 {{/*

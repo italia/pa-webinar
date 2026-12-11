@@ -204,7 +204,7 @@ As a result, code from a pull request reaches the self-hosted runner only after 
 
 - **Pinned actions.** Every `uses:` in `.github/workflows/` references a full commit SHA, with the tag in a trailing comment (`actions/checkout@<sha> # v4`). No workflow uses a floating reference such as `@v4` or `@main`. Dependabot updates the SHA and the comment together.
 - **Pinned installs.** Builds and CI install packages from lockfiles that fix every version and its hash: `npm ci` everywhere (never an `npm install` fallback), and pip with `--require-hashes` for the CPU post-production worker, the worker's test suite, WhisperX and the PyYAML of the chart validation. Two installs are pinned by version only: the CUDA stack of the GPU worker (`infra/ai/worker/requirements.txt`), on top of the NGC base image, for the reason in [infra/ai/worker/README.md](infra/ai/worker/README.md#dependency-constraints); and the CycloneDX generator that `release.yml` runs with `npx` for the best-effort npm SBOM, in a job that holds no signing token.
-- **Least-privilege tokens.** `ci.yml`, `codeql.yml`, `scorecard.yml`, `dev.yml`, `release.yml`, `buildcache-cleanup.yml` and `jitsi-web.yml` set a read-only workflow default. Only the jobs that need more than read access get it:
+- **Least-privilege tokens.** `ci.yml`, `codeql.yml`, `scorecard.yml`, `dev.yml`, `release.yml`, `image-scan.yml`, `buildcache-cleanup.yml` and `jitsi-web.yml` set a read-only workflow default. Only the jobs that need more than read access get it:
 
   | Workflow | Workflow-level permissions | Elevated jobs |
   |---|---|---|
@@ -213,7 +213,8 @@ As a result, code from a pull request reaches the self-hosted runner only after 
   | `scorecard.yml` | `read-all` | The analysis job gets `security-events: write`, plus `id-token: write` to publish results |
   | `dev.yml` | `contents: read` | The jobs that push images get `packages: write` |
   | `jitsi-web.yml` | `contents: read` | The job that pushes the image gets `packages: write` |
-  | `release.yml` | `contents: read` | The application image job gets `packages: write` and `contents: write`. The auxiliary images job gets `packages: write`. The chart job gets `contents: write` to attach files to the GitHub Release. The attestation job, on a GitHub-hosted runner with no checkout and no third-party code, gets `id-token: write` and `attestations: write` to sign the provenance of the release files, and `contents: write` to attach it |
+  | `release.yml` | `contents: read` | The application image job gets `packages: write` and `contents: write`. The auxiliary images job gets `packages: write`. The chart job gets `contents: write` to attach files to the GitHub Release. The attestation job, on a GitHub-hosted runner with no checkout and no third-party code, gets `id-token: write` and `attestations: write` to sign the provenance of the release files, and `contents: write` to attach it. The signing job, on a GitHub-hosted runner with no checkout, gets `id-token: write` to sign the images keylessly and `packages: write` to store the signatures next to them |
+  | `image-scan.yml` | `contents: read` | None: it reads the public images and the repository, and uploads nothing |
   | `buildcache-cleanup.yml` | `contents: read` | The prune job gets `packages: write` to delete old untagged versions of the layer-cache package |
 
 - **Jobs without a `permissions` block.** Such a job receives the workflow default, or, when the workflow declares none, the repository's default token permissions, a repository setting that the workflow files do not show. The change-detection jobs in `dev.yml` take the workflow's read-only default.
@@ -242,6 +243,8 @@ Moving to a new upstream Jitsi web build means changing the `BASE_TAG` and `BASE
 |---|---|---|---|
 | Trivy, repository filesystem | `ci.yml`, `Security Scan` | Pull requests to `main`, pushes to `main`, manual dispatch | Yes, on CRITICAL or HIGH findings |
 | Trivy, application image built locally (never pushed) | `ci.yml`, `Docker Build & Scan` | Same as above | Yes, on CRITICAL or HIGH findings |
+| Trivy, release application image, built locally before it is pushed | `release.yml`, `Build & Push Docker Image` | Every release tag | Yes: on a CRITICAL or HIGH finding nothing is pushed |
+| Trivy, every published image of the latest release (app, migration, auxiliary), fixable findings only | `image-scan.yml` | Weekly, manual dispatch | No: a red run means a fix exists and a patch release would ship it |
 | CodeQL, JavaScript and TypeScript, `security-extended` queries | `codeql.yml` | Pushes and pull requests to `main` and `dev`, weekly | No (`continue-on-error`). Results go to the Security tab when code scanning is enabled in the repository settings |
 | OpenSSF Scorecard | `scorecard.yml` | Pushes to `main`, weekly | No (`continue-on-error`). Runs on a GitHub-hosted runner, the only kind from which scorecard-action accepts published results; results go to scorecard.dev, and to the Security tab when code scanning is enabled ([details](docs/development/ci-and-release.md#codeqlyml-and-scorecardyml-code-analysis)) |
 | Forbidden-license check | `ci.yml`, `License Compliance` | Same as `ci.yml` | Yes |
@@ -249,8 +252,8 @@ Moving to a new upstream Jitsi web build means changing the `BASE_TAG` and `BASE
 
 What the scanners do not cover:
 
-- Of the workflows, only `ci.yml` runs Trivy. Pushes to `dev` and pull requests to `dev` get no Trivy scan.
-- No workflow scans the images pushed to GHCR. The release image is rebuilt from the tag. The migration image, the auxiliary images (recorder, recorder controller, both post-production workers, captions gateway and engine) and the patched jitsi/web image are never scanned as built images, with their OS packages and everything added at build time. The filesystem scan covers only their dependency manifests in the repository. An operator that needs image scanning should scan the digests it deploys.
+- Pushes to `dev` and pull requests to `dev` get no Trivy scan.
+- Before publication, only the release application image is scanned. The migration and auxiliary images (recorder, recorder controller, both post-production workers, captions gateway and engine) are scanned as built images only by the weekly scan, after they are published, and only for findings that have a fix. The `:dev` images and the patched jitsi/web image are never scanned as built images; the filesystem scan covers only their dependency manifests in the repository. An operator that needs more should scan the digests it deploys.
 - Trivy runs with its default scanners: known vulnerabilities and embedded secrets. `.trivyignore`, at the repository root, records each accepted finding with its justification.
 - GitHub secret scanning matches the formats of known providers. Generic patterns are off, and anyone who can push can bypass push protection by giving a reason.
 - CodeQL does not analyze the Python worker: its language matrix is JavaScript and TypeScript only. CodeQL also needs code scanning to be enabled on the repository.
@@ -265,10 +268,20 @@ What the scanners do not cover:
 - **The packaged Helm chart.**
 - **Signed provenance:** `pa-webinar-X.Y.Z.intoto.jsonl`, a Sigstore bundle with one SLSA build provenance attestation covering the files above, by the digests computed when they were built, made by `actions/attest-build-provenance` and signed keylessly with the identity of the release workflow at that tag. It is made in a separate job, so a Sigstore outage leaves the release complete without it. The same attestations are stored on GitHub, so a downloaded file can be checked with `gh attestation verify <file> --repo italia/pa-webinar`, or against the attached bundle with `--bundle`, without the GitHub attestations API (the Sigstore trusted root is still fetched unless `--custom-trusted-root` is given).
 
+Every image a release publishes (the application, the migration image and the six auxiliary images) carries, in its image index, an SPDX SBOM and a SLSA provenance attestation made by the build, and is signed keylessly with cosign, by digest, with the identity of the release workflow at that tag. The signature covers the index, so the SBOM and provenance in it too. To verify an image with cosign 3:
+
+```bash
+cosign verify ghcr.io/italia/pa-webinar:X.Y.Z \
+  --certificate-identity https://github.com/italia/pa-webinar/.github/workflows/release.yml@refs/tags/vX.Y.Z \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com
+```
+
+The same command checks `pa-webinar:X.Y.Z-migrate` and `pa-webinar-<component>:X.Y.Z`. A tag can move; what is deployed is decided by the digest, which `docker buildx imagetools inspect <image> --format '{{.Manifest.Digest}}'` prints. Verify `<image>@<digest>` and pin the same digest in the chart: `app.image.digest`, `app.migration.image.digest`, and for an auxiliary image its whole reference in its `image` value (`ghcr.io/italia/pa-webinar-recorder@sha256:…`). The SBOM and the provenance are read with `--format '{{json .SBOM.SPDX}}'` and `--format '{{json .Provenance.SLSA}}'` on the same command.
+
 These artifacts have limits:
 
-- Only the application image has SBOMs. The migration image, the auxiliary images and the patched jitsi/web image have none.
-- No workflow signs images: the provenance covers the files attached to the release, not the container images. The release application image carries the OCI labels set by `docker/metadata-action`, which include `org.opencontainers.image.revision`, the commit the image was built from. The release auxiliary images set the same revision label, and the version, in the workflow. The release migration image is built without these labels.
+- The patched jitsi/web image, its own workflow's, has no SBOM and no signature, and neither do the `:dev` images. Releases published before image signing was added have no image signatures and no SBOM attestation in their images.
+- The release application image carries the OCI labels set by `docker/metadata-action`, which include `org.opencontainers.image.revision`, the commit the image was built from. The release auxiliary images set the same revision label, and the version, in the workflow. The release migration image is built without these labels; its provenance names the commit.
 
 Installations show an **SBOM** button on `/changelog` for releases flagged `sbom`; see [docs/development/ci-and-release.md](docs/development/ci-and-release.md#sboms).
 
