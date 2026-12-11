@@ -3090,10 +3090,11 @@ model RetainedConsentProof {
   // sha256 di evento e titolare: serve solo a contare persone e non righe,
   // non si esporta.
   holderHash    String             @map("holder_hash") @db.VarChar(64)
-  // For a publication, the record that held it: 'registration', 'recording'
-  // or 'transcription' (lib/gdpr/consent-proofs, PortatorePubblicazione).
-  // Null for the other kinds.
-  carrier       String?            @map("carrier") @db.VarChar(16)
+  // For a publication, the record that held it and what it ended with:
+  // 'recording', 'transcription', 'registration:recording' or
+  // 'registration:transcription' (lib/gdpr/consent-proofs,
+  // PortatorePubblicazione). Null for the other kinds.
+  carrier       String?            @map("carrier") @db.VarChar(32)
   // Null per chi non ha dato un'email (ospiti, chi conduce senza indirizzo).
   emailHash     String?            @map("email_hash") @db.VarChar(64)
   // Nome cifrato (encryptPII), copiato senza decifrarlo. Null dopo che la

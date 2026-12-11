@@ -11,6 +11,7 @@ import { PREFISSO_POSTO_MODERATORE } from '@/lib/auth/jwt';
 import { iscrizioneDelPosto } from '@/lib/captions/room';
 import {
   finePubblicazioneIscrizione,
+  pubblicazioneSullaRegistrazione,
   type Destinazione,
   type PeriodoConsenso,
 } from '@/lib/recording/destination';
@@ -86,10 +87,18 @@ export interface RigaProva {
   carrier?: PortatorePubblicazione;
 }
 
-/** Where a publication is held: the registration's own columns, or the room
- *  proof of the recording or of the transcription. Each is its own sequence
- *  of periods (`periodiSostituiti`). */
-export type PortatorePubblicazione = 'registration' | 'recording' | 'transcription';
+/** Where a publication is held and what it ends with: the room proof of the
+ *  recording or of the transcription, or the registration's own columns riding
+ *  on one of the two (`pubblicazioneSullaRegistrazione`, read when the row is
+ *  written: a kept copy cannot work it out). Each proof is its own sequence of
+ *  periods (`periodiSostituiti`). */
+export type PortatorePubblicazione =
+  | 'recording'
+  | 'transcription'
+  | 'registration:recording'
+  | 'registration:transcription';
+
+const SULL_ISCRIZIONE = 'registration:';
 
 /** Le tabelle sorgente: il client, o la transazione che le sta cancellando. */
 export type LettoreProve = Pick<
@@ -395,7 +404,7 @@ export function periodiSostituiti<T extends PeriodoConservato>(
     if (
       (r.kind !== 'recording' && r.kind !== 'publication') ||
       r.source === 'registration' ||
-      r.carrier === 'registration' ||
+      r.carrier?.startsWith(SULL_ISCRIZIONE) ||
       r.role !== 'registrant'
     )
       continue;
@@ -552,13 +561,14 @@ export async function leggiRigheProve(
     const pubblicazione =
       r.consentPublication ??
       (r.consentRecording === true && r.consentRecordingDestination === 'PUBLIC');
-    righe.push(
-      ...righePubblicazioneRitirate(base, r.publicationEarlierPeriods, 'registration')
-    );
+    const portatore: PortatorePubblicazione = pubblicazioneSullaRegistrazione(r)
+      ? 'registration:recording'
+      : 'registration:transcription';
+    righe.push(...righePubblicazioneRitirate(base, r.publicationEarlierPeriods, portatore));
     if (pubblicazione) {
       righe.push({
         ...base,
-        carrier: 'registration',
+        carrier: portatore,
         kind: 'publication',
         // Given again from one's own data, it holds from then.
         ...(r.consentPublicationAt && { source: 'self-service' as const }),

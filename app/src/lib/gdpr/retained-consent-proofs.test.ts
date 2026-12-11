@@ -379,8 +379,19 @@ describe('ritiraProveDelleIscrizioni', () => {
         { registrazione: false, trascrizione: true },
         ADESSO
       )
-    ).toEqual({ recording: 0, transcription: 1, publication: 0 });
-    expect(tx.retainedConsentProof.updateMany).toHaveBeenCalledTimes(1);
+    ).toEqual({ recording: 0, transcription: 1, publication: 1 });
+    // The publications riding on the transcription end with it.
+    expect(tx.retainedConsentProof.updateMany.mock.calls.map((c) => c[0])).toEqual([
+      { where: { ...dove, kind: 'transcription' }, data: { withdrawnAt: ADESSO } },
+      {
+        where: {
+          ...dove,
+          kind: 'publication',
+          carrier: { in: ['transcription', 'registration:transcription'] },
+        },
+        data: { withdrawnAt: ADESSO },
+      },
+    ]);
   });
 
   it('dove chi partecipa non entra nel video la registrazione si ritira da sola', async () => {
@@ -394,9 +405,21 @@ describe('ritiraProveDelleIscrizioni', () => {
         ADESSO
       )
     ).toEqual({ recording: 1, transcription: 0, publication: 1 });
+    // Only the publications riding on the recording; a copy without a carrier
+    // rode on it.
     expect(tx.retainedConsentProof.updateMany.mock.calls.map((c) => c[0])).toEqual([
       { where: { ...dove, kind: 'recording' }, data: { withdrawnAt: ADESSO } },
-      { where: { ...dove, kind: 'publication' }, data: { withdrawnAt: ADESSO } },
+      {
+        where: {
+          ...dove,
+          kind: 'publication',
+          OR: [
+            { carrier: { in: ['recording', 'registration:recording'] } },
+            { carrier: null },
+          ],
+        },
+        data: { withdrawnAt: ADESSO },
+      },
     ]);
   });
 
@@ -478,6 +501,29 @@ describe('ritiraProvaConservata', () => {
     });
   });
 
+  it('where the transcription stays, the recording ends only the publications riding on it', async () => {
+    tx.retainedConsentProof.findFirst.mockResolvedValue({ eventId: 'e1' });
+    tx.retainedConsentProof.updateMany.mockResolvedValue({ count: 1 });
+    expect(
+      await ritiraProvaConservata('impronta', 'p1', 'recording', ADESSO, {
+        trascrizione: false,
+      })
+    ).toBe(true);
+    expect(tx.retainedConsentProof.updateMany.mock.calls.map((c) => c[0].where)).toEqual([
+      { eventId: 'e1', emailHash: 'impronta', kind: 'recording', withdrawnAt: null },
+      {
+        eventId: 'e1',
+        emailHash: 'impronta',
+        kind: 'publication',
+        withdrawnAt: null,
+        OR: [
+          { carrier: { in: ['recording', 'registration:recording'] } },
+          { carrier: null },
+        ],
+      },
+    ]);
+  });
+
   it('the publication withdraws only the publication rows, never the transcription', async () => {
     tx.retainedConsentProof.findFirst.mockResolvedValue({ eventId: 'e1' });
     expect(await ritiraProvaConservata('impronta', 'p1', 'publication', ADESSO)).toBe(
@@ -504,10 +550,17 @@ describe('ritiraProvaConservata', () => {
   it('la trascrizione non tocca la registrazione', async () => {
     tx.retainedConsentProof.findFirst.mockResolvedValue({ eventId: 'e1' });
     await ritiraProvaConservata('impronta', 'p1', 'transcription', ADESSO);
-    expect(tx.retainedConsentProof.updateMany).toHaveBeenCalledTimes(1);
-    expect(tx.retainedConsentProof.updateMany.mock.calls[0]![0].where.kind).toBe(
-      'transcription'
-    );
+    // Only the publications riding on the transcription end with it.
+    expect(tx.retainedConsentProof.updateMany.mock.calls.map((c) => c[0].where)).toEqual([
+      { eventId: 'e1', emailHash: 'impronta', kind: 'transcription', withdrawnAt: null },
+      {
+        eventId: 'e1',
+        emailHash: 'impronta',
+        kind: 'publication',
+        withdrawnAt: null,
+        carrier: { in: ['transcription', 'registration:transcription'] },
+      },
+    ]);
   });
 
   it('ritirare di nuovo non scrive nel registro', async () => {

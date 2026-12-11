@@ -15,7 +15,10 @@ import { prisma } from '@/lib/db';
 import { encryptPII, tryDecryptPII } from '@/lib/crypto/pii';
 import { daiConsenso } from '@/lib/gdpr/consent-giving';
 import { leggiRigheProve, proveConsensoEvento } from '@/lib/gdpr/consent-proofs';
-import { conservaProve } from '@/lib/gdpr/retained-consent-proofs';
+import {
+  conservaProve,
+  ritiraProveDelleIscrizioni,
+} from '@/lib/gdpr/retained-consent-proofs';
 import { ritiraConsensi } from '@/lib/live/consent-withdrawal';
 import { registrazioneDellIscrizione } from '@/lib/live/consents-in-force';
 
@@ -450,12 +453,34 @@ describe("the publication given from the page of one's own data", () => {
       where: { eventId: e.id },
       orderBy: { givenAt: 'asc' },
     });
-    expect(conservate.map((p) => p.carrier)).toEqual(['registration', 'transcription']);
+    // The registration's rides on its recording, in force when it was given.
+    expect(conservate.map((p) => p.carrier)).toEqual([
+      'registration:recording',
+      'transcription',
+    ]);
     const righe = (await proveConsensoEvento(e.id)).filter(
       (p) => p.conservata && p.kind === 'publication'
     );
     expect(righe).toHaveLength(2);
     expect(righe.every((p) => !p.superata)).toBe(true);
+
+    // Withdrawn as the live ones: each with what it rides on.
+    const ritira = (registrazione: boolean, trascrizione: boolean) =>
+      prisma.$transaction((tx) =>
+        ritiraProveDelleIscrizioni(
+          tx,
+          e.id,
+          [r.id],
+          { registrazione, trascrizione },
+          new Date()
+        )
+      );
+    expect((await ritira(true, false)).publication).toBe(1);
+    const restante = await prisma.retainedConsentProof.findFirstOrThrow({
+      where: { eventId: e.id, kind: 'publication', withdrawnAt: null },
+    });
+    expect(restante.carrier).toBe('transcription');
+    expect((await ritira(false, true)).publication).toBe(1);
   });
 
   it('refused at registration and given later: it holds from when it was given', async () => {

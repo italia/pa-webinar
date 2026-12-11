@@ -180,7 +180,8 @@ recording box. The rules are in `app/src/lib/recording/destination.ts`.
   period it replaces stays (`publicationEarlierPeriods`), so the proofs show
   each period; withdrawing it narrows the consent to a reserved video and
   keeps the recording and the transcription. It ends with the consent it rides
-  on: the recording where one was given, otherwise the transcription. On a
+  on: the recording where it was in force when the publication was given,
+  otherwise the transcription. On a
   public video the AI pipeline's per-person tracks, when they are transcribed,
   and the transcript from live captions keep only who holds the publication,
   and whoever leads the event, who is in the video by the controller's

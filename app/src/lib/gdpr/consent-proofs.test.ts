@@ -380,7 +380,11 @@ describe('periodiSostituiti', () => {
 
   it('each record that holds a publication is its own sequence', () => {
     const [iscrizione, registrazione, trascrizione] = [
-      periodo('09:00', null, { kind: 'publication', source: 'self-service', carrier: 'registration' }),
+      periodo('09:00', null, {
+        kind: 'publication',
+        source: 'self-service',
+        carrier: 'registration:transcription',
+      }),
       periodo('10:00', null, { kind: 'publication', carrier: 'recording' }),
       periodo('11:00', null, { kind: 'publication', carrier: 'transcription' }),
     ];

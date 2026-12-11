@@ -267,20 +267,49 @@ export async function ritiraProveDelleIscrizioni(
   const holderHash = {
     in: registrationIds.map((id) => improntaTitolare(eventId, titolareIscrizione(id))),
   };
-  const ritira = async (kind: TipoConsenso) =>
+  const ritira = async (
+    kind: TipoConsenso,
+    filtro: Prisma.RetainedConsentProofWhereInput = {}
+  ) =>
     (
       await tx.retainedConsentProof.updateMany({
-        where: { eventId, holderHash, kind, withdrawnAt: null },
+        where: { eventId, holderHash, kind, withdrawnAt: null, ...filtro },
         data: { withdrawnAt: adesso },
       })
     ).count;
-  // The publication ends with the recording it rides on.
+  const pubblicazioni = cosa.pubblicazione
+    ? {}
+    : pubblicazioniCheFiniscono(cosa.registrazione, cosa.trascrizione);
   return {
     recording: cosa.registrazione ? await ritira('recording') : 0,
     transcription: cosa.trascrizione ? await ritira('transcription') : 0,
-    publication:
-      cosa.registrazione || cosa.pubblicazione ? await ritira('publication') : 0,
+    publication: pubblicazioni ? await ritira('publication', pubblicazioni) : 0,
   };
+}
+
+/**
+ * The kept publication rows that end with the consents withdrawn, as the live
+ * ones do: those held by the proof of one of them, or riding on it from the
+ * registration (lib/gdpr/consent-proofs, PortatorePubblicazione). A copy
+ * without a carrier rode on the recording. Null: none.
+ */
+function pubblicazioniCheFiniscono(
+  registrazione: boolean,
+  trascrizione: boolean
+): Prisma.RetainedConsentProofWhereInput | null {
+  if (registrazione && trascrizione) return {};
+  if (registrazione) {
+    return {
+      OR: [
+        { carrier: { in: ['recording', 'registration:recording'] } },
+        { carrier: null },
+      ],
+    };
+  }
+  if (trascrizione) {
+    return { carrier: { in: ['transcription', 'registration:transcription'] } };
+  }
+  return null;
 }
 
 /**
@@ -317,20 +346,24 @@ export async function ritiraProvaConservata(
       if (!prova) return false;
       const { eventId } = prova;
       await bloccaTrascrizioneEvento(tx, eventId);
-      const ritira = async (kind: TipoConsenso) =>
+      const ritira = async (
+        kind: TipoConsenso,
+        filtro: Prisma.RetainedConsentProofWhereInput = {}
+      ) =>
         (
           await tx.retainedConsentProof.updateMany({
-            where: { eventId, emailHash, kind, withdrawnAt: null },
+            where: { eventId, emailHash, kind, withdrawnAt: null, ...filtro },
             data: { withdrawnAt: adesso },
           })
         ).count;
       const recording = consent === 'recording' ? await ritira('recording') : 0;
       const transcription = conTrascrizione ? await ritira('transcription') : 0;
-      // The publication ends with the recording it rides on.
-      const publication =
-        consent === 'recording' || consent === 'publication'
-          ? await ritira('publication')
-          : 0;
+      // The publication ends alone, or with what it rides on.
+      const pubblicazioni =
+        consent === 'publication'
+          ? {}
+          : pubblicazioniCheFiniscono(consent === 'recording', conTrascrizione);
+      const publication = pubblicazioni ? await ritira('publication', pubblicazioni) : 0;
       if (conTrascrizione) await togliDalleTrascrizioni(tx, eventId, emailHash);
       if (recording + transcription + publication > 0) {
         await tx.gdprAuditLog.create({
