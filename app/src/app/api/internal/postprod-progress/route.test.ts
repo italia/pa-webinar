@@ -121,16 +121,26 @@ describe('POST /api/internal/postprod-progress', () => {
       expect(JSON.stringify(rows())).not.toContain('Anna');
     });
 
-    it('an event job closed by its own rules is recorded once; progress is not', async () => {
+    it('an event job that fails for good is recorded here; its success belongs to the delivery', async () => {
       m.job.mockResolvedValue(lavoro({}));
-      m.resoconto.mockResolvedValueOnce({ status: 'DONE', chiusoOra: true });
-      await avanza({ status: 'DONE', attempt: 1 });
-      expect(rows().map((r) => r.action)).toEqual(['POSTPROD_JOB_DONE']);
+      m.resoconto.mockResolvedValueOnce({ status: 'FAILED', chiusoOra: true });
+      await avanza({ status: 'FAILED', error: 'x', attempt: 1 });
+      expect(rows().map((r) => r.action)).toEqual(['POSTPROD_JOB_FAILED']);
 
       m.audit.mockClear();
       m.job.mockResolvedValue(lavoro({ kind: 'SUMMARIZE', recordingId: 'rec-1' }));
       await avanza({ status: 'RUNNING', percent: 10, attempt: 1 });
       expect(m.audit).not.toHaveBeenCalled();
+    });
+
+    it('a DONE ping for a job the last artifact already closed adds no second outcome', async () => {
+      m.job.mockResolvedValue(lavoro({ kind: 'TRANSCRIBE', recordingId: 'rec-1', status: 'DONE' }));
+      await avanza({ status: 'DONE', attempt: 1 });
+      expect(m.audit).not.toHaveBeenCalled();
+
+      m.job.mockResolvedValue(lavoro({ kind: 'TRANSCRIBE', recordingId: 'rec-1', status: 'RUNNING' }));
+      await avanza({ status: 'DONE', attempt: 1 });
+      expect(rows().map((r) => r.action)).toEqual(['POSTPROD_JOB_DONE']);
     });
   });
 });

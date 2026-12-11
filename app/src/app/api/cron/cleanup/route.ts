@@ -925,14 +925,18 @@ export const GET = withErrorHandling(async (request) => {
   }
 
   // Audit rows themselves go after their own retention (365 days by default,
-  // AUDIT_LOG_RETENTION_DAYS), a separate phase from the scrub above.
+  // AUDIT_LOG_RETENTION_DAYS; 0 keeps them), a separate phase from the scrub
+  // above.
   let auditDeleted = 0;
+  const auditKeepDays = auditLogRetentionDays();
   try {
-    auditDeleted = (
-      await prisma.adminAuditLog.deleteMany({
-        where: { createdAt: { lt: new Date(now.getTime() - auditLogRetentionDays() * 86_400_000) } },
-      })
-    ).count;
+    if (auditKeepDays !== null) {
+      auditDeleted = (
+        await prisma.adminAuditLog.deleteMany({
+          where: { createdAt: { lt: new Date(now.getTime() - auditKeepDays * 86_400_000) } },
+        })
+      ).count;
+    }
   } catch (err) {
     console.error('[cron/cleanup] Failed to delete expired audit rows:', err);
     failures.push('audit-log-retention');

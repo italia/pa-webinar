@@ -569,6 +569,12 @@ describe('dal video al video ripulito', () => {
     expect(
       await prisma.recordingRedactionRequest.findUniqueOrThrow({ where: { id } })
     ).toMatchObject({ status: 'CLOSED' });
+    // The delivery is the job's outcome in the admin audit register.
+    expect(
+      await prisma.adminAuditLog.count({
+        where: { action: 'POSTPROD_JOB_DONE', target: lavoro.id, actorHash: 'system:postprod-worker' },
+      })
+    ).toBe(1);
     const fatta = await prisma.gdprAuditLog.findFirst({
       where: { action: 'RECORDING_REDACTED' },
     });

@@ -101,10 +101,11 @@ export const POST = withErrorHandling(async (request) => {
       ritardoMs: nextAttemptDelayMs(job.attempts),
     });
     if (chiusoOra) {
-      await logPostprodJob(risposta.status === 'FAILED' ? 'POSTPROD_JOB_FAILED' : 'POSTPROD_JOB_DONE', job, {
-        attempt: job.attempts,
-        ...(risposta.status === 'FAILED' && { terminal: true }),
-      });
+      // Event jobs close here only when they fail for good; their success is
+      // the delivery, recorded by the delivery routes.
+      if (risposta.status === 'FAILED') {
+        await logPostprodJob('POSTPROD_JOB_FAILED', job, { attempt: job.attempts, terminal: true });
+      }
       postprodJobsCompletedTotal.labels(job.kind, risposta.status).inc();
       const secs = job.startedAt ? (Date.now() - job.startedAt.getTime()) / 1000 : 0;
       if (secs > 0) postprodJobDurationSeconds.labels(job.kind).observe(secs);
@@ -191,6 +192,8 @@ export const POST = withErrorHandling(async (request) => {
       lastError: null,
     },
   });
-  await logPostprodJob('POSTPROD_JOB_DONE', job, { attempt: job.attempts, artifacts: [] });
+  // The last artifact usually closed the job already, with its model: one
+  // outcome per job in the register.
+  if (job.status !== 'DONE') await logPostprodJob('POSTPROD_JOB_DONE', job, { attempt: job.attempts });
   return Response.json({ ok: true, status: 'DONE' });
 });

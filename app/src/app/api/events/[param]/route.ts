@@ -1065,6 +1065,8 @@ export const DELETE = withErrorHandling(async (request, context) => {
 
   const event = await verifyModeratorToken(eventId, token);
   if (!event) throw new ForbiddenError('Invalid moderator token or event not found');
+  // The seat for the audit log, read now: a grant goes away with the event.
+  const seat = await resolveGrantForEvent(event, token);
   // Un evento in diretta ha persone in sala: prima si termina, poi si elimina.
   // La riga resta bloccata finche' file e riga se ne vanno: un cambio di stato
   // nel frattempo (la sala che parte) aspetta, e la decisione presa qui vale
@@ -1094,6 +1096,7 @@ export const DELETE = withErrorHandling(async (request, context) => {
     request,
     action: 'EVENT_DELETE',
     target: eventId,
+    ...(seat && { seat: moderatorSeatActor(seat) }),
     details: { slug: event.slug },
   });
 

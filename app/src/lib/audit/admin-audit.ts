@@ -117,6 +117,41 @@ export const SYSTEM_ACTOR = {
 export const INSTANCE_KEY_ACTOR = 'instance-key';
 
 /**
+ * Failed instance-key sign-ins need no authentication to happen, so their
+ * rows are capped: at most this many a minute per replica. Further failures
+ * in the same minute are counted and recorded as one row, with the count,
+ * when the next failure arrives after that minute.
+ */
+const SIGN_IN_FAILURE_ROWS_PER_MINUTE = 10;
+let signInFailures = { windowStart: 0, recorded: 0, notRecorded: 0 };
+
+/** For tests: start from an empty minute. */
+export function resetSignInFailureBudget(): void {
+  signInFailures = { windowStart: 0, recorded: 0, notRecorded: 0 };
+}
+
+export async function logInstanceKeyFailure(request: Request, reason: string): Promise<void> {
+  const now = Date.now();
+  if (now - signInFailures.windowStart >= 60_000) {
+    const { notRecorded, windowStart } = signInFailures;
+    signInFailures = { windowStart: now, recorded: 0, notRecorded: 0 };
+    if (notRecorded > 0) {
+      await logAdminAction({
+        action: 'ADMIN_LOGIN_FAILED',
+        actor: INSTANCE_KEY_ACTOR,
+        details: { reason: 'over_limit', count: notRecorded, since: new Date(windowStart).toISOString() },
+      });
+    }
+  }
+  if (signInFailures.recorded >= SIGN_IN_FAILURE_ROWS_PER_MINUTE) {
+    signInFailures.notRecorded += 1;
+    return;
+  }
+  signInFailures.recorded += 1;
+  await logAdminAction({ request, action: 'ADMIN_LOGIN_FAILED', actor: INSTANCE_KEY_ACTOR, details: { reason } });
+}
+
+/**
  * The actor for an action taken through a moderator link: the seat, never the
  * token. The primary link is shared by the whole team, so it names no person;
  * a per-person grant is named by its row id.

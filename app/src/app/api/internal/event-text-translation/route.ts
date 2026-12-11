@@ -26,6 +26,7 @@ import { translateTextPayloadSchema } from '@/lib/ai/schemas';
 import { assertCronApiKey } from '@/lib/auth/cron';
 import { prisma } from '@/lib/db';
 import { ConflictError, NotFoundError, ValidationError } from '@/lib/errors';
+import { logPostprodJob } from '@/lib/audit/admin-audit';
 import { postprodJobDurationSeconds, postprodJobsCompletedTotal } from '@/lib/metrics';
 import { consegnaLavoroEvento, statoLavoroEvento } from '@/lib/report/job';
 import { riconciliaTraduzioni } from '@/lib/text-translation/auto';
@@ -130,6 +131,11 @@ export const POST = withErrorHandling(async (request) => {
     throw new ConflictError('The text translation job cannot be delivered');
   }
   postprodJobsCompletedTotal.labels('TRANSLATE_TEXT', 'DONE').inc();
+  await logPostprodJob(
+    'POSTPROD_JOB_DONE',
+    { id: jobId, kind: 'TRANSLATE_TEXT', eventId: payload.eventId },
+    { attempt, model: { modelId: modelId ?? null, modelVersion: modelVersion ?? null } },
+  );
   const secondi = lavoro.startedAt ? (Date.now() - lavoro.startedAt.getTime()) / 1000 : 0;
   if (secondi > 0) postprodJobDurationSeconds.labels('TRANSLATE_TEXT').observe(secondi);
   // Un testo principale cambiato mentre si traduceva, o lingue aggiunte:

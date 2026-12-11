@@ -31,11 +31,14 @@ export function emailOutboxRetentionDays(): number {
 const AUDIT_LOG_RETENTION_DAYS_DEFAULT = 365;
 
 /**
- * How long the audit register keeps its rows. Never shorter than the period
- * in which a row keeps IP and user agent: those are removed first, the row
+ * How long the audit register keeps its rows, or `null` to keep them for
+ * good (`AUDIT_LOG_RETENTION_DAYS=0`, for an installation whose policy asks
+ * for a longer or open-ended register). Never shorter than the period in
+ * which a row keeps IP and user agent: those are removed first, the row
  * after.
  */
-export function auditLogRetentionDays(): number {
+export function auditLogRetentionDays(): number | null {
+  if (process.env.AUDIT_LOG_RETENTION_DAYS?.trim() === '0') return null;
   return Math.max(
     days('AUDIT_LOG_RETENTION_DAYS', AUDIT_LOG_RETENTION_DAYS_DEFAULT),
     auditLogPersonalDataRetentionDays()

@@ -224,7 +224,7 @@ Defaults: `app/src/lib/email/send.ts`. Provider examples and delivery troublesho
 | `EMAIL_OUTBOX_RETENTION_DAYS` | No | `30` | No | `app.env` | Days after which the GDPR cleanup deletes sent and failed outbox rows, or empties them when they carry a deduplication key. Default in `app/src/lib/gdpr/log-retention.ts` |
 | `STAFF_INACTIVE_DEACTIVATE_DAYS` | No | `365` | No | `app.env` | Days without a sign-in after which the GDPR cleanup deactivates a staff account (counted from creation if it never signed in). `0` turns it off. Default in `app/src/lib/gdpr/log-retention.ts` |
 | `AUDIT_LOG_PERSONAL_DATA_RETENTION_DAYS` | No | `90` | No | `app.env` | Days after which the GDPR cleanup empties the IP address, the user agent and the speaker-naming detail of `AdminAuditLog` rows. Default in `app/src/lib/gdpr/log-retention.ts` |
-| `AUDIT_LOG_RETENTION_DAYS` | No | `365` | No | `app.env` | Days after which the GDPR cleanup deletes `AdminAuditLog` rows. A value shorter than `AUDIT_LOG_PERSONAL_DATA_RETENTION_DAYS` is raised to it. Default in `app/src/lib/gdpr/log-retention.ts` |
+| `AUDIT_LOG_RETENTION_DAYS` | No | `365` | No | `app.env` | Days after which the GDPR cleanup deletes `AdminAuditLog` rows; `0` keeps them. A value shorter than `AUDIT_LOG_PERSONAL_DATA_RETENTION_DAYS` is raised to it. Earlier releases kept every row: the first cleanup after an upgrade deletes the older ones unless this is set first. Default in `app/src/lib/gdpr/log-retention.ts` |
 
 ### Object storage
 

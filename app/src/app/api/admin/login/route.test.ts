@@ -25,6 +25,7 @@ import {
   ADMIN_SESSION_TTL_SECONDS,
 } from '@/lib/auth/admin-session';
 import { getStaffSession } from '@/lib/auth/staff-session';
+import { resetSignInFailureBudget } from '@/lib/audit/admin-audit';
 
 import { POST } from './route';
 
@@ -58,6 +59,7 @@ beforeEach(() => {
   process.env.APP_SECRET = SEGRETO;
   delete process.env.TRUSTED_PROXY_HOPS;
   prisma.adminAuditLog.create.mockResolvedValue({ id: 'riga-1' });
+  resetSignInFailureBudget();
 });
 
 afterEach(() => {
@@ -250,5 +252,27 @@ describe('la traccia dell’accesso', () => {
     expect(cookieDi(riuscito)).not.toContain(CHIAVE);
     expect(JSON.stringify(prisma.adminAuditLog.create.mock.calls)).not.toContain(CHIAVE);
     expect(scrittoNeiLog()).not.toContain(CHIAVE);
+  });
+});
+
+describe('failed sign-ins in the audit register', () => {
+  it('records at most ten a minute per replica, then one row with the count', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    try {
+      for (let i = 0; i < 14; i += 1) {
+        expect((await accedi({ key: 'sbagliata' })).status).toBe(401);
+      }
+      const rows = () => prisma.adminAuditLog.create.mock.calls.map((c) => c[0].data as Record<string, unknown>);
+      expect(rows()).toHaveLength(10);
+
+      vi.setSystemTime(Date.now() + 61_000);
+      await accedi({ key: 'sbagliata' });
+      const [summary, next] = rows().slice(10);
+      expect(summary).toMatchObject({ action: 'ADMIN_LOGIN_FAILED', actorHash: 'instance-key', ip: null });
+      expect(JSON.parse(summary!.details as string)).toMatchObject({ reason: 'over_limit', count: 4 });
+      expect(JSON.parse(next!.details as string)).toEqual({ reason: 'invalid_key' });
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

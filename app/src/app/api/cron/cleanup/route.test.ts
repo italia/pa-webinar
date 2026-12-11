@@ -1333,6 +1333,16 @@ describe('GET /api/cron/cleanup', () => {
     vi.unstubAllEnvs();
   });
 
+  it('AUDIT_LOG_RETENTION_DAYS=0 keeps the audit rows and still empties their personal fields', async () => {
+    stubEventQueries({});
+    vi.stubEnv('AUDIT_LOG_RETENTION_DAYS', '0');
+    const body = (await (await runCleanup()).json()) as Record<string, unknown>;
+    vi.unstubAllEnvs();
+    expect(db.adminAuditLog.deleteMany).not.toHaveBeenCalled();
+    expect(body.auditLogRowsDeleted).toBe(0);
+    expect(db.adminAuditLog.updateMany).toHaveBeenCalled();
+  });
+
   it('a run that removed something leaves one audit row with the counts; an empty run none', async () => {
     stubEventQueries({});
     await runCleanup();

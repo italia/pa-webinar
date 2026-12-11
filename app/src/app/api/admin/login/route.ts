@@ -8,7 +8,7 @@ import { withErrorHandling, parseJsonBody } from '@/lib/api-handler';
 import { UnauthorizedError, AppError, RateLimitError } from '@/lib/errors';
 import { constantTimeEqual } from '@/lib/auth/moderator';
 import { requireAppSecretKey } from '@/lib/auth/app-secret';
-import { INSTANCE_KEY_ACTOR, logAdminAction } from '@/lib/audit/admin-audit';
+import { logAdminAction, logInstanceKeyFailure } from '@/lib/audit/admin-audit';
 import {
   ADMIN_SESSION_TTL_SECONDS,
   setAdminSessionCookie,
@@ -34,12 +34,7 @@ export const POST = withErrorHandling(async (request: NextRequest) => {
   const adminKey = process.env.ADMIN_API_KEY;
   if (!adminKey || !constantTimeEqual(key, adminKey)) {
     // Recorded without the key that was tried: a near miss would leak it.
-    await logAdminAction({
-      request,
-      action: 'ADMIN_LOGIN_FAILED',
-      actor: INSTANCE_KEY_ACTOR,
-      details: { reason: adminKey ? 'invalid_key' : 'key_not_configured' },
-    });
+    await logInstanceKeyFailure(request, adminKey ? 'invalid_key' : 'key_not_configured');
     throw new UnauthorizedError('invalid_key');
   }
 

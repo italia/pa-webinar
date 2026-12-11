@@ -287,7 +287,7 @@ export const POST = withErrorHandling(async (request) => {
 
   // The register gets the job's outcome with the model that produced it
   // (also on the artifact), outside the transaction like the metrics.
-  if (jobDone) {
+  if (jobDone && trovato.status !== 'DONE') {
     await logPostprodJob('POSTPROD_JOB_DONE', { id: job.id, kind: job.kind, recordingId: job.recording.id }, {
       attempt: job.attempts,
       artifact: {

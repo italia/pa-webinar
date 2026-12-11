@@ -26,6 +26,7 @@ import { assertCronApiKey } from '@/lib/auth/cron';
 import { prisma } from '@/lib/db';
 import { NotFoundError, ValidationError, ConflictError } from '@/lib/errors';
 import { TIMEOUT_DOPO_PULIZIA_MS } from '@/lib/gdpr/cleanup-selection';
+import { logPostprodJob } from '@/lib/audit/admin-audit';
 import { postprodJobDurationSeconds, postprodJobsCompletedTotal } from '@/lib/metrics';
 import {
   applicaRimozione,
@@ -126,6 +127,11 @@ export const POST = withErrorHandling(async (request) => {
 
   if (esito.tipo === 'video-cambiato') {
     postprodJobsCompletedTotal.labels('REDACT', 'FAILED').inc();
+    await logPostprodJob(
+      'POSTPROD_JOB_FAILED',
+      { id: jobId, kind: 'REDACT', recordingId: payload.recordingId },
+      { attempt, terminal: true },
+    );
     await riapriRichiesteSenzaLavoro(prisma, jobId);
     // Il file caricato non serve a nessuno.
     await getRecordingsStorage()
@@ -143,6 +149,7 @@ export const POST = withErrorHandling(async (request) => {
   }
 
   postprodJobsCompletedTotal.labels('REDACT', 'DONE').inc();
+  await logPostprodJob('POSTPROD_JOB_DONE', { id: jobId, kind: 'REDACT', recordingId: payload.recordingId }, { attempt });
   const secondi = lavoro.startedAt ? (Date.now() - lavoro.startedAt.getTime()) / 1000 : 0;
   if (secondi > 0) postprodJobDurationSeconds.labels('REDACT').observe(secondi);
   const file = await cancellaFileDellaRimozione(esito.rimozione.file);

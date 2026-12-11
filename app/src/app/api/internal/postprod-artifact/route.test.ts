@@ -131,6 +131,22 @@ describe('POST /api/internal/postprod-artifact — the audit register', () => {
     });
   });
 
+  it('an artifact registered again on a job already done adds no second outcome', async () => {
+    tx.postprodArtifact.findFirst.mockResolvedValue({ id: 'art-1', modelId: 'whisperx' });
+    tx.postprodArtifact.count.mockResolvedValueOnce(5);
+    vi.mocked(prisma.postprodJob.findUnique).mockResolvedValueOnce({
+      id: JOB,
+      kind: 'TRANSCRIBE',
+      status: 'DONE',
+      attempts: 1,
+      payload: { runId: '99999999-8888-4777-8666-555555555555', sourceLanguage: 'it' },
+      startedAt: new Date(),
+      recording: REC,
+    } as never);
+    await invia();
+    expect(prisma.adminAuditLog.create).not.toHaveBeenCalled();
+  });
+
   it('an artifact that does not finish the job records nothing', async () => {
     tx.postprodArtifact.findFirst.mockResolvedValue(null);
     tx.postprodArtifact.count.mockResolvedValueOnce(0);

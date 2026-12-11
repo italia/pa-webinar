@@ -1697,6 +1697,26 @@ describe('DELETE /api/events/[param] — i file dell’evento', () => {
     });
   });
 
+  it('the deletion carries the seat of the link, read before the grant goes away', async () => {
+    const { resolveGrantForEvent } = await import('@/lib/auth/moderator');
+    vi.mocked(resolveGrantForEvent).mockResolvedValueOnce({
+      role: 'MODERATOR',
+      displayName: null,
+      isPrimaryShared: false,
+      grantId: 'grant-9',
+      email: null,
+    } as never);
+    expect((await DELETE(cancella(), contesto as never)).status).toBe(200);
+    expect(vi.mocked(resolveGrantForEvent).mock.invocationCallOrder[0]).toBeLessThan(
+      tx.event.delete.mock.invocationCallOrder[0]!,
+    );
+    const { logAdminAction } = await import('@/lib/audit/admin-audit');
+    expect(vi.mocked(logAdminAction).mock.calls.at(-1)![0]).toMatchObject({
+      action: 'EVENT_DELETE',
+      seat: 'moderator:grant:grant-9',
+    });
+  });
+
   it('un evento in diretta non si elimina: 409, nessun file toccato', async () => {
     tx.$queryRaw.mockResolvedValue([{ status: 'LIVE' }]);
     const r = await DELETE(cancella(), contesto as never);

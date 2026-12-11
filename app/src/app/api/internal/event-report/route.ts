@@ -20,6 +20,7 @@ import { prisma } from '@/lib/db';
 import { ConflictError, NotFoundError, ValidationError } from '@/lib/errors';
 import { salvaResoconto } from '@/lib/report/enqueue';
 import { consegnaResoconto, statoLavoroEvento } from '@/lib/report/job';
+import { logPostprodJob } from '@/lib/audit/admin-audit';
 import { postprodJobDurationSeconds, postprodJobsCompletedTotal } from '@/lib/metrics';
 import type { ReportMetrics } from '@/lib/report/types';
 
@@ -89,6 +90,11 @@ export const POST = withErrorHandling(async (request) => {
     throw new ConflictError('The report job has no figures to deliver');
   }
   postprodJobsCompletedTotal.labels('REPORT', 'DONE').inc();
+  await logPostprodJob(
+    'POSTPROD_JOB_DONE',
+    { id: jobId, kind: 'REPORT', eventId: payload.eventId },
+    { attempt, model: { modelId: modelId ?? null, modelVersion: modelVersion ?? null } },
+  );
   const secondi = lavoro.startedAt ? (Date.now() - lavoro.startedAt.getTime()) / 1000 : 0;
   if (secondi > 0) postprodJobDurationSeconds.labels('REPORT').observe(secondi);
   return Response.json({ ok: true, languages: Object.keys(resoconto.narratives) });

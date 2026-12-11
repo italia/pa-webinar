@@ -17,7 +17,9 @@ const m = vi.hoisted(() => ({
   salva: vi.fn(),
   applica: vi.fn(),
   riconcilia: vi.fn(),
+  audit: vi.fn(),
 }));
+vi.mock('@/lib/audit/admin-audit', () => ({ logPostprodJob: m.audit }));
 vi.mock('@/lib/auth/cron', () => ({ assertCronApiKey: vi.fn() }));
 vi.mock('@/lib/report/job', () => ({
   consegnaLavoroEvento: m.chiudi,
@@ -103,6 +105,11 @@ describe('POST /api/internal/event-text-translation', () => {
     expect(m.applica.mock.calls[0]![1]).toEqual({ tx: true });
     // Dopo, un altro giro sulle lingue dell'evento.
     expect(m.riconcilia).toHaveBeenCalledWith(EVENTO, expect.objectContaining({ actor: 'system' }));
+    expect(m.audit).toHaveBeenCalledWith(
+      'POSTPROD_JOB_DONE',
+      { id: JOB, kind: 'TRANSLATE_TEXT', eventId: EVENTO },
+      { attempt: 2, model: { modelId: 'm', modelVersion: null } },
+    );
   });
 
   it('una consegna superata dal testo principale lo dice, e il server ne chiede un altra', async () => {
