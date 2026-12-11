@@ -124,7 +124,9 @@ as it was.
 Some releases add a check at start-up. From the release that checks the AI engine addresses, a portal
 in production does not start when `AI_VLLM_BASE_URL` or `AI_MT_BASE_URL` points outside the cluster,
 and the worker refuses those jobs. An installation that uses an external engine on purpose sets
-`AI_ALLOW_EXTERNAL_ENDPOINT=true` in `app.env` and in the worker's `extraEnv` before the upgrade
+`AI_ALLOW_EXTERNAL_ENDPOINT=true` in `app.env` and in the worker's `extraEnv` before the upgrade.
+A cluster whose Services or pods have public addresses used privately, other than GKE's default
+Service range, lists those ranges in `AI_INTERNAL_CIDRS` in the same places
 ([Data sovereignty](../POSTPROD.md#data-sovereignty)).
 
 From the same release, the internal routes (`/api/internal/*`, `/api/cron/*`,

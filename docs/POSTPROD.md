@@ -159,12 +159,18 @@ mirror of the same file.
 The engine addresses are checked as well (`app/src/lib/ai/endpoint-policy.ts`,
 `infra/ai/worker/endpoint_policy.py`, the same rules). An IP address passes
 when it is loopback or private (`10.0.0.0/8`, `172.16.0.0/12`,
-`192.168.0.0/16`, `100.64.0.0/10`, IPv6 unique-local); a name passes when
-every address it resolves to does, as a Service name resolves to its
-ClusterIP. A name that resolves outside is refused whatever it ends with: an
+`192.168.0.0/16`, `100.64.0.0/10`, IPv6 unique-local), or in GKE's default
+Service range (`34.118.224.0/20`, a Google-owned block GKE gives ClusterIPs
+from) on a cluster that uses it, which the address of the API Service in
+`KUBERNETES_SERVICE_HOST` tells; a name passes when every address it resolves to does, as a Service
+name resolves to its ClusterIP. A cluster whose pods or Services use other
+public addresses privately lists those ranges in `AI_INTERNAL_CIDRS`
+(comma-separated, in `app.env` and in the worker's environment): an entry
+that is not a range stops the portal in production and fails the job. A
+name that resolves outside is refused whatever it ends with: an
 `ExternalName` Service that points to a public API, or
 `metadata.google.internal`. Link-local addresses, where the cloud metadata
-service answers, never pass.
+service answers, never pass, even inside a range of `AI_INTERNAL_CIDRS`.
 
 - **The portal, at start-up.** In production it refuses to start when
   `AI_VLLM_BASE_URL` or `AI_MT_BASE_URL` is outside the cluster. A name that
@@ -1581,6 +1587,7 @@ Set these through `postprod.worker.extraEnv` unless noted:
 | `LLM_CONNECT_WAIT_S` | `1200` | How long a worker waits for vLLM to come up |
 | `MT_CONNECT_WAIT_S` | `900` | How long a `TRANSLATE_TEXT` job waits for the CPU translation engine to come up (pod start, model download and load); set it through `postprod.worker.cpu.extraEnv` |
 | `AI_ALLOW_EXTERNAL_ENDPOINT` | unset | `true` lets a job call an engine address outside the cluster; set it in `postprod.worker.extraEnv` and `postprod.worker.cpu.extraEnv`, as well as in `app.env` ([Data sovereignty](#data-sovereignty)) |
+| `AI_INTERNAL_CIDRS` | unset | The cluster's ranges outside the private ones, comma-separated (`198.51.100.0/24,2001:db8::/48`), whose addresses count as inside the cluster; set it in the worker's `extraEnv` as in `app.env` ([Data sovereignty](#data-sovereignty)) |
 | `LLM_PARALLEL` | `6` | Parallel requests of the transcript correction ([Glossary](#glossary)) |
 | `AI_CORRECTION_MAX_S` | `1200` | Time budget of the transcript correction; lines not corrected by then stay as recognized |
 | `WORKER_DEADLINE_S` | set by the chart to `postprod.worker.activeDeadlineSeconds` | The Job's deadline, so the correction leaves time for the uploads |

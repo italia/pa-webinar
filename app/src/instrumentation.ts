@@ -54,7 +54,9 @@ export async function register() {
     if (outside.length > 0) {
       const msg =
         `[pa-webinar] AI engines must run inside the cluster: ${outside.join('; ')}. ` +
-        'Set AI_ALLOW_EXTERNAL_ENDPOINT=true to send transcripts to that engine on purpose.';
+        'When the engine runs in the cluster on public addresses, list the ' +
+        "cluster's ranges in AI_INTERNAL_CIDRS; set AI_ALLOW_EXTERNAL_ENDPOINT=true " +
+        'to send transcripts to an engine outside it on purpose.';
       if (process.env.NODE_ENV === 'production') throw new Error(msg);
       console.warn(msg + ' Allowed in non-production only.');
     }

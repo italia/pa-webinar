@@ -89,6 +89,50 @@ def test_names_fail_when_any_address_is_outside(host):
     assert problem and "outside the cluster" in problem
 
 
+def test_gke_service_range_counts_only_where_the_api_service_is_in_it():
+    gke = ep.cluster_networks(None, "34.118.224.1")
+    for url in ("http://34.118.224.10:8080/v1", "http://[::ffff:34.118.239.254]:8080/v1"):
+        assert ep.endpoint_problem(url, no_dns, gke) is None
+    assert ep.endpoint_problem("http://pa-webinar-mt:8080/v1", resolves_to("34.118.231.4"), gke) is None
+    assert ep.endpoint_problem("http://34.118.240.1/v1", no_dns, gke) is not None
+    for elsewhere in (None, "10.0.0.1", "not-an-address"):
+        other = ep.cluster_networks(None, elsewhere)
+        assert ep.endpoint_problem("http://34.118.224.10/v1", no_dns, other) is not None
+
+
+def test_ranges_of_the_cluster_pass_and_link_local_never_does():
+    extra = ep.cluster_networks(
+        " 198.51.100.0/24 ,2001:db8:40::/48,169.254.0.0/16,fe80::/10", "34.118.224.1"
+    )
+    assert ep.endpoint_problem("http://198.51.100.9/v1", no_dns, extra) is None
+    assert ep.endpoint_problem("http://[2001:db8:40::9]/v1", no_dns, extra) is None
+    assert ep.endpoint_problem("http://34.118.224.10/v1", no_dns, extra) is None
+    for url in (
+        "http://169.254.169.254/latest",
+        "http://[fe80::1]/v1",
+        "http://[::ffff:169.254.169.254]/v1",
+        "http://198.51.101.9/v1",
+    ):
+        assert ep.endpoint_problem(url, no_dns, extra) is not None
+
+
+def test_check_job_reads_the_ranges_of_the_cluster(monkeypatch):
+    monkeypatch.delenv("AI_ALLOW_EXTERNAL_ENDPOINT", raising=False)
+    hints = SimpleNamespace(llmBaseUrl="http://198.51.100.9:8000/v1", mtBaseUrl=None)
+    monkeypatch.delenv("AI_INTERNAL_CIDRS", raising=False)
+    monkeypatch.delenv("KUBERNETES_SERVICE_HOST", raising=False)
+    with pytest.raises(ep.ExternalEndpointError, match="llmBaseUrl"):
+        ep.check_job("SUMMARIZE", hints, no_dns)
+    monkeypatch.setenv("AI_INTERNAL_CIDRS", "198.51.100.0/24")
+    ep.check_job("SUMMARIZE", hints, no_dns)
+    monkeypatch.delenv("AI_INTERNAL_CIDRS")
+    monkeypatch.setenv("KUBERNETES_SERVICE_HOST", "34.118.224.1")
+    ep.check_job("SUMMARIZE", SimpleNamespace(llmBaseUrl="http://34.118.231.4:8000/v1", mtBaseUrl=None), no_dns)
+    monkeypatch.setenv("AI_INTERNAL_CIDRS", "198.51.100/24")
+    with pytest.raises(ep.ExternalEndpointError, match="AI_INTERNAL_CIDRS has 198.51.100/24"):
+        ep.check_job("SUMMARIZE", hints, no_dns)
+
+
 def test_a_name_that_does_not_resolve_now_is_not_refused():
     # The call fails on its own and the job is retried.
     assert ep.endpoint_problem("http://pa-webinar-vllm:8000/v1", unresolvable) is None
