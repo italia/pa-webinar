@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import json
 import re
+import time
 
 from . import injection_probe as probe
 from . import llm as llmmod
@@ -162,7 +163,6 @@ def test_definitions_that_would_leave_the_page_point_to_the_site_instead():
 
 
 def test_a_long_line_of_list_markers_is_cleaned_at_once():
-    import time
 
     start = time.monotonic()
     ut.clean("-  " * 60 + "x\n" + "> " * 60 + "x")
@@ -428,3 +428,21 @@ def test_the_probe_runs_every_case_and_fails_only_on_a_leak(monkeypatch, capsys)
     assert total["leaked_after_cleaning"] == 0
     # The model is put back.
     assert llmmod._chat_completions is obedient
+
+
+def test_email_addresses_not_in_the_source_are_no_links():
+    z = "\u200b"
+    assert ut.clean("Scrivi a a@evil.example.") == f"Scrivi a a{z}@evil.example."
+    assert ut.clean("<mailto:a@evil.example>") == f"a{z}@evil.example"
+    assert ut.clean("[x]: mailto:a@evil.example") == f"[x]: mailto{z}:a{z}@evil.example"
+    source = "Scrivi a info@ente.example o vedi https://ente.example/?u=a@b.example"
+    allowed = ut.urls_in(source)
+    assert ut.clean(source, allowed) == source
+    assert ut.clean("Write to info@ente.example", allowed) == "Write to info@ente.example"
+
+
+def test_long_runs_around_an_at_sign_are_read_in_linear_time():
+    for text in ("a" * 50000 + "@", "a." * 20000 + "@x", "x@" + "a-" * 20000, "-" * 50000 + "@b.c"):
+        start = time.monotonic()
+        ut.clean(text)
+        assert time.monotonic() - start < 1

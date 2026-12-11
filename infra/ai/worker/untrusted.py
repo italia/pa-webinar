@@ -159,13 +159,20 @@ _HTML_URL = re.compile(r"\b(?:href|src)\s*=\s*[\"']?([^\"'\s>]*)", re.IGNORECASE
 # A bare address, with a scheme or with the "www." that GitHub-flavoured
 # Markdown turns into a link on its own.
 _URL = re.compile(r"\b(?:(?:https?|ftp)://|www\.)[^\s<>()\"']+", re.IGNORECASE)
+# An email address, which the same Markdown also links on its own.
+# Starting only where a run of address characters starts, with bounded
+# parts, so that a long run is read once.
+_EMAIL = re.compile(r"(?<![\w.+\-])[\w.+\-]{1,64}@[\w\-]{1,63}(?:\.[\w\-]{1,63}){1,8}")
+# Either, read in one pass, so that an address inside a web address is part
+# of that one.
+_BARE = re.compile(_URL.pattern + "|" + _EMAIL.pattern, re.IGNORECASE)
 
 
 def urls_in(text: str) -> Set[str]:
     """The web addresses that a source text contains, written as each kind of
     link writes them, so that the same link in a translation matches."""
     text = text or ""
-    found = {m.group(0).rstrip(".,;:!?") for m in _URL.finditer(text)}
+    found = {m.group(0).rstrip(".,;:!?") for m in _BARE.finditer(text)}
     for pattern in (_IMAGE, _INLINE_LINK, _REF_DEF):
         found.update(m.group(2).strip("<>") for m in pattern.finditer(text))
     found.update(m.group(1) for m in _AUTOLINK.finditer(text))
@@ -226,9 +233,15 @@ def strip_links(text: str, allowed: Optional[Iterable[str]] = None) -> str:
 
     def bare(m: "re.Match[str]") -> str:
         url = m.group(0)
-        return url if url.rstrip(".,;:!?") in keep else _bare(url)
+        if url.rstrip(".,;:!?") in keep:
+            return url
+        if _URL.match(url):
+            return _bare(url)
+        # An email address that the source does not hold keeps its text and
+        # gets an invisible break before the "@", so that it is no link.
+        return url.replace("@", _ZWSP + "@", 1)
 
-    return _URL.sub(bare, out)
+    return _BARE.sub(bare, out)
 
 
 def _bare(url: str) -> str:

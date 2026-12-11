@@ -922,7 +922,9 @@ as instructions (`infra/ai/worker/untrusted.py`):
 - **No links or images in what the model writes.** Summaries, the event
   report, corrected transcript lines and translated subtitles lose every link
   and image, in any form (Markdown, reference, autolink, HTML, bare address
-  with a scheme or `www.`); the words stay. A line shaped like a reference
+  with a scheme or `www.`); the words stay. An email address that the source
+  does not hold keeps its text, with a zero-width space before the `@`, so it
+  is no link. A line shaped like a reference
   definition (`[label]: address`) stays too, since a plain-text output reads
   it as words. Its address, decoded as a renderer and a browser decode it,
   becomes a plain word when it starts with `//`; when it starts with a word
