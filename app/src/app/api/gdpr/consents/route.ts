@@ -13,8 +13,10 @@
  *  - `registrationId` con `consent`, l'iscrizione che esiste ancora: gli effetti
  *    sono gli stessi del ritiro dalla sala (lib/live/consent-withdrawal);
  *  - `proofId`, la prova conservata dopo la cancellazione dell'iscrizione
- *    (lib/gdpr/retained-consent-proofs), solo per registrazione e trascrizione:
- *    le comunicazioni future non hanno una prova conservata;
+ *    (lib/gdpr/retained-consent-proofs), per registrazione, trascrizione e
+ *    pubblicazione: le comunicazioni future non hanno una prova conservata. La
+ *    risposta elenca in `withdrawnProofIds` le prove conservate ritirate, quelle
+ *    che la pagina segna;
  *  - `registrationId` con `confirmAddressBook`, la conferma della spunta della
  *    rubrica rimasta in attesa (lib/persons/spunta-in-attesa). Il token prova la
  *    casella e il pulsante e' la scelta. Per annullarla si ritirano le

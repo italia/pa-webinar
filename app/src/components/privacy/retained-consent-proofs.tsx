@@ -27,8 +27,9 @@ export interface ProvaConservataVista {
  * Le prove dei consensi restate dopo la cancellazione dell'iscrizione, nella
  * pagina dei propri dati: un consenso si ritira anche quando l'iscrizione non
  * esiste piu', con la conferma che dice cosa cambia. Il ritiro di una prova vale
- * per lo stesso consenso su tutto l'evento, e quello della registrazione ritira
- * anche la trascrizione.
+ * per lo stesso consenso su tutto l'evento e per cio' che vi si appoggia (la
+ * trascrizione con la registrazione, dove l'installazione la lega, e la
+ * pubblicazione): la pagina segna le prove che il server dice di aver ritirato.
  *
  * La conferma sostituisce il bottone premuto, e il ritiro la toglie: il fuoco non
  * si perde, passa al gruppo della conferma e torna al titolo della riga. L'esito
@@ -96,11 +97,14 @@ export default function RetainedConsentProofs({
       const json = (await res.json().catch(() => ({}))) as {
         withdrawnProofIds?: unknown;
       };
-      const ritirate = new Set(
-        Array.isArray(json.withdrawnProofIds)
+      // The proof pressed is withdrawn either way: an empty list means another
+      // page had already withdrawn it.
+      const ritirate = new Set([
+        prova.id,
+        ...(Array.isArray(json.withdrawnProofIds)
           ? json.withdrawnProofIds.filter((id): id is string => typeof id === 'string')
-          : [prova.id]
-      );
+          : []),
+      ]);
       const adesso = new Date().toISOString();
       const tipi = (['recording', 'transcription', 'publication'] as const).filter((k) =>
         righe.some((r) => ritirate.has(r.id) && r.kind === k)

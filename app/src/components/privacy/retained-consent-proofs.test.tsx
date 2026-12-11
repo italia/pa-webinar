@@ -216,6 +216,18 @@ describe('RetainedConsentProofs', () => {
     expect(esito).not.toContain("Registrazione dell'evento");
   });
 
+  it('a proof another page had already withdrawn is marked all the same', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => Response.json({ withdrawnProofIds: [] }))
+    );
+    monta([prova('p1', 'recording')]);
+    await clic('Ritira il consenso');
+    await clic('Ritira');
+    expect(elenco()?.match(/Ritirato il/g)).toHaveLength(1);
+    expect(pulsanti('Ritira il consenso')).toHaveLength(0);
+  });
+
   it('without a publication in force the confirmation does not mention it', async () => {
     monta([prova('p1', 'transcription')]);
     await clic('Ritira il consenso');

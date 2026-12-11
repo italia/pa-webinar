@@ -17,6 +17,7 @@ import { daiConsenso } from '@/lib/gdpr/consent-giving';
 import { leggiRigheProve, proveConsensoEvento } from '@/lib/gdpr/consent-proofs';
 import {
   conservaProve,
+  ritiraProvaConservata,
   ritiraProveDelleIscrizioni,
 } from '@/lib/gdpr/retained-consent-proofs';
 import { ritiraConsensi } from '@/lib/live/consent-withdrawal';
@@ -455,6 +456,44 @@ describe("the publication given from the page of one's own data", () => {
       );
     expect((await ritira(true, false)).publication).toBe(0);
     expect((await ritira(false, true)).publication).toBe(1);
+  });
+
+  it('from My data, a kept proof withdrawn returns the ids of what ended with it', async () => {
+    const e = await creaEvento(PUBBLICO);
+    const r = await iscrizione(e.id, {
+      consentRecording: true,
+      consentRecordingDestination: 'PUBLIC',
+      consentRecordingVersion: 1,
+      consentRecordingWithdrawnAt: ORA,
+      consentMultitrack: true,
+      consentMultitrackVersion: 2,
+    });
+    expect(await dai(r)).toBe('dato');
+    await prisma.$transaction((tx) =>
+      conservaProve(tx, {
+        eventId: e.id,
+        tipi: ['recording', 'transcription', 'publication'],
+        adesso: new Date(),
+      })
+    );
+    const inVigore = await prisma.retainedConsentProof.findMany({
+      where: { eventId: e.id, withdrawnAt: null },
+      select: { id: true, kind: true },
+    });
+    const id = (kind: string) => inVigore.find((p) => p.kind === kind)!.id;
+
+    // The transcription ends with the publication riding on it.
+    const ritirate = await ritiraProvaConservata(
+      r.emailHash,
+      id('transcription'),
+      'transcription',
+      new Date()
+    );
+    expect(new Set(ritirate)).toEqual(new Set([id('transcription'), id('publication')]));
+    // Again: found, nothing left to end.
+    expect(
+      await ritiraProvaConservata(r.emailHash, id('transcription'), 'transcription')
+    ).toEqual([]);
   });
 
   it('kept, a publication on the registration and a later one on a room proof are both current', async () => {
