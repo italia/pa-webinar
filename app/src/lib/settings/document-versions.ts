@@ -9,7 +9,13 @@
  * by one when the text of that document changes, and only then: saving the
  * form with the same text, or with another field changed, keeps it, so a
  * reader of the version knows whether the text changed since a given moment.
+ *
+ * The registration stores the versions its required box accepted, and the
+ * waiting room's entry box sends them with every token request of a seat
+ * without a registration of its own (lib/live/entry-acknowledgement).
  */
+import type { SiteSetting } from '@prisma/client';
+
 import { pruneEmptyTranslations, type LocalizedField } from '@/lib/utils/locale';
 
 /** The settings columns that hold a versioned document, with their version. */
@@ -60,3 +66,22 @@ export function hasTerms(termsAndConditions: unknown): boolean {
     Object.keys(pruneEmptyTranslations(termsAndConditions as LocalizedField)).length > 0
   );
 }
+
+/** The versions of the privacy notice and of the terms in force. */
+export interface DocumentVersions {
+  privacyPolicyVersion: number;
+  termsVersion: number;
+}
+
+export function documentVersionsInForce(
+  settings: Pick<SiteSetting, 'privacyPolicyVersion' | 'termsVersion'>,
+): DocumentVersions {
+  return {
+    privacyPolicyVersion: settings.privacyPolicyVersion,
+    termsVersion: settings.termsVersion,
+  };
+}
+
+/** The code of the token route's refusal of a seat without the entry box on
+ *  the versions in force (lib/live/entry-acknowledgement). */
+export const ENTRY_ACKNOWLEDGEMENT_REQUIRED = 'ENTRY_ACKNOWLEDGEMENT_REQUIRED';

@@ -51,6 +51,7 @@ vi.mock('@/lib/db', () => ({
     eventReminder: { deleteMany: vi.fn() },
     multitrackConsent: { deleteMany: vi.fn(), findMany: vi.fn() },
     recordingConsent: { deleteMany: vi.fn(), findMany: vi.fn() },
+    entryAcknowledgement: { deleteMany: vi.fn() },
     retainedConsentProof: { deleteMany: vi.fn(), createMany: vi.fn(), findMany: vi.fn() },
     roomOccupant: { deleteMany: vi.fn() },
     captionSegment: { deleteMany: vi.fn() },
@@ -134,6 +135,7 @@ const db = prisma as unknown as {
   $executeRaw: Mock;
   multitrackConsent: { deleteMany: Mock; findMany: Mock };
   recordingConsent: { deleteMany: Mock; findMany: Mock };
+  entryAcknowledgement: { deleteMany: Mock };
   retainedConsentProof: { deleteMany: Mock; createMany: Mock; findMany: Mock };
   roomOccupant: { deleteMany: Mock };
   captionSegment: { deleteMany: Mock };
@@ -801,6 +803,8 @@ describe('GET /api/cron/cleanup', () => {
     expect(db.eventReminder.deleteMany).toHaveBeenCalledWith(byEvent);
     expect(db.multitrackConsent.deleteMany).toHaveBeenCalledWith(byEvent);
     expect(db.recordingConsent.deleteMany).toHaveBeenCalledWith(byEvent);
+    // The proofs of the entry box: seats and address fingerprints.
+    expect(db.entryAcknowledgement.deleteMany).toHaveBeenCalledWith(byEvent);
     expect(db.roomOccupant.deleteMany).toHaveBeenCalledWith(byEvent);
     expect(db.captionSegment.deleteMany).toHaveBeenCalledWith(byEvent);
     // Le reazioni live e quelle agli argomenti dell'agenda sono di una

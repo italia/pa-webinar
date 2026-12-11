@@ -40,7 +40,12 @@ async function entra(
   corpo: Record<string, unknown>
 ): Promise<RispostaToken> {
   const risposta = await chiediToken(
-    richiesta(`/api/events/${slug}/jitsi/token`, 'POST', corpo) as never,
+    richiesta(`/api/events/${slug}/jitsi/token`, 'POST', {
+      // The entry box on the documents of a fresh installation (version 0):
+      // a registrant who owns the link ignores it.
+      entryAcknowledgement: { privacyPolicyVersion: 0, termsVersion: 0 },
+      ...corpo,
+    }) as never,
     { params: Promise.resolve({ param: slug }) }
   );
   expect(risposta.status).toBe(200);

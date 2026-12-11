@@ -26,6 +26,7 @@ describe('statoIngresso — modulo completo', () => {
       bloccoModulo: null,
       nomeDaChiedere: false,
       nomeSegnalato: false,
+      accettazioneSegnalata: false,
       bloccoSpiegato: null,
     });
   });
@@ -83,6 +84,43 @@ describe('statoIngresso — la sala che aspetta resta distinta dal nome', () => 
     const s = stato({ canEnterLive: false, nameValid: false, ingressoTentato: true });
     expect(s.nomeDaChiedere).toBe(true);
     expect(s.nomeSegnalato).toBe(true);
+  });
+});
+
+describe('statoIngresso — the entry box', () => {
+  it('a room open with the name written and the box not ticked: no entry, the box is asked, not an error', () => {
+    const s = stato({ accettazioneMancante: true });
+    expect(s.canEnter).toBe(false);
+    expect(s.bloccoModulo).toBe('acknowledgement');
+    expect(s.bloccoSpiegato).toBe('acknowledgement');
+    expect(s.accettazioneSegnalata).toBe(false);
+  });
+
+  it('after an attempt it becomes an error', () => {
+    expect(stato({ accettazioneMancante: true, ingressoTentato: true }).accettazioneSegnalata).toBe(true);
+  });
+
+  it('the name comes first: with both missing the block is the name', () => {
+    const s = stato({ accettazioneMancante: true, nameValid: false });
+    expect(s.bloccoModulo).toBe('name');
+    expect(s.bloccoSpiegato).toBe('name');
+  });
+
+  it('a room that is not open yet does not ask for it before an attempt', () => {
+    const s = stato({ accettazioneMancante: true, canEnterLive: false });
+    expect(s.bloccoModulo).toBe('acknowledgement');
+    expect(s.bloccoSpiegato).toBeNull();
+  });
+
+  it('ticked, or not asked (a registrant on their own link): the form is complete', () => {
+    expect(stato({ accettazioneMancante: false }).canEnter).toBe(true);
+    expect(stato({}).canEnter).toBe(true);
+  });
+
+  it('a room just opened with the box missing says so instead of inviting to enter', () => {
+    expect(
+      annuncioApertura({ appenaAperta: true, canEnter: false, bloccoModulo: 'acknowledgement' }),
+    ).toBe('roomOpenAcknowledgementMissing');
   });
 });
 

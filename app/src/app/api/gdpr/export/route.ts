@@ -222,6 +222,31 @@ export const GET = withErrorHandling(async (request) => {
     grantIds: concessioni.map((g) => g.id),
     staffAccountIds: account ? [account.id] : [],
   });
+  // The entry box ticked by the person when they entered without a
+  // registration (lib/live/entry-acknowledgement): the versions accepted.
+  const accettazioni = await prisma.entryAcknowledgement.findMany({
+    where: {
+      OR: [
+        { emailHash },
+        { eventModeratorId: { in: concessioni.map((g) => g.id) } },
+        ...(account ? [{ staffAccountId: account.id }] : []),
+      ],
+    },
+    select: {
+      eventId: true,
+      acknowledgedAt: true,
+      privacyPolicyVersion: true,
+      termsVersion: true,
+      event: { select: { title: true, startsAt: true } },
+    },
+    orderBy: { acknowledgedAt: 'asc' },
+  });
+  const entryAcknowledgements = accettazioni.map((a) => ({
+    acknowledgedAt: a.acknowledgedAt.toISOString(),
+    privacyPolicyVersion: a.privacyPolicyVersion,
+    termsVersion: a.termsVersion,
+    event: { title: a.event.title, startsAt: a.event.startsAt.toISOString() },
+  }));
 
   // Audit one row per distinct event, recording only an emailHash prefix
   // (not the address) so the log itself cannot be reversed.
@@ -230,6 +255,7 @@ export const GET = withErrorHandling(async (request) => {
       ...registrations.map((r) => r.eventId),
       ...retainedConsentProofs.map((p) => p.eventId),
       ...roomConsentProofs.map((p) => p.eventId),
+      ...accettazioni.map((a) => a.eventId),
     ]),
   ];
   for (const eventId of eventIds) {
@@ -251,6 +277,7 @@ export const GET = withErrorHandling(async (request) => {
       addressBook,
       retainedConsentProofs,
       roomConsentProofs,
+      entryAcknowledgements,
       ...(retainedConsentProofs.length > 0 && {
         consentsToken: issueGdprToken('consents', emailHash),
       }),
@@ -379,6 +406,7 @@ export const GET = withErrorHandling(async (request) => {
     addressBook,
     retainedConsentProofs,
     roomConsentProofs,
+    entryAcknowledgements,
     // Serve a ritirare un consenso dalla pagina: il link dell'email resta di
     // sola lettura, e questo non finisce negli indirizzi.
     consentsToken: issueGdprToken('consents', emailHash),

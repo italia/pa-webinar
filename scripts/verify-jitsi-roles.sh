@@ -125,12 +125,17 @@ fi
 
 echo "Registered with access token: ${ACCESS_TOKEN:0:8}..."
 
+# Whoever enters without a registration of their own ticks the box on the
+# privacy notice and terms in force: the token route wants their versions.
+ENTRY_ACK=$(curl -s "$BASE_URL/api/admin/settings" \
+  | jq -c '{privacyPolicyVersion: (.privacyPolicyVersion // 0), termsVersion: (.termsVersion // 0)}')
+
 # ── Step 6: Generate moderator JWT ────────────────────────────
 echo ""
 echo "=== Step 6: Moderator JWT ==="
 MOD_JWT_RESPONSE=$(curl -s -X POST "$BASE_URL/api/events/$SLUG/jitsi/token" \
   -H 'Content-Type: application/json' \
-  -d "{\"moderatorToken\": \"$MOD_TOKEN\", \"displayNameOverride\": \"Test Moderator\"}")
+  -d "{\"moderatorToken\": \"$MOD_TOKEN\", \"displayNameOverride\": \"Test Moderator\", \"entryAcknowledgement\": $ENTRY_ACK}")
 
 MOD_JWT=$(echo "$MOD_JWT_RESPONSE" | jq -r '.jwt')
 MOD_ROLE=$(echo "$MOD_JWT_RESPONSE" | jq -r '.role')
@@ -162,7 +167,7 @@ echo ""
 echo "=== Step 7: Participant JWT ==="
 PART_JWT_RESPONSE=$(curl -s -X POST "$BASE_URL/api/events/$SLUG/jitsi/token" \
   -H 'Content-Type: application/json' \
-  -d "{\"accessToken\": \"$ACCESS_TOKEN\", \"displayNameOverride\": \"Test Participant\"}")
+  -d "{\"accessToken\": \"$ACCESS_TOKEN\", \"displayNameOverride\": \"Test Participant\", \"entryAcknowledgement\": $ENTRY_ACK}")
 
 PART_JWT=$(echo "$PART_JWT_RESPONSE" | jq -r '.jwt')
 PART_ROLE=$(echo "$PART_JWT_RESPONSE" | jq -r '.role')

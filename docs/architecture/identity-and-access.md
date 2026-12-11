@@ -467,6 +467,8 @@ An event can carry a join password. The password is stored only as a scrypt hash
 
 The Jitsi token endpoint issues tokens only in the statuses listed in [Event lifecycle](event-lifecycle.md#which-joins-each-status-admits) and answers 409 with the current status otherwise, so the waiting room keeps waiting.
 
+A seat without a registration of its own also needs the entry box on the privacy notice and the terms ([ADR-023](../adr/023-entry-acknowledgement.md)): guests, whoever opens someone else's registration link, and every seat of a moderator or speaker link, the primary one included. The request carries `entryAcknowledgement`, the versions of the two texts that the waiting room showed (`SiteSetting.privacyPolicyVersion`, `termsVersion`), on every token request of the visit. Without the versions in force the endpoint answers `428` `ENTRY_ACKNOWLEDGEMENT_REQUIRED` with those versions, after its other refusals. Because the settings are cached per process, a mismatch is checked again on the settings row before the refusal. A registrant who opens their own link from the browser that registered is not asked: they accepted on the registration form. The box is a condition of entry for the seat, like the typed name: it is not an identity, and a forwarded link keeps asking it of whoever opens it. Each accepted seat leaves an `EntryAcknowledgement` row ([Privacy and data protection](../GDPR.md#on-entry-without-a-registration)).
+
 ## The Jitsi JWT
 
 The portal signs every conference token. Prosody verifies it and derives the participant's role from it. The join sequence is drawn in [How PA Webinar extends Jitsi Meet](jitsi-integration.md), and the Prosody side of authentication is described there too.

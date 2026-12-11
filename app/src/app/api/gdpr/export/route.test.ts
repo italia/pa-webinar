@@ -20,6 +20,7 @@ const { prisma } = vi.hoisted(() => ({
     person: { findUnique: vi.fn() },
     retainedConsentProof: { findMany: vi.fn() },
     staffAccount: { findUnique: vi.fn() },
+    entryAcknowledgement: { findMany: vi.fn(async () => []) },
     event: { findMany: vi.fn() },
     recordingConsent: { findMany: vi.fn() },
     multitrackConsent: { findMany: vi.fn() },
@@ -555,6 +556,7 @@ describe('prove dei consensi conservate', () => {
       addressBook: null,
       retainedConsentProofs: [],
       roomConsentProofs: [],
+      entryAcknowledgements: [],
     });
   });
 });
@@ -746,5 +748,40 @@ describe('le prove di sala di chi conduce', () => {
     const { roomConsentProofs } = await leggi();
 
     expect(roomConsentProofs).toHaveLength(1);
+  });
+});
+
+describe('entry acknowledgements', () => {
+  it('lists the entry boxes ticked by the person, with the versions, and looks them up by address, grant and account', async () => {
+    const db = prisma as unknown as {
+      entryAcknowledgement: { findMany: ReturnType<typeof vi.fn> };
+      staffAccount: { findUnique: ReturnType<typeof vi.fn> };
+    };
+    db.staffAccount.findUnique.mockResolvedValueOnce({ id: 'account-1' });
+    db.entryAcknowledgement.findMany.mockResolvedValueOnce([
+      {
+        eventId: 'evt-1',
+        acknowledgedAt: new Date('2026-12-01T10:00:00Z'),
+        privacyPolicyVersion: 2,
+        termsVersion: 1,
+        event: { title: { it: 'Evento' }, startsAt: new Date('2026-12-01T09:00:00Z') },
+      },
+    ]);
+    const corpo = (await (await conToken()).json()) as { entryAcknowledgements: unknown[] };
+    expect(corpo.entryAcknowledgements).toEqual([
+      {
+        acknowledgedAt: '2026-12-01T10:00:00.000Z',
+        privacyPolicyVersion: 2,
+        termsVersion: 1,
+        event: { title: { it: 'Evento' }, startsAt: '2026-12-01T09:00:00.000Z' },
+      },
+    ]);
+    const where = db.entryAcknowledgement.findMany.mock.calls[0]![0].where as { OR: unknown[] };
+    expect(where.OR).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ emailHash: expect.any(String) }),
+        { staffAccountId: 'account-1' },
+      ]),
+    );
   });
 });

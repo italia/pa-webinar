@@ -44,6 +44,9 @@ interface ProfilingConfig {
 interface RegistrationFormClientProps {
   eventSlug: string;
   privacyPolicyUrl: string;
+  /** The installation publishes terms and conditions: the required box cites
+   *  them, with a link (lib/settings/document-versions). */
+  withTerms?: boolean;
   privacyPolicyText?: string;
   /** La scheda privacy dell'evento (lib/events/privacy-sheet), calcolata sul
    *  server con la riga delle impostazioni. */
@@ -109,6 +112,7 @@ const ERRORI_QUESTIONARIO = new Set([
 export default function RegistrationFormClient({
   eventSlug,
   privacyPolicyUrl,
+  withTerms = false,
   privacyPolicyText,
   schedaPrivacy = null,
   testoIa = null,
@@ -908,7 +912,15 @@ export default function RegistrationFormClient({
             }}
           />
           <Label for="consentGiven" check>
-            {t('gdprConsent')}
+            {withTerms
+              ? t.rich('gdprConsentWithTerms', {
+                  terms: (chunks) => (
+                    <Link href={percorso('/terms')} target="_blank" rel="noopener">
+                      {chunks}
+                    </Link>
+                  ),
+                })
+              : t('gdprConsent')}
             {(showOrg || showRole || showType) && (' ' + t('gdprConsentProfiling'))}{' '}
             <span className="consent-mark consent-mark--required">{t('requiredMark')}</span>
           </Label>

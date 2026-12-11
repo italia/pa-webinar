@@ -44,7 +44,12 @@ async function entra(
   corpo: Record<string, unknown>
 ): Promise<RispostaToken> {
   const risposta = await chiediToken(
-    richiesta(`/api/events/${slug}/jitsi/token`, 'POST', corpo) as never,
+    richiesta(`/api/events/${slug}/jitsi/token`, 'POST', {
+      // The entry box on the documents of a fresh installation (version 0):
+      // a registrant who owns the link ignores it.
+      entryAcknowledgement: { privacyPolicyVersion: 0, termsVersion: 0 },
+      ...corpo,
+    }) as never,
     { params: Promise.resolve({ param: slug }) }
   );
   expect(risposta.status).toBe(200);
@@ -89,6 +94,30 @@ describe('chiamata rapida', () => {
     expect(await prisma.recordingConsent.count({ where: { eventId: evento.id } })).toBe(
       0
     );
+  });
+
+  it('the entry box leaves a proof per seat, without a name, and the same seat is not written twice', async () => {
+    const evento = await creaEvento(RAPIDA);
+    const ospite = await entra(evento.slug, { guestName: 'Ospite', locale: 'en' });
+    const modera = await entra(evento.slug, {
+      moderatorToken: evento.moderatorToken,
+      displayNameOverride: 'Persona che modera',
+    });
+    const prove = await prisma.entryAcknowledgement.findMany({
+      where: { eventId: evento.id },
+      orderBy: { acknowledgedAt: 'asc' },
+    });
+    expect(prove.map((p) => p.jitsiUserId).sort()).toEqual(
+      [utente(ospite.jwt).id, utente(modera.jwt).id].sort()
+    );
+    expect(prove.find((p) => p.jitsiUserId === utente(ospite.jwt).id)).toMatchObject({
+      privacyPolicyVersion: 0,
+      termsVersion: 0,
+      locale: 'en',
+      eventModeratorId: null,
+      emailHash: null,
+    });
+    expect(JSON.stringify(prove)).not.toMatch(/Ospite|Persona che modera/);
   });
 
   it("il si' lascia la prova sul posto, e i rientri della stessa visita la riportano", async () => {

@@ -7,7 +7,7 @@ import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import messages from '@/i18n/messages/it.json';
-import type { WaitingRoomJoinPrefs } from '@/components/live/waiting-room';
+import type { EntryAcknowledgementBox, WaitingRoomJoinPrefs } from '@/components/live/waiting-room';
 import type { SchedaPrivacy } from '@/lib/events/privacy-sheet';
 import type * as Riconnessione from '@/lib/jitsi/riconnessione';
 
@@ -34,6 +34,7 @@ type PropsAttesa = {
     iniziale: string | null;
     errore?: { motivo: string; suggerimento?: string; nickname?: string } | null;
   };
+  entryAcknowledgement?: EntryAcknowledgementBox | null;
   onEnterLive: (nome: string, prefs: WaitingRoomJoinPrefs) => void;
 };
 const attesa = vi.hoisted(() => ({ props: null as unknown }));
@@ -1931,6 +1932,59 @@ describe('sala — il nickname', () => {
         suggerimento: 'Pippo2',
         nickname: 'Pippo',
       });
+    });
+  });
+});
+
+describe('the entry box on the privacy notice and terms', () => {
+  const ACK = { privacyPolicyVersion: 0, termsVersion: 0 };
+
+  it('a registrant on their own link is not asked, and sends nothing', async () => {
+    await monta({ registrantOwnsLink: true });
+    expect(leggiAttesa().entryAcknowledgement).toBeNull();
+    await entra();
+    expect(ultimoToken()).not.toHaveProperty('entryAcknowledgement');
+  });
+
+  it('whoever opens someone else\'s link, a guest and a host are asked', async () => {
+    await monta();
+    expect(leggiAttesa().entryAcknowledgement).toMatchObject({ versions: ACK, host: false, changed: false });
+    await act(async () => root.unmount());
+    root = createRoot(container);
+    await monta({ token: '', isGuest: true });
+    expect(leggiAttesa().entryAcknowledgement).toMatchObject({ host: false });
+    await act(async () => root.unmount());
+    root = createRoot(container);
+    await monta({ isModerator: true });
+    expect(leggiAttesa().entryAcknowledgement).toMatchObject({ host: true });
+  });
+
+  it('sends the versions accepted, with the language, on entry and on every reconnection', async () => {
+    await monta();
+    await entra({ entryAcknowledgement: ACK });
+    expect(ultimoToken()).toMatchObject({ entryAcknowledgement: ACK, locale: 'it' });
+    await caduta();
+    expect(ultimoToken()).toMatchObject({ entryAcknowledgement: ACK });
+  });
+
+  it('a refusal on older versions goes back to the waiting room, which asks again on the new ones', async () => {
+    await monta();
+    risposte.push({
+      stato: 428,
+      code: 'ENTRY_ACKNOWLEDGEMENT_REQUIRED',
+      privacyPolicyVersion: 2,
+      termsVersion: 1,
+    } as never);
+    await entra({ entryAcknowledgement: ACK });
+    expect(leggiAttesa().entryAcknowledgement).toMatchObject({
+      versions: { privacyPolicyVersion: 2, termsVersion: 1 },
+      changed: true,
+    });
+    expect(testo()).not.toContain(l.connectionError);
+
+    await entra({ entryAcknowledgement: { privacyPolicyVersion: 2, termsVersion: 1 } });
+    expect(ultimoToken()).toMatchObject({
+      entryAcknowledgement: { privacyPolicyVersion: 2, termsVersion: 1 },
     });
   });
 });

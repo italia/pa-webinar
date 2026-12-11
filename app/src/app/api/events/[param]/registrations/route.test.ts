@@ -20,6 +20,8 @@ const { siteSettings, tx } = vi.hoisted(() => ({
     publicRegistrationEnabled: true,
     addressBookEnabled: true,
     aiPipelineEnabled: false,
+    privacyPolicyVersion: 4,
+    termsVersion: 2,
   },
   tx: {
     registration: { findUnique: vi.fn(), create: vi.fn() },
@@ -432,6 +434,8 @@ describe('POST registrations — presa visione dell\'informativa', () => {
     expect(iscrizioneScritta().consentGiven).toBe(true);
     expect(iscrizioneScritta().consentTimestamp).toBeInstanceOf(Date);
     expect(auditScritto().consentGiven).toBe(true);
+    // The versions of the privacy notice and terms that the box cited.
+    expect(iscrizioneScritta()).toMatchObject({ privacyPolicyVersion: 4, termsVersion: 2 });
   });
 });
 

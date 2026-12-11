@@ -518,6 +518,13 @@ export const GET = withErrorHandling(async (request) => {
           where: { eventId: evt.id },
         });
 
+        // The proofs of the entry box (privacy notice and terms) of whoever
+        // entered without a registration: a conference seat and, for people
+        // who lead the event, their grant and address fingerprint.
+        const entryAcknowledgementsDeleted = await tx.entryAcknowledgement.deleteMany({
+          where: { eventId: evt.id },
+        });
+
         // Chi era in sala (endpoint e posto della conferenza) e le frasi dei
         // sottotitoli salvate per la trascrizione.
         const roomOccupantsDeleted = await tx.roomOccupant.deleteMany({
@@ -668,6 +675,7 @@ export const GET = withErrorHandling(async (request) => {
           registrations: registrationsDeleted.count,
           multitrackConsents: multitrackConsentsDeleted.count,
           recordingConsents: recordingConsentsDeleted.count,
+          entryAcknowledgements: entryAcknowledgementsDeleted.count,
           consentProofsRetained,
           retainedConsentProofs: retainedConsentProofsDeleted.count,
           roomOccupants: roomOccupantsDeleted.count,

@@ -78,6 +78,7 @@ vi.mock('@/lib/db', () => ({
     },
     gdprAuditLog: { create: vi.fn() },
     profilePhoto: { findUnique: vi.fn(async () => null) },
+    entryAcknowledgement: { createMany: vi.fn(async () => ({ count: 1 })) },
   },
 }));
 
@@ -181,7 +182,11 @@ const DEFAULT_SETTINGS = {
   guestAccessEnabled: true,
   publicRegistrationEnabled: true,
   aiPipelineEnabled: false,
+  privacyPolicyVersion: 0,
+  termsVersion: 0,
 };
+/** The entry box ticked on the documents in force (DEFAULT_SETTINGS). */
+const ACK = { privacyPolicyVersion: 0, termsVersion: 0 };
 let siteSettings = { ...DEFAULT_SETTINGS };
 
 function applySettings(overrides: Partial<typeof DEFAULT_SETTINGS>) {
@@ -217,6 +222,8 @@ async function grantJoinPassword() {
 // test: un IP diverso per chiamata tiene i test indipendenti dall'ordine.
 let ipCounter = 0;
 
+/** Every request ticks the entry box unless the test sets
+ *  `entryAcknowledgement` itself (undefined = not ticked). */
 async function post(body: Record<string, unknown>): Promise<Response> {
   ipCounter += 1;
   const request = new Request(`http://localhost:3000/api/events/${SLUG}/jitsi/token`, {
@@ -225,7 +232,7 @@ async function post(body: Record<string, unknown>): Promise<Response> {
       'content-type': 'application/json',
       'x-forwarded-for': `10.0.0.${ipCounter}`,
     },
-    body: JSON.stringify(body),
+    body: JSON.stringify('entryAcknowledgement' in body ? body : { ...body, entryAcknowledgement: ACK }),
   });
   return POST(request as unknown as NextRequest, {
     params: Promise.resolve({ param: SLUG }),
@@ -2435,5 +2442,177 @@ describe('POST jitsi/token — nickname di chi partecipa', () => {
     const { body, user } = await minted(await post({ moderatorToken: GRANT_TOKEN, nickname: 'Pippo' }));
     expect(user.name).toBe('Luca Neri');
     expect(body).not.toHaveProperty('nickname');
+  });
+});
+
+// ── Entry box: privacy notice and terms (lib/live/entry-acknowledgement) ──
+
+describe('POST jitsi/token — entry acknowledgement', () => {
+  const grant = (role: 'MODERATOR' | 'SPEAKER', email: string | null = null) =>
+    vi.mocked(prisma.eventModerator.findUnique).mockResolvedValue({
+      id: `grant-${role}`,
+      eventId: EVENT_ID,
+      revokedAt: null,
+      role,
+      name: encryptPII('Anna Bianchi'),
+      email: email ? encryptPII(email) : null,
+    } as never);
+
+  const seats: [string, () => Promise<Record<string, unknown>>][] = [
+    ['guest', async () => ({ guestName: 'Ospite Anonimo' })],
+    [
+      'guest of an instant call',
+      async () => {
+        vi.mocked(prisma.event.findUnique).mockResolvedValue(eventRow({ eventType: 'INSTANT' }) as never);
+        return { guestName: 'Ospite Anonimo' };
+      },
+    ],
+    [
+      'whoever opens someone else\'s registration link',
+      async () => {
+        vi.mocked(prisma.registration.findUnique).mockResolvedValue(registrationRow() as never);
+        return { accessToken: ACCESS_TOKEN, displayNameOverride: 'Chi ha il link' };
+      },
+    ],
+    ['primary link', async () => ({ moderatorToken: PRIMARY_TOKEN, displayNameOverride: 'Chiara' })],
+    [
+      'named moderator',
+      async () => {
+        grant('MODERATOR');
+        return { moderatorToken: GRANT_TOKEN };
+      },
+    ],
+    [
+      'speaker',
+      async () => {
+        grant('SPEAKER');
+        return { moderatorToken: GRANT_TOKEN };
+      },
+    ],
+  ];
+
+  for (const [who, body] of seats) {
+    it(`refuses the ${who} without the box, with the versions in force`, async () => {
+      applySettings({ privacyPolicyVersion: 3, termsVersion: 2 });
+      const res = await post({ ...(await body()), entryAcknowledgement: undefined });
+      expect(res.status).toBe(428);
+      expect(await res.json()).toMatchObject({
+        code: 'ENTRY_ACKNOWLEDGEMENT_REQUIRED',
+        privacyPolicyVersion: 3,
+        termsVersion: 2,
+      });
+      expect(prisma.entryAcknowledgement.createMany).not.toHaveBeenCalled();
+    });
+
+    it(`refuses the ${who} on versions that are no longer in force`, async () => {
+      applySettings({ privacyPolicyVersion: 3, termsVersion: 2 });
+      const res = await post({
+        ...(await body()),
+        entryAcknowledgement: { privacyPolicyVersion: 3, termsVersion: 1 },
+      });
+      expect(res.status).toBe(428);
+    });
+
+    it(`lets the ${who} in with the box and keeps a proof for the seat`, async () => {
+      applySettings({ privacyPolicyVersion: 3, termsVersion: 2 });
+      const res = await post({
+        ...(await body()),
+        entryAcknowledgement: { privacyPolicyVersion: 3, termsVersion: 2 },
+        locale: 'en',
+      });
+      expect(res.status).toBe(200);
+      const { user } = await minted(res);
+      const call = vi.mocked(prisma.entryAcknowledgement.createMany).mock.calls[0]![0] as {
+        data: Record<string, unknown>[];
+        skipDuplicates: boolean;
+      };
+      expect(call.skipDuplicates).toBe(true);
+      expect(call.data[0]).toMatchObject({
+        eventId: EVENT_ID,
+        jitsiUserId: user.id,
+        privacyPolicyVersion: 3,
+        termsVersion: 2,
+        locale: 'en',
+      });
+      // No name in the proof.
+      expect(JSON.stringify(call.data[0])).not.toMatch(/Anna|Chiara|Ospite|Chi ha il link/);
+    });
+  }
+
+  it('the registrant who opens their own link enters without the box', async () => {
+    vi.mocked(prisma.registration.findUnique).mockResolvedValue(registrationRow() as never);
+    cookieJar.set(eventAccessCookieName(EVENT_ID), await signEventAccess(EVENT_ID, ACCESS_TOKEN, 3600));
+    applySettings({ privacyPolicyVersion: 3, termsVersion: 2 });
+    const res = await post({ accessToken: ACCESS_TOKEN, entryAcknowledgement: undefined });
+    expect(res.status).toBe(200);
+    expect(prisma.entryAcknowledgement.createMany).not.toHaveBeenCalled();
+  });
+
+  it('ties the proof of a named grant to the grant and to the fingerprint of its address', async () => {
+    grant('MODERATOR', 'anna.bianchi@example.org');
+    const res = await post({ moderatorToken: GRANT_TOKEN });
+    expect(res.status).toBe(200);
+    const call = vi.mocked(prisma.entryAcknowledgement.createMany).mock.calls[0]![0] as {
+      data: Record<string, unknown>[];
+    };
+    expect(call.data[0]).toMatchObject({
+      eventModeratorId: 'grant-MODERATOR',
+      emailHash: hashEmail('anna.bianchi@example.org'),
+    });
+  });
+
+  it('ties the proof of the primary link opened with a staff session to the account', async () => {
+    staffSeat.valore = { accountId: 'account-1', nome: 'Chiara Verdi' };
+    vi.mocked(prisma.staffAccount.findUnique).mockResolvedValue({ emailHash: 'impronta-account' } as never);
+    try {
+      const res = await post({ moderatorToken: PRIMARY_TOKEN });
+      expect(res.status).toBe(200);
+      const call = vi.mocked(prisma.entryAcknowledgement.createMany).mock.calls[0]![0] as {
+        data: Record<string, unknown>[];
+      };
+      expect(call.data[0]).toMatchObject({ staffAccountId: 'account-1', emailHash: 'impronta-account' });
+    } finally {
+      staffSeat.valore = null;
+    }
+  });
+
+  it('a failed proof does not take the token away', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    vi.mocked(prisma.entryAcknowledgement.createMany).mockRejectedValueOnce(new Error('db down'));
+    const res = await post({ guestName: 'Ospite Anonimo' });
+    expect(res.status).toBe(200);
+  });
+
+  it('keeps the earlier refusals first: a guest at an event that is not live is told so', async () => {
+    vi.mocked(prisma.event.findUnique).mockResolvedValue(eventRow({ status: 'PUBLISHED' }) as never);
+    const res = await post({ guestName: 'Ospite Anonimo', entryAcknowledgement: undefined });
+    expect(res.status).toBe(409);
+  });
+});
+
+describe('POST jitsi/token — entry acknowledgement after a change of text', () => {
+  it('a replica with the settings still cached reads the row again before refusing a newer version', async () => {
+    applySettings({ privacyPolicyVersion: 2, termsVersion: 1 });
+    // Warms the per-process cache on version 2.
+    expect((await post({ guestName: 'Ospite', entryAcknowledgement: { privacyPolicyVersion: 2, termsVersion: 1 } })).status).toBe(200);
+    // Another replica saved a new text: the row says 3, this cache still 2.
+    vi.mocked(prisma.siteSetting.findUnique).mockResolvedValue({
+      id: 'singleton',
+      ...siteSettings,
+      privacyPolicyVersion: 3,
+    } as never);
+    vi.mocked(prisma.entryAcknowledgement.createMany).mockClear();
+
+    const res = await post({ guestName: 'Ospite', entryAcknowledgement: { privacyPolicyVersion: 3, termsVersion: 1 } });
+    expect(res.status).toBe(200);
+    const call = vi.mocked(prisma.entryAcknowledgement.createMany).mock.calls[0]![0] as {
+      data: Record<string, unknown>[];
+    };
+    expect(call.data[0]).toMatchObject({ privacyPolicyVersion: 3, termsVersion: 1 });
+
+    // A version that does not exist is refused, with the versions of the row.
+    const inventata = await post({ guestName: 'Ospite', entryAcknowledgement: { privacyPolicyVersion: 9, termsVersion: 1 } });
+    expect(inventata.status).toBe(428);
+    expect(await inventata.json()).toMatchObject({ privacyPolicyVersion: 3, termsVersion: 1 });
   });
 });

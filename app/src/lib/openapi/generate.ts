@@ -260,6 +260,7 @@ registry.registerPath({
     200: { description: 'JWT token, room name, display name, role; for participants the nickname in use (null without one)' },
     409: { description: 'CONFLICT: the event does not admit this entry now; or NICKNAME_TAKEN: the visit nickname is already in use, with a free `suggestion`' },
     422: { description: 'NICKNAME_INVALID: the visit nickname of a guest is not allowed, with the `reason`' },
+    428: { description: 'ENTRY_ACKNOWLEDGEMENT_REQUIRED: a seat without a registration of its own did not tick the privacy notice and terms in force; the body carries `privacyPolicyVersion` and `termsVersion` to accept' },
     403: { description: 'Guest request refused: GUEST_ACCESS_DISABLED (guest access turned off, scheduled events only) or JOIN_PASSWORD_REQUIRED (password-protected event without the join grant cookie)' },
   },
 });

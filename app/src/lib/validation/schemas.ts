@@ -459,6 +459,16 @@ export const jitsiTokenRequestSchema = z.object({
   }).strict().optional(),
   /** Lingua della pagina in cui il consenso e' stato dato. */
   locale: z.string().min(2).max(8).optional(),
+  /** The versions of the privacy notice and of the terms the person accepted
+   *  in the waiting room (lib/live/entry-acknowledgement). Required for every
+   *  seat without a registration of its own. */
+  entryAcknowledgement: z
+    .object({
+      privacyPolicyVersion: z.number().int().min(0),
+      termsVersion: z.number().int().min(0),
+    })
+    .strict()
+    .optional(),
 }).refine(
   (data) => data.accessToken ?? data.moderatorToken ?? data.guestName,
   { message: 'Either accessToken, moderatorToken, or guestName is required' },

@@ -43,6 +43,7 @@ import {
   VERSIONE_TESTO_TRASCRIZIONE,
 } from '@/lib/registration/consents';
 import { getSettings } from '@/lib/settings';
+import { documentVersionsInForce } from '@/lib/settings/document-versions';
 import { captionsTranscriptActive } from '@/lib/captions/availability';
 import { localizedUrl } from '@/lib/utils/localized-url';
 import { partecipantiNelVideo, recordingAvailableFor } from '@/lib/recording/availability';
@@ -267,6 +268,8 @@ export const POST = withErrorHandling(async (request, context) => {
         organizationType: organizationType || null,
         consentGiven,
         consentTimestamp: new Date(),
+        // The documents the box cited when it was ticked (lib/settings/document-versions).
+        ...documentVersionsInForce(settings),
         consentRecording: richiesti.registrazione ? (consentRecording ?? false) : null,
         consentRecordingDestination: destinazioneLetta,
         consentRecordingVersion: versioneDelTesto,

@@ -141,6 +141,11 @@ import {
   NOME_PRODOTTO,
 } from '@/lib/branding/marchio';
 import { useSettings } from '@/lib/settings-context';
+import {
+  ENTRY_ACKNOWLEDGEMENT_REQUIRED,
+  hasTerms,
+  type DocumentVersions,
+} from '@/lib/settings/document-versions';
 import { OVERTIME_CAP_DEFAULT_MINUTES } from '@/lib/events/overtime-defaults';
 import { eventAdminPath } from '@/lib/events/admin-links';
 
@@ -506,6 +511,18 @@ export default function LiveEventClient({
   // Chi apre il link di un altro col pubblico anonimo resta con lo pseudonimo
   // del posto, come dice la rotta del token.
   const linkDiUnAltro = !!token && !isGuest && !isModerator && !isSpeaker && !registrantOwnsLink;
+  // The entry box on the privacy notice and the terms (lib/live/entry-acknowledgement):
+  // asked of everyone but a registrant on their own link, who ticked it on the
+  // registration form. The versions come from the settings the page read, and
+  // from the token route when it refuses older ones.
+  const impostazioni = useSettings();
+  const accettazioneChiesta =
+    isGuest || !token || isModerator || isSpeaker || !registrantOwnsLink;
+  const [versioniDocumenti, setVersioniDocumenti] = useState<DocumentVersions>(() => ({
+    privacyPolicyVersion: impostazioni.privacyPolicyVersion ?? 0,
+    termsVersion: impostazioni.termsVersion ?? 0,
+  }));
+  const [documentiCambiati, setDocumentiCambiati] = useState(false);
   // Chi ha un nickname salvato lo ritrova anche se l'opzione si e' spenta dopo,
   // e lo puo' togliere.
   const nicknameOfferto =
@@ -982,6 +999,10 @@ export default function LiveEventClient({
       };
     }
     if (dati.registrazione || dati.tracce) body.locale = locale;
+    if (accettazioneChiesta && joinPrefs.entryAcknowledgement) {
+      body.entryAcknowledgement = joinPrefs.entryAcknowledgement;
+      body.locale = locale;
+    }
 
     // In un rientro con un tempo massimo, corpo compreso: a rete instabile la
     // richiesta può restare appesa, e il rientro deve poter riprovare.
@@ -1008,6 +1029,35 @@ export default function LiveEventClient({
         salvaNicknameVisita(event.id, null);
         setPhase('waiting');
       }
+      return 'gestito';
+    }
+    // The texts changed since the box was ticked: back to the waiting room,
+    // which asks again on the versions the server answers with. From the
+    // room's consent window the call goes on, and the box is asked at the
+    // next entry.
+    const rifiutoAccettazione = (res.data ?? {}) as {
+      code?: string;
+      privacyPolicyVersion?: number;
+      termsVersion?: number;
+    };
+    if (res.status === 428 && rifiutoAccettazione.code === ENTRY_ACKNOWLEDGEMENT_REQUIRED) {
+      if (
+        typeof rifiutoAccettazione.privacyPolicyVersion === 'number' &&
+        typeof rifiutoAccettazione.termsVersion === 'number'
+      ) {
+        setVersioniDocumenti({
+          privacyPolicyVersion: rifiutoAccettazione.privacyPolicyVersion,
+          termsVersion: rifiutoAccettazione.termsVersion,
+        });
+      }
+      setDocumentiCambiati(true);
+      setJoinPrefs((p) => {
+        if (!p.entryAcknowledgement) return p;
+        const { entryAcknowledgement: _vecchie, ...resto } = p;
+        return resto;
+      });
+      if (senzaUscire) return 'rete';
+      setPhase('waiting');
       return 'gestito';
     }
     if (senzaUscire && !res.ok) return 'rete';
@@ -1144,6 +1194,7 @@ export default function LiveEventClient({
     destinazioneInVigore,
     partecipantiInSala,
     locale,
+    accettazioneChiesta,
   ]);
 
   // Un token e un ritiro non si sovrappongono. Il server crea il posto del token
@@ -2527,6 +2578,16 @@ export default function LiveEventClient({
           recordingHostAlways={conduceInVideo}
           recordingConsentText={event.recordingConsentText}
           privacy={event.privacy}
+          entryAcknowledgement={
+            accettazioneChiesta
+              ? {
+                  versions: versioniDocumenti,
+                  withTerms: hasTerms(impostazioni.termsAndConditions),
+                  host: isModerator || isSpeaker,
+                  changed: documentiCambiati,
+                }
+              : null
+          }
           schedaPrivacy={
             event.schedaPrivacy
               ? schedaInSala(event.schedaPrivacy, {

@@ -171,6 +171,11 @@ export const POST = withErrorHandling(async (request) => {
       await tx.multitrackConsent.deleteMany({ where: scelte });
     }, { timeout: TIMEOUT_DOPO_PULIZIA_MS });
   }
+  // The proofs of the entry box tied to the person: by address fingerprint,
+  // grant or staff account. Not a consent: nothing of them is kept.
+  const entryAcknowledgements = await prisma.entryAcknowledgement.deleteMany({
+    where: { OR: dellaPersona },
+  });
   const grants = await prisma.eventModerator.deleteMany({ where: { emailHash } });
   for (const g of daTogliere) invalidateModeratorCache(g.eventId, g.token);
   // Le foto di quelle concessioni, caricate dallo staff: via, salvo quelle
@@ -234,6 +239,7 @@ export const POST = withErrorHandling(async (request) => {
       grantsDeleted: grants.count,
       grantPhotosDeleted,
       profilePhotoDeleted,
+      entryAcknowledgementsDeleted: entryAcknowledgements.count,
       consentProofsKept: await proveRimaste(),
     });
   }
@@ -265,6 +271,7 @@ export const POST = withErrorHandling(async (request) => {
     questionnaireResponsesDeleted: counts.questionnaireResponses,
     chatMessagesDeleted: counts.chatMessages,
     outboxRowsDeleted: counts.outboxRows,
+    entryAcknowledgementsDeleted: entryAcknowledgements.count,
     consentProofsKept: await proveRimaste(),
     ...(attachmentFilesNotDeleted > 0 && { attachmentFilesNotDeleted }),
   });

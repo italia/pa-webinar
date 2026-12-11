@@ -229,6 +229,18 @@ describe('RegistrationFormClient — presa visione dell\'informativa', () => {
     expect(iscrizioneInviata()).toBeNull();
     expect(testoDi('#consentGivenError')).toBe(messages.registration.errors.consentRequired);
   });
+
+  it('where the installation publishes terms, the same box cites them with a link', () => {
+    disegnaCon({ withTerms: true });
+    const etichetta = container.querySelector('label[for="consentGiven"]')!;
+    expect(etichetta.textContent).toContain('termini e condizioni');
+    expect(etichetta.querySelector('a')?.getAttribute('href')).toBe('/terms');
+  });
+
+  it('without terms the box cites only the privacy notice', () => {
+    disegnaCon({});
+    expect(container.querySelector('label[for="consentGiven"] a')).toBeNull();
+  });
 });
 
 describe('RegistrationFormClient — il testo della casella segue la destinazione', () => {

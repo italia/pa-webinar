@@ -153,6 +153,11 @@ test.describe('Live event flow (smoke)', () => {
     await expect(
       page.getByRole('textbox', { name: /il tuo nome/i }),
     ).toBeVisible({ timeout: 15_000 });
+    // Whoever enters without a registration of their own ticks the box on
+    // the privacy notice (and the terms, where published): never pre-ticked.
+    const box = page.getByRole('checkbox', { name: /informativa privacy/i });
+    await expect(box).toBeVisible();
+    await expect(box).not.toBeChecked();
   });
 });
 

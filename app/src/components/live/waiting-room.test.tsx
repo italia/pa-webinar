@@ -1392,3 +1392,112 @@ describe('sala d\'attesa — la chat prima della diretta', () => {
     expect($('.wr-chat')).toBeNull();
   });
 });
+
+describe('sala d\'attesa — the entry box on the privacy notice and terms', () => {
+  const box = (o: Partial<NonNullable<Props['entryAcknowledgement']>> = {}) => ({
+    entryAcknowledgement: {
+      versions: { privacyPolicyVersion: 3, termsVersion: 2 },
+      withTerms: true,
+      host: false,
+      changed: false,
+      ...o,
+    },
+  });
+  const casella = () => $<HTMLInputElement>('#waiting-entry-acknowledgement')!;
+  function spunta() {
+    act(() => {
+      casella().click();
+    });
+  }
+
+  it('is never ticked in advance, links both texts in a new tab, and holds the entry until ticked', () => {
+    render(box());
+    scrivi('#waiting-name', 'Relatore 1');
+    expect(casella().checked).toBe(false);
+    const link = Array.from(casella().closest('.form-check')!.querySelectorAll('a'));
+    expect(link.map((a) => a.getAttribute('href'))).toEqual(['/privacy', '/terms']);
+    expect(link.every((a) => a.getAttribute('target') === '_blank')).toBe(true);
+
+    premi(pulsante(t.joinNowBtn));
+    expect(onEnterLive).not.toHaveBeenCalled();
+    expect(casella().getAttribute('aria-invalid')).toBe('true');
+    expect(document.activeElement).toBe(casella());
+    expect($('#waiting-entry-acknowledgement-required')?.textContent).toContain(
+      t.entryAcknowledgementRequired,
+    );
+
+    spunta();
+    premi(pulsante(t.joinNowBtn));
+    expect(onEnterLive).toHaveBeenCalledWith('Relatore 1', {
+      cameraOn: false,
+      micOn: false,
+      entryAcknowledgement: { privacyPolicyVersion: 3, termsVersion: 2 },
+    });
+  });
+
+  it('asks the name first, then the box', () => {
+    render(box());
+    premi(pulsante(t.joinNowBtn));
+    expect(document.activeElement).toBe($('#waiting-name'));
+    expect(casella().hasAttribute('aria-invalid')).toBe(false);
+  });
+
+  it('without terms it cites only the privacy notice', () => {
+    render(box({ withTerms: false }));
+    const link = Array.from(casella().closest('.form-check')!.querySelectorAll('a'));
+    expect(link.map((a) => a.getAttribute('href'))).toEqual(['/privacy']);
+  });
+
+  it('reminds whoever leads or speaks that the terms include the release for their image', () => {
+    render(box({ host: true }));
+    expect(container.textContent).toContain(t.entryAcknowledgementHostImage);
+    render(box({ host: true, withTerms: false }));
+    expect(container.textContent).not.toContain(t.entryAcknowledgementHostImage);
+  });
+
+  it('after a change of the texts it says so and asks again on the new versions', () => {
+    render(box());
+    scrivi('#waiting-name', 'Relatore 1');
+    spunta();
+    expect(casella().checked).toBe(true);
+    render(box({ versions: { privacyPolicyVersion: 4, termsVersion: 2 }, changed: true }));
+    expect(container.textContent).toContain(t.entryAcknowledgementChanged);
+    expect(casella().checked).toBe(false);
+    spunta();
+    premi(pulsante(t.joinNowBtn));
+    expect(onEnterLive).toHaveBeenLastCalledWith('Relatore 1', {
+      cameraOn: false,
+      micOn: false,
+      entryAcknowledgement: { privacyPolicyVersion: 4, termsVersion: 2 },
+    });
+  });
+
+  it('a registrant on their own link sees no box and enters without it', () => {
+    render({ entryAcknowledgement: null });
+    expect(casella()).toBeNull();
+    scrivi('#waiting-name', 'Relatore 1');
+    premi(pulsante(t.joinNowBtn));
+    expect(onEnterLive).toHaveBeenCalledWith('Relatore 1', { cameraOn: false, micOn: false });
+  });
+
+  it('the piazza gate is refused without the box, says what is missing and takes to the box', () => {
+    render({ ...box(), event: { ...eventoLive, waitingRoomEngine: 'GAME' }, defaultName: 'Relatore 1' });
+    premi(pulsante(t.enterGardenTitle));
+    expect($('.wr-piazza-hint')?.textContent).toBe(t.entryAcknowledgementRequired);
+    act(() => {
+      expect(() => piazza.onEnterLive?.('', { cameraOn: false, micOn: false })).toThrow();
+    });
+    expect(onEnterLive).not.toHaveBeenCalled();
+    expect(document.activeElement).toBe(casella());
+
+    spunta();
+    act(() => {
+      piazza.onEnterLive?.('', { cameraOn: false, micOn: false });
+    });
+    expect(onEnterLive).toHaveBeenCalledWith('Relatore 1', {
+      cameraOn: false,
+      micOn: false,
+      entryAcknowledgement: { privacyPolicyVersion: 3, termsVersion: 2 },
+    });
+  });
+});

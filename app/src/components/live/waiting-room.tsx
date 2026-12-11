@@ -19,6 +19,7 @@ import {
 import { Icon } from '@/components/ui/icon';
 import { useDurataTesto } from '@/hooks/use-durata-testo';
 import { Link, percorso } from '@/i18n/navigation';
+import type { DocumentVersions } from '@/lib/settings/document-versions';
 import { resolveWaitingRoomMode } from '@/lib/waiting-room/resolve-engine';
 import { canStartManually } from '@/lib/events/lifecycle';
 import { nomiOrganizzatori } from '@/lib/events/organizer-names';
@@ -189,6 +190,24 @@ export interface WaitingRoomJoinPrefs {
   multitrackConsent?: boolean;
   /** Il nickname confermato (null: nessuno), dove l'evento lo consente. */
   nickname?: string | null;
+  /** The versions of the privacy notice and terms accepted with the entry
+   *  box, sent with every token request of the visit. Absent where the box
+   *  is not asked (a registrant on their own link). */
+  entryAcknowledgement?: DocumentVersions;
+}
+
+/** The entry box on the privacy notice and the terms, for whoever enters
+ *  without a registration of their own (lib/live/entry-acknowledgement). */
+export interface EntryAcknowledgementBox {
+  /** The versions the box accepts: those in force when the page read them. */
+  versions: DocumentVersions;
+  /** The installation publishes terms: the box cites them too. */
+  withTerms: boolean;
+  /** Who leads or speaks: the terms include the release for their image. */
+  host: boolean;
+  /** The server refused older versions: the texts changed since the page read
+   *  them, and the box is asked again on the new ones. */
+  changed: boolean;
 }
 
 /** Telemetria warm-up dal poll /lifecycle: alimenta il pannello di attesa
@@ -296,6 +315,8 @@ interface WaitingRoomProps {
   /** Il nickname, dove l'evento lo consente a questa persona (lib/live/nickname):
    *  quello gia' scelto, e il rifiuto della sala a un ingresso appena tentato. */
   nickname?: { eventId: string; iniziale: string | null; errore?: ErroreNickname | null };
+  /** The entry box; null where it is not asked. */
+  entryAcknowledgement?: EntryAcknowledgementBox | null;
 }
 
 const PARTICIPANT_NAME_KEY = 'pawebinar.participant.name';
@@ -311,6 +332,7 @@ const ARCADE_CLASSIC_KEY = 'pawebinar.arcade.classic';
 /** Il campo su cui portare il fuoco per ciascun blocco. */
 const CAMPO_DEL_BLOCCO: Record<BloccoModulo, string> = {
   name: 'waiting-name',
+  acknowledgement: 'waiting-entry-acknowledgement',
 };
 /** Il nickname: facoltativo, si controlla prima di entrare. */
 const CAMPO_NICKNAME = 'waiting-nickname';
@@ -325,6 +347,7 @@ const LUNGA_ACCENSIONE_S = 6 * 60;
 /** Il messaggio che spiega ciascun blocco: descrive il campo e il pulsante. */
 const MESSAGGIO_DEL_BLOCCO: Record<BloccoModulo, string> = {
   name: 'waiting-name-required',
+  acknowledgement: 'waiting-entry-acknowledgement-required',
 };
 
 /** Le due colonne della sala d'attesa: nella piazza quella con la chat viene
@@ -362,6 +385,7 @@ export default function WaitingRoom({
   chatToken = '',
   eventType = 'SCHEDULED',
   nickname: nicknameSala,
+  entryAcknowledgement = null,
 }: WaitingRoomProps) {
   const t = useTranslations('waiting');
   const te = useTranslations('events');
@@ -431,6 +455,15 @@ export default function WaitingRoom({
   // Consenso alla registrazione dell'evento, per chi non l'ha dato
   // all'iscrizione.
   const [recordingConsent, setRecordingConsent] = useState(false);
+  // The entry box. Never ticked in advance, and unticked again when the server
+  // answers with newer versions of the texts.
+  const [accettato, setAccettato] = useState(false);
+  const versioniDaAccettare = entryAcknowledgement
+    ? `${entryAcknowledgement.versions.privacyPolicyVersion}.${entryAcknowledgement.versions.termsVersion}`
+    : null;
+  useEffect(() => {
+    setAccettato(false);
+  }, [versioniDaAccettare]);
   // Il testo su cui si e' spuntata la casella: e' quello che il server valuta.
   const [testoSpuntato, setTestoSpuntato] = useState<Destinazione>(null);
   const [informativaAperta, setInformativaAperta] = useState(false);
@@ -659,14 +692,21 @@ export default function WaitingRoom({
   } | null>(null);
   // Sala non pronta e modulo incompleto sono due ragioni diverse per non
   // entrare, con due risposte diverse: vedi lib/waiting-room/entry-state.
-  const { canEnter, bloccoModulo, nomeDaChiedere, nomeSegnalato, bloccoSpiegato } =
-    statoIngresso({
-      canEnterLive,
-      ingressoConsentito,
-      nameValid,
-      ingressoTentato,
-      nomeNoto,
-    });
+  const {
+    canEnter,
+    bloccoModulo,
+    nomeDaChiedere,
+    nomeSegnalato,
+    accettazioneSegnalata,
+    bloccoSpiegato,
+  } = statoIngresso({
+    canEnterLive,
+    ingressoConsentito,
+    nameValid,
+    ingressoTentato,
+    nomeNoto,
+    accettazioneMancante: !!entryAcknowledgement && !accettato,
+  });
 
   useEffect(() => {
     if (!salaAperta) {
@@ -875,9 +915,14 @@ export default function WaitingRoom({
           ? { multitrackConsent: true }
           : {}),
         ...(nickname !== undefined ? { nickname } : {}),
+        ...(entryAcknowledgement && accettato
+          ? { entryAcknowledgement: entryAcknowledgement.versions }
+          : {}),
       });
     },
     [
+      entryAcknowledgement,
+      accettato,
       onEnterLive,
       trimmedName,
       devicePrefs,
@@ -1409,6 +1454,62 @@ export default function WaitingRoom({
     </section>
   ) : null;
 
+  // The entry box, right before «Entra ora»: required, unlike the consents.
+  // The texts open in a new tab, so the waiting room keeps its state.
+  const linkDocumento = (href: string) => {
+    const DocumentLink = (chunks: ReactNode) => (
+      <Link href={percorso(href)} target="_blank" rel="noopener">
+        {chunks}
+      </Link>
+    );
+    return DocumentLink;
+  };
+  const accettazioneBlock = entryAcknowledgement ? (
+    <div className="wr-consensi wr-accettazione mb-3">
+      {entryAcknowledgement.changed && (
+        <p className="wr-consensi__nota mt-0" role="status">
+          {t('entryAcknowledgementChanged')}
+        </p>
+      )}
+      <div className="form-check mb-0">
+        <input
+          className={`form-check-input${accettazioneSegnalata ? ' is-invalid' : ''}`}
+          type="checkbox"
+          id={CAMPO_DEL_BLOCCO.acknowledgement}
+          checked={accettato}
+          required
+          onChange={(e) => setAccettato(e.target.checked)}
+          aria-invalid={accettazioneSegnalata || undefined}
+          aria-describedby={
+            bloccoSpiegato === 'acknowledgement' ? MESSAGGIO_DEL_BLOCCO.acknowledgement : undefined
+          }
+        />
+        <label className="form-check-label" htmlFor={CAMPO_DEL_BLOCCO.acknowledgement}>
+          {entryAcknowledgement.withTerms
+            ? t.rich('entryAcknowledgementWithTerms', {
+                privacy: linkDocumento('/privacy'),
+                terms: linkDocumento('/terms'),
+              })
+            : t.rich('entryAcknowledgement', { privacy: linkDocumento('/privacy') })}
+        </label>
+      </div>
+      {entryAcknowledgement.host && entryAcknowledgement.withTerms && (
+        <p className="wr-consensi__nota mb-0">{t('entryAcknowledgementHostImage')}</p>
+      )}
+      {bloccoSpiegato === 'acknowledgement' && (
+        <div
+          id={MESSAGGIO_DEL_BLOCCO.acknowledgement}
+          className={`wr-name-hint${accettazioneSegnalata ? ' wr-name-hint--insist' : ''}`}
+        >
+          {accettazioneSegnalata && (
+            <Icon icon="it-error" size="xs" className="flex-shrink-0" style={{ fill: 'currentColor' }} />
+          )}
+          <span>{t('entryAcknowledgementRequired')}</span>
+        </div>
+      )}
+    </div>
+  ) : null;
+
   // Prima di «Entra ora», accanto ai consensi: chi entra deve poterla leggere.
   const schedaBlock =
     schedaPrivacy || (consensiBlock && informativa) ? (
@@ -1867,7 +1968,11 @@ export default function WaitingRoom({
               dice cosa manca. */}
           {isLive && salaPronta && (
             <p className="wr-piazza-hint mb-0">
-              {bloccoSpiegato === 'name' ? t('nameRequiredToEnter') : t('gardenGateHint')}
+              {bloccoSpiegato === 'name'
+                ? t('nameRequiredToEnter')
+                : bloccoSpiegato === 'acknowledgement'
+                  ? t('entryAcknowledgementRequired')
+                  : t('gardenGateHint')}
             </p>
           )}
         </div>
@@ -2237,6 +2342,7 @@ export default function WaitingRoom({
                   <>
                     {consensiBlock && <div className="mb-3">{consensiBlock}</div>}
                     {schedaBlock}
+                    {accettazioneBlock}
                     {primaryCta}
                     {riepilogoInFondo && (
                       <div className="mb-4 wr-summary-wrap">{riepilogoBlock}</div>

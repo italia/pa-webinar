@@ -52,6 +52,11 @@ import {
   type Destinazione,
 } from '@/lib/recording/destination';
 import { hasJoinGrant } from '@/lib/events/join-grant';
+import {
+  checkEntryAcknowledgement,
+  entryAcknowledgementRequired,
+  recordEntryAcknowledgement,
+} from '@/lib/live/entry-acknowledgement';
 import type { JitsiTokenRequest } from '@/lib/validation/schemas';
 
 export const dynamic = 'force-dynamic';
@@ -500,6 +505,27 @@ export const POST = withErrorHandling(async (request, context) => {
   const replicaSenzaRegistrazione = (replica: ReplicaValida): ReplicaValida =>
     regola.voceDallaTrascrizione ? { ...replica, registrazione: null } : replica;
 
+  // The entry box (lib/live/entry-acknowledgement): every seat without a
+  // registration of its own enters only with the versions in force of the
+  // privacy notice and of the terms. Checked in each branch after its own
+  // refusals (invalid link, event not open, rate limit), so those keep their
+  // answer.
+  const { accepted: conAccettazione, inForce: versioniInVigore } =
+    await checkEntryAcknowledgement(parsed.data.entryAcknowledgement);
+  const senzaAccettazione = !conAccettazione;
+  const provaAccettazione = (seat: {
+    jitsiUserId: string;
+    eventModeratorId?: string | null;
+    staffAccountId?: string | null;
+    emailHash?: string | null;
+  }) =>
+    recordEntryAcknowledgement({
+      eventId: event.id,
+      versions: versioniInVigore,
+      locale: parsed.data.locale ?? null,
+      ...seat,
+    });
+
   // ── Grant flow (primary moderator, co-moderator, or speaker) ──
   if (moderatorToken) {
     const grant = await verifyGrantToken(event.slug, moderatorToken);
@@ -529,6 +555,8 @@ export const POST = withErrorHandling(async (request, context) => {
     } else {
       name = trimmedOverride || grant.displayName || (isSpeaker ? 'Relatore' : 'Moderatore');
     }
+    // Whoever leads the event accepts the documents like everyone else.
+    if (senzaAccettazione) return entryAcknowledgementRequired(versioniInVigore);
 
     // Un identificativo per ingresso (con suffisso casuale): lo stesso nel
     // consenso e nel JWT.
@@ -574,6 +602,12 @@ export const POST = withErrorHandling(async (request, context) => {
       partecipanti,
       replicaConduce,
     );
+    await provaAccettazione({
+      jitsiUserId: postoModeratore,
+      eventModeratorId: grant.grantId ?? null,
+      staffAccountId: staff?.accountId ?? null,
+      emailHash: grant.email ? hashEmail(grant.email) : null,
+    });
 
     return Response.json({
       jwt,
@@ -629,6 +663,9 @@ export const POST = withErrorHandling(async (request, context) => {
       if (!rl.allowed) {
         throw new RateLimitError((rl.resetAt - Date.now()) / 1000);
       }
+      // Whoever opens someone else's link did not register: they accept the
+      // documents in the waiting room, like a guest.
+      if (senzaAccettazione) return entryAcknowledgementRequired(versioniInVigore);
       // Il nickname di chi apre il link di un altro vale per la visita, come
       // quello di un ospite. Col pubblico anonimo resta lo pseudonimo del
       // posto: la chat lo nomina dall'iscrizione, e i due nomi non si
@@ -677,6 +714,7 @@ export const POST = withErrorHandling(async (request, context) => {
         partecipanti,
         replicaSenzaRegistrazione(replicaConVoce(replicaInoltro, mediaInoltro)),
       );
+      await provaAccettazione({ jitsiUserId: postoOspite });
       return Response.json(
         {
           jwt: guestJwt,
@@ -834,6 +872,7 @@ export const POST = withErrorHandling(async (request, context) => {
     if (!rl.allowed) {
       throw new RateLimitError((rl.resetAt - Date.now()) / 1000);
     }
+    if (senzaAccettazione) return entryAcknowledgementRequired(versioniInVigore);
 
     // Il nickname dell'ospite vale per la visita: controllato e preso per la
     // sua chiave in chat (lib/live/nickname), che e' quella con cui la sala
@@ -884,6 +923,7 @@ export const POST = withErrorHandling(async (request, context) => {
       partecipanti,
       replicaSenzaRegistrazione(replicaConVoce(replicaOspite, mediaOspite)),
     );
+    await provaAccettazione({ jitsiUserId: postoOspite });
 
     return Response.json({
       jwt,

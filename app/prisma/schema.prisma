@@ -458,6 +458,7 @@ model Event {
   multitrackConsents    MultitrackConsent[]
   recordingConsents     RecordingConsent[]
   retainedConsentProofs RetainedConsentProof[]
+  entryAcknowledgements EntryAcknowledgement[]
   roomOccupants         RoomOccupant[]
   captionSegments       CaptionSegment[]
   redactionRequests     RecordingRedactionRequest[]
@@ -538,6 +539,7 @@ model EventModerator {
   // Le prove del consenso alla registrazione date entrando in sala.
   recordingConsents RecordingConsent[]
   multitrackConsents MultitrackConsent[]
+  entryAcknowledgements EntryAcknowledgement[]
 
   presentations EventPresentation[]
 
@@ -929,6 +931,11 @@ model Registration {
   // GDPR consent
   consentGiven                Boolean  @map("consent_given")
   consentTimestamp            DateTime @map("consent_timestamp")
+  // The versions of the instance's privacy notice and terms in force when the
+  // box above was ticked (SiteSetting.privacyPolicyVersion, termsVersion).
+  // Null for registrations made before the versions existed.
+  privacyPolicyVersion        Int?     @map("privacy_policy_version")
+  termsVersion                Int?     @map("terms_version")
   // Null anche dove l'evento registra e si limita ad avvisare: non lo chiede.
   consentRecording            Boolean? @map("consent_recording") // null if event has no recording
   // Il testo del consenso alla registrazione letto da chi ha spuntato: la
@@ -2780,6 +2787,7 @@ model StaffAccount {
   // primario con la propria sessione.
   recordingConsents RecordingConsent[]
   multitrackConsents MultitrackConsent[]
+  entryAcknowledgements EntryAcknowledgement[]
 
   @@map("staff_accounts")
 }
@@ -2959,6 +2967,40 @@ model RecordingConsent {
   @@index([staffAccountId])
   @@index([emailHash])
   @@map("recording_consents")
+}
+
+// Proof that whoever entered the conference without a registration of their
+// own (guests, whoever opens someone else's registration link, instant calls,
+// moderators, speakers, the primary link) ticked the box "I have read the
+// privacy notice and accept the terms": one row per conference seat, with the
+// versions of the two documents in force. It is not a consent and cannot be
+// withdrawn. Registrants accept on the registration form
+// (Registration.termsVersion). No name: the seat, and for people who lead the
+// event their grant or staff account and the fingerprint of their address, so
+// a request made by email finds it. Deleted with the event's participant data
+// (/api/cron/cleanup).
+model EntryAcknowledgement {
+  id                   String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  eventId              String   @map("event_id") @db.Uuid
+  // The `context.user.id` of the conference JWT.
+  jitsiUserId          String   @map("jitsi_user_id") @db.VarChar(80)
+  eventModeratorId     String?  @map("event_moderator_id") @db.Uuid
+  staffAccountId       String?  @map("staff_account_id") @db.Uuid
+  emailHash            String?  @map("email_hash") @db.VarChar(64)
+  privacyPolicyVersion Int      @map("privacy_policy_version")
+  termsVersion         Int      @map("terms_version")
+  locale               String?  @db.VarChar(8)
+  acknowledgedAt       DateTime @default(now()) @map("acknowledged_at")
+
+  event          Event           @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  eventModerator EventModerator? @relation(fields: [eventModeratorId], references: [id], onDelete: SetNull)
+  staffAccount   StaffAccount?   @relation(fields: [staffAccountId], references: [id], onDelete: SetNull)
+
+  @@unique([eventId, jitsiUserId])
+  @@index([eventModeratorId])
+  @@index([staffAccountId])
+  @@index([emailHash])
+  @@map("entry_acknowledgements")
 }
 
 // La prova di un consenso che sopravvive alla cancellazione della sua

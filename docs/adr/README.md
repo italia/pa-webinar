@@ -46,6 +46,7 @@ ADR-001 to ADR-010 record the platform's founding decisions. Later records take 
 | [020](020-consents-follow-event-format.md) | Consents follow the event format, which sets starting values and never rights | Accepted | Extends [011](011-person-rubrica.md); builds on [006](006-recording-and-storage.md) (the audience of a published recording) and on [013](013-multitrack-speaker-attribution.md) (the transcription consent) | [Privacy and data protection](../GDPR.md#consent-model) |
 | [021](021-recording-content-access.md) | Recording content belongs to the organizers and the participants | Accepted | Extends [014](014-organizer-role.md) and [015](015-named-administrators.md); builds on [006](006-recording-and-storage.md), [016](016-in-cluster-ai-postproduction.md) and [020](020-consents-follow-event-format.md) | [Privacy and data protection](../GDPR.md#who-sees-a-recording) |
 | [022](022-hosts-only-recorded-video.md) | Only hosts in the recorded video, participants by voice | Accepted | Extends [020](020-consents-follow-event-format.md); builds on [001](001-jitsi-iframe-api.md), [006](006-recording-and-storage.md) and [013](013-multitrack-speaker-attribution.md) | [Privacy and data protection](../GDPR.md#who-is-in-the-video) |
+| [023](023-entry-acknowledgement.md) | Entry acknowledgement of privacy notice and terms | Accepted | Builds on [004](004-jitsi-jwt.md), [010](010-site-settings-singleton.md) and [020](020-consents-follow-event-format.md) | [Privacy and data protection](../GDPR.md#on-entry-without-a-registration) |
 
 "Accepted" means that the decision is in force. It does not mean that the component runs by default. Several accepted decisions govern optional parts that an installation turns on. In `infra/helm/pa-webinar/values.yaml`, these keys default to `false`: `jvbScaler.enabled` (ADR-007), `jitsi-meet.jibri.enabled` (the composite path of ADR-006), `recorder.enabled` (ADR-013) and `postprod.enabled` (ADR-016). Live captions (ADR-018) are the exception: `global.captions.enabled` defaults to `true`.
 
@@ -117,7 +118,7 @@ flowchart LR
 | Changing sign-in, roles or permissions | [003](003-moderator-magic-links.md), [004](004-jitsi-jwt.md), [009](009-admin-session.md), [014](014-organizer-role.md), [015](015-named-administrators.md), [021](021-recording-content-access.md), then [011](011-person-rubrica.md) |
 | Adding a live feature | [005](005-live-interaction-in-portal.md), then [012](012-garden-waiting-room.md) for presence |
 | Working on recording or transcripts | [006](006-recording-and-storage.md), [013](013-multitrack-speaker-attribution.md), [016](016-in-cluster-ai-postproduction.md), [020](020-consents-follow-event-format.md), [021](021-recording-content-access.md) |
-| Changing consents, formats or the address book | [020](020-consents-follow-event-format.md), then [011](011-person-rubrica.md) and [013](013-multitrack-speaker-attribution.md) |
+| Changing consents, formats or the address book | [020](020-consents-follow-event-format.md), [023](023-entry-acknowledgement.md), then [011](011-person-rubrica.md) and [013](013-multitrack-speaker-attribution.md) |
 | Adding a language or a runtime setting | [008](008-eu-languages.md), [010](010-site-settings-singleton.md) |
 
 ## Status legend
