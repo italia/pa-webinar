@@ -671,6 +671,7 @@
     "listenOnly": {
       "title": "Olet vain kuuntelija.",
       "body": "Et antanut suostumusta tallennukseen: seuraat ja kirjoitat chattiin, mutta mikrofoni, kamera ja näyttö pysyvät pois päältä, vaikka juontaja antaisi sinulle puheenvuoron. Anna suostumus puhuaksesi.",
+      "bodyPublication": "Annoit suostumuksen tallentamiseen, et julkaisemiseen: video on julkinen, eikä ääntä voi tässä poistaa siitä. Voit seurata ja kirjoittaa keskusteluun, mutta mikrofoni, kamera ja näyttö pysyvät pois päältä. Jos haluat puhua, anna suostumus julkaisemiseen.",
       "consent": "Suostun tallennukseen ja osallistun",
       "joining": "Palataan huoneeseen…",
       "error": "Palaaminen epäonnistui: yritä uudelleen."
@@ -722,6 +723,7 @@
         "title": "Julkaiseminen",
         "give": "Suostun julkaisemiseen",
         "giveEffect": "Äänesi ja puheenvuorosi voivat tulla mukaan julkaistuun videoon ja julkaistuihin teksteihin. Ilman suostumusta ne jäävät pois, ja osallistut silti.",
+        "giveEffectListenOnly": "Äänesi ja puheenvuorosi voivat päätyä julkaistulle videolle ja julkaistuihin teksteihin. Ilman sitä seuraat vain kuuntelijana: tässä ääntä ei voi poistaa videolta.",
         "withdrawEffect": "Jos peruutat sen, äänesi jää tästä lähtien julkaistun videon ja julkaistujen tekstien ulkopuolelle. Jo julkaistu säilyy: pyydä poistoa järjestäjiltä.",
         "needsRecording": "Voit antaa sen suostuttuasi tallennukseen ja litterointiin."
       }
@@ -737,7 +739,8 @@
     "voiceExcluded": {
       "title": "Osallistut ilman tallennusta.",
       "consent": "Annan suostumuksen tallennukseen",
-      "body": "Et ole antanut suostumusta tallennukseen: osallistut kuten kaikki, mutta äänesi jää tallenteen ulkopuolelle. Kasvosi ja nimesi eivät muutenkaan koskaan näy videolla."
+      "body": "Et ole antanut suostumusta tallennukseen: osallistut kuten kaikki, mutta äänesi jää tallenteen ulkopuolelle. Kasvosi ja nimesi eivät muutenkaan koskaan näy videolla.",
+      "bodyPublication": "Annoit suostumuksen tallentamiseen, et julkaisemiseen: video on julkinen, joten äänesi jää siitä pois. Osallistut kuten kaikki muutkin. Kasvosi ja nimesi eivät muutenkaan koskaan näy videolla."
     },
     "nickname": {
       "reserved": "Moderaattori,Puhuja,Esiintyjä,Osallistuja,Vieras,Järjestäjä,Ylläpitäjä,Juontaja",
@@ -4784,6 +4787,7 @@
       "reservedNote": "Video pysyy vain järjestäjien ja ilmoittautuneiden nähtävissä: sitä ei julkaista. Ilmoittautuneet voivat katsoa sitä niin kauan kuin heidän ilmoittautumistietojaan säilytetään.",
       "publication": "Suostun julkaisemiseen: ääneni ja sanomani voivat olla mukana videossa ja siitä tehdyissä teksteissä, kuten litteroinnissa ja tiivistelmässä, jotka kuka tahansa voi nähdä tapahtuman sivulla ja videokirjastossa.",
       "publicationOptional": "Tämä on vapaaehtoista: ilman sitä äänesi ja puheenvuorosi jäävät julkaistun videon ja julkaistujen tekstien ulkopuolelle.",
+      "publicationOptionalListenOnly": "Se on vapaaehtoinen, mutta tässä puhujan ääntä ei voi poistaa videolta: ilman sitä osallistut vain kuuntelijana. Voit seurata ja kirjoittaa keskusteluun, mutta mikrofoni, kamera ja näyttö pysyvät pois päältä.",
       "publicationNeedsConsent": "Se annetaan samalla kuin suostumus tallennukseen ja litterointiin.",
       "recordingNoVideo": "Suostun tapahtuman tallennukseen. Huoneen videota ei tallenneta: jäljelle jäävät vain litterointiin suostuvien ääniraidat, jos tapahtumassa niitä käytetään.",
       "multitrack": "Annan suostumukseni siihen, että puheenvuoroni litteroidaan nimelläni tapahtuman yhteenvetoa varten. Jos tapahtuma tallentaa jokaisesta henkilöstä erillisen ääniraidan, ääneni tallennetaan vain tätä tarkoitusta varten ja raita poistetaan litteroinnin jälkeen; sitä ei käytetä ääneni tunnistamiseen tai jäljittelemiseen.",

@@ -671,6 +671,7 @@
     "listenOnly": {
       "title": "Qed tisma' biss.",
       "body": "Ma tajtx kunsens għar-reġistrazzjoni: issegwi u tikteb fiċ-chat, iżda l-mikrofonu, il-kamera u l-iskrin jibqgħu mitfija, anki jekk min imexxi jagħtik il-kelma. Biex titkellem, agħti l-kunsens.",
+      "bodyPublication": "Tajt il-kunsens għar-reġistrazzjoni, mhux għall-pubblikazzjoni: il-video huwa pubbliku u hawn il-vuċi ma tistax titneħħa minnu. Issegwi u tikteb fiċ-chat, iżda l-mikrofonu, il-kamera u l-iskrin jibqgħu magħluqa. Biex titkellem, agħti l-kunsens għall-pubblikazzjoni.",
       "consent": "Nagħti l-kunsens għar-reġistrazzjoni u nipparteċipa",
       "joining": "Qed terġa' tidħol fil-kamra…",
       "error": "Ma kienx possibbli terġa' tidħol: erġa' pprova."
@@ -722,6 +723,7 @@
         "title": "Pubblikazzjoni",
         "give": "Nagħti l-kunsens għall-pubblikazzjoni",
         "giveEffect": "Leħnek u l-interventi tiegħek jistgħu jidħlu fil-vidjo ppubblikat u fit-testi ppubblikati. Mingħajru jibqgħu barra, u xorta tipparteċipa.",
+        "giveEffectListenOnly": "Il-vuċi tiegħek u l-interventi tiegħek jistgħu jidhru fil-video ppubblikat u fit-testi ppubblikati. Mingħajrha ssegwi billi tisma’ biss: hawn il-vuċi ma tistax titneħħa mill-video.",
         "withdrawEffect": "Jekk tirtirah, minn issa 'l quddiem leħnek jibqa' barra mill-vidjo ppubblikat u mit-testi ppubblikati. Dak li diġà ġie ppubblikat jibqa': biex jitneħħa, ikteb lill-organizzaturi.",
         "needsRecording": "Tista' tagħtih wara l-kunsens għar-reġistrazzjoni u t-traskrizzjoni."
       }
@@ -737,7 +739,8 @@
     "voiceExcluded": {
       "title": "Qed tipparteċipa mingħajr reġistrazzjoni.",
       "consent": "Nagħti l-kunsens għar-reġistrazzjoni",
-      "body": "Ma tajtx il-kunsens għar-reġistrazzjoni: qed tipparteċipa bħal kulħadd, iżda leħnek jibqa' barra mir-reġistrazzjoni. Wiċċek u ismek xorta qatt ma jidhru fil-vidjo."
+      "body": "Ma tajtx il-kunsens għar-reġistrazzjoni: qed tipparteċipa bħal kulħadd, iżda leħnek jibqa' barra mir-reġistrazzjoni. Wiċċek u ismek xorta qatt ma jidhru fil-vidjo.",
+      "bodyPublication": "Tajt il-kunsens għar-reġistrazzjoni, mhux għall-pubblikazzjoni: il-video huwa pubbliku, għalhekk il-vuċi tiegħek tibqa’ barra minnu. Tipparteċipa bħal kulħadd. Wiċċek u ismek ma jidhru qatt fil-video xorta waħda."
     },
     "nickname": {
       "reserved": "Moderatur,Moderatriċi,Kelliem,Kelliema,Parteċipant,Mistieden,Mistiedna,Organizzatur,Organizzatriċi,Amministratur,Amministratriċi",
@@ -4784,6 +4787,7 @@
       "reservedNote": "Il-vidjo jibqa' riservat għal min jorganizza u għal min irreġistra: ma jiġix ippubblikat. Min irreġistra jista' jarah sakemm id-dejta tar-reġistrazzjoni tiegħu tkun miżmuma.",
       "publication": "Nagħti l-kunsens tiegħi għall-pubblikazzjoni: leħni u dak li ngħid jistgħu jidhru fil-vidjo u fit-testi li joħorġu minnu, bħat-traskrizzjoni u s-sommarju, li kulħadd jista' jara fil-paġna tal-avveniment u fil-librerija tal-vidjos.",
       "publicationOptional": "Huwa fakultattiv: mingħajru, leħnek u l-interventi tiegħek jibqgħu barra mill-vidjo ppubblikat u mit-testi ppubblikati.",
+      "publicationOptionalListenOnly": "Hija fakultattiva, iżda hawn il-vuċi ta’ min jitkellem ma tistax titneħħa mill-video: mingħajrha tipparteċipa billi tisma’ biss. Issegwi u tikteb fiċ-chat, iżda l-mikrofonu, il-kamera u l-iskrin jibqgħu magħluqa.",
       "publicationNeedsConsent": "Jingħata flimkien mal-kunsens għar-reġistrazzjoni u t-traskrizzjoni.",
       "recordingNoVideo": "Nagħti l-kunsens tiegħi għar-rekording tal-avveniment. Il-vidjo tas-sala ma jiġix irrekordjat: jibqgħu biss il-korsi tal-awdjo ta' min jagħti l-kunsens għat-traskrizzjoni, jekk l-avveniment jipprevedihom.",
       "multitrack": "Nagħti l-kunsens li l-interventi tiegħi jiġu traskritti, b'ismi, għar-rapport tal-avveniment. Jekk l-avveniment jirreġistra korsa tal-awdjo separata għal kull persuna, leħni jiġi rreġistrat għal dan l-iskop biss u l-korsa titħassar wara t-traskrizzjoni; ma tintużax biex tidentifika jew tirriproduċi leħni.",

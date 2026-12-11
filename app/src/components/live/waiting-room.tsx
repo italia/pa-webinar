@@ -191,6 +191,9 @@ export interface WaitingRoomJoinPrefs {
   /** The publication box, given or left empty, where the video is public
    *  (lib/live/consent-rule). Absent where it was not shown. */
   publicationConsent?: boolean;
+  /** Recording and transcription given with the joined box: the proofs record
+   *  its texts (lib/recording/destination `versioneDellaProva`). */
+  joinedConsent?: boolean;
   /** Il nickname confermato (null: nessuno), dove l'evento lo consente. */
   nickname?: string | null;
   /** The versions of the privacy notice and terms accepted with the entry
@@ -938,7 +941,11 @@ export default function WaitingRoom({
       onEnterLive(trimmedName, {
         ...devicePrefs,
         ...(recordingRequired && recordingConsent
-          ? { recordingConsent: true, recordingConsentDestination: testoSpuntato }
+          ? {
+              recordingConsent: true,
+              recordingConsentDestination: testoSpuntato,
+              ...(casellaUnica ? { joinedConsent: true } : {}),
+            }
           : {}),
         ...(trascrizioneChiesta &&
         (casellaUnica ? recordingConsent : multitrackConsent && !trascrizioneSospesa)
@@ -1525,7 +1532,11 @@ export default function WaitingRoom({
             </label>
           </div>
           <div id={`${CAMPO_PUBBLICAZIONE}-nota`} className="wr-consensi__nota">
-            {tGdpr('publicationOptional')}
+            {/* Where a voice cannot be taken out of the video, a public one
+                takes it only with the publication: without it, listen only. */}
+            {tGdpr(
+              partecipanti === 'visibili' ? 'publicationOptionalListenOnly' : 'publicationOptional',
+            )}
             {!pubblicazioneAperta && <> {tGdpr('publicationNeedsConsent')}</>}
           </div>
         </div>

@@ -162,8 +162,11 @@ recording box. The rules are in `app/src/lib/recording/destination.ts`.
   ticked. The recording text no longer includes it. The voice of a participant
   reaches the public video, and the texts published with it, only with the
   publication as well (`effettoDeiConsensi` in `app/src/lib/live/consent-rule.ts`);
-  without it the person is recorded and transcribed for a reserved use. It is
-  given on the registration form, in the waiting room, from the room's
+  without it the person is recorded and transcribed for a reserved use. Where
+  participants may appear in the video (`visibili`), a voice cannot be taken out
+  of it: without the publication the person follows a public video listening
+  only, the box's note says so, and the room's strip asks the publication alone.
+  It is given on the registration form, in the waiting room, from the room's
   **Consents** window and from **My data**, and each of them withdraws it on its
   own. A recording consent's destination is the widest audience the person
   consented to: a public text read with the publication box left empty is stored
@@ -173,7 +176,9 @@ recording box. The rules are in `app/src/lib/recording/destination.ts`.
   `publicationWithdrawnAt` on `RecordingConsent` and `MultitrackConsent`. A
   consent given on the public video's text before the publication had its own
   box included it, and still does. Giving the publication later stamps the
-  proofs it rides on; withdrawing it narrows the consent to a reserved video and
+  proofs it rides on, and the registration (`consentPublicationAt`); a withdrawn
+  period it replaces stays (`publicationEarlierPeriods`), so the proofs show
+  each period; withdrawing it narrows the consent to a reserved video and
   keeps the recording and the transcription. It ends with the consent it rides
   on: the recording where one was given, otherwise the transcription. On a
   public video the AI pipeline's per-person tracks, when they are transcribed,

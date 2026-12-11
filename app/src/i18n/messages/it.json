@@ -671,6 +671,7 @@
     "listenOnly": {
       "title": "Sei in solo ascolto.",
       "body": "Non hai dato il consenso alla registrazione: segui e scrivi in chat, ma microfono, videocamera e schermo restano chiusi, anche se chi conduce ti dà la parola. Per intervenire, acconsenti.",
+      "bodyPublication": "Hai dato il consenso alla registrazione, non alla pubblicazione: il video è pubblico e qui la voce non si può togliere. Segui e scrivi in chat, ma microfono, videocamera e schermo restano chiusi. Per intervenire, acconsenti alla pubblicazione.",
       "consent": "Acconsento alla registrazione e intervengo",
       "joining": "Rientro in sala…",
       "error": "Non è stato possibile rientrare: riprova."
@@ -722,6 +723,7 @@
         "title": "Pubblicazione",
         "give": "Acconsento alla pubblicazione",
         "giveEffect": "La tua voce e i tuoi interventi possono entrare nel video pubblicato e nei testi pubblicati. Senza, ne restano fuori e partecipi lo stesso.",
+        "giveEffectListenOnly": "La tua voce e i tuoi interventi possono entrare nel video pubblicato e nei testi pubblicati. Senza, segui in solo ascolto: qui la voce non si può togliere dal video.",
         "withdrawEffect": "Se lo ritiri, da ora la tua voce resta fuori dal video pubblicato e dai testi pubblicati. Ciò che è già stato pubblicato resta: per farlo togliere scrivi a chi organizza.",
         "needsRecording": "Si può dare dopo il consenso alla registrazione e alla trascrizione."
       }
@@ -737,7 +739,8 @@
     "voiceExcluded": {
       "title": "Partecipi senza registrazione.",
       "consent": "Acconsento alla registrazione",
-      "body": "Non hai dato il consenso alla registrazione: partecipi come tutti, ma la tua voce resta fuori dalla registrazione. Il tuo volto e il tuo nome non compaiono comunque mai nel video."
+      "body": "Non hai dato il consenso alla registrazione: partecipi come tutti, ma la tua voce resta fuori dalla registrazione. Il tuo volto e il tuo nome non compaiono comunque mai nel video.",
+      "bodyPublication": "Hai dato il consenso alla registrazione, non alla pubblicazione: il video è pubblico, quindi la tua voce ne resta fuori. Partecipi come tutti. Il tuo volto e il tuo nome non compaiono comunque mai nel video."
     },
     "nickname": {
       "reserved": "Moderatore,Moderatrice,Relatore,Relatrice,Partecipante,Ospite,Organizzatore,Organizzatrice,Amministratore,Amministratrice,Conduttore,Conduttrice",
@@ -4784,6 +4787,7 @@
       "reservedNote": "Il video resta riservato a chi organizza e a chi si è iscritto: non viene pubblicato. Chi si è iscritto può vederlo finché i dati della sua iscrizione sono conservati.",
       "publication": "Acconsento alla pubblicazione: la mia voce e ciò che dico possono comparire nel video e nei testi che ne derivano, come la trascrizione e la sintesi, che chiunque può vedere sulla pagina dell’evento e nella libreria video.",
       "publicationOptional": "È facoltativo: senza, la tua voce e i tuoi interventi restano fuori dal video pubblicato e dai testi pubblicati.",
+      "publicationOptionalListenOnly": "È facoltativo, ma qui la voce di chi interviene non si può togliere dal video: senza, partecipi in solo ascolto. Segui e scrivi in chat, ma microfono, videocamera e schermo restano chiusi.",
       "publicationNeedsConsent": "Si dà insieme al consenso alla registrazione e alla trascrizione.",
       "recordingNoVideo": "Acconsento alla registrazione dell'evento. Il video della sala non viene registrato: restano solo le tracce audio di chi acconsente alla trascrizione, se l'evento le prevede.",
       "multitrack": "Acconsento alla trascrizione dei miei interventi, con il mio nome, per il resoconto dell'evento. Se l'evento registra una traccia audio per ogni persona, la mia voce viene registrata a questo solo scopo e la traccia si cancella dopo la trascrizione; non viene usata per identificare o riprodurre la mia voce.",

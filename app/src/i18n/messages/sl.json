@@ -671,6 +671,7 @@
     "listenOnly": {
       "title": "Samo poslušate.",
       "body": "Niste privolili v snemanje: spremljate in pišete v klepet, mikrofon, kamera in zaslon pa ostanejo izklopljeni, tudi če vam voditelj da besedo. Če želite spregovoriti, privolite.",
+      "bodyPublication": "Dali ste privolitev za snemanje, ne pa za objavo: videoposnetek je javen in tukaj glasu iz njega ni mogoče odstraniti. Spremljate in pišete v klepet, mikrofon, kamera in zaslon pa ostanejo izklopljeni. Če želite govoriti, dajte privolitev za objavo.",
       "consent": "Privolim v snemanje in sodelujem",
       "joining": "Ponoven vstop v sobo…",
       "error": "Ponoven vstop ni uspel: poskusite znova."
@@ -722,6 +723,7 @@
         "title": "Objava",
         "give": "Privolim v objavo",
         "giveEffect": "Vaš glas in vaši prispevki lahko pridejo v objavljeni video in objavljena besedila. Brez privolitve ostanejo zunaj, vi pa vseeno sodelujete.",
+        "giveEffectListenOnly": "Vaš glas in vaši posegi lahko pridejo v objavljeni videoposnetek in v objavljena besedila. Brez nje spremljate samo s poslušanjem: tukaj glasu ni mogoče odstraniti iz videoposnetka.",
         "withdrawEffect": "Če jo prekličete, od zdaj vaš glas ostane zunaj objavljenega videa in objavljenih besedil. Kar je že objavljeno, ostane: za odstranitev pišite organizatorjem.",
         "needsRecording": "Date jo lahko po privolitvi v snemanje in prepis."
       }
@@ -737,7 +739,8 @@
     "voiceExcluded": {
       "title": "Sodelujete brez snemanja.",
       "consent": "Privolim v snemanje",
-      "body": "Niste privolili v snemanje: sodelujete kot vsi, vaš glas pa ostane zunaj posnetka. Vaš obraz in vaše ime se v videu tako ali tako nikoli ne pojavita."
+      "body": "Niste privolili v snemanje: sodelujete kot vsi, vaš glas pa ostane zunaj posnetka. Vaš obraz in vaše ime se v videu tako ali tako nikoli ne pojavita.",
+      "bodyPublication": "Dali ste privolitev za snemanje, ne pa za objavo: videoposnetek je javen, zato vaš glas ostane zunaj njega. Sodelujete kot vsi drugi. Vaš obraz in ime se v videoposnetku tako ali tako nikoli ne pojavita."
     },
     "nickname": {
       "reserved": "Moderator,Moderatorka,Govornik,Govornica,Predavatelj,Predavateljica,Udeleženec,Udeleženka,Gost,Gostja,Organizator,Organizatorka,Administrator,Skrbnik,Gostitelj",
@@ -4784,6 +4787,7 @@
       "reservedNote": "Video ostane na voljo samo organizatorjem in prijavljenim osebam in se ne objavi. Prijavljena oseba si ga lahko ogleda, dokler se hranijo podatki o njeni prijavi.",
       "publication": "Privolim v objavo: moj glas in to, kar povem, se lahko pojavijo v videu in v besedilih, ki nastanejo iz njega, kot sta prepis in povzetek, ki si jih lahko kdor koli ogleda na strani dogodka in v videoknjižnici.",
       "publicationOptional": "Ni obvezno: brez te privolitve vaš glas in vaši prispevki ostanejo zunaj objavljenega videa in objavljenih besedil.",
+      "publicationOptionalListenOnly": "Ni obvezna, vendar tukaj glasu tistega, ki govori, ni mogoče odstraniti iz videoposnetka: brez nje sodelujete samo s poslušanjem. Spremljate in pišete v klepet, mikrofon, kamera in zaslon pa ostanejo izklopljeni.",
       "publicationNeedsConsent": "Da se skupaj s privolitvijo v snemanje in prepis.",
       "recordingNoVideo": "Privolim v snemanje dogodka. Video dvorane se ne snema: ostanejo samo zvočne sledi oseb, ki privolijo v prepis, če jih dogodek predvideva.",
       "multitrack": "Privolim, da se moji prispevki prepišejo z mojim imenom za poročilo o dogodku. Če dogodek snema ločen zvočni posnetek za vsako osebo, se moj glas snema samo za ta namen, posnetek pa se po prepisu izbriše; ne uporablja se za prepoznavanje ali posnemanje mojega glasu.",

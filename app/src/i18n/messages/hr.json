@@ -671,6 +671,7 @@
     "listenOnly": {
       "title": "Samo slušate.",
       "body": "Niste dali pristanak na snimanje: pratite i pišete u chatu, ali mikrofon, kamera i zaslon ostaju isključeni, čak i ako vam voditelj da riječ. Da biste se uključili, dajte pristanak.",
+      "bodyPublication": "Dali ste privolu za snimanje, ali ne za objavu: videozapis je javan i ovdje se glas iz njega ne može ukloniti. Pratite i pišete u chatu, ali mikrofon, kamera i zaslon ostaju isključeni. Da biste govorili, dajte privolu za objavu.",
       "consent": "Pristajem na snimanje i uključujem se",
       "joining": "Ponovni ulazak u sobu…",
       "error": "Ponovni ulazak nije uspio: pokušajte ponovno."
@@ -722,6 +723,7 @@
         "title": "Objava",
         "give": "Pristajem na objavu",
         "giveEffect": "Vaš glas i vaša izlaganja mogu ući u objavljeni videozapis i objavljene tekstove. Bez privole ostaju izvan njih, a vi svejedno sudjelujete.",
+        "giveEffectListenOnly": "Vaš glas i vaša izlaganja mogu ući u objavljeni videozapis i u objavljene tekstove. Bez nje pratite samo slušanjem: ovdje se glas ne može ukloniti iz videozapisa.",
         "withdrawEffect": "Ako je povučete, od sada vaš glas ostaje izvan objavljenog videozapisa i objavljenih tekstova. Ono što je već objavljeno ostaje: za uklanjanje pišite organizatorima.",
         "needsRecording": "Možete je dati nakon privole za snimanje i transkripciju."
       }
@@ -737,7 +739,8 @@
     "voiceExcluded": {
       "title": "Sudjelujete bez snimanja.",
       "consent": "Dajem privolu za snimanje",
-      "body": "Niste dali pristanak za snimanje: sudjelujete kao i svi, ali vaš glas ostaje izvan snimke. Vaše lice i vaše ime ionako se nikada ne pojavljuju u videozapisu."
+      "body": "Niste dali pristanak za snimanje: sudjelujete kao i svi, ali vaš glas ostaje izvan snimke. Vaše lice i vaše ime ionako se nikada ne pojavljuju u videozapisu.",
+      "bodyPublication": "Dali ste privolu za snimanje, ali ne za objavu: videozapis je javan, pa vaš glas ostaje izvan njega. Sudjelujete kao i svi ostali. Vaše lice i ime ionako se nikad ne pojavljuju u videozapisu."
     },
     "nickname": {
       "reserved": "Moderator,Moderatorica,Govornik,Govornica,Predavač,Predavačica,Sudionik,Sudionica,Gost,Gošća,Organizator,Organizatorica,Administrator,Administratorica,Domaćin",
@@ -4784,6 +4787,7 @@
       "reservedNote": "Videozapis ostaje dostupan samo organizatorima i prijavljenima: ne objavljuje se. Prijavljeni ga mogu gledati dok se čuvaju podaci o njihovoj prijavi.",
       "publication": "Pristajem na objavu: moj glas i ono što kažem mogu se pojaviti u videozapisu i u tekstovima izrađenima iz njega, kao što su transkript i sažetak, koje svatko može vidjeti na stranici događaja i u videoteci.",
       "publicationOptional": "Nije obvezno: bez ove privole vaš glas i vaša izlaganja ostaju izvan objavljenog videozapisa i objavljenih tekstova.",
+      "publicationOptionalListenOnly": "Neobvezno je, ali ovdje se glas onoga tko govori ne može ukloniti iz videozapisa: bez nje sudjelujete samo slušanjem. Pratite i pišete u chatu, ali mikrofon, kamera i zaslon ostaju isključeni.",
       "publicationNeedsConsent": "Daje se zajedno s privolom za snimanje i transkripciju.",
       "recordingNoVideo": "Pristajem na snimanje događaja. Videozapis dvorane ne snima se: ostaju samo audiozapisi osoba koje daju privolu za transkripciju, ako ih događaj predviđa.",
       "multitrack": "Pristajem da se moja izlaganja transkribiraju s mojim imenom za izvješće o događanju. Ako događanje snima zaseban audiozapis za svaku osobu, moj se glas snima samo u tu svrhu, a zapis se briše nakon transkripcije; ne koristi se za prepoznavanje ili oponašanje mog glasa.",

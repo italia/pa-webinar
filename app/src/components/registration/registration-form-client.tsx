@@ -1092,7 +1092,11 @@ export default function RegistrationFormClient({
               <span className="consent-mark">{t('optionalMark')}</span>
             </Label>
             <div id="consentPublicationNota" className="text-secondary small mt-1">
-              {tg('consent.publicationOptional')}
+              {tg(
+                partecipanti === 'visibili'
+                  ? 'consent.publicationOptionalListenOnly'
+                  : 'consent.publicationOptional'
+              )}
               {!pubblicazioneAperta && <> {tg('consent.publicationNeedsConsent')}</>}
             </div>
           </FormGroup>

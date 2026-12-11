@@ -333,7 +333,11 @@ export default function ConsentsDialog({
                 ? t('publication.withdrawEffect')
                 : pubblicazione.serveConsenso
                   ? t('publication.needsRecording')
-                  : t('publication.giveEffect'),
+                  : t(
+                      registrazione?.partecipanti === 'visibili'
+                        ? 'publication.giveEffectListenOnly'
+                        : 'publication.giveEffect'
+                    ),
               pubblicazione.dato ? null : tGdpr('publication'),
               pubblicazione.dato ? (
                 confermaRitiro('live-consents-pub', 'ritiraPubblicazione', t('withdraw'))

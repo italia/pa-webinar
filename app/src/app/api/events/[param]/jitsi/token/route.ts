@@ -33,7 +33,7 @@ import { rateLimit, getClientIp } from '@/lib/rate-limit';
 import { limiteTokenOspiti } from '@/lib/room-rate-limit';
 import { readOwnedEventAccess } from '@/lib/event-session';
 import { guestAccessAllowed } from '@/lib/events/guest-window';
-import { periodoSostituito } from '@/lib/gdpr/consent-proofs';
+import { conPubblicazioneRitirata, periodoSostituito } from '@/lib/gdpr/consent-proofs';
 import {
   type ConsensiInVigore,
   pubblicazioneDeiPosti,
@@ -471,7 +471,12 @@ async function registraConsensi(
                 textVersion: { gte: VERSIONE_TESTO_TRASCRIZIONE },
                 withdrawnAt: null,
               },
-              select: { id: true, publicationConsentedAt: true, publicationWithdrawnAt: true },
+              select: {
+                id: true,
+                publicationConsentedAt: true,
+                publicationWithdrawnAt: true,
+                publicationEarlierPeriods: true,
+              },
             })
           : null;
         if (!gia) {
@@ -486,10 +491,18 @@ async function registraConsensi(
           pubblicazioneTrascrizione &&
           (!gia.publicationConsentedAt || gia.publicationWithdrawnAt)
         ) {
-          // The publication given now, on the transcription already given.
+          // The publication given now, on the transcription already given: a
+          // withdrawn period stays in the proof.
           await prisma.multitrackConsent.update({
             where: { id: gia.id },
-            data: { publicationConsentedAt: pubblicazioneTrascrizione, publicationWithdrawnAt: null },
+            data: {
+              publicationConsentedAt: pubblicazioneTrascrizione,
+              publicationWithdrawnAt: null,
+              publicationEarlierPeriods: conPubblicazioneRitirata(gia.publicationEarlierPeriods, {
+                consentedAt: gia.publicationConsentedAt,
+                withdrawnAt: gia.publicationWithdrawnAt,
+              }),
+            },
           });
         }
       }),

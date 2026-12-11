@@ -671,6 +671,7 @@
     "listenOnly": {
       "title": "Sie hören nur zu.",
       "body": "Sie haben nicht in die Aufzeichnung eingewilligt: Sie verfolgen das Event und schreiben im Chat, aber Mikrofon, Kamera und Bildschirm bleiben aus, auch wenn die Moderation Ihnen das Wort erteilt. Um zu sprechen, willigen Sie ein.",
+      "bodyPublication": "Sie haben der Aufzeichnung zugestimmt, nicht der Veröffentlichung: Das Video ist öffentlich, und hier lässt sich eine Stimme nicht daraus entfernen. Sie verfolgen das Geschehen und schreiben im Chat, aber Mikrofon, Kamera und Bildschirm bleiben aus. Um zu sprechen, stimmen Sie der Veröffentlichung zu.",
       "consent": "Ich willige in die Aufzeichnung ein und mache mit",
       "joining": "Erneuter Eintritt in den Raum…",
       "error": "Erneuter Eintritt fehlgeschlagen: bitte erneut versuchen."
@@ -722,6 +723,7 @@
         "title": "Veröffentlichung",
         "give": "Ich willige in die Veröffentlichung ein",
         "giveEffect": "Ihre Stimme und Ihre Beiträge können in das veröffentlichte Video und in die veröffentlichten Texte aufgenommen werden. Ohne Einwilligung bleiben sie außen vor, und Sie nehmen trotzdem teil.",
+        "giveEffectListenOnly": "Ihre Stimme und Ihre Beiträge können in das veröffentlichte Video und in die veröffentlichten Texte eingehen. Ohne sie verfolgen Sie nur zuhörend: Hier lässt sich eine Stimme nicht aus dem Video entfernen.",
         "withdrawEffect": "Wenn Sie sie widerrufen, bleibt Ihre Stimme ab jetzt außerhalb des veröffentlichten Videos und der veröffentlichten Texte. Bereits Veröffentlichtes bleibt bestehen: Wenden Sie sich für die Entfernung an die Veranstalter.",
         "needsRecording": "Sie können sie nach der Einwilligung in Aufzeichnung und Transkription erteilen."
       }
@@ -737,7 +739,8 @@
     "voiceExcluded": {
       "title": "Sie nehmen ohne Aufzeichnung teil.",
       "consent": "Ich stimme der Aufzeichnung zu",
-      "body": "Sie haben nicht in die Aufzeichnung eingewilligt: Sie nehmen wie alle teil, aber Ihre Stimme bleibt außerhalb der Aufzeichnung. Ihr Gesicht und Ihr Name erscheinen ohnehin nie im Video."
+      "body": "Sie haben nicht in die Aufzeichnung eingewilligt: Sie nehmen wie alle teil, aber Ihre Stimme bleibt außerhalb der Aufzeichnung. Ihr Gesicht und Ihr Name erscheinen ohnehin nie im Video.",
+      "bodyPublication": "Sie haben der Aufzeichnung zugestimmt, nicht der Veröffentlichung: Das Video ist öffentlich, daher bleibt Ihre Stimme draußen. Sie nehmen wie alle anderen teil. Ihr Gesicht und Ihr Name erscheinen ohnehin nie im Video."
     },
     "nickname": {
       "reserved": "Moderator,Moderatorin,Referent,Referentin,Sprecher,Sprecherin,Teilnehmer,Teilnehmerin,Teilnehmende,Gast,Veranstalter,Veranstalterin,Organisator,Organisatorin,Administrator,Administratorin",
@@ -4784,6 +4787,7 @@
       "reservedNote": "Das Video bleibt den Veranstaltern und den Angemeldeten vorbehalten: Es wird nicht veröffentlicht. Angemeldete können es ansehen, solange ihre Anmeldedaten aufbewahrt werden.",
       "publication": "Ich willige in die Veröffentlichung ein: Meine Stimme und was ich sage, können im Video und in den daraus erstellten Texten erscheinen, etwa im Transkript und in der Zusammenfassung, die alle auf der Seite der Veranstaltung und in der Videothek sehen können.",
       "publicationOptional": "Freiwillig: Ohne diese Einwilligung bleiben Ihre Stimme und Ihre Beiträge außerhalb des veröffentlichten Videos und der veröffentlichten Texte.",
+      "publicationOptionalListenOnly": "Sie ist freiwillig, aber hier lässt sich die Stimme der Sprechenden nicht aus dem Video entfernen: Ohne sie nehmen Sie nur zuhörend teil. Sie verfolgen das Geschehen und schreiben im Chat, aber Mikrofon, Kamera und Bildschirm bleiben aus.",
       "publicationNeedsConsent": "Sie wird zusammen mit der Einwilligung in Aufzeichnung und Transkription erteilt.",
       "recordingNoVideo": "Ich willige in die Aufzeichnung der Veranstaltung ein. Das Video des Raums wird nicht aufgezeichnet: Es bleiben nur die Tonspuren der Personen, die in die Transkription einwilligen, sofern die Veranstaltung diese vorsieht.",
       "multitrack": "Ich willige ein, dass meine Wortbeiträge mit meinem Namen für den Bericht der Veranstaltung transkribiert werden. Zeichnet die Veranstaltung für jede Person eine eigene Tonspur auf, wird meine Stimme nur zu diesem Zweck aufgezeichnet und die Spur nach der Transkription gelöscht; sie wird nicht verwendet, um meine Stimme zu identifizieren oder nachzubilden.",

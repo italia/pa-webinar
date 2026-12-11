@@ -14,6 +14,7 @@ import { costruisciTrascrizioneDaiSottotitoli } from '@/lib/captions/transcript'
 import { prisma } from '@/lib/db';
 import { encryptPII, tryDecryptPII } from '@/lib/crypto/pii';
 import { daiConsenso } from '@/lib/gdpr/consent-giving';
+import { leggiRigheProve } from '@/lib/gdpr/consent-proofs';
 import { ritiraConsensi } from '@/lib/live/consent-withdrawal';
 import { registrazioneDellIscrizione } from '@/lib/live/consents-in-force';
 
@@ -333,6 +334,100 @@ describe("the publication given from the page of one's own data", () => {
       kind: 'publication',
       givenAgain: true,
     });
+    // The withdrawn period stays in the proof, and the new one holds from now.
+    expect(dopo.consentPublicationAt).not.toBeNull();
+    const pubblicazioni = (await leggiRigheProve(prisma, e.id)).filter(
+      (p) => p.kind === 'publication'
+    );
+    expect(pubblicazioni).toHaveLength(2);
+    expect(pubblicazioni[0]).toMatchObject({
+      givenAt: dopo.consentTimestamp.toISOString(),
+      withdrawnAt: ORA.toISOString(),
+    });
+    expect(pubblicazioni[1]).toMatchObject({
+      givenAt: dopo.consentPublicationAt!.toISOString(),
+      withdrawnAt: null,
+    });
+  });
+
+  it('refused at registration and given later: it holds from when it was given', async () => {
+    const e = await creaEvento(PUBBLICO);
+    const r = await iscrizione(e.id, {
+      consentRecording: true,
+      consentRecordingDestination: 'REGISTRANTS',
+      consentRecordingVersion: 4,
+      consentPublication: false,
+    });
+    expect(await dai(r)).toBe('dato');
+    const dopo = await prisma.registration.findUniqueOrThrow({ where: { id: r.id } });
+    const pubblicazioni = (await leggiRigheProve(prisma, e.id)).filter(
+      (p) => p.kind === 'publication'
+    );
+    expect(pubblicazioni).toEqual([
+      expect.objectContaining({
+        givenAt: dopo.consentPublicationAt!.toISOString(),
+        withdrawnAt: null,
+      }),
+    ]);
+  });
+
+  it('given again on the proofs: their withdrawn periods stay', async () => {
+    const e = await creaEvento(PUBBLICO);
+    const r = await iscrizione(e.id, {
+      consentRecording: false,
+      consentMultitrack: false,
+    });
+    const prima = new Date('2026-12-11T09:00:00Z');
+    await provaDiSala(e.id, `reg-${r.id}-bbbb2222`, {
+      registrationId: r.id,
+      destination: 'REGISTRANTS',
+      textVersion: 4,
+      publicationConsentedAt: prima,
+      publicationWithdrawnAt: ORA,
+    });
+    await prisma.multitrackConsent.create({
+      data: {
+        eventId: e.id,
+        jitsiUserId: `reg-${r.id}-bbbb2222`,
+        displayName: encryptPII('Ospite'),
+        registrationId: r.id,
+        textVersion: 3,
+        publicationConsentedAt: prima,
+        publicationWithdrawnAt: ORA,
+      },
+    });
+    expect(await dai(r)).toBe('dato');
+    const ritirate = (await leggiRigheProve(prisma, e.id)).filter(
+      (p) => p.kind === 'publication' && p.withdrawnAt !== null
+    );
+    expect(ritirate).toHaveLength(2);
+    for (const riga of ritirate) {
+      expect(riga).toMatchObject({
+        givenAt: prima.toISOString(),
+        withdrawnAt: ORA.toISOString(),
+        superata: false,
+      });
+    }
+    const correnti = (await leggiRigheProve(prisma, e.id)).filter(
+      (p) => p.kind === 'publication' && p.withdrawnAt === null
+    );
+    expect(correnti).toHaveLength(2);
+  });
+
+  it('the transcription can be given on a recording consent left without it', async () => {
+    const e = await creaEvento(PUBBLICO);
+    const r = await iscrizione(e.id, {
+      consentRecording: true,
+      consentRecordingDestination: 'REGISTRANTS',
+      consentRecordingVersion: 4,
+      consentPublication: false,
+      consentMultitrack: false,
+    });
+    expect(
+      await daiConsenso(r.emailHash, r.id, 'transcription', {
+        letto: { trascrizione: 'multitrackRetained' },
+      })
+    ).toBe('dato');
   });
 
   it('where only the transcription was given, it publishes the transcription', async () => {

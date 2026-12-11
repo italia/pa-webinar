@@ -993,7 +993,7 @@ registry.registerPath({
                 z.object({
                   id: z.guid().openapi({ description: 'The `proofId` of POST /api/gdpr/consents' }),
                   eventId: z.guid(),
-                  kind: z.enum(['recording', 'transcription']),
+                  kind: z.enum(['recording', 'transcription', 'publication']),
                   source: z.enum(['registration', 'room']),
                   role: z.enum(['registrant', 'guest', 'host']),
                   name: z.string().nullable(),
@@ -1023,7 +1023,7 @@ registry.registerPath({
               .array(
                 z.object({
                   eventId: z.guid(),
-                  kind: z.enum(['recording', 'transcription']),
+                  kind: z.enum(['recording', 'transcription', 'publication']),
                   name: z.string().nullable(),
                   locale: z.string().nullable(),
                   textVersion: z.number().int().nullable(),
@@ -1077,14 +1077,14 @@ registry.registerPath({
                 .object({
                   token: z.string(),
                   registrationId: z.guid(),
-                  consent: z.enum(['recording', 'transcription', 'futureCommunications']),
+                  consent: z.enum(['recording', 'transcription', 'publication', 'futureCommunications']),
                 })
                 .strict(),
               z
                 .object({
                   token: z.string(),
                   proofId: z.guid(),
-                  consent: z.enum(['recording', 'transcription']),
+                  consent: z.enum(['recording', 'transcription', 'publication']),
                 })
                 .strict(),
             ])

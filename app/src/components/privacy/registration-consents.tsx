@@ -159,7 +159,14 @@ export default function RegistrationConsents({
           .join(' ')
       : null,
     publication: offerta?.publication
-      ? [tGdpr('publication'), tGdpr('publicationOptional')].join(' ')
+      ? [
+          tGdpr('publication'),
+          tGdpr(
+            offerta.recording?.participants === 'visibili'
+              ? 'publicationOptionalListenOnly'
+              : 'publicationOptional'
+          ),
+        ].join(' ')
       : null,
     transcription: offerta?.transcription
       ? [

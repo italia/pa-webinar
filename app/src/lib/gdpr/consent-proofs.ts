@@ -148,12 +148,73 @@ export function periodoSostituito(p: {
     withdrawnAt: p.withdrawnAt?.toISOString() ?? null,
     destination: p.destination,
     textVersion: p.textVersion,
-    ...(p.publicationConsentedAt && {
-      publicationConsentedAt: p.publicationConsentedAt.toISOString(),
+    // A withdrawal alone is kept too: on a proof written before the publication
+    // had its own box, it is the end of the publication its text included.
+    ...((p.publicationConsentedAt || p.publicationWithdrawnAt) && {
+      publicationConsentedAt: p.publicationConsentedAt?.toISOString() ?? null,
       publicationWithdrawnAt: p.publicationWithdrawnAt?.toISOString() ?? null,
     }),
     ...(origineDelPosto(p.jitsiUserId) === 'self-service' && { source: 'self-service' as const }),
   } satisfies PeriodoConsenso;
+}
+
+/** A publication period withdrawn and then replaced by a new one. A type,
+ *  not an interface: it goes to Prisma as JSON. */
+type PeriodoPubblicazione = {
+  consentedAt: string;
+  withdrawnAt: string;
+};
+
+/** The withdrawn publication periods a registration or a proof keeps
+ *  (`publicationEarlierPeriods`). */
+export function periodiPubblicazione(
+  v: Prisma.JsonValue | null | undefined
+): PeriodoPubblicazione[] {
+  if (!Array.isArray(v)) return [];
+  return v.flatMap((x) => {
+    if (typeof x !== 'object' || x === null || Array.isArray(x)) return [];
+    const { consentedAt, withdrawnAt } = x as Record<string, unknown>;
+    return typeof consentedAt === 'string' && typeof withdrawnAt === 'string'
+      ? [{ consentedAt, withdrawnAt }]
+      : [];
+  });
+}
+
+/**
+ * The publication periods to keep when the publication is given again: the
+ * earlier ones, and the current one if it was withdrawn. Undefined when there
+ * is nothing to add: the column stays as it is. Written by the room
+ * (api/events/[param]/jitsi/token) and the page of one's own data
+ * (lib/gdpr/consent-giving).
+ */
+export function conPubblicazioneRitirata(
+  precedenti: Prisma.JsonValue | null | undefined,
+  attuale: { consentedAt: Date | null; withdrawnAt: Date | null }
+): Prisma.InputJsonValue | undefined {
+  if (!attuale.consentedAt || !attuale.withdrawnAt) return undefined;
+  return [
+    ...periodiPubblicazione(precedenti),
+    {
+      consentedAt: attuale.consentedAt.toISOString(),
+      withdrawnAt: attuale.withdrawnAt.toISOString(),
+    },
+  ];
+}
+
+/** The rows of the withdrawn publication periods, before the current one. */
+function righePubblicazioneRitirate(
+  base: Pick<RigaProva, 'source' | 'role' | 'displayName' | 'emailHash' | 'locale' | 'holder'>,
+  v: Prisma.JsonValue | null | undefined
+): RigaProva[] {
+  return periodiPubblicazione(v).map((p) => ({
+    ...base,
+    kind: 'publication',
+    superata: false,
+    givenAt: p.consentedAt,
+    withdrawnAt: p.withdrawnAt,
+    textVersion: null,
+    destination: 'PUBLIC',
+  }));
 }
 
 const ruoloDiSala = (p: ProvaDiSala): RuoloConsenso =>
@@ -375,6 +436,8 @@ export async function leggiRigheProve(
         consentMultitrackWithdrawnAt: true,
         consentPublication: true,
         consentPublicationWithdrawnAt: true,
+        consentPublicationAt: true,
+        publicationEarlierPeriods: true,
       },
     }),
     db.recordingConsent.findMany({
@@ -394,6 +457,7 @@ export async function leggiRigheProve(
         textVersion: true,
         publicationConsentedAt: true,
         publicationWithdrawnAt: true,
+        publicationEarlierPeriods: true,
         registration: { select: { emailHash: true } },
         eventModerator: { select: { emailHash: true } },
         staffAccount: { select: { emailHash: true } },
@@ -414,6 +478,7 @@ export async function leggiRigheProve(
         textVersion: true,
         publicationConsentedAt: true,
         publicationWithdrawnAt: true,
+        publicationEarlierPeriods: true,
         registration: { select: { emailHash: true } },
         eventModerator: { select: { emailHash: true } },
         staffAccount: { select: { emailHash: true } },
@@ -455,11 +520,14 @@ export async function leggiRigheProve(
     const pubblicazione =
       r.consentPublication ??
       (r.consentRecording === true && r.consentRecordingDestination === 'PUBLIC');
+    righe.push(...righePubblicazioneRitirate(base, r.publicationEarlierPeriods));
     if (pubblicazione) {
       const fine = r.consentRecording ? r.consentRecordingWithdrawnAt : r.consentMultitrackWithdrawnAt;
       righe.push({
         ...base,
         kind: 'publication',
+        // Given again from one's own data, it holds from then.
+        givenAt: (r.consentPublicationAt ?? r.consentTimestamp).toISOString(),
         withdrawnAt: (r.consentPublicationWithdrawnAt ?? fine)?.toISOString() ?? null,
         textVersion: null,
         destination: 'PUBLIC',
@@ -503,6 +571,12 @@ export async function leggiRigheProve(
         });
       }
     }
+    righe.push(
+      ...righePubblicazioneRitirate(
+        { ...base, source: origineDelPosto(p.jitsiUserId) },
+        p.publicationEarlierPeriods
+      )
+    );
     righe.push({
       ...base,
       source: origineDelPosto(p.jitsiUserId),
@@ -538,6 +612,19 @@ export async function leggiRigheProve(
       destination: null,
       holder: titolareDiSala(p),
     });
+    righe.push(
+      ...righePubblicazioneRitirate(
+        {
+          source: origineDelPosto(p.jitsiUserId),
+          role: ruoloDiSala(p),
+          displayName: p.displayName ?? null,
+          emailHash: improntaDiSala(p),
+          locale: p.locale ?? null,
+          holder: titolareDiSala(p),
+        },
+        p.publicationEarlierPeriods
+      )
+    );
     if (p.publicationConsentedAt) {
       righe.push({
         kind: 'publication',

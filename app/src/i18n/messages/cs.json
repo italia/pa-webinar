@@ -671,6 +671,7 @@
     "listenOnly": {
       "title": "Jste pouze posluchač.",
       "body": "Nedali jste souhlas se záznamem: sledujete a píšete do chatu, ale mikrofon, kamera a obrazovka zůstávají vypnuté, i když vám moderátor dá slovo. Chcete-li promluvit, udělte souhlas.",
+      "bodyPublication": "Udělili jste souhlas se záznamem, ne se zveřejněním: video je veřejné a zde z něj nelze hlas odstranit. Sledujete a píšete do chatu, ale mikrofon, kamera a obrazovka zůstávají vypnuté. Chcete-li promluvit, udělte souhlas se zveřejněním.",
       "consent": "Souhlasím se záznamem a zapojím se",
       "joining": "Opětovný vstup do místnosti…",
       "error": "Znovu vstoupit se nepodařilo: zkuste to znovu."
@@ -722,6 +723,7 @@
         "title": "Zveřejnění",
         "give": "Souhlasím se zveřejněním",
         "giveEffect": "Váš hlas a vaše příspěvky se mohou dostat do zveřejněného videa a zveřejněných textů. Bez souhlasu zůstanou mimo ně a účastníte se i tak.",
+        "giveEffectListenOnly": "Váš hlas a vaše příspěvky se mohou objevit ve zveřejněném videu a ve zveřejněných textech. Bez něj sledujete pouze jako posluchač: zde nelze hlas z videa odstranit.",
         "withdrawEffect": "Pokud ho odvoláte, od teď zůstane váš hlas mimo zveřejněné video a zveřejněné texty. Co už bylo zveřejněno, zůstává: o odstranění požádejte pořadatele.",
         "needsRecording": "Můžete ho udělit po souhlasu se záznamem a přepisem."
       }
@@ -737,7 +739,8 @@
     "voiceExcluded": {
       "title": "Účastníte se bez nahrávání.",
       "consent": "Souhlasím s nahráváním",
-      "body": "Nedali jste souhlas s nahráváním: účastníte se jako všichni, ale váš hlas zůstává mimo záznam. Váš obličej a vaše jméno se ve videu stejně nikdy neobjeví."
+      "body": "Nedali jste souhlas s nahráváním: účastníte se jako všichni, ale váš hlas zůstává mimo záznam. Váš obličej a vaše jméno se ve videu stejně nikdy neobjeví.",
+      "bodyPublication": "Udělili jste souhlas se záznamem, ne se zveřejněním: video je veřejné, takže váš hlas v něm nebude. Účastníte se jako všichni ostatní. Vaše tvář ani jméno se ve videu stejně nikdy neobjeví."
     },
     "nickname": {
       "reserved": "Moderátor,Moderátorka,Řečník,Řečnice,Přednášející,Účastník,Účastnice,Host,Organizátor,Organizátorka,Administrátor,Správce",
@@ -4784,6 +4787,7 @@
       "reservedNote": "Video zůstává vyhrazeno pořadatelům a registrovaným: nezveřejňuje se. Registrovaní ho mohou sledovat, dokud jsou uchovávány údaje o jejich registraci.",
       "publication": "Souhlasím se zveřejněním: můj hlas a to, co řeknu, se mohou objevit ve videu a v textech z něj odvozených, jako je přepis a shrnutí, které může kdokoli vidět na stránce akce a ve videotéce.",
       "publicationOptional": "Je to dobrovolné: bez tohoto souhlasu zůstane váš hlas i vaše příspěvky mimo zveřejněné video a zveřejněné texty.",
+      "publicationOptionalListenOnly": "Je nepovinné, ale zde nelze hlas toho, kdo mluví, z videa odstranit: bez něj se účastníte pouze jako posluchač. Sledujete a píšete do chatu, ale mikrofon, kamera a obrazovka zůstávají vypnuté.",
       "publicationNeedsConsent": "Uděluje se spolu se souhlasem se záznamem a přepisem.",
       "recordingNoVideo": "Souhlasím se záznamem této akce. Video místnosti se nenahrává: zůstávají jen zvukové stopy těch, kdo souhlasí s přepisem, pokud s nimi akce počítá.",
       "multitrack": "Souhlasím s přepisem svých příspěvků se svým jménem pro zprávu z akce. Pokud akce nahrává samostatnou zvukovou stopu každé osoby, můj hlas se nahrává pouze za tímto účelem a stopa se po přepisu smaže; nepoužívá se k identifikaci ani k napodobení mého hlasu.",

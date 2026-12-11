@@ -671,6 +671,7 @@
     "listenOnly": {
       "title": "You are listening only.",
       "body": "You did not consent to the recording: you follow and write in the chat, but microphone, camera and screen stay off, even if the host gives you the floor. To speak, consent.",
+      "bodyPublication": "You consented to the recording, not to publication: the video is public and here a voice cannot be taken out of it. You follow and write in the chat, but microphone, camera and screen stay off. To speak, consent to publication.",
       "consent": "I consent to the recording and take part",
       "joining": "Rejoining the room…",
       "error": "Could not rejoin: please try again."
@@ -722,6 +723,7 @@
         "title": "Publication",
         "give": "I consent to publication",
         "giveEffect": "Your voice and what you say may appear in the published video and in the published texts. Without it they stay out, and you still take part.",
+        "giveEffectListenOnly": "Your voice and what you say may appear in the published video and in the published texts. Without it, you follow listening only: here a voice cannot be taken out of the video.",
         "withdrawEffect": "If you withdraw it, from now on your voice stays out of the published video and of the published texts. What has already been published stays: to have it removed, write to the organizers.",
         "needsRecording": "It can be given after the consent to recording and transcription."
       }
@@ -737,7 +739,8 @@
     "voiceExcluded": {
       "title": "You are taking part without being recorded.",
       "consent": "I consent to the recording",
-      "body": "You have not consented to the recording: you take part like everyone else, but your voice stays out of the recording. Your face and your name never appear in the video anyway."
+      "body": "You have not consented to the recording: you take part like everyone else, but your voice stays out of the recording. Your face and your name never appear in the video anyway.",
+      "bodyPublication": "You consented to the recording, not to publication: the video is public, so your voice stays out of it. You take part like everyone else. Your face and your name never appear in the video anyway."
     },
     "nickname": {
       "reserved": "Moderator,Speaker,Participant,Guest,Organizer,Organiser,Administrator,Host,Presenter",
@@ -4784,6 +4787,7 @@
       "reservedNote": "The video stays reserved to the organizers and to registered participants: it is not published. Registered participants can watch it as long as their registration data are kept.",
       "publication": "I consent to publication: my voice and what I say may appear in the video and in the texts made from it, such as the transcript and the summary, which anyone can see on the event page and in the video library.",
       "publicationOptional": "It is optional: without it, your voice and what you say stay out of the published video and of the published texts.",
+      "publicationOptionalListenOnly": "It is optional, but here the voice of whoever speaks cannot be taken out of the video: without it, you take part listening only. You follow and write in the chat, but microphone, camera and screen stay off.",
       "publicationNeedsConsent": "It is given together with the consent to recording and transcription.",
       "recordingNoVideo": "I consent to the recording of this event. The room video is not recorded: only the audio tracks of people who consent to transcription are kept, if the event uses them.",
       "multitrack": "I consent to my contributions being transcribed, with my name, for the event's report. If the event records a separate audio track for each person, my voice is recorded for this purpose only and the track is deleted after transcription; it is not used to identify or reproduce my voice.",

@@ -35,6 +35,9 @@ export interface ConsentNoticeProps {
   testoCambiato?: boolean;
   /** Closes the strip: consents and texts stay under "Your consents". */
   onChiudi: () => void;
+  /** The recording is given and only the publication is missing (public
+   *  video): the strip says so and its button gives the publication. */
+  pubblicazione?: boolean;
 }
 
 export default function ConsentNotice({
@@ -47,6 +50,7 @@ export default function ConsentNotice({
   errore,
   testoCambiato = false,
   onChiudi,
+  pubblicazione = false,
 }: ConsentNoticeProps & { variant: 'listenOnly' | 'voiceExcluded' }) {
   const tl = useTranslations('live.listenOnly');
   const tv = useTranslations('live.voiceExcluded');
@@ -64,18 +68,27 @@ export default function ConsentNotice({
         className="flex-shrink-0 live-listen-only__icona"
       />
       <p className="mb-0 flex-grow-1">
-        <strong>{title}</strong> {listenOnly ? tl('body') : tv('body')}
+        <strong>{title}</strong>{' '}
+        {pubblicazione
+          ? listenOnly
+            ? tl('bodyPublication')
+            : tv('bodyPublication')
+          : listenOnly
+            ? tl('body')
+            : tv('body')}
         {eventText && <TestoEnteFascia testo={eventText} />}
         <span id={textId} className="d-block small mt-1">
           {/* The publication has its own row in the consents window. */}
-          {chiaviCasellaConsensi({
-            registrazione: true,
-            tracce: false,
-            destinazione,
-            partecipanti,
-          })
-            .map((k) => tGdpr(k))
-            .join(' ')}
+          {pubblicazione
+            ? tGdpr('publication')
+            : chiaviCasellaConsensi({
+                registrazione: true,
+                tracce: false,
+                destinazione,
+                partecipanti,
+              })
+                .map((k) => tGdpr(k))
+                .join(' ')}
         </span>
         {/* Listen-only exists where participants may appear in the video: the
             name of someone who only follows may end up there too. */}
@@ -90,7 +103,13 @@ export default function ConsentNotice({
         disabled={inCorso}
         aria-describedby={textId}
       >
-        {inCorso ? tl('joining') : listenOnly ? tl('consent') : tv('consent')}
+        {inCorso
+          ? tl('joining')
+          : pubblicazione
+            ? tc('publication.give')
+            : listenOnly
+              ? tl('consent')
+              : tv('consent')}
       </button>
       <ChiudiFascia onChiudi={onChiudi} />
       {errore && (

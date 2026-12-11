@@ -534,6 +534,22 @@ describe('RegistrationConsents — the publication', () => {
     return JSON.parse(String(init.body));
   };
 
+  it('where a voice cannot be taken out of the video, its text says one listens only', () => {
+    monta(
+      { recording: { dato: true, ritiratoIl: null } },
+      {
+        offerta: {
+          ...pubblico,
+          recording: { ...pubblico.recording!, participants: 'visibili', inForce: true },
+          publication: { inForce: false, needsConsent: false },
+        },
+        locale: 'it',
+      }
+    );
+    expect(container.textContent).toContain(g.publicationOptionalListenOnly);
+    expect(container.textContent).not.toContain(g.publicationOptional);
+  });
+
   it('waits for the recording, whose text leaves the publication to its own row', async () => {
     const richiesta = vi.fn(async () => new Response('{}', { status: 200 }));
     vi.stubGlobal('fetch', richiesta);

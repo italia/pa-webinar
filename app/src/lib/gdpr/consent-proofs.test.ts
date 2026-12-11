@@ -13,10 +13,13 @@ vi.mock('@/lib/db', () => ({ prisma: db }));
 vi.mock('@/lib/crypto/pii', () => ({ tryDecryptPII: (v: string) => `chiaro:${v}` }));
 
 import {
+  conPubblicazioneRitirata,
   improntaTitolare,
   leggiRigheProve,
   origineDelPosto,
+  periodiPubblicazione,
   periodiSostituiti,
+  periodoSostituito,
   postoDaIMieiDati,
   proveConsensoEvento,
   riepilogoProve,
@@ -429,6 +432,50 @@ describe('periodiSostituiti', () => {
   it('un periodo dato dai propri dati e’ un periodo della stessa prova di sala', () => {
     const primo = periodo('10:00', null, { source: 'self-service' });
     expect([...periodiSostituiti([primo, periodo('11:00', null)])]).toEqual([primo]);
+  });
+});
+
+describe('periodoSostituito: the publication', () => {
+  const base = {
+    jitsiUserId: `reg-${REG}-abcd1234`,
+    consentedAt: t('09:00'),
+    withdrawnAt: null,
+    destination: 'PUBLIC' as const,
+    textVersion: 2,
+  };
+
+  it('keeps the withdrawal of a publication its public text included', () => {
+    expect(periodoSostituito({ ...base, publicationWithdrawnAt: t('10:00') })).toMatchObject({
+      publicationConsentedAt: null,
+      publicationWithdrawnAt: t('10:00').toISOString(),
+    });
+  });
+
+  it('without any publication time, says nothing about it', () => {
+    expect(periodoSostituito(base)).not.toHaveProperty('publicationWithdrawnAt');
+  });
+});
+
+describe('conPubblicazioneRitirata', () => {
+  it('adds the current period only when it was given and withdrawn', () => {
+    const ora = { consentedAt: t('09:00'), withdrawnAt: null };
+    expect(conPubblicazioneRitirata(null, ora)).toBe(undefined);
+    const soloRitiro = { consentedAt: null, withdrawnAt: t('10:00') };
+    expect(conPubblicazioneRitirata(null, soloRitiro)).toBe(undefined);
+    const prima = [
+      { consentedAt: t('08:00').toISOString(), withdrawnAt: t('08:30').toISOString() },
+    ];
+    const ritirata = { consentedAt: t('09:00'), withdrawnAt: t('10:00') };
+    expect(conPubblicazioneRitirata(prima, ritirata)).toEqual([
+      ...prima,
+      { consentedAt: t('09:00').toISOString(), withdrawnAt: t('10:00').toISOString() },
+    ]);
+  });
+
+  it('reads only well-formed periods', () => {
+    const misti = [{ consentedAt: 'a' }, 3, null, { consentedAt: 'b', withdrawnAt: 'c' }];
+    expect(periodiPubblicazione(misti)).toEqual([{ consentedAt: 'b', withdrawnAt: 'c' }]);
+    expect(periodiPubblicazione({})).toEqual([]);
   });
 });
 

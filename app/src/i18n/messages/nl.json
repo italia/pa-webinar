@@ -671,6 +671,7 @@
     "listenOnly": {
       "title": "Je luistert alleen mee.",
       "body": "Je hebt geen toestemming gegeven voor de opname: je volgt het evenement en schrijft in de chat, maar microfoon, camera en scherm blijven uit, ook als de moderator je het woord geeft. Geef toestemming om te spreken.",
+      "bodyPublication": "Je hebt toestemming gegeven voor de opname, niet voor de publicatie: de video is openbaar en hier kan een stem er niet uit worden gehaald. Je volgt en schrijft in de chat, maar microfoon, camera en scherm blijven uit. Geef toestemming voor de publicatie om te spreken.",
       "consent": "Ik geef toestemming voor de opname en doe mee",
       "joining": "Opnieuw de ruimte in…",
       "error": "Opnieuw binnenkomen mislukt: probeer het opnieuw."
@@ -722,6 +723,7 @@
         "title": "Publicatie",
         "give": "Ik geef toestemming voor de publicatie",
         "giveEffect": "Je stem en wat je zegt kunnen in de gepubliceerde video en in de gepubliceerde teksten komen. Zonder toestemming blijven ze erbuiten en doe je gewoon mee.",
+        "giveEffectListenOnly": "Je stem en je bijdragen kunnen in de gepubliceerde video en in de gepubliceerde teksten komen. Zonder volg je alleen luisterend: hier kan een stem niet uit de video worden gehaald.",
         "withdrawEffect": "Als je hem intrekt, blijft je stem vanaf nu buiten de gepubliceerde video en de gepubliceerde teksten. Wat al is gepubliceerd, blijft staan: schrijf de organisatoren om het te laten verwijderen.",
         "needsRecording": "Je kunt hem geven na toestemming voor de opname en de transcriptie."
       }
@@ -737,7 +739,8 @@
     "voiceExcluded": {
       "title": "U neemt deel zonder opname.",
       "consent": "Ik geef toestemming voor de opname",
-      "body": "Je hebt geen toestemming gegeven voor de opname: je neemt deel zoals iedereen, maar je stem blijft buiten de opname. Je gezicht en je naam komen sowieso nooit in de video."
+      "body": "Je hebt geen toestemming gegeven voor de opname: je neemt deel zoals iedereen, maar je stem blijft buiten de opname. Je gezicht en je naam komen sowieso nooit in de video.",
+      "bodyPublication": "Je hebt toestemming gegeven voor de opname, niet voor de publicatie: de video is openbaar, dus je stem blijft erbuiten. Je doet mee zoals iedereen. Je gezicht en je naam verschijnen sowieso nooit in de video."
     },
     "nickname": {
       "reserved": "Moderator,Spreker,Deelnemer,Gast,Organisator,Beheerder,Gastheer,Gastvrouw,Presentator",
@@ -4784,6 +4787,7 @@
       "reservedNote": "De video blijft voorbehouden aan de organisatoren en de ingeschrevenen: hij wordt niet gepubliceerd. De ingeschrevenen kunnen hem bekijken zolang de gegevens van hun inschrijving worden bewaard.",
       "publication": "Ik stem in met publicatie: mijn stem en wat ik zeg kunnen voorkomen in de video en in de teksten die daarvan worden gemaakt, zoals de transcriptie en de samenvatting, die iedereen kan bekijken op de pagina van het evenement en in de videobibliotheek.",
       "publicationOptional": "Dit is vrijwillig: zonder deze toestemming blijven je stem en wat je zegt buiten de gepubliceerde video en de gepubliceerde teksten.",
+      "publicationOptionalListenOnly": "Het is vrijwillig, maar hier kan de stem van wie spreekt niet uit de video worden gehaald: zonder doe je alleen luisterend mee. Je volgt en schrijft in de chat, maar microfoon, camera en scherm blijven uit.",
       "publicationNeedsConsent": "Deze wordt samen met de toestemming voor opname en transcriptie gegeven.",
       "recordingNoVideo": "Ik stem in met de opname van het evenement. De video van de zaal wordt niet opgenomen: alleen de audiosporen van wie toestemming geeft voor de transcriptie blijven over, als het evenement daarin voorziet.",
       "multitrack": "Ik geef toestemming om mijn bijdragen met mijn naam te transcriberen voor het verslag van het evenement. Als het evenement voor elke persoon een apart audiospoor opneemt, wordt mijn stem alleen daarvoor opgenomen en wordt het spoor na de transcriptie verwijderd; het wordt niet gebruikt om mijn stem te herkennen of na te bootsen.",

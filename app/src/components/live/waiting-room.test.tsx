@@ -619,6 +619,8 @@ describe('sala d\'attesa — consenso alla registrazione', () => {
       micOn: false,
       recordingConsent: true,
       recordingConsentDestination: null,
+      // The proofs record the joined box's texts.
+      joinedConsent: true,
       multitrackConsent: true,
     });
   });
@@ -874,6 +876,16 @@ describe('sala d\'attesa — consenso alla registrazione di chi conduce o interv
     expect(onEnterLive).toHaveBeenCalledWith('Relatore 1', { cameraOn: false, micOn: false });
   });
 
+  it('separate boxes: the proofs do not claim the joined text', () => {
+    render(conduce);
+    premi($<HTMLInputElement>('#waiting-recording-consent')!);
+    premi($<HTMLInputElement>('#waiting-multitrack-consent')!);
+    premi(pulsante(t.joinNowBtn));
+    const prefs = onEnterLive.mock.calls[0]?.[1];
+    expect(prefs).toMatchObject({ recordingConsent: true, multitrackConsent: true });
+    expect(prefs).not.toHaveProperty('joinedConsent');
+  });
+
   it('la trascrizione dei propri interventi si apre solo dopo il consenso alla registrazione', () => {
     render(conduce);
     const trascrizione = $<HTMLInputElement>('#waiting-multitrack-consent')!;
@@ -1046,6 +1058,14 @@ describe('waiting room — publication', () => {
       recordingConsentDestination: 'PUBLIC',
       publicationConsent: true,
     });
+  });
+
+  it('where a voice cannot be taken out of the video, without it one listens only', () => {
+    render({ ...pubblico, partecipanti: 'visibili' });
+    expect(container.textContent).toContain(messages.gdpr.consent.publicationOptionalListenOnly);
+    expect(container.textContent).not.toContain(messages.gdpr.consent.publicationOptional);
+    render(pubblico);
+    expect(container.textContent).toContain(messages.gdpr.consent.publicationOptional);
   });
 
   it('is not asked again once given', () => {

@@ -43,7 +43,11 @@ import { captionsTranscriptActive } from '@/lib/captions/availability';
 import { bloccaTrascrizioneEvento } from '@/lib/captions/transcript';
 import { prisma } from '@/lib/db';
 import { TIMEOUT_DOPO_PULIZIA_MS } from '@/lib/gdpr/cleanup-selection';
-import { periodoSostituito, postoDaIMieiDati } from '@/lib/gdpr/consent-proofs';
+import {
+  conPubblicazioneRitirata,
+  periodoSostituito,
+  postoDaIMieiDati,
+} from '@/lib/gdpr/consent-proofs';
 import { isEventOpenForRegistration } from '@/lib/events/visibility';
 import {
   pubblicazioneRichiesta,
@@ -540,16 +544,20 @@ async function daiPubblicazione(
   const daRidare = {
     OR: [{ publicationConsentedAt: null }, { publicationWithdrawnAt: { not: null } }],
   };
+  const storia = {
+    id: true,
+    consentedAt: true,
+    publicationConsentedAt: true,
+    publicationWithdrawnAt: true,
+    publicationEarlierPeriods: true,
+  } as const;
   const [registrazione, trascrizione, colonne] = await Promise.all([
-    tx.recordingConsent.updateMany({
+    tx.recordingConsent.findMany({
       where: { ...dove, destination: { not: null }, ...daRidare },
-      data: { publicationConsentedAt: adesso, publicationWithdrawnAt: null },
+      select: { ...storia, destination: true },
     }),
-    tx.multitrackConsent.updateMany({
-      where: { ...dove, ...daRidare },
-      data: { publicationConsentedAt: adesso, publicationWithdrawnAt: null },
-    }),
-    tx.registration.updateMany({
+    tx.multitrackConsent.findMany({ where: { ...dove, ...daRidare }, select: storia }),
+    tx.registration.findFirst({
       where: {
         id: iscrizione.id,
         OR: [
@@ -557,10 +565,82 @@ async function daiPubblicazione(
           { consentMultitrack: true, consentMultitrackWithdrawnAt: null },
         ],
       },
-      data: { consentPublication: true, consentPublicationWithdrawnAt: null },
+      select: {
+        consentTimestamp: true,
+        consentRecording: true,
+        consentRecordingDestination: true,
+        consentPublication: true,
+        consentPublicationAt: true,
+        consentPublicationWithdrawnAt: true,
+        publicationEarlierPeriods: true,
+      },
     }),
   ]);
-  if (registrazione.count + trascrizione.count + colonne.count === 0) return 'gia';
+  // The period a new publication replaces stays, with its withdrawal. A proof
+  // or a registration from before the publication had a box held it with a
+  // public video's text, from the consent's own time.
+  let date = 0;
+  for (const p of registrazione) {
+    const legacy = !p.publicationConsentedAt && p.destination === 'PUBLIC';
+    if (legacy && !p.publicationWithdrawnAt) continue;
+    await tx.recordingConsent.update({
+      where: { id: p.id },
+      data: {
+        publicationConsentedAt: adesso,
+        publicationWithdrawnAt: null,
+        publicationEarlierPeriods: conPubblicazioneRitirata(p.publicationEarlierPeriods, {
+          consentedAt: p.publicationConsentedAt ?? (legacy ? p.consentedAt : null),
+          withdrawnAt: p.publicationWithdrawnAt,
+        }),
+      },
+    });
+    date += 1;
+  }
+  for (const p of trascrizione) {
+    await tx.multitrackConsent.update({
+      where: { id: p.id },
+      data: {
+        publicationConsentedAt: adesso,
+        publicationWithdrawnAt: null,
+        publicationEarlierPeriods: conPubblicazioneRitirata(p.publicationEarlierPeriods, {
+          consentedAt: p.publicationConsentedAt,
+          withdrawnAt: p.publicationWithdrawnAt,
+        }),
+      },
+    });
+    date += 1;
+  }
+  if (colonne) {
+    const legacy =
+      colonne.consentPublication === null &&
+      colonne.consentRecording === true &&
+      colonne.consentRecordingDestination === 'PUBLIC';
+    const tenuta =
+      (colonne.consentPublication === true || legacy) &&
+      !colonne.consentPublicationWithdrawnAt;
+    if (!tenuta) {
+      await tx.registration.update({
+        where: { id: iscrizione.id },
+        data: {
+          consentPublication: true,
+          consentPublicationWithdrawnAt: null,
+          consentPublicationAt: adesso,
+          publicationEarlierPeriods: conPubblicazioneRitirata(
+            colonne.publicationEarlierPeriods,
+            {
+              consentedAt:
+                colonne.consentPublication === true || legacy
+                  ? (colonne.consentPublicationAt ?? colonne.consentTimestamp)
+                  : null,
+              withdrawnAt: colonne.consentPublicationWithdrawnAt,
+            }
+          ),
+        },
+      });
+      date += 1;
+    }
+  }
+  if (date === 0) return 'gia';
   await registro(tx, iscrizione.eventId, {
     kind: 'publication',
     givenAgain: !!iscrizione.consentPublicationWithdrawnAt,
@@ -654,7 +734,11 @@ export async function daiConsenso(
         traccePerPersonaConservate(iscrizione.event, sito)
       );
       if (letto.trascrizione !== testo) return 'testoCambiato';
-      if (r.serveRegistrazione && !vigore.recording) return 'serveRegistrazione';
+      // A recording consent given without the publication is enough: the
+      // transcription rides on the recording, not on the publication.
+      if (r.serveRegistrazione && !vigore.recording && !vigore.recordingGiven) {
+        return 'serveRegistrazione';
+      }
       if (vigore.transcription) return 'gia';
       return daiTrascrizione(tx, iscrizione, locale);
     },

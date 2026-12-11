@@ -671,6 +671,7 @@
     "listenOnly": {
       "title": "Está apenas a ouvir.",
       "body": "Não deu consentimento para a gravação: acompanha e escreve no chat, mas o microfone, a câmara e o ecrã ficam desligados, mesmo que a moderação lhe dê a palavra. Para intervir, consinta.",
+      "bodyPublication": "Deu o consentimento para a gravação, não para a publicação: o vídeo é público e aqui a voz não pode ser retirada. Acompanha e escreve no chat, mas o microfone, a câmara e o ecrã ficam fechados. Para intervir, dê o consentimento para a publicação.",
       "consent": "Consinto a gravação e participo",
       "joining": "A voltar à sala…",
       "error": "Não foi possível voltar a entrar: tente novamente."
@@ -722,6 +723,7 @@
         "title": "Publicação",
         "give": "Dou o meu consentimento à publicação",
         "giveEffect": "A sua voz e as suas intervenções podem entrar no vídeo publicado e nos textos publicados. Sem ele, ficam de fora e participa na mesma.",
+        "giveEffectListenOnly": "A sua voz e as suas intervenções podem entrar no vídeo publicado e nos textos publicados. Sem ela, acompanha apenas a ouvir: aqui a voz não pode ser retirada do vídeo.",
         "withdrawEffect": "Se o retirar, a partir de agora a sua voz fica fora do vídeo publicado e dos textos publicados. O que já foi publicado mantém-se: para o retirar, escreva a quem organiza.",
         "needsRecording": "Pode dá-lo depois do consentimento à gravação e à transcrição."
       }
@@ -737,7 +739,8 @@
     "voiceExcluded": {
       "title": "Participa sem gravação.",
       "consent": "Dou consentimento à gravação",
-      "body": "Não deu o seu consentimento à gravação: participa como todos, mas a sua voz fica fora da gravação. O seu rosto e o seu nome nunca aparecem no vídeo, de qualquer forma."
+      "body": "Não deu o seu consentimento à gravação: participa como todos, mas a sua voz fica fora da gravação. O seu rosto e o seu nome nunca aparecem no vídeo, de qualquer forma.",
+      "bodyPublication": "Deu o consentimento para a gravação, não para a publicação: o vídeo é público, por isso a sua voz fica de fora. Participa como todos. O seu rosto e o seu nome nunca aparecem no vídeo de qualquer forma."
     },
     "nickname": {
       "reserved": "Moderador,Moderadora,Orador,Oradora,Palestrante,Participante,Convidado,Convidada,Organizador,Organizadora,Administrador,Administradora,Anfitrião,Anfitriã",
@@ -4784,6 +4787,7 @@
       "reservedNote": "O vídeo fica reservado a quem organiza e a quem se inscreveu: não é publicado. Quem se inscreveu pode vê-lo enquanto os dados da sua inscrição forem conservados.",
       "publication": "Dou o meu consentimento à publicação: a minha voz e o que digo podem aparecer no vídeo e nos textos que dele derivam, como a transcrição e o resumo, que qualquer pessoa pode ver na página do evento e na biblioteca de vídeo.",
       "publicationOptional": "É facultativo: sem ele, a sua voz e as suas intervenções ficam fora do vídeo publicado e dos textos publicados.",
+      "publicationOptionalListenOnly": "É facultativa, mas aqui a voz de quem intervém não pode ser retirada do vídeo: sem ela, participa apenas a ouvir. Acompanha e escreve no chat, mas o microfone, a câmara e o ecrã ficam fechados.",
       "publicationNeedsConsent": "É dado juntamente com o consentimento à gravação e à transcrição.",
       "recordingNoVideo": "Dou o meu consentimento à gravação do evento. O vídeo da sala não é gravado: ficam apenas as faixas áudio de quem consente na transcrição, se o evento as previr.",
       "multitrack": "Dou o meu consentimento para que as minhas intervenções sejam transcritas, com o meu nome, para o relatório do evento. Se o evento gravar uma faixa áudio separada para cada pessoa, a minha voz é gravada apenas para este fim e a faixa é eliminada após a transcrição; não é usada para identificar ou reproduzir a minha voz.",

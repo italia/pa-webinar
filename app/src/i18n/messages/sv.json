@@ -671,6 +671,7 @@
     "listenOnly": {
       "title": "Du lyssnar bara.",
       "body": "Du har inte samtyckt till inspelningen: du följer och skriver i chatten, men mikrofon, kamera och skärm förblir avstängda, även om värden ger dig ordet. Samtyck för att tala.",
+      "bodyPublication": "Du har samtyckt till inspelningen, inte till publiceringen: videon är offentlig och här kan en röst inte tas bort ur den. Du följer och skriver i chatten, men mikrofon, kamera och skärm förblir avstängda. För att tala, samtyck till publiceringen.",
       "consent": "Jag samtycker till inspelningen och deltar",
       "joining": "Går in i rummet igen…",
       "error": "Det gick inte att gå in igen: försök igen."
@@ -722,6 +723,7 @@
         "title": "Publicering",
         "give": "Jag samtycker till publiceringen",
         "giveEffect": "Din röst och dina inlägg kan komma med i den publicerade videon och i de publicerade texterna. Utan samtycke hålls de utanför, och du deltar ändå.",
+        "giveEffectListenOnly": "Din röst och dina inlägg kan komma med i den publicerade videon och i de publicerade texterna. Utan den följer du bara som lyssnare: här kan en röst inte tas bort ur videon.",
         "withdrawEffect": "Om du återkallar det hålls din röst från och med nu utanför den publicerade videon och de publicerade texterna. Det som redan har publicerats finns kvar: skriv till arrangörerna för att få det borttaget.",
         "needsRecording": "Du kan ge det efter samtycke till inspelningen och transkriptionen."
       }
@@ -737,7 +739,8 @@
     "voiceExcluded": {
       "title": "Du deltar utan inspelning.",
       "consent": "Jag samtycker till inspelningen",
-      "body": "Du har inte samtyckt till inspelningen: du deltar som alla andra, men din röst står utanför inspelningen. Ditt ansikte och ditt namn syns ändå aldrig i videon."
+      "body": "Du har inte samtyckt till inspelningen: du deltar som alla andra, men din röst står utanför inspelningen. Ditt ansikte och ditt namn syns ändå aldrig i videon.",
+      "bodyPublication": "Du har samtyckt till inspelningen, inte till publiceringen: videon är offentlig, så din röst hålls utanför den. Du deltar som alla andra. Ditt ansikte och ditt namn syns ändå aldrig i videon."
     },
     "nickname": {
       "reserved": "Moderator,Talare,Föreläsare,Deltagare,Gäst,Arrangör,Organisatör,Administratör,Värd",
@@ -4784,6 +4787,7 @@
       "reservedNote": "Videon förblir förbehållen arrangörerna och de anmälda: den publiceras inte. De anmälda kan se den så länge uppgifterna om deras anmälan sparas.",
       "publication": "Jag samtycker till publicering: min röst och det jag säger kan förekomma i videon och i de texter som tas fram ur den, till exempel transkriptionen och sammanfattningen, vilka vem som helst kan se på evenemangets sida och i videobiblioteket.",
       "publicationOptional": "Det är frivilligt: utan det hålls din röst och dina inlägg utanför den publicerade videon och de publicerade texterna.",
+      "publicationOptionalListenOnly": "Det är frivilligt, men här kan rösten hos den som talar inte tas bort ur videon: utan det deltar du bara som lyssnare. Du följer och skriver i chatten, men mikrofon, kamera och skärm förblir avstängda.",
       "publicationNeedsConsent": "Det ges tillsammans med samtycket till inspelning och transkription.",
       "recordingNoVideo": "Jag samtycker till inspelningen av evenemanget. Rummets video spelas inte in: endast ljudspåren från dem som samtycker till transkription blir kvar, om evenemanget använder sådana.",
       "multitrack": "Jag samtycker till att mina inlägg transkriberas med mitt namn för evenemangets sammanfattning. Om evenemanget spelar in ett separat ljudspår för varje person spelas min röst in enbart i detta syfte och spåret raderas efter transkriberingen; det används inte för att identifiera eller återskapa min röst.",

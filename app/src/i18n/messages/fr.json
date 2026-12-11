@@ -671,6 +671,7 @@
     "listenOnly": {
       "title": "Vous êtes en écoute seule.",
       "body": "Vous n'avez pas consenti à l'enregistrement : vous suivez et écrivez dans le chat, mais le micro, la caméra et l'écran restent coupés, même si l'animateur vous donne la parole. Pour intervenir, consentez.",
+      "bodyPublication": "Vous avez consenti à l’enregistrement, pas à la publication : la vidéo est publique et ici une voix ne peut pas en être retirée. Vous suivez et écrivez dans le chat, mais le micro, la caméra et l’écran restent fermés. Pour intervenir, consentez à la publication.",
       "consent": "Je consens à l'enregistrement et j'interviens",
       "joining": "Retour dans la salle…",
       "error": "Impossible de revenir dans la salle : réessayez."
@@ -722,6 +723,7 @@
         "title": "Publication",
         "give": "Je consens à la publication",
         "giveEffect": "Votre voix et vos interventions peuvent figurer dans la vidéo publiée et dans les textes publiés. Sans ce consentement, elles en restent exclues et vous participez quand même.",
+        "giveEffectListenOnly": "Votre voix et vos interventions peuvent figurer dans la vidéo publiée et dans les textes publiés. Sans elle, vous suivez en écoute seule : ici, une voix ne peut pas être retirée de la vidéo.",
         "withdrawEffect": "Si vous le retirez, à partir de maintenant votre voix reste hors de la vidéo publiée et des textes publiés. Ce qui a déjà été publié reste : pour le faire retirer, écrivez aux organisateurs.",
         "needsRecording": "Vous pouvez le donner après avoir consenti à l'enregistrement et à la transcription."
       }
@@ -737,7 +739,8 @@
     "voiceExcluded": {
       "title": "Vous participez sans enregistrement.",
       "consent": "Je consens à l'enregistrement",
-      "body": "Vous n'avez pas consenti à l'enregistrement : vous participez comme tout le monde, mais votre voix reste hors de l'enregistrement. Votre visage et votre nom n'apparaissent de toute façon jamais dans la vidéo."
+      "body": "Vous n'avez pas consenti à l'enregistrement : vous participez comme tout le monde, mais votre voix reste hors de l'enregistrement. Votre visage et votre nom n'apparaissent de toute façon jamais dans la vidéo.",
+      "bodyPublication": "Vous avez consenti à l’enregistrement, pas à la publication : la vidéo est publique, votre voix en reste donc exclue. Vous participez comme tout le monde. Votre visage et votre nom n’apparaissent de toute façon jamais dans la vidéo."
     },
     "nickname": {
       "reserved": "Modérateur,Modératrice,Intervenant,Intervenante,Orateur,Oratrice,Participant,Participante,Invité,Invitée,Organisateur,Organisatrice,Administrateur,Administratrice,Animateur,Animatrice",
@@ -4784,6 +4787,7 @@
       "reservedNote": "La vidéo reste réservée aux organisateurs et aux inscrits : elle n'est pas publiée. Les inscrits peuvent la voir tant que les données de leur inscription sont conservées.",
       "publication": "Je consens à la publication : ma voix et ce que je dis peuvent apparaître dans la vidéo et dans les textes qui en sont tirés, comme la transcription et la synthèse, que toute personne peut voir sur la page de l'événement et dans la vidéothèque.",
       "publicationOptional": "C'est facultatif : sans ce consentement, votre voix et vos interventions restent hors de la vidéo publiée et des textes publiés.",
+      "publicationOptionalListenOnly": "Elle est facultative, mais ici la voix de qui intervient ne peut pas être retirée de la vidéo : sans elle, vous participez en écoute seule. Vous suivez et écrivez dans le chat, mais le micro, la caméra et l’écran restent fermés.",
       "publicationNeedsConsent": "Il se donne avec le consentement à l'enregistrement et à la transcription.",
       "recordingNoVideo": "Je consens à l'enregistrement de l'événement. La vidéo de la salle n'est pas enregistrée : seules restent les pistes audio des personnes qui consentent à la transcription, si l'événement les prévoit.",
       "multitrack": "J'accepte que mes interventions soient transcrites, avec mon nom, pour le compte rendu de l'événement. Si l'événement enregistre une piste audio distincte pour chaque personne, ma voix est enregistrée à cette seule fin et la piste est supprimée après la transcription ; elle n'est pas utilisée pour identifier ou reproduire ma voix.",

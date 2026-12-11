@@ -671,6 +671,7 @@
     "listenOnly": {
       "title": "Csak hallgatóként vesz részt.",
       "body": "Nem járult hozzá a felvételhez: követi az eseményt és ír a csevegésbe, de a mikrofon, a kamera és a képernyő kikapcsolva marad, akkor is, ha a moderátor szót ad. A felszólaláshoz járuljon hozzá.",
+      "bodyPublication": "A felvételhez hozzájárult, a közzétételhez nem: a videó nyilvános, és itt a hang nem távolítható el belőle. Követheti az eseményt és írhat a csevegésbe, de a mikrofon, a kamera és a képernyő zárva marad. Ha szólni szeretne, járuljon hozzá a közzétételhez.",
       "consent": "Hozzájárulok a felvételhez, és részt veszek",
       "joining": "Visszalépés a terembe…",
       "error": "Nem sikerült visszalépni: próbálja újra."
@@ -722,6 +723,7 @@
         "title": "Közzététel",
         "give": "Hozzájárulok a közzétételhez",
         "giveEffect": "A hangja és a hozzászólásai bekerülhetnek a közzétett videóba és a közzétett szövegekbe. Enélkül kimaradnak belőlük, Ön pedig ugyanúgy részt vesz.",
+        "giveEffectListenOnly": "A hangja és a felszólalásai bekerülhetnek a közzétett videóba és a közzétett szövegekbe. Nélküle csak hallgatóként követi az eseményt: itt a hang nem távolítható el a videóból.",
         "withdrawEffect": "Ha visszavonja, mostantól a hangja kimarad a közzétett videóból és a közzétett szövegekből. Ami már megjelent, az megmarad: az eltávolításért írjon a szervezőknek.",
         "needsRecording": "A felvételhez és az átíráshoz adott hozzájárulás után adhatja meg."
       }
@@ -737,7 +739,8 @@
     "voiceExcluded": {
       "title": "Rögzítés nélkül vesz részt.",
       "consent": "Hozzájárulok a rögzítéshez",
-      "body": "Nem járult hozzá a felvételhez: ugyanúgy részt vesz, mint mindenki, de a hangja kimarad a felvételből. Az arca és a neve egyébként sem jelenik meg soha a videón."
+      "body": "Nem járult hozzá a felvételhez: ugyanúgy részt vesz, mint mindenki, de a hangja kimarad a felvételből. Az arca és a neve egyébként sem jelenik meg soha a videón.",
+      "bodyPublication": "A felvételhez hozzájárult, a közzétételhez nem: a videó nyilvános, ezért a hangja kimarad belőle. Ugyanúgy részt vesz, mint mindenki más. Az arca és a neve egyébként sem jelenik meg soha a videóban."
     },
     "nickname": {
       "reserved": "Moderátor,Előadó,Felszólaló,Résztvevő,Vendég,Szervező,Adminisztrátor,Házigazda",
@@ -4784,6 +4787,7 @@
       "reservedNote": "A videó csak a szervezők és a regisztráltak számára érhető el: nem kerül közzétételre. A regisztráltak addig nézhetik meg, amíg a regisztrációs adataikat megőrizzük.",
       "publication": "Hozzájárulok a közzétételhez: a hangom és az, amit mondok, megjelenhet a videóban és az abból készült szövegekben, például az átiratban és az összefoglalóban, amelyeket bárki megnézhet az esemény oldalán és a videótárban.",
       "publicationOptional": "Nem kötelező: enélkül a hangja és a hozzászólásai kimaradnak a közzétett videóból és a közzétett szövegekből.",
+      "publicationOptionalListenOnly": "Nem kötelező, de itt a felszólaló hangja nem távolítható el a videóból: nélküle csak hallgatóként vesz részt. Követheti az eseményt és írhat a csevegésbe, de a mikrofon, a kamera és a képernyő zárva marad.",
       "publicationNeedsConsent": "A felvételhez és az átíráshoz adott hozzájárulással együtt adható meg.",
       "recordingNoVideo": "Hozzájárulok az esemény felvételéhez. A terem videójáról nem készül felvétel: csak azok hangsávjai maradnak meg, akik hozzájárulnak az átíráshoz, ha az esemény ilyeneket használ.",
       "multitrack": "Hozzájárulok, hogy a felszólalásaimat a nevemmel átírják az esemény beszámolójához. Ha az esemény minden résztvevőről külön hangsávot rögzít, a hangomat csak erre a célra rögzítik, és a sáv az átírás után törlődik; nem használják a hangom azonosítására vagy utánzására.",

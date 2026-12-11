@@ -671,6 +671,7 @@
     "listenOnly": {
       "title": "Oled ainult kuulaja.",
       "body": "Sa ei andnud salvestamiseks nõusolekut: jälgid ja kirjutad vestlusesse, kuid mikrofon, kaamera ja ekraan jäävad välja ka siis, kui juhataja annab sulle sõna. Sõna võtmiseks anna nõusolek.",
+      "bodyPublication": "Andsid nõusoleku salvestamiseks, mitte avaldamiseks: video on avalik ja siin ei saa häält sellest eemaldada. Saad jälgida ja vestlusesse kirjutada, kuid mikrofon, kaamera ja ekraan jäävad välja lülitatuks. Sõna võtmiseks anna nõusolek avaldamiseks.",
       "consent": "Nõustun salvestamisega ja osalen",
       "joining": "Ruumi tagasi sisenemine…",
       "error": "Tagasi sisenemine ebaõnnestus: proovi uuesti."
@@ -722,6 +723,7 @@
         "title": "Avaldamine",
         "give": "Annan nõusoleku avaldamiseks",
         "giveEffect": "Sinu hääl ja sõnavõtud võivad jõuda avaldatud videosse ja avaldatud tekstidesse. Ilma selleta jäävad need välja ja osaled ikka.",
+        "giveEffectListenOnly": "Sinu hääl ja sõnavõtud võivad jõuda avaldatud videosse ja avaldatud tekstidesse. Ilma selleta jälgid ainult kuulajana: siin ei saa häält videost eemaldada.",
         "withdrawEffect": "Kui võtad selle tagasi, jääb sinu hääl nüüdsest avaldatud videost ja avaldatud tekstidest välja. Juba avaldatu jääb alles: eemaldamiseks kirjuta korraldajatele.",
         "needsRecording": "Saad selle anda pärast nõusolekut salvestamiseks ja transkribeerimiseks."
       }
@@ -737,7 +739,8 @@
     "voiceExcluded": {
       "title": "Osalete ilma salvestuseta.",
       "consent": "Annan nõusoleku salvestamiseks",
-      "body": "Sa ei ole andnud nõusolekut salvestamiseks: osaled nagu kõik, kuid sinu hääl jääb salvestisest välja. Sinu nägu ja nimi ei ilmu videole niikuinii kunagi."
+      "body": "Sa ei ole andnud nõusolekut salvestamiseks: osaled nagu kõik, kuid sinu hääl jääb salvestisest välja. Sinu nägu ja nimi ei ilmu videole niikuinii kunagi.",
+      "bodyPublication": "Andsid nõusoleku salvestamiseks, mitte avaldamiseks: video on avalik, seega jääb sinu hääl sellest välja. Osaled nagu kõik teised. Sinu nägu ja nimi ei ilmu videosse niikuinii kunagi."
     },
     "nickname": {
       "reserved": "Moderaator,Esineja,Kõneleja,Osaleja,Külaline,Korraldaja,Administraator,Võõrustaja",
@@ -4784,6 +4787,7 @@
       "reservedNote": "Video jääb ainult korraldajatele ja registreerunutele: seda ei avaldata. Registreerunud saavad seda vaadata seni, kuni nende registreerumisandmeid säilitatakse.",
       "publication": "Nõustun avaldamisega: minu hääl ja see, mida ma ütlen, võivad jõuda videosse ja sellest tehtud tekstidesse, nagu transkriptsioon ja kokkuvõte, mida igaüks saab vaadata ürituse lehel ja videoteegis.",
       "publicationOptional": "See on vabatahtlik: ilma selleta jäävad sinu hääl ja sõnavõtud avaldatud videost ja avaldatud tekstidest välja.",
+      "publicationOptionalListenOnly": "See on vabatahtlik, kuid siin ei saa kõneleja häält videost eemaldada: ilma selleta osaled ainult kuulajana. Saad jälgida ja vestlusesse kirjutada, kuid mikrofon, kaamera ja ekraan jäävad välja lülitatuks.",
       "publicationNeedsConsent": "See antakse koos nõusolekuga salvestamiseks ja transkribeerimiseks.",
       "recordingNoVideo": "Nõustun ürituse salvestamisega. Ruumi videot ei salvestata: alles jäävad ainult nende helirajad, kes nõustuvad transkribeerimisega, kui üritusel on need ette nähtud.",
       "multitrack": "Nõustun, et minu sõnavõtud transkribeeritakse koos minu nimega ürituse kokkuvõtte jaoks. Kui üritus salvestab iga inimese jaoks eraldi helirea, salvestatakse minu häält ainult sel eesmärgil ja helirida kustutatakse pärast transkribeerimist; seda ei kasutata minu hääle tuvastamiseks ega taasesitamiseks.",

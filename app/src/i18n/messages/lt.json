@@ -671,6 +671,7 @@
     "listenOnly": {
       "title": "Tik klausotės.",
       "body": "Nesutikote su įrašymu: sekate ir rašote pokalbyje, bet mikrofonas, kamera ir ekranas lieka išjungti, net jei vedėjas suteikia jums žodį. Norėdami kalbėti, sutikite.",
+      "bodyPublication": "Davėte sutikimą įrašymui, bet ne paskelbimui: vaizdo įrašas viešas, o čia balso iš jo pašalinti negalima. Galite stebėti ir rašyti pokalbyje, bet mikrofonas, kamera ir ekranas lieka išjungti. Norėdami kalbėti, duokite sutikimą paskelbimui.",
       "consent": "Sutinku su įrašymu ir dalyvauju",
       "joining": "Grįžtama į kambarį…",
       "error": "Nepavyko grįžti: bandykite dar kartą."
@@ -722,6 +723,7 @@
         "title": "Paskelbimas",
         "give": "Sutinku su paskelbimu",
         "giveEffect": "Jūsų balsas ir pasisakymai gali patekti į paskelbtą vaizdo įrašą ir paskelbtus tekstus. Be sutikimo jie į juos nepatenka, o jūs vis tiek dalyvaujate.",
+        "giveEffectListenOnly": "Jūsų balsas ir pasisakymai gali patekti į paskelbtą vaizdo įrašą ir paskelbtus tekstus. Be jo stebite tik klausydamiesi: čia balso negalima pašalinti iš vaizdo įrašo.",
         "withdrawEffect": "Jei jį atšauksite, nuo šiol jūsų balsas nepateks į paskelbtą vaizdo įrašą ir paskelbtus tekstus. Tai, kas jau paskelbta, lieka: norėdami tai pašalinti, parašykite organizatoriams.",
         "needsRecording": "Jį galite duoti sutikę su įrašymu ir transkripcija."
       }
@@ -737,7 +739,8 @@
     "voiceExcluded": {
       "title": "Dalyvaujate be įrašymo.",
       "consent": "Sutinku su įrašymu",
-      "body": "Nesutikote su įrašymu: dalyvaujate kaip visi, bet jūsų balsas į įrašą nepatenka. Jūsų veidas ir vardas vaizdo įraše vis tiek niekada nerodomi."
+      "body": "Nesutikote su įrašymu: dalyvaujate kaip visi, bet jūsų balsas į įrašą nepatenka. Jūsų veidas ir vardas vaizdo įraše vis tiek niekada nerodomi.",
+      "bodyPublication": "Davėte sutikimą įrašymui, bet ne paskelbimui: vaizdo įrašas viešas, todėl jūsų balso jame nebus. Dalyvaujate kaip ir visi kiti. Jūsų veidas ir vardas vaizdo įraše vis tiek niekada nepasirodo."
     },
     "nickname": {
       "reserved": "Moderatorius,Moderatorė,Pranešėjas,Pranešėja,Kalbėtojas,Kalbėtoja,Dalyvis,Dalyvė,Svečias,Viešnia,Organizatorius,Organizatorė,Administratorius,Administratorė",
@@ -4784,6 +4787,7 @@
       "reservedNote": "Vaizdo įrašas lieka skirtas tik organizatoriams ir užsiregistravusiems: jis neskelbiamas. Užsiregistravusieji gali jį žiūrėti, kol saugomi jų registracijos duomenys.",
       "publication": "Sutinku su paskelbimu: mano balsas ir tai, ką sakau, gali būti vaizdo įraše ir iš jo parengtuose tekstuose, pavyzdžiui, transkripcijoje ir santraukoje, kuriuos bet kas gali matyti renginio puslapyje ir vaizdo įrašų bibliotekoje.",
       "publicationOptional": "Tai neprivaloma: be šio sutikimo jūsų balsas ir pasisakymai nepateks į paskelbtą vaizdo įrašą ir paskelbtus tekstus.",
+      "publicationOptionalListenOnly": "Tai neprivaloma, bet čia kalbančiojo balso negalima pašalinti iš vaizdo įrašo: be jo dalyvaujate tik klausydamiesi. Galite stebėti ir rašyti pokalbyje, bet mikrofonas, kamera ir ekranas lieka išjungti.",
       "publicationNeedsConsent": "Jis duodamas kartu su sutikimu dėl įrašymo ir transkripcijos.",
       "recordingNoVideo": "Sutinku su renginio įrašymu. Salės vaizdas neįrašomas: lieka tik garso takeliai tų, kurie sutinka su transkripcija, jei renginyje tokie takeliai numatyti.",
       "multitrack": "Sutinku, kad mano pasisakymai būtų transkribuoti su mano vardu renginio ataskaitai. Jei renginyje kiekvienam asmeniui įrašomas atskiras garso takelis, mano balsas įrašomas tik šiuo tikslu, o takelis ištrinamas po transkribavimo; jis nenaudojamas mano balsui atpažinti ar atkurti.",

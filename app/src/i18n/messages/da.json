@@ -671,6 +671,7 @@
     "listenOnly": {
       "title": "Du lytter kun med.",
       "body": "Du har ikke givet samtykke til optagelsen: du følger med og skriver i chatten, men mikrofon, kamera og skærm forbliver slukket, selv hvis værten giver dig ordet. Giv samtykke for at tale.",
+      "bodyPublication": "Du har givet samtykke til optagelsen, ikke til offentliggørelsen: videoen er offentlig, og her kan en stemme ikke fjernes fra den. Du følger med og skriver i chatten, men mikrofon, kamera og skærm forbliver slukket. For at tale skal du give samtykke til offentliggørelsen.",
       "consent": "Jeg giver samtykke til optagelsen og deltager",
       "joining": "Går ind i rummet igen…",
       "error": "Det lykkedes ikke at komme ind igen: prøv igen."
@@ -722,6 +723,7 @@
         "title": "Offentliggørelse",
         "give": "Jeg giver samtykke til offentliggørelsen",
         "giveEffect": "Din stemme og dine indlæg kan komme med i den offentliggjorte video og i de offentliggjorte tekster. Uden samtykke holdes de ude, og du deltager stadig.",
+        "giveEffectListenOnly": "Din stemme og dine indlæg kan indgå i den offentliggjorte video og i de offentliggjorte tekster. Uden den følger du kun med som lytter: her kan en stemme ikke fjernes fra videoen.",
         "withdrawEffect": "Hvis du trækker det tilbage, holdes din stemme fra nu af ude af den offentliggjorte video og de offentliggjorte tekster. Det, der allerede er offentliggjort, forbliver: skriv til arrangørerne for at få det fjernet.",
         "needsRecording": "Du kan give det efter samtykke til optagelsen og transskriptionen."
       }
@@ -737,7 +739,8 @@
     "voiceExcluded": {
       "title": "Du deltager uden optagelse.",
       "consent": "Jeg giver samtykke til optagelsen",
-      "body": "Du har ikke givet samtykke til optagelsen: du deltager som alle andre, men din stemme er ikke med i optagelsen. Dit ansigt og dit navn vises under alle omstændigheder aldrig i videoen."
+      "body": "Du har ikke givet samtykke til optagelsen: du deltager som alle andre, men din stemme er ikke med i optagelsen. Dit ansigt og dit navn vises under alle omstændigheder aldrig i videoen.",
+      "bodyPublication": "Du har givet samtykke til optagelsen, ikke til offentliggørelsen: videoen er offentlig, så din stemme holdes uden for den. Du deltager som alle andre. Dit ansigt og dit navn vises alligevel aldrig i videoen."
     },
     "nickname": {
       "reserved": "Moderator,Taler,Oplægsholder,Deltager,Gæst,Arrangør,Administrator,Vært",
@@ -4784,6 +4787,7 @@
       "reservedNote": "Videoen forbliver forbeholdt arrangørerne og de tilmeldte: den offentliggøres ikke. De tilmeldte kan se den, så længe deres tilmeldingsdata opbevares.",
       "publication": "Jeg giver samtykke til offentliggørelse: min stemme og det, jeg siger, kan indgå i videoen og i de tekster, der laves ud fra den, f.eks. transskriptionen og resuméet, som alle kan se på arrangementets side og i videobiblioteket.",
       "publicationOptional": "Det er frivilligt: uden samtykket holdes din stemme og dine indlæg ude af den offentliggjorte video og de offentliggjorte tekster.",
+      "publicationOptionalListenOnly": "Det er frivilligt, men her kan den talendes stemme ikke fjernes fra videoen: uden det deltager du kun som lytter. Du følger med og skriver i chatten, men mikrofon, kamera og skærm forbliver slukket.",
       "publicationNeedsConsent": "Det gives sammen med samtykket til optagelse og transskription.",
       "recordingNoVideo": "Jeg giver samtykke til optagelse af arrangementet. Videoen af rummet optages ikke: kun lydsporene fra dem, der giver samtykke til transskription, bevares, hvis arrangementet bruger dem.",
       "multitrack": "Jeg giver samtykke til, at mine indlæg transskriberes med mit navn til arrangementets referat. Hvis arrangementet optager et separat lydspor for hver person, optages min stemme kun til dette formål, og sporet slettes efter transskriptionen; det bruges ikke til at identificere eller gengive min stemme.",

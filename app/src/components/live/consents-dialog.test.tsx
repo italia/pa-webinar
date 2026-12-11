@@ -378,6 +378,19 @@ describe('ConsentsDialog', () => {
     expect(onAcconsentiPubblicazione).toHaveBeenCalled();
   });
 
+  it('where a voice cannot be taken out of the video, without it one listens only', async () => {
+    await disegna({
+      registrazione: registrazione(true, 'voce', {
+        destinazione: 'PUBLIC',
+        partecipanti: 'visibili',
+      }),
+      pubblicazione: { dato: false, serveConsenso: false },
+    });
+    expect(document.getElementById('live-consents-pub-effetto')!.textContent).toBe(
+      messages.live.consents.publication.giveEffectListenOnly,
+    );
+  });
+
   it('il testo del consenso non si ripete a chi l\'ha gia\' dato', async () => {
     await disegna({ registrazione: registrazione(true, 'voce', { destinazione: 'PUBLIC' }) });
     expect(document.body.textContent).not.toContain(messages.gdpr.consent.recordingPublic);

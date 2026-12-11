@@ -671,6 +671,7 @@
     "listenOnly": {
       "title": "Tylko słuchasz.",
       "body": "Nie wyraziłeś zgody na nagrywanie: śledzisz i piszesz na czacie, ale mikrofon, kamera i ekran pozostają wyłączone, nawet gdy prowadzący udzieli ci głosu. Aby zabrać głos, wyraź zgodę.",
+      "bodyPublication": "Wyrażono zgodę na nagrywanie, ale nie na publikację: nagranie jest publiczne i tutaj nie da się usunąć z niego głosu. Śledzisz i piszesz na czacie, ale mikrofon, kamera i ekran pozostają wyłączone. Aby zabrać głos, wyraź zgodę na publikację.",
       "consent": "Wyrażam zgodę na nagrywanie i zabieram głos",
       "joining": "Ponowne wejście do pokoju…",
       "error": "Nie udało się wrócić: spróbuj ponownie."
@@ -722,6 +723,7 @@
         "title": "Publikacja",
         "give": "Wyrażam zgodę na publikację",
         "giveEffect": "Twój głos i twoje wypowiedzi mogą trafić do opublikowanego nagrania wideo i opublikowanych tekstów. Bez tej zgody pozostają poza nimi, a ty nadal uczestniczysz.",
+        "giveEffectListenOnly": "Twój głos i Twoje wypowiedzi mogą trafić do opublikowanego nagrania i opublikowanych tekstów. Bez niej śledzisz tylko jako słuchacz: tutaj głosu nie da się usunąć z nagrania.",
         "withdrawEffect": "Jeśli ją wycofasz, od teraz twój głos pozostaje poza opublikowanym nagraniem wideo i opublikowanymi tekstami. To, co już zostało opublikowane, pozostaje: aby to usunąć, napisz do organizatorów.",
         "needsRecording": "Możesz jej udzielić po wyrażeniu zgody na nagrywanie i transkrypcję."
       }
@@ -737,7 +739,8 @@
     "voiceExcluded": {
       "title": "Uczestniczysz bez nagrywania.",
       "consent": "Wyrażam zgodę na nagrywanie",
-      "body": "Bez zgody na nagrywanie uczestniczysz jak wszyscy, ale twój głos pozostaje poza nagraniem. Twoja twarz oraz twoje imię i nazwisko i tak nigdy nie pojawiają się w nagraniu wideo."
+      "body": "Bez zgody na nagrywanie uczestniczysz jak wszyscy, ale twój głos pozostaje poza nagraniem. Twoja twarz oraz twoje imię i nazwisko i tak nigdy nie pojawiają się w nagraniu wideo.",
+      "bodyPublication": "Wyrażono zgodę na nagrywanie, ale nie na publikację: nagranie jest publiczne, więc Twój głos pozostaje poza nim. Uczestniczysz jak wszyscy. Twoja twarz i imię i tak nigdy nie pojawiają się w nagraniu."
     },
     "nickname": {
       "reserved": "Moderator,Moderatorka,Prelegent,Prelegentka,Mówca,Uczestnik,Uczestniczka,Gość,Organizator,Organizatorka,Administrator,Administratorka,Prowadzący,Prowadząca",
@@ -4784,6 +4787,7 @@
       "reservedNote": "Wideo pozostaje dostępne tylko dla organizatorów i osób zarejestrowanych: nie jest publikowane. Osoby zarejestrowane mogą je oglądać, dopóki przechowywane są dane ich rejestracji.",
       "publication": "Wyrażam zgodę na publikację: mój głos i to, co mówię, mogą pojawić się w nagraniu wideo i w tekstach powstałych na jego podstawie, takich jak transkrypcja i podsumowanie, które każdy może zobaczyć na stronie wydarzenia i w bibliotece wideo.",
       "publicationOptional": "To dobrowolne: bez tej zgody twój głos i twoje wypowiedzi pozostają poza opublikowanym nagraniem wideo i opublikowanymi tekstami.",
+      "publicationOptionalListenOnly": "Jest dobrowolna, ale tutaj głosu osoby mówiącej nie da się usunąć z nagrania: bez niej uczestniczysz tylko jako słuchacz. Śledzisz i piszesz na czacie, ale mikrofon, kamera i ekran pozostają wyłączone.",
       "publicationNeedsConsent": "Udziela się jej razem ze zgodą na nagrywanie i transkrypcję.",
       "recordingNoVideo": "Wyrażam zgodę na nagrywanie wydarzenia. Wideo z sali nie jest nagrywane: pozostają tylko ścieżki audio osób, które wyrażają zgodę na transkrypcję, jeśli wydarzenie je przewiduje.",
       "multitrack": "Zgadzam się na transkrypcję moich wypowiedzi wraz z moim imieniem na potrzeby sprawozdania z wydarzenia. Jeśli wydarzenie nagrywa osobną ścieżkę dźwiękową dla każdej osoby, mój głos jest nagrywany wyłącznie w tym celu, a ścieżka jest usuwana po transkrypcji; nie służy do rozpoznawania ani odtwarzania mojego głosu.",

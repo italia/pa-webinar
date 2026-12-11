@@ -671,6 +671,7 @@
     "listenOnly": {
       "title": "Doar asculți.",
       "body": "Nu ți-ai dat acordul pentru înregistrare: urmărești și scrii în chat, dar microfonul, camera și ecranul rămân oprite, chiar dacă moderatorul îți dă cuvântul. Ca să intervii, dă-ți acordul.",
+      "bodyPublication": "Ți-ai dat consimțământul pentru înregistrare, nu și pentru publicare: videoclipul este public și aici vocea nu poate fi scoasă din el. Urmărești și scrii în chat, dar microfonul, camera și ecranul rămân închise. Pentru a interveni, consimte la publicare.",
       "consent": "Îmi dau acordul pentru înregistrare și intervin",
       "joining": "Reintri în sală…",
       "error": "Nu s-a putut reintra: încearcă din nou."
@@ -722,6 +723,7 @@
         "title": "Publicare",
         "give": "Sunt de acord cu publicarea",
         "giveEffect": "Vocea și intervențiile tale pot intra în videoclipul publicat și în textele publicate. Fără acest consimțământ rămân în afara lor, iar tu participi în continuare.",
+        "giveEffectListenOnly": "Vocea și intervențiile tale pot intra în videoclipul publicat și în textele publicate. Fără ea, urmărești doar ascultând: aici vocea nu poate fi scoasă din videoclip.",
         "withdrawEffect": "Dacă îl retragi, de acum vocea ta rămâne în afara videoclipului publicat și a textelor publicate. Ce a fost deja publicat rămâne: pentru a-l elimina, scrie organizatorilor.",
         "needsRecording": "Îl poți da după consimțământul la înregistrare și transcriere."
       }
@@ -737,7 +739,8 @@
     "voiceExcluded": {
       "title": "Participi fără înregistrare.",
       "consent": "Îmi dau consimțământul pentru înregistrare",
-      "body": "Nu ți-ai dat consimțământul pentru înregistrare: participi ca toți ceilalți, dar vocea ta rămâne în afara înregistrării. Fața și numele tău nu apar oricum niciodată în videoclip."
+      "body": "Nu ți-ai dat consimțământul pentru înregistrare: participi ca toți ceilalți, dar vocea ta rămâne în afara înregistrării. Fața și numele tău nu apar oricum niciodată în videoclip.",
+      "bodyPublication": "Ți-ai dat consimțământul pentru înregistrare, nu și pentru publicare: videoclipul este public, așa că vocea ta rămâne în afara lui. Participi ca toți ceilalți. Fața și numele tău nu apar oricum niciodată în videoclip."
     },
     "nickname": {
       "reserved": "Moderator,Moderatoare,Vorbitor,Vorbitoare,Participant,Participantă,Invitat,Invitată,Organizator,Organizatoare,Administrator,Administratoare,Gazdă",
@@ -4784,6 +4787,7 @@
       "reservedNote": "Videoclipul rămâne rezervat organizatorilor și înscrișilor: nu este publicat. Înscrișii îl pot vedea cât timp datele înscrierii lor sunt păstrate.",
       "publication": "Consimt la publicare: vocea mea și ce spun pot apărea în videoclip și în textele derivate din acesta, precum transcrierea și rezumatul, pe care oricine le poate vedea pe pagina evenimentului și în biblioteca video.",
       "publicationOptional": "Este opțional: fără el, vocea și intervențiile tale rămân în afara videoclipului publicat și a textelor publicate.",
+      "publicationOptionalListenOnly": "Este opțională, dar aici vocea celui care vorbește nu poate fi scoasă din videoclip: fără ea participi doar ascultând. Urmărești și scrii în chat, dar microfonul, camera și ecranul rămân închise.",
       "publicationNeedsConsent": "Se dă împreună cu consimțământul la înregistrare și transcriere.",
       "recordingNoVideo": "Consimt la înregistrarea evenimentului. Videoclipul sălii nu este înregistrat: rămân doar pistele audio ale celor care își dau consimțământul la transcriere, dacă evenimentul le prevede.",
       "multitrack": "Sunt de acord ca intervențiile mele să fie transcrise, cu numele meu, pentru raportul evenimentului. Dacă evenimentul înregistrează o pistă audio separată pentru fiecare persoană, vocea mea este înregistrată numai în acest scop, iar pista se șterge după transcriere; nu este folosită pentru a-mi identifica sau reproduce vocea.",

@@ -966,6 +966,12 @@ model Registration {
   // person consented to: PUBLIC only with the publication.
   consentPublication            Boolean?  @map("consent_publication")
   consentPublicationWithdrawnAt DateTime? @map("consent_publication_withdrawn_at")
+  // When the publication was given again after the registration (from the
+  // page of one's own data); null: with the registration (`consentTimestamp`).
+  consentPublicationAt          DateTime? @map("consent_publication_at")
+  // The publication periods withdrawn and then replaced by a new one:
+  // [{ consentedAt, withdrawnAt }] (lib/gdpr/consent-proofs).
+  publicationEarlierPeriods     Json?     @map("publication_earlier_periods")
   consentFutureCommunications Boolean  @default(false) @map("consent_future_communications")
   // Il ritiro dalla pagina dei propri dati: il consenso torna a false, l'ora resta.
   consentFutureCommunicationsWithdrawnAt DateTime? @map("consent_future_communications_withdrawn_at")
@@ -2885,6 +2891,9 @@ model MultitrackConsent {
   // (lib/live/consent-rule).
   publicationConsentedAt DateTime? @map("publication_consented_at")
   publicationWithdrawnAt DateTime? @map("publication_withdrawn_at")
+  // The publication periods withdrawn and then replaced by a new one:
+  // [{ consentedAt, withdrawnAt }] (lib/gdpr/consent-proofs).
+  publicationEarlierPeriods Json? @map("publication_earlier_periods")
 
   event          Event           @relation(fields: [eventId], references: [id], onDelete: Cascade)
   registration   Registration?   @relation(fields: [registrationId], references: [id], onDelete: Cascade)
@@ -3002,6 +3011,9 @@ model RecordingConsent {
   // publication in a PUBLIC destination alone.
   publicationConsentedAt DateTime? @map("publication_consented_at")
   publicationWithdrawnAt DateTime? @map("publication_withdrawn_at")
+  // The publication periods withdrawn and then replaced by a new one:
+  // [{ consentedAt, withdrawnAt }] (lib/gdpr/consent-proofs).
+  publicationEarlierPeriods Json? @map("publication_earlier_periods")
 
   event          Event           @relation(fields: [eventId], references: [id], onDelete: Cascade)
   registration   Registration?   @relation(fields: [registrationId], references: [id], onDelete: Cascade)

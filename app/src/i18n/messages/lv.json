@@ -671,6 +671,7 @@
     "listenOnly": {
       "title": "Jūs tikai klausāties.",
       "body": "Jūs nepiekritāt ierakstīšanai: sekojat un rakstāt tērzēšanā, bet mikrofons, kamera un ekrāns paliek izslēgti, pat ja vadītājs dod jums vārdu. Lai runātu, piekrītiet.",
+      "bodyPublication": "Jūs devāt piekrišanu ierakstam, bet ne publicēšanai: video ir publisks, un šeit balsi no tā nevar izņemt. Jūs sekojat un rakstāt tērzēšanā, bet mikrofons, kamera un ekrāns paliek izslēgti. Lai runātu, piekrītiet publicēšanai.",
       "consent": "Piekrītu ierakstīšanai un piedalos",
       "joining": "Atkārtota ieiešana telpā…",
       "error": "Neizdevās atgriezties: mēģiniet vēlreiz."
@@ -722,6 +723,7 @@
         "title": "Publicēšana",
         "give": "Piekrītu publicēšanai",
         "giveEffect": "Jūsu balss un jūsu teiktais var tikt iekļauti publicētajā video un publicētajos tekstos. Bez piekrišanas tie paliek ārpus tiem, un jūs tāpat piedalāties.",
+        "giveEffectListenOnly": "Jūsu balss un runas var nonākt publicētajā video un publicētajos tekstos. Bez tās jūs sekojat tikai klausoties: šeit balsi nevar izņemt no video.",
         "withdrawEffect": "Ja to atsaucat, no šī brīža jūsu balss paliek ārpus publicētā video un publicēto tekstu. Tas, kas jau publicēts, paliek: lai to izņemtu, rakstiet organizatoriem.",
         "needsRecording": "To var dot pēc piekrišanas ierakstam un atšifrēšanai."
       }
@@ -737,7 +739,8 @@
     "voiceExcluded": {
       "title": "Jūs piedalāties bez ierakstīšanas.",
       "consent": "Piekrītu ierakstīšanai",
-      "body": "Jūs neesat devis piekrišanu ierakstīšanai: jūs piedalāties kā visi, bet jūsu balss paliek ārpus ieraksta. Jūsu seja un vārds video tik un tā nekad neparādās."
+      "body": "Jūs neesat devis piekrišanu ierakstīšanai: jūs piedalāties kā visi, bet jūsu balss paliek ārpus ieraksta. Jūsu seja un vārds video tik un tā nekad neparādās.",
+      "bodyPublication": "Jūs devāt piekrišanu ierakstam, bet ne publicēšanai: video ir publisks, tāpēc jūsu balss paliek ārpus tā. Jūs piedalāties tāpat kā visi. Jūsu seja un vārds video tik un tā nekad neparādās."
     },
     "nickname": {
       "reserved": "Moderators,Moderatore,Runātājs,Runātāja,Lektors,Lektore,Dalībnieks,Dalībniece,Viesis,Viešņa,Organizators,Organizatore,Administrators,Administratore",
@@ -4784,6 +4787,7 @@
       "reservedNote": "Video paliek pieejams tikai organizatoriem un reģistrētajiem: tas netiek publicēts. Reģistrētie to var skatīties, kamēr tiek glabāti viņu reģistrācijas dati.",
       "publication": "Piekrītu publicēšanai: mana balss un tas, ko es saku, var parādīties video un no tā veidotajos tekstos, piemēram, atšifrējumā un kopsavilkumā, ko ikviens var redzēt pasākuma lapā un video bibliotēkā.",
       "publicationOptional": "Tas nav obligāti: bez šīs piekrišanas jūsu balss un jūsu teiktais paliek ārpus publicētā video un publicēto tekstu.",
+      "publicationOptionalListenOnly": "Tā ir brīvprātīga, taču šeit runātāja balsi nevar izņemt no video: bez tās jūs piedalāties tikai klausoties. Jūs sekojat un rakstāt tērzēšanā, bet mikrofons, kamera un ekrāns paliek izslēgti.",
       "publicationNeedsConsent": "To dod kopā ar piekrišanu ierakstīšanai un atšifrēšanai.",
       "recordingNoVideo": "Piekrītu pasākuma ierakstīšanai. Telpas video netiek ierakstīts: paliek tikai to personu audio celiņi, kas piekrīt atšifrēšanai, ja pasākumā tie ir paredzēti.",
       "multitrack": "Piekrītu, ka manas uzstāšanās tiek atšifrētas ar manu vārdu pasākuma pārskatam. Ja pasākumā katram cilvēkam tiek ierakstīts atsevišķs audio celiņš, mana balss tiek ierakstīta tikai šim nolūkam un celiņš pēc atšifrēšanas tiek dzēsts; to neizmanto manas balss identificēšanai vai atveidošanai.",

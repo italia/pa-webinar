@@ -1044,8 +1044,12 @@ export default function LiveEventClient({
       body.recordingConsentDestination = testoAcconsentito;
       // Il testo mostrato da questa pagina: dove chi partecipa puo' comparire
       // nel video il server accetta solo quello che lo dice.
-      // Given together with the transcription, it is the joined box's text.
-      body.recordingConsentVersion = versioneDellaProva(partecipantiInSala, dati.tracce);
+      // Given together with the transcription on the waiting room's joined box,
+      // it is that box's text; anywhere else the two texts were separate.
+      body.recordingConsentVersion = versioneDellaProva(
+        partecipantiInSala,
+        dati.tracce && joinPrefs.joinedConsent === true,
+      );
     }
     if (dati.tracce) body.multitrackConsent = true;
     // The publication box, given or left empty with the consent it rides on.
@@ -1399,10 +1403,15 @@ export default function LiveEventClient({
     setJoinPrefs((p) => ({
       ...p,
       recordingConsent: true,
-      ...(destinazioneInVigore === 'PUBLIC' ? { publicationConsent: false } : {}),
+      // The room's texts are separate: no joined box from here.
+      joinedConsent: false,
+      // A publication already held goes with it; none is given by this click.
+      ...(destinazioneInVigore === 'PUBLIC'
+        ? { publicationConsent: statoPubblicazione.pubblicazione }
+        : {}),
     }));
     setRiconsenso('chiesto');
-  }, [destinazioneInVigore]);
+  }, [destinazioneInVigore, statoPubblicazione.pubblicazione]);
   useEffect(() => {
     if (riconsenso !== 'chiesto') return;
     setRiconsenso('in-corso');
@@ -1502,6 +1511,10 @@ export default function LiveEventClient({
       : (voceDallaTrascrizione || !registrazioneChiesta) && haConsensoTracce
         ? 'transcription'
         : null;
+  // The recording is given and only the publication is missing: on a public
+  // video the voice waits for it, and the strips ask it alone.
+  const mancaSoloPubblicazione =
+    pubblicazioneHaSenso && statoPubblicazione.registrazioneData && !pubblicazioneTenuta;
   const acconsentiInSalaDaFinestra = useCallback(() => {
     setRitiro('no');
     acconsentiInSala();
@@ -1510,15 +1523,25 @@ export default function LiveEventClient({
     setRitiro('no');
     if (pubblicazioneSu === 'recording') {
       setTestoAcconsentito(destinazioneInVigore);
-      setJoinPrefs((p) => ({ ...p, recordingConsent: true, publicationConsent: true }));
+      setJoinPrefs((p) => ({
+        ...p,
+        recordingConsent: true,
+        joinedConsent: false,
+        publicationConsent: true,
+      }));
     } else {
-      setJoinPrefs((p) => ({ ...p, multitrackConsent: true, publicationConsent: true }));
+      setJoinPrefs((p) => ({
+        ...p,
+        multitrackConsent: true,
+        joinedConsent: false,
+        publicationConsent: true,
+      }));
     }
     setRiconsenso('chiesto');
   }, [pubblicazioneSu, destinazioneInVigore]);
   const acconsentiTrascrizioneInSala = useCallback(() => {
     setRitiro('no');
-    setJoinPrefs((p) => ({ ...p, multitrackConsent: true }));
+    setJoinPrefs((p) => ({ ...p, multitrackConsent: true, joinedConsent: false }));
     setRiconsenso('chiesto');
   }, []);
   const ritiraInSala = useCallback(
@@ -2994,7 +3017,8 @@ export default function LiveEventClient({
           testoConsenso={event.recordingConsentText}
           destinazione={destinazioneInVigore}
           partecipanti={partecipantiInSala}
-          onAcconsenti={acconsentiInSala}
+          pubblicazione={mancaSoloPubblicazione}
+          onAcconsenti={mancaSoloPubblicazione ? acconsentiPubblicazioneInSala : acconsentiInSala}
           inCorso={riconsenso === 'in-corso'}
           errore={riconsenso === 'errore'}
           testoCambiato={riconsenso === 'rileggi'}
@@ -3022,7 +3046,8 @@ export default function LiveEventClient({
           testoConsenso={event.recordingConsentText}
           destinazione={destinazioneInVigore}
           partecipanti={partecipantiInSala}
-          onAcconsenti={acconsentiInSala}
+          pubblicazione={mancaSoloPubblicazione}
+          onAcconsenti={mancaSoloPubblicazione ? acconsentiPubblicazioneInSala : acconsentiInSala}
           inCorso={riconsenso === 'in-corso'}
           errore={riconsenso === 'errore'}
           testoCambiato={riconsenso === 'rileggi'}

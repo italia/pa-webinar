@@ -671,6 +671,7 @@
     "listenOnly": {
       "title": "Solo estás escuchando.",
       "body": "No has dado tu consentimiento a la grabación: sigues el evento y escribes en el chat, pero el micrófono, la cámara y la pantalla siguen apagados, aunque la moderación te dé la palabra. Para intervenir, da tu consentimiento.",
+      "bodyPublication": "Has dado el consentimiento a la grabación, no a la publicación: el vídeo es público y aquí la voz no se puede quitar. Sigues y escribes en el chat, pero el micrófono, la cámara y la pantalla quedan cerrados. Para intervenir, da tu consentimiento a la publicación.",
       "consent": "Doy mi consentimiento a la grabación e intervengo",
       "joining": "Volviendo a entrar en la sala…",
       "error": "No se ha podido volver a entrar: inténtalo de nuevo."
@@ -722,6 +723,7 @@
         "title": "Publicación",
         "give": "Doy mi consentimiento a la publicación",
         "giveEffect": "Tu voz y tus intervenciones pueden entrar en el vídeo publicado y en los textos publicados. Sin él, quedan fuera y participas igualmente.",
+        "giveEffectListenOnly": "Tu voz y tus intervenciones pueden entrar en el vídeo publicado y en los textos publicados. Sin ella, sigues solo escuchando: aquí la voz no se puede quitar del vídeo.",
         "withdrawEffect": "Si lo retiras, desde ahora tu voz queda fuera del vídeo publicado y de los textos publicados. Lo que ya se ha publicado permanece: para que lo quiten, escribe a quien organiza.",
         "needsRecording": "Puedes darlo después del consentimiento a la grabación y a la transcripción."
       }
@@ -737,7 +739,8 @@
     "voiceExcluded": {
       "title": "Participas sin grabación.",
       "consent": "Doy mi consentimiento a la grabación",
-      "body": "No has dado tu consentimiento a la grabación: participas como todos, pero tu voz queda fuera de la grabación. Tu cara y tu nombre nunca aparecen en el vídeo de todos modos."
+      "body": "No has dado tu consentimiento a la grabación: participas como todos, pero tu voz queda fuera de la grabación. Tu cara y tu nombre nunca aparecen en el vídeo de todos modos.",
+      "bodyPublication": "Has dado el consentimiento a la grabación, no a la publicación: el vídeo es público, así que tu voz queda fuera. Participas como todos. Tu cara y tu nombre nunca aparecen en el vídeo de todos modos."
     },
     "nickname": {
       "reserved": "Moderador,Moderadora,Ponente,Orador,Oradora,Participante,Invitado,Invitada,Organizador,Organizadora,Administrador,Administradora,Anfitrión,Anfitriona",
@@ -4784,6 +4787,7 @@
       "reservedNote": "El vídeo queda reservado a quienes organizan y a quienes se han inscrito: no se publica. Quienes se han inscrito pueden verlo mientras se conserven los datos de su inscripción.",
       "publication": "Consiento la publicación: mi voz y lo que digo pueden aparecer en el vídeo y en los textos que se derivan de él, como la transcripción y el resumen, que cualquier persona puede ver en la página del evento y en la biblioteca de vídeos.",
       "publicationOptional": "Es opcional: sin él, tu voz y tus intervenciones quedan fuera del vídeo publicado y de los textos publicados.",
+      "publicationOptionalListenOnly": "Es opcional, pero aquí la voz de quien interviene no se puede quitar del vídeo: sin ella participas solo escuchando. Sigues y escribes en el chat, pero el micrófono, la cámara y la pantalla quedan cerrados.",
       "publicationNeedsConsent": "Se da junto con el consentimiento a la grabación y a la transcripción.",
       "recordingNoVideo": "Consiento la grabación de este evento. El vídeo de la sala no se graba: solo quedan las pistas de audio de quienes dan su consentimiento a la transcripción, si el evento las prevé.",
       "multitrack": "Doy mi consentimiento para que mis intervenciones se transcriban, con mi nombre, para el informe del evento. Si el evento graba una pista de audio separada para cada persona, mi voz se graba solo con este fin y la pista se elimina después de la transcripción; no se usa para identificar ni reproducir mi voz.",

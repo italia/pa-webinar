@@ -671,6 +671,7 @@
     "listenOnly": {
       "title": "Tá tú ag éisteacht amháin.",
       "body": "Níor thug tú toiliú leis an taifeadadh: leanann tú agus scríobhann tú sa chomhrá, ach fanann an micreafón, an ceamara agus an scáileán múchta, fiú má thugann an t-óstach an t-urlár duit. Chun labhairt, toiligh.",
+      "bodyPublication": "Thug tú toiliú don taifeadadh, ach ní don fhoilsiú: tá an físeán poiblí agus anseo ní féidir guth a bhaint de. Leanann tú ar aghaidh agus scríobhann tú sa chomhrá, ach fanann an micreafón, an ceamara agus an scáileán múchta. Chun labhairt, tabhair toiliú don fhoilsiú.",
       "consent": "Toilím leis an taifeadadh agus glacaim páirt",
       "joining": "Ag filleadh ar an seomra…",
       "error": "Níorbh fhéidir filleadh: bain triail eile as."
@@ -722,6 +723,7 @@
         "title": "Foilsiú",
         "give": "Toilím leis an bhfoilsiú",
         "giveEffect": "Féadfaidh do ghuth agus a ndeir tú dul isteach san fhíseán foilsithe agus sna téacsanna foilsithe. Gan é, fanann siad lasmuigh, agus glacann tú páirt fós.",
+        "giveEffectListenOnly": "Is féidir le do ghuth agus le do chuid cainte a bheith san fhíseán foilsithe agus sna téacsanna foilsithe. Gan é, leanann tú ar aghaidh ag éisteacht amháin: anseo ní féidir guth a bhaint den fhíseán.",
         "withdrawEffect": "Má tharraingíonn tú siar é, as seo amach fanann do ghuth lasmuigh den fhíseán foilsithe agus de na téacsanna foilsithe. Fanann a bhfuil foilsithe cheana féin: chun é a bhaint, scríobh chuig na heagraithe.",
         "needsRecording": "Is féidir leat é a thabhairt tar éis toiliú leis an taifeadadh agus leis an tras-scríobh."
       }
@@ -737,7 +739,8 @@
     "voiceExcluded": {
       "title": "Tá tú rannpháirteach gan taifeadadh.",
       "consent": "Toilím leis an taifeadadh",
-      "body": "Níor thoiligh tú leis an taifeadadh: glacann tú páirt cosúil le cách, ach fanann do ghuth lasmuigh den taifeadadh. Ní thaispeántar d'aghaidh ná d'ainm san fhíseán riamh ar aon nós."
+      "body": "Níor thoiligh tú leis an taifeadadh: glacann tú páirt cosúil le cách, ach fanann do ghuth lasmuigh den taifeadadh. Ní thaispeántar d'aghaidh ná d'ainm san fhíseán riamh ar aon nós.",
+      "bodyPublication": "Thug tú toiliú don taifeadadh, ach ní don fhoilsiú: tá an físeán poiblí, mar sin fanann do ghuth lasmuigh de. Glacann tú páirt mar chách. Ní bhíonn d’aghaidh ná d’ainm san fhíseán riamh ar aon nós."
     },
     "nickname": {
       "reserved": "Modhnóir,Cainteoir,Rannpháirtí,Aoi,Eagraí,Riarthóir,Óstach",
@@ -4784,6 +4787,7 @@
       "reservedNote": "Fanann an físeán teoranta do na heagraithe agus do na daoine cláraithe: ní fhoilsítear é. Is féidir le daoine cláraithe féachaint air fad a choinnítear a sonraí cláraithe.",
       "publication": "Toilím leis an bhfoilsiú: féadfaidh mo ghuth agus a ndeirim a bheith san fhíseán agus sna téacsanna a dhéantar as, amhail an tras-scríbhinn agus an achoimre, ar féidir le haon duine iad a fheiceáil ar leathanach an imeachta agus sa leabharlann físeán.",
       "publicationOptional": "Is roghnach é: gan é, fanann do ghuth agus a ndeir tú lasmuigh den fhíseán foilsithe agus de na téacsanna foilsithe.",
+      "publicationOptionalListenOnly": "Is roghnach é, ach anseo ní féidir guth an té a labhraíonn a bhaint den fhíseán: gan é, glacann tú páirt ag éisteacht amháin. Leanann tú ar aghaidh agus scríobhann tú sa chomhrá, ach fanann an micreafón, an ceamara agus an scáileán múchta.",
       "publicationNeedsConsent": "Tugtar é in éineacht leis an toiliú le taifeadadh agus le tras-scríobh.",
       "recordingNoVideo": "Toilím le taifeadadh an imeachta seo. Ní thaifeadtar físeán an tseomra: ní fhanann ach rianta fuaime na ndaoine a thoilíonn leis an tras-scríobh, má úsáideann an t-imeacht iad.",
       "multitrack": "Toilím go ndéanfar tras-scríobh ar mo chuid cainte, le m'ainm, do thuarascáil an imeachta. Má thaifeadann an t-imeacht rian fuaime ar leith do gach duine, ní thaifeadtar mo ghuth ach chun na críche sin agus scriostar an rian tar éis an tras-scríofa; ní úsáidtear é chun mo ghuth a aithint ná a atáirgeadh.",

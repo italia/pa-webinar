@@ -2134,6 +2134,7 @@ describe('room — the publication', () => {
       recordingConsentDestination: 'PUBLIC',
       multitrackConsent: true,
       publicationConsent: true,
+      joinedConsent: true,
     });
     expect(ultimoToken()).toMatchObject({
       recordingConsent: true,
@@ -2141,6 +2142,68 @@ describe('room — the publication', () => {
       publicationConsent: true,
       recordingConsentVersion: 4,
     });
+  });
+
+  it('given on separate boxes, the recording keeps its own text version', async () => {
+    await monta({ event: { ...pubblico, multitrackRecordingEnabled: true }, isSpeaker: true });
+    risposte.push({ consentsInForce: { recording: true, transcription: true } });
+    await entra({
+      recordingConsent: true,
+      recordingConsentDestination: 'PUBLIC',
+      multitrackConsent: true,
+    });
+    expect(ultimoToken()).toMatchObject({ recordingConsent: true, multitrackConsent: true });
+    expect([4, 5, 6]).not.toContain(ultimoToken()?.recordingConsentVersion);
+  });
+
+  it('a recording click keeps the publication already held', async () => {
+    await monta({ event: pubblico, hasPublication: true });
+    risposte.push({ recordingDestination: 'PUBLIC', voiceExcluded: true });
+    await entra();
+    risposte.push({ recordingDestination: 'PUBLIC', consentsRecorded: { recording: true, multitrack: false } });
+    await premi(pulsante(l.voiceExcluded.consent));
+    expect(ultimoToken()).toMatchObject({ recordingConsent: true, publicationConsent: true });
+  });
+
+  it('only the publication missing: the strip says so and asks it alone', async () => {
+    await monta({ event: pubblico, hasRecordingGiven: true });
+    risposte.push({
+      recordingDestination: 'PUBLIC',
+      voiceExcluded: true,
+      consentsInForce: {
+        recording: false,
+        transcription: false,
+        recordingGiven: true,
+        publication: false,
+      },
+    });
+    await entra();
+    expect(testo()).toContain(l.voiceExcluded.bodyPublication);
+    expect(testo()).not.toContain(l.voiceExcluded.body);
+    expect(testo()).toContain(g.publication);
+    risposte.push({ recordingDestination: 'PUBLIC', consentsRecorded: { recording: true, multitrack: false } });
+    await premi(pulsante(l.consents.publication.give));
+    expect(ultimoToken()).toMatchObject({ recordingConsent: true, publicationConsent: true });
+  });
+
+  it('listening only for the missing publication, the strip says why', async () => {
+    await monta({
+      event: { ...pubblico, partecipantiNelVideo: 'visibili' },
+      hasRecordingGiven: true,
+    });
+    risposte.push({
+      recordingDestination: 'PUBLIC',
+      listenOnly: true,
+      consentsInForce: {
+        recording: false,
+        transcription: false,
+        recordingGiven: true,
+        publication: false,
+      },
+    });
+    await entra();
+    expect(testo()).toContain(l.listenOnly.bodyPublication);
+    expect(pulsante(l.consents.publication.give)).toBeTruthy();
   });
 
   it('given from the room, it goes with the recording consent already given', async () => {
