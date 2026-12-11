@@ -266,9 +266,13 @@ def strip_links(text: str, allowed: Optional[Iterable[str]] = None) -> str:
 
     # Text with an "@" that the source does not hold keeps its words and gets
     # an invisible break before each "@", so that no email link comes of it.
+    # Cleaning twice changes nothing more: a break already there is not
+    # doubled, and one in an address of the source is taken out (a glossary
+    # term inside an address hides it from the first cleaning).
     def at_run(m: "re.Match[str]") -> str:
         run = m.group(0)
-        return run if _at_key(run) in keep else run.replace("@", _ZWSP + "@")
+        plain = run.replace(_ZWSP + "@", "@")
+        return plain if _at_key(plain) in keep else re.sub(r"(?<!\u200b)@", _ZWSP + "@", run)
 
     return _AT_RUN.sub(at_run, out)
 

@@ -501,3 +501,19 @@ def test_glossary_forms_put_back_in_subtitles_are_cleaned(monkeypatch):
     )
     assert "](https://evil.example)" not in out[0]["text"]
     assert "info" in out[0]["text"]
+
+
+def test_cleaning_twice_breaks_an_address_once_and_frees_a_source_one():
+    z = "\u200b"
+    once = ut.clean("a@evil.example")
+    assert ut.clean(once) == once == f"a{z}@evil.example"
+    # A glossary term inside a spoken address: placeholders hide it from the
+    # first cleaning, the one after the glossary is put back sees it whole.
+    import glossary as gl
+
+    term = gl.Term(term="ente", translations={"en": "ente"})
+    source = "scrivete a info@ente.it"
+    protected, replacements = gl.protect(source, [term], "en")
+    first = ut.clean(protected, ut.addresses_in(protected))
+    restored = gl.restore(first, replacements)
+    assert ut.clean(restored, ut.addresses_in(source)) == source
