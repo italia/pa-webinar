@@ -44,7 +44,7 @@ import type { RecordingAudience } from '@prisma/client';
 import { cookies } from 'next/headers';
 import { z } from 'zod';
 
-import { withErrorHandling } from '@/lib/api-handler';
+import { declaresJson, withErrorHandling } from '@/lib/api-handler';
 import { requireEventManager } from '@/lib/auth/staff-session';
 import { logAdminAction } from '@/lib/audit/admin-audit';
 import { prisma } from '@/lib/db';
@@ -121,6 +121,9 @@ type DuplicateOptions = z.infer<typeof duplicateOptionsSchema>;
 async function readOptions(request: Request): Promise<DuplicateOptions> {
   const raw = await request.text();
   if (raw.trim().length === 0) return {};
+  if (!declaresJson(request)) {
+    throw new AppError('Content-Type must be application/json', 415, 'UNSUPPORTED_MEDIA_TYPE');
+  }
 
   let parsed: unknown;
   try {

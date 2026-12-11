@@ -144,6 +144,19 @@ describe('POST /api/admin/events/[id]/duplicate', () => {
     }
   });
 
+  it('refuses a body that does not declare JSON', async () => {
+    const res = await POST(
+      new Request(`http://localhost/api/admin/events/${SOURCE_ID}/duplicate`, {
+        method: 'POST',
+        headers: { 'content-type': 'text/plain' },
+        body: JSON.stringify({ nextOccurrence: true }),
+      }) as unknown as NextRequest,
+      context as never
+    );
+    expect(res.status).toBe(415);
+    expect(mocked.event.create).not.toHaveBeenCalled();
+  });
+
   it('riprogramma sulle date indicate, anche in ISO senza fuso', async () => {
     const res = await POST(
       request({ startsAt: '2026-09-01T10:00:00', endsAt: '2026-09-01T12:00:00' }),

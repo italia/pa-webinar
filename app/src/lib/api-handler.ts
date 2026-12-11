@@ -45,11 +45,16 @@ function crossSite(): AppError {
  * `Host` of the requests it makes the browser send to the portal.
  */
 function isOwnOrigin(origin: string, request: Request): boolean {
-  if (appBaseUrl()?.origin === origin) return true;
+  const app = appBaseUrl();
+  if (app?.origin === origin) return true;
   const host = request.headers.get('host');
   if (!host) return false;
   try {
-    return new URL(origin).host === host.toLowerCase();
+    const url = new URL(origin);
+    // A portal served over https takes nothing from a plain-http page, even
+    // on its own host: that page could be anyone's on the way.
+    if (app?.protocol === 'https:' && url.protocol !== 'https:') return false;
+    return url.host === host.toLowerCase();
   } catch {
     // "null", sent by sandboxed frames and opaque origins.
     return false;

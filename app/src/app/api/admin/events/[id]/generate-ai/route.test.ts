@@ -55,7 +55,10 @@ function avvia(corpo?: unknown, id = EVENTO) {
   const request = new Request(`http://localhost/api/admin/events/${id}/generate-ai`, {
     method: 'POST',
     ...(corpo !== undefined
-      ? { body: typeof corpo === 'string' ? corpo : JSON.stringify(corpo) }
+      ? {
+          headers: { 'content-type': 'application/json' },
+          body: typeof corpo === 'string' ? corpo : JSON.stringify(corpo),
+        }
       : {}),
   });
   return POST(request as never, { params: Promise.resolve({ id }) });

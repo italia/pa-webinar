@@ -251,6 +251,8 @@ describe('requests from another site', () => {
         { 'sec-fetch-site': 'same-site', origin: 'https://meet.example.it' },
         { origin: 'null' },
         { origin: 'not an origin' },
+        // A plain-http page on the portal's own host, when the portal is https.
+        { origin: 'http://webinar.example.it' },
       ]) {
         expect(await call(method, headers)).toEqual({ status: 403, called: false });
       }
@@ -265,8 +267,6 @@ describe('requests from another site', () => {
         { 'sec-fetch-site': 'same-origin', origin: 'https://webinar.example.it' },
         // The configured origin, whatever the Host.
         { origin: 'https://webinar.example.it', host: 'app:3000' },
-        // The host the request was sent to, as in a local stack.
-        { origin: 'http://localhost:3000', host: 'localhost:3000' },
         // No Origin: webhooks, the recorder, the worker, the scheduled jobs.
         {},
         { 'sec-fetch-site': 'none' },
@@ -275,6 +275,18 @@ describe('requests from another site', () => {
       }
     },
   );
+
+  it('accepts the host the request was sent to, as in a local stack', async () => {
+    process.env.NEXT_PUBLIC_APP_URL = 'http://localhost:3000';
+    expect(await call('POST', { origin: 'http://127.0.0.1:3000', host: '127.0.0.1:3000' })).toEqual({
+      status: 204,
+      called: true,
+    });
+    expect(await call('POST', { origin: 'http://evil.example', host: '127.0.0.1:3000' })).toEqual({
+      status: 403,
+      called: false,
+    });
+  });
 
   it.each(['GET', 'HEAD', 'OPTIONS'])('%s is never refused', async (method) => {
     process.env.NEXT_PUBLIC_APP_URL = 'https://webinar.example.it';
