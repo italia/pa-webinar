@@ -301,9 +301,10 @@ one JSON-shaped line per record on standard error; exception tracebacks
 follow on additional lines.
 
 **Baked voices.** The build downloads Piper voices for `en`, `fr`, `de`, `es` and `it`
-from the public `rhasspy/piper-voices` repository into
-`/opt/piper-voices/<lang>/`, and checks their size and JSON. The exact list
-is in `../Dockerfile.worker`. No other model is baked into the image. The
+from a fixed commit of the public `rhasspy/piper-voices` repository into
+`/opt/piper-voices/<lang>/`, and checks every file against its SHA-256
+(`sha256sum -c`). The exact list is in `../Dockerfile.worker`; the commit and
+checksums are also in the model registry, `scripts/licenses/models.json`. No other model is baked into the image. The
 speech, alignment and diarization models are read from the models volume.
 
 **The one run-time download.** The AudioSeal watermark generator is loaded

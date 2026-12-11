@@ -1238,11 +1238,14 @@ points to this section.
    The portal puts both values in every claim. They have no effect in
    `postprod.worker.extraEnv`, because the worker reads them from the claim,
    not from its own environment.
-7. **The worker image.** The worker is built only by `.github/workflows/dev.yml`,
-   which publishes `ghcr.io/italia/pa-webinar-postprod-worker` as `:dev` (moving)
-   and `:dev-<sha>` (fixed). Pin `postprod.worker.image` to a `:dev-<sha>` tag:
-   with `:dev`, nodes may run different builds, and rolling back the release
-   does not roll back the worker ([CI, images and releases](development/ci-and-release.md)).
+7. **The worker image.** Leave `postprod.worker.image` empty: the chart then
+   uses `<app.image.repository>-postprod-worker` with the app's tag, which
+   `.github/workflows/release.yml` publishes for every release, so a release
+   rollback moves the worker too. `.github/workflows/dev.yml` also publishes
+   `:dev` (moving) and `:dev-<sha>` (fixed) for development; pin a
+   `:dev-<sha>` tag rather than `:dev` if you run a development build, because
+   with `:dev` nodes may run different builds
+   ([CI, images and releases](development/ci-and-release.md)).
    If you cannot pull from that registry, build the image from
    `infra/ai/Dockerfile.worker` and push it to your own.
 8. **Object storage for recordings**, configured in the portal
@@ -1295,7 +1298,7 @@ spec:
             claimName: <models-pvc>
       containers:
         - name: seed
-          image: ghcr.io/italia/pa-webinar-postprod-worker:dev-<sha>
+          image: ghcr.io/italia/pa-webinar-postprod-worker:<release>   # the app's tag, without the v
           env:
             - name: HF_HUB_OFFLINE
               value: "0"
