@@ -100,6 +100,11 @@ describe('il cookie', () => {
     expect(cookie).toMatch(/;\s*Path=\/\s*(;|$)/i);
   });
 
+  it('a sign-in left halfway at the second step ends too', async () => {
+    const r = await esci(await firma({ role: 'admin' }));
+    expect(r.headers.getSetCookie().some((c) => /^staff_mfa_pending=;.*Max-Age=0/i.test(c))).toBe(true);
+  });
+
   it('in produzione e’ anche Secure, altrimenti il browser non lo sostituisce', async () => {
     vi.stubEnv('NODE_ENV', 'production');
     const r = await esci(await firma({ role: 'admin' }));

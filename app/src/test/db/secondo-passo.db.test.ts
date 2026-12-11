@@ -218,6 +218,32 @@ describe('an administrator', () => {
     }
   });
 
+  it('a later sign-in in the same browser takes the setup over', async () => {
+    // An administrator opens their link and walks away; an organizer then
+    // signs in there with their own link and turns the second step on from
+    // Account security. The organizer's account is the one set up.
+    const admin = await creaAccount('ADMIN');
+    expect(await usaLink(admin.id)).toBe('setup');
+    expect(biscotti.has('staff_mfa_pending')).toBe(true);
+    const organizer = await creaAccount('ORGANIZER');
+    expect(await usaLink(organizer.id, true)).toBe('done');
+    expect(biscotti.has('staff_mfa_pending')).toBe(false);
+    const avvio = await avviaSetup(chiedi('/api/staff/mfa/setup') as never, nessunParametro);
+    const { secret } = (await avvio.json()) as { secret: string };
+    const conferma = await confermaSetup(
+      chiedi('/api/staff/mfa/setup', 'PUT', { code: codice(secret) }) as never,
+      nessunParametro
+    );
+    expect(conferma.status).toBe(200);
+    prendiCookie(conferma);
+    expect(await sessione()).toMatchObject({ role: 'organizer', accountId: organizer.id, mfa: true });
+    const [a, o] = await Promise.all(
+      [admin.id, organizer.id].map((id) => prisma.staffAccount.findUnique({ where: { id } }))
+    );
+    expect(a?.totpEnabledAt).toBeNull();
+    expect(o?.totpEnabledAt).not.toBeNull();
+  });
+
   it('gives a code at the next sign-in; the same code does not open twice', async () => {
     const admin = await creaAccount('ADMIN');
     const { secret } = await primoAccessoAdmin(admin.id);

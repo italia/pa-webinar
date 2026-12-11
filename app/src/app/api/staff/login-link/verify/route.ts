@@ -20,7 +20,12 @@ import { withErrorHandling, parseJsonBody } from '@/lib/api-handler';
 import { logAdminAction } from '@/lib/audit/admin-audit';
 import { setAdminSessionCookie } from '@/lib/auth/admin-session';
 import { consumaLinkAccesso } from '@/lib/auth/staff-login';
-import { secondStepRequired, setPendingMfaCookie, signPendingMfa } from '@/lib/auth/staff-mfa';
+import {
+  clearPendingMfaCookie,
+  secondStepRequired,
+  setPendingMfaCookie,
+  signPendingMfa,
+} from '@/lib/auth/staff-mfa';
 import { signStaffSession } from '@/lib/auth/staff-session';
 import { prisma } from '@/lib/db';
 import { RateLimitError, ValidationError } from '@/lib/errors';
@@ -66,5 +71,8 @@ export const POST = withErrorHandling(async (request) => {
   });
   const response = NextResponse.json({ ok: true, next: 'done' });
   setAdminSessionCookie(response, await signStaffSession(account, { mfa: false }));
+  // The setup follows the latest sign-in: another account's step left
+  // halfway in this browser no longer applies.
+  clearPendingMfaCookie(response);
   return response;
 });

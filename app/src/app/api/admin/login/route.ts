@@ -10,6 +10,7 @@ import { requireAppSecretKey } from '@/lib/auth/app-secret';
 import { signInstanceKeySession } from '@/lib/auth/instance-key';
 import { failureSource, logAdminAction, logInstanceKeyFailure } from '@/lib/audit/admin-audit';
 import { setAdminSessionCookie } from '@/lib/auth/admin-session';
+import { clearPendingMfaCookie } from '@/lib/auth/staff-mfa';
 import { getClientIp, rateLimit, rateLimitReached } from '@/lib/rate-limit';
 
 /** Sign-in attempts a minute for a whole IPv6 /64. */
@@ -63,5 +64,8 @@ export const POST = withErrorHandling(async (request: NextRequest) => {
 
   const response = NextResponse.json({ success: true });
   setAdminSessionCookie(response, token);
+  // The second step of another account's sign-in left halfway in this
+  // browser no longer applies: the setup follows the latest sign-in.
+  clearPendingMfaCookie(response);
   return response;
 });

@@ -242,6 +242,11 @@ describe('i tentativi', () => {
 });
 
 describe('il cookie della sessione', () => {
+  it('clears the second step of a sign-in left halfway in this browser', async () => {
+    const r = await accedi({ key: CHIAVE });
+    expect(r.headers.getSetCookie().some((c) => /^staff_mfa_pending=;.*Max-Age=0/i.test(c))).toBe(true);
+  });
+
   it('non si legge da JavaScript e non viaggia fra siti', async () => {
     const cookie = cookieDi(await accedi({ key: CHIAVE }));
     expect(cookie).toMatch(/;\s*HttpOnly/i);

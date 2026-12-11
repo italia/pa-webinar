@@ -48,7 +48,8 @@ export const dynamic = 'force-dynamic';
  * Who is setting it up, and whether through the pending token. The pending
  * step of a sign-in link comes first: the browser may still hold another
  * session, of the instance key or of another account, and the setup is for
- * the account that is signing in.
+ * the account that is signing in. Every other sign-in and the logout clear
+ * the pending step, so it is always the latest sign-in of this browser.
  */
 async function enrolling() {
   const cookieStore = await cookies();
