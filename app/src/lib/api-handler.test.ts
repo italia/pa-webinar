@@ -286,6 +286,19 @@ describe('requests from another site', () => {
     }
   });
 
+  it('refuses a loopback page that does not match the Host, and look-alike hosts', async () => {
+    process.env.NEXT_PUBLIC_APP_URL = 'https://webinar.example.it';
+    for (const headers of <Record<string, string>[]>[
+      // The default Host of these tests is the portal's.
+      { origin: 'http://localhost:3000' },
+      { origin: 'http://127.0.0.1:3000', host: 'localhost:3000' },
+      { origin: 'http://localhost.evil.example', host: 'localhost.evil.example' },
+      { origin: 'http://127.0.0.1.evil.example', host: '127.0.0.1.evil.example' },
+    ]) {
+      expect(await call('POST', headers)).toEqual({ status: 403, called: false });
+    }
+  });
+
   it('accepts the host the request was sent to, as in a local stack', async () => {
     process.env.NEXT_PUBLIC_APP_URL = 'http://localhost:3000';
     expect(await call('POST', { origin: 'http://127.0.0.1:3000', host: '127.0.0.1:3000' })).toEqual({
