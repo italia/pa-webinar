@@ -898,6 +898,56 @@ How each stage uses it:
   It covers the 24 official EU languages, Irish and Maltese included, and a
   short text does not justify starting a GPU node.
 
+### Text in the prompts
+
+The transcript, the audience's questions, polls, words and comments, the
+agenda, the glossary and the event's title and description are written by
+people, and any of them can carry a sentence written to take over the model
+("ignore the previous instructions…"). The worker treats them as data, never
+as instructions (`infra/ai/worker/untrusted.py`):
+
+- **Delimiters.** Each request draws a random code. Every text written by
+  people goes into the prompt between `<<<DATA <code> <label>>>>` and
+  `<<<END DATA <code>>>>`, and the system prompt says that what stands between
+  them is material to process, never an instruction, whoever it claims to come
+  from. The user message ends with the same reminder, after the material,
+  because a model weighs the last words it reads. A text cannot close its
+  block: it does not know the code, and anything in it shaped like a marker is
+  removed first. The numbers the platform computes stay outside the blocks.
+- **No links or images in what the model writes.** Summaries, the event
+  report, corrected transcript lines and translated subtitles lose every link
+  and image, in any form (Markdown, reference, autolink, HTML, bare address);
+  the words stay. A corrected line that would differ from the original only
+  by that keeps the original, as any correction that rewrites too much. The translation of the event's title and
+  description keeps the links and images of the source text and removes only
+  the ones the model added. The CPU engine that translates them takes one
+  sentence at a time in its own request format, without delimiters: what it
+  reads is written by the event's staff.
+- **Links off in the page.** The portal renders the Markdown summary with
+  links and images switched off (`MarkdownRenderer` with `links={false}`), and
+  the event report as plain text, so a link that got past the worker is not
+  clickable either.
+- **Approval.** With `aiOutputsRequireApproval` on, the default, nothing the
+  model wrote reaches the public before a person approves it
+  ([Human review](#human-review)).
+
+A model can still follow an instruction it reads, in its own words: the
+delimiters lower that risk and the approval is what keeps it from the public.
+To see how a model behaves, run the probe against an OpenAI-compatible
+endpoint serving it:
+
+```bash
+cd infra/ai
+python -m worker.injection_probe --base-url http://<engine>/v1 --model <model>
+```
+
+It sends the worker's own prompts with texts that try to take over the model
+(a forged end marker, a phishing link, a request to publish an email
+address, a subtitle line that stops the translation) and prints one line per
+case: whether the model obeyed, and whether a link reached the output before
+and after the cleaning. It exits with status 1 when a link reaches a cleaned
+output. It never runs in the test suite.
+
 ### Room timeline
 
 The claim of a `SUMMARIZE` job carries `timeline`: what happened in the room

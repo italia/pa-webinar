@@ -77,12 +77,16 @@ function ensureHooks() {
   hooksInstalled = true;
 }
 
-export function renderMarkdown(markdown: string): string {
+// Text written by a language model renders without links and images: the
+// words of a link stay, the link does not (the worker removes them too).
+const TAGS_WITHOUT_LINKS = ALLOWED_TAGS.filter((t) => t !== 'a' && t !== 'img');
+
+export function renderMarkdown(markdown: string, options: { links?: boolean } = {}): string {
   if (!markdown) return '';
   ensureHooks();
   const raw = marked.parse(markdown, { async: false }) as string;
   return DOMPurify.sanitize(raw, {
-    ALLOWED_TAGS,
+    ALLOWED_TAGS: options.links === false ? TAGS_WITHOUT_LINKS : ALLOWED_TAGS,
     ALLOWED_ATTR: ALLOWED_ATTRS,
   });
 }
@@ -93,14 +97,17 @@ interface MarkdownRendererProps {
   className?: string;
   /** La lingua del testo, se non e' quella della pagina. */
   lang?: string;
+  /** `false` for text a language model wrote: links and images render as
+   *  their words only. */
+  links?: boolean;
 }
 
 /**
  * Read-only renderer. Safe to inject the returned HTML because the
  * sanitizer drops scripts and event handlers before it returns.
  */
-export function MarkdownRenderer({ content, className, lang }: MarkdownRendererProps) {
-  const html = useMemo(() => renderMarkdown(content), [content]);
+export function MarkdownRenderer({ content, className, lang, links = true }: MarkdownRendererProps) {
+  const html = useMemo(() => renderMarkdown(content, { links }), [content, links]);
   return (
     <div
       className={`markdown-body${className ? ` ${className}` : ''}`}

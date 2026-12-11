@@ -1018,6 +1018,7 @@ export default function TranscriptPanel({
           <MarkdownRenderer
             content={data.summaries[summaryLang] ?? ''}
             className="bg-white border rounded p-3"
+            links={false}
           />
           <p className="text-muted small mt-2 mb-0">{t('aiBadgeBody')}</p>
         </div>

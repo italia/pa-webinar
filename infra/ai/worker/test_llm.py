@@ -163,8 +163,9 @@ def test_translate_segments_fallback_on_malformed_batch(monkeypatch):
         if state["call"] == 1:
             return "1. [tr] frase 0"
         # Chiamate successive = per-segmento (translate_text manda solo il testo,
-        # non un prompt numerato) → eco semplice.
-        return "[seg] " + content.strip()
+        # fra i delimitatori, non un prompt numerato) → eco del testo con i
+        # delimitatori, che non arrivano nella traduzione.
+        return "[seg] " + content.split("\n\n")[0].strip()
 
     monkeypatch.setattr(llm, "_chat_completions", fake_chat)
 
