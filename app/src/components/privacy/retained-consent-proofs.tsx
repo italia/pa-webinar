@@ -26,10 +26,10 @@ export interface ProvaConservataVista {
 /**
  * Le prove dei consensi restate dopo la cancellazione dell'iscrizione, nella
  * pagina dei propri dati: un consenso si ritira anche quando l'iscrizione non
- * esiste piu', con la conferma che dice cosa cambia. Il ritiro di una prova vale
- * per lo stesso consenso su tutto l'evento e per cio' che vi si appoggia (la
- * trascrizione con la registrazione, dove l'installazione la lega, e la
- * pubblicazione): la pagina segna le prove che il server dice di aver ritirato.
+ * esiste piu', con la conferma che dice cosa cambia. A proof's withdrawal holds
+ * for the same consent across the event and for what rides on it (the
+ * transcription with the recording, where the installation ties them, and the
+ * publication): the page marks the proofs the server says it ended.
  *
  * La conferma sostituisce il bottone premuto, e il ritiro la toglie: il fuoco non
  * si perde, passa al gruppo della conferma e torna al titolo della riga. L'esito

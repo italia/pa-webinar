@@ -476,20 +476,20 @@ describe("the publication given from the page of one's own data", () => {
         adesso: new Date(),
       })
     );
-    const inVigore = await prisma.retainedConsentProof.findMany({
+    const inForce = await prisma.retainedConsentProof.findMany({
       where: { eventId: e.id, withdrawnAt: null },
       select: { id: true, kind: true },
     });
-    const id = (kind: string) => inVigore.find((p) => p.kind === kind)!.id;
+    const id = (kind: string) => inForce.find((p) => p.kind === kind)!.id;
 
     // The transcription ends with the publication riding on it.
-    const ritirate = await ritiraProvaConservata(
+    const ended = await ritiraProvaConservata(
       r.emailHash,
       id('transcription'),
       'transcription',
       new Date()
     );
-    expect(new Set(ritirate)).toEqual(new Set([id('transcription'), id('publication')]));
+    expect(new Set(ended)).toEqual(new Set([id('transcription'), id('publication')]));
     // Again: found, nothing left to end.
     expect(
       await ritiraProvaConservata(r.emailHash, id('transcription'), 'transcription')

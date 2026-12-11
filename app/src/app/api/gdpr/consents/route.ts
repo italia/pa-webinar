@@ -12,11 +12,11 @@
  * Il corpo porta esattamente uno tra:
  *  - `registrationId` con `consent`, l'iscrizione che esiste ancora: gli effetti
  *    sono gli stessi del ritiro dalla sala (lib/live/consent-withdrawal);
- *  - `proofId`, la prova conservata dopo la cancellazione dell'iscrizione
- *    (lib/gdpr/retained-consent-proofs), per registrazione, trascrizione e
- *    pubblicazione: le comunicazioni future non hanno una prova conservata. La
- *    risposta elenca in `withdrawnProofIds` le prove conservate ritirate, quelle
- *    che la pagina segna;
+ *  - `proofId`, the proof kept after the registration was deleted
+ *    (lib/gdpr/retained-consent-proofs), for the recording, the transcription
+ *    or the publication: future communications have no kept proof. The answer
+ *    lists in `withdrawnProofIds` the kept proofs it ended, which the page
+ *    marks;
  *  - `registrationId` con `confirmAddressBook`, la conferma della spunta della
  *    rubrica rimasta in attesa (lib/persons/spunta-in-attesa). Il token prova la
  *    casella e il pulsante e' la scelta. Per annullarla si ritirano le
