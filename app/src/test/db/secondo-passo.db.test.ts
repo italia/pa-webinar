@@ -285,8 +285,9 @@ describe('an administrator', () => {
     expect(await usaLink(organizer.id)).toBe('done');
     const r2 = await avviaSetup(chiedi('/api/staff/mfa/setup', 'POST', { via: 'sign-in' }) as never, nessunParametro);
     expect(r2.status).toBe(401);
-    const r3 = await avviaSetup(chiedi('/api/staff/mfa/setup', 'POST') as never, nessunParametro);
-    expect(r3.status).toBe(400);
+    // Neither way named: the route refuses, rather than picking one.
+    const r3 = await avviaSetup(chiedi('/api/staff/mfa/setup', 'POST', {}) as never, nessunParametro);
+    expect(r3.status).toBe(422);
   });
 
   it('gives a code at the next sign-in; the same code does not open twice', async () => {
