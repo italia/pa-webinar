@@ -13,7 +13,7 @@ import { decryptPII, encryptJSON, encryptPII, tryDecryptJSON } from '@/lib/crypt
 import { reencryptPersonalData } from '@/lib/crypto/pii-rotation';
 import { prisma } from '@/lib/db';
 
-import { svuotaDatabase } from './fixtures';
+import { creaEvento, creaIscrizione, svuotaDatabase } from './fixtures';
 
 const OLD_KEY = 'a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f91';
 const NEW_KEY = '9f8e7d6c5b4a39281706f5e4d3c2b1a09f8e7d6c5b4a39281706f5e4d3c2b1a1';
@@ -190,5 +190,30 @@ describe('reencryptPersonalData', () => {
       expect(decryptPII(after.toAddress)).toMatch(/@example\.org$/);
       setKeys(NEW_KEY, OLD_KEY);
     }
+  }, 60_000);
+
+  it('walks every table one row per batch, whatever the type of its key', async () => {
+    setKeys(OLD_KEY);
+    await prisma.siteSetting.create({ data: { id: 'singleton' } });
+    const event = await creaEvento();
+    await creaIscrizione(event.id);
+    await creaIscrizione(event.id);
+    await outbox('maria@example.org');
+    const tag = await prisma.tag.create({ data: { slug: 'tag-a', name: { it: 'A' } } });
+    await prisma.eventTagLink.create({ data: { eventId: event.id, tagId: tag.id } });
+    setKeys(NEW_KEY, OLD_KEY);
+    const first = await reencryptPersonalData({ batchRows: 1 });
+    expect(first).toMatchObject({
+      complete: true,
+      next: null,
+      skipped: 0,
+      unscanned: [],
+    });
+    expect(first.reencrypted).toBeGreaterThan(2);
+    expect(await reencryptPersonalData({ batchRows: 1 })).toMatchObject({
+      complete: true,
+      reencrypted: 0,
+      skipped: 0,
+    });
   }, 60_000);
 });
