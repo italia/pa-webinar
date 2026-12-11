@@ -108,6 +108,9 @@ describe('POST /api/internal/postprod-artifact — trascrizione AI dopo quella d
         data: expect.objectContaining({ approvedAt: null, approvedByStaffId: null, revisedAt: null }),
       }),
     );
+    // The new content is dated now, not at the row's first run.
+    const data = tx.postprodArtifact.update.mock.calls[0]![0].data as { producedAt: Date };
+    expect(Date.now() - data.producedAt.getTime()).toBeLessThan(5_000);
   });
 
   it('una nuova corsa della pipeline non tocca i nomi messi dallo staff', async () => {

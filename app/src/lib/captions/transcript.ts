@@ -532,6 +532,7 @@ export async function costruisciTrascrizioneDaiSottotitoli(eventId: string): Pro
       contentHash,
       modelId: CAPTIONS_TRANSCRIPT_MODEL,
       modelVersion: null,
+      producedAt: new Date(),
     };
     if (artefatto) {
       // Built again: a person approves the new text before the public sees it.

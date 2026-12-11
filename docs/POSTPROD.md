@@ -1154,7 +1154,7 @@ for their fields; deletion and retention are described in
 | `recordings` (`Recording`) | One capture, one-to-one with a call session: source key, status, run counter, `consentSnapshot`, `pipelineSnapshot`, `retentionUntil`, `mediaStartedAt`, `transcriptConsentRule` |
 | `recording_tracks` (`RecordingTrack`) | One per-participant audio track session: participant id, encrypted display name, key, start offset, `audioPurgedAt` |
 | `postprod_jobs` (`PostprodJob`) | The queue: kind, status, attempts, lease, `idempotencyKey`, `dependsOnId`, `lastError` |
-| `postprod_artifacts` (`PostprodArtifact`) | One output per `(recording, type, language)`: key, size, MIME type, encrypted inline copy, `contentHash` (SHA-256), `isSynthetic`, `watermarkType`, model id and version, `revisedAt`, and the approval for the public (`approvedAt`, `approvedByStaffId`, `approvedContentHash`, kept true to the content by a trigger: [Human review](#human-review)) |
+| `postprod_artifacts` (`PostprodArtifact`) | One output per `(recording, type, language)`: key, size, MIME type, encrypted inline copy, `contentHash` (SHA-256), `isSynthetic`, `watermarkType`, model id and version, `producedAt` (when the pipeline wrote the current content: a new run rewrites the row), `revisedAt`, and the approval for the public (`approvedAt`, `approvedByStaffId`, `approvedContentHash`, kept true to the content by a trigger: [Human review](#human-review); `upgradeApprovedAt` marks the approvals the upgrade gave to outputs already public) |
 | `postprod_original_bodies` (`PostprodOriginalBody`) | The machine version of a transcript, copied byte for byte (still encrypted) at its first manual correction |
 | `speakers` (`Speaker`) | One speaker label per recording: display name in plain text, optional link to an address-book `Person`, total speaking time |
 | `glossary_terms` (`GlossaryTerm`) | The [glossary](#glossary): instance terms (no event) and event terms, each with its forms to correct, reading, pronunciations, fixed translations and meaning |
@@ -1824,18 +1824,25 @@ already keeps; nothing is labelled for them:
 
 | Indicator | Measured on | How |
 |---|---|---|
-| Wrong words in corrected transcripts (WER) | Transcripts corrected in the editor | Word edits from the machine text, kept at the first correction, to the corrected text, divided by the words of the corrected text. Words are compared in lower case, without punctuation. All words of the period are pooled |
+| Wrong words in corrected transcripts (WER) | Transcripts corrected in the editor | Word edits from the machine text, kept at the first correction, to the corrected text, divided by the words of the corrected text. Words are compared in lower case, without punctuation, with every kind of apostrophe read as one. All words of the period are pooled |
 | Segments given to another voice | The same transcripts | Segments whose speaker changed in the editor, over all their segments |
-| Words changed in corrected summaries | Summaries corrected by a person | As the WER, on the text of the summary |
-| Public outputs approved by a person | Every output that goes to the public, produced in the period | The share with an approval ([Human review](#human-review)) |
-| Median time to approval | The approved ones | From production to approval |
+| Words changed in corrected summaries | Summaries corrected by a person, in the language of the event | As the WER, on one text per summary: the structured summary, which the editor always saves, or the Markdown when only that was changed by hand |
+| Public outputs approved by a person | Every output that goes to the public, produced in the period, except those the upgrade approved | The share with an approval ([Human review](#human-review)). The outputs approved at the upgrade because they were already public leave both the count and the share: no person approved them |
+| Median time to approval | The approved ones | From the production of the content approved to its approval. An approval that comes before the time its content is dated by (a run dated by the start of its job, for one) is counted as approved but left out of the median |
 
-Each figure says what it rests on: how many were corrected out of how many
-were produced. A transcript or summary that nobody corrected counts as
-produced, not as correct, so the WER describes the corrected ones only. A
-transcript corrected before the machine text was kept, whose original is
-uncertain, is left out, and so is one whose segments cannot be aligned.
-Translations are not edited in the platform and have no indicator.
+An output belongs to the period in which its current content was produced
+(`producedAt`, set at every write by the pipeline), since a new run rewrites
+the same output and asks for a new approval. A release before that column,
+during the rollout or after a rollback, leaves it empty or at an earlier run:
+the output is then dated by the start of the job that wrote it, when that is
+later. Each figure says what it rests on: how many were
+corrected out of how many were produced. A transcript or summary that nobody
+corrected, or that was saved without a change, counts as produced, not as
+correct, so the WER describes the corrected ones only. A transcript corrected
+before the machine text was kept, whose original is uncertain, is left out,
+and so is one whose segments cannot be aligned. Translated summaries can be
+corrected in the summary editor, but the indicator reads only the summary in
+the language of the event.
 
 The texts are decrypted only to count the differences: the page shows
 numbers, never a word, a name or an event. There are no thresholds: the

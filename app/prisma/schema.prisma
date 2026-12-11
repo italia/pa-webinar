@@ -2664,6 +2664,10 @@ model PostprodArtifact {
   modelVersion String? @map("model_version") @db.VarChar(80)
 
   createdAt DateTime @default(now()) @map("created_at")
+  // When the pipeline wrote the current content: a new run rewrites the row
+  // and created_at stays at the first. A previous release leaves it empty or
+  // older: readers take the later of it and the start of the row's job.
+  producedAt DateTime? @map("produced_at")
 
   // Quando una persona ha corretto a mano questo artefatto. Null = così come
   // l'ha prodotto la macchina. Il testo originale, in quel caso, sta in
@@ -2677,6 +2681,9 @@ model PostprodArtifact {
   // of the event always sees it. A new run of the pipeline clears them.
   // approvedByStaffId is null for an approval with the instance key.
   approvedAt          DateTime? @map("approved_at")
+  // The instant of the approval that the upgrade to human review gave, with
+  // no person, to an output already public (migration 20261211800000).
+  upgradeApprovedAt   DateTime? @map("upgrade_approved_at")
   approvedByStaffId   String?   @map("approved_by_staff_id") @db.Uuid
   // The content hash a person approved. A write that changes the content
   // without carrying it as approved clears the approval: a database trigger

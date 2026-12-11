@@ -121,7 +121,7 @@ export interface StatoChiusura {
  * (app/api/events/[param]/postprod): the transcript, the summaries, the
  * subtitle and dubbing tracks it offers, and the downloads.
  */
-const TIPI_PUBBLICI: PostprodArtifactType[] = [
+export const TIPI_PUBBLICI: PostprodArtifactType[] = [
   'TRANSCRIPT_JSON',
   'TRANSCRIPT_VTT',
   'TRANSLATION_VTT',

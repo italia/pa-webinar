@@ -165,6 +165,7 @@ export const POST = withErrorHandling(async (request) => {
       modelId: parsed.modelId ?? null,
       modelVersion: parsed.modelVersion ?? null,
       watermarkType: parsed.watermarkType ?? null,
+      producedAt: new Date(),
     };
     if (existing) {
       await tx.postprodArtifact.update({

@@ -10,8 +10,15 @@
  *   another speaker there. The machine text is the copy kept at the first
  *   correction (`PostprodOriginalBody`); a transcript nobody corrected is
  *   counted as produced, not as error-free.
- * - Summaries: the share of words a person changed.
- * - Human review: the share of outputs approved, and how long approval took.
+ * - Summaries: the share of words a person changed in the summary in the
+ *   language of the event. One text per summary: the structured summary the
+ *   editor always saves, or its Markdown when only that changed.
+ * - Human review: the share of public outputs approved, and how long approval
+ *   took. The approvals the upgrade gave to outputs already public are left
+ *   out: no person gave them.
+ *
+ * An output belongs to the period in which its current content was produced
+ * (`producedTime`), since a new run rewrites the same row.
  *
  * Only numbers leave this module. The texts are decrypted here, compared and
  * dropped: no name, no word, no event. The indicators have no thresholds:
@@ -23,15 +30,22 @@ import type { PostprodArtifactType } from '@prisma/client';
 
 import { tryDecryptPII } from '@/lib/crypto/pii';
 import { prisma } from '@/lib/db';
+import { TIPI_PUBBLICI } from '@/lib/events/closing';
 
 /** Words, lower case, without punctuation: the usual normalisation of a WER. */
 export function words(text: string): string[] {
-  return text
-    .normalize('NFKC')
-    .toLowerCase()
-    .replace(/[^\p{L}\p{N}\s']/gu, ' ')
-    .split(/\s+/)
-    .filter(Boolean);
+  return (
+    text
+      .normalize('NFKC')
+      .toLowerCase()
+      // One apostrophe, whichever the keyboard typed: dell’ente is dell'ente.
+      .replace(/[\u2018\u2019\u02bc]/gu, "'")
+      .replace(/[^\p{L}\p{N}\s']/gu, ' ')
+      .split(/\s+/)
+      // An apostrophe counts only inside a word: ‘quoted’ is quoted.
+      .map((w) => w.replace(/^'+|'+$/g, ''))
+      .filter(Boolean)
+  );
 }
 
 /** Word-level edit distance (substitutions, insertions, deletions). */
@@ -130,6 +144,31 @@ export function summaryText(
   return parts.join(' ');
 }
 
+/** The times that date an output, and the job that wrote its current content. */
+export interface OutputTimes {
+  createdAt: Date;
+  producedAt: Date | null;
+  job: { createdAt: Date; startedAt: Date | null };
+}
+
+const TIMES = {
+  createdAt: true,
+  producedAt: true,
+  job: { select: { createdAt: true, startedAt: true } },
+} as const;
+
+/**
+ * When the current content of an output was produced. The pipeline sets
+ * `producedAt` at every write. A release before that column, during the
+ * rollout or after a rollback, leaves it empty or at an earlier run, but
+ * records the job that wrote the content: its start is the later time.
+ */
+export function producedTime(a: OutputTimes): Date {
+  const own = a.producedAt ?? a.createdAt;
+  const job = a.job.startedAt ?? a.job.createdAt;
+  return own > job ? own : job;
+}
+
 /** A ratio with its sample: the indicator and how many items it rests on. */
 export interface Ratio {
   value: number | null;
@@ -175,51 +214,77 @@ export interface QualityIndicators {
   };
 }
 
-/** The outputs that go to the public and so wait for approval. */
-const REVIEWED: PostprodArtifactType[] = [
-  'TRANSCRIPT_VTT',
-  'SUMMARY_MD',
-  'SUMMARY_JSON',
-  'SUBTITLE_VTT',
-  'TRANSLATION_VTT',
-  'TRANSLATION_MD',
-  'DUBBED_AUDIO',
-];
-
 /** The indicators of the outputs produced between `from` and `to`. */
 export async function qualityIndicators(
   from: Date,
   to: Date
 ): Promise<QualityIndicators> {
-  const produced = { createdAt: { gte: from, lt: to } };
+  const period = { gte: from, lt: to };
+  // Every output whose own time or job start falls in the period: the
+  // production time is the later of the two, checked below.
+  const candidates = {
+    OR: [
+      { producedAt: period },
+      { producedAt: null, createdAt: period },
+      { job: { startedAt: period } },
+      { job: { startedAt: null, createdAt: period } },
+    ],
+  };
+  const inPeriod = (a: OutputTimes) => {
+    const t = producedTime(a);
+    return t >= from && t < to;
+  };
 
-  const [transcriptsProduced, transcripts, summariesProduced, summaries, reviewed] =
+  const [transcriptsAll, transcriptsCorrected, summaryRows, reviewedAll] =
     await Promise.all([
-      prisma.postprodArtifact.count({ where: { ...produced, type: 'TRANSCRIPT_JSON' } }),
+      prisma.postprodArtifact.findMany({
+        where: { ...candidates, type: 'TRANSCRIPT_JSON' },
+        select: TIMES,
+      }),
       prisma.postprodArtifact.findMany({
         where: {
-          ...produced,
+          ...candidates,
           type: 'TRANSCRIPT_JSON',
           original: { certainMachineOrigin: true },
         },
-        select: { inlineBody: true, original: { select: { body: true } } },
-      }),
-      prisma.postprodArtifact.count({
-        where: { ...produced, type: { in: ['SUMMARY_MD', 'SUMMARY_JSON'] } },
+        select: { ...TIMES, inlineBody: true, original: { select: { body: true } } },
       }),
       prisma.postprodArtifact.findMany({
-        where: {
-          ...produced,
-          type: { in: ['SUMMARY_MD', 'SUMMARY_JSON'] },
-          original: { certainMachineOrigin: true },
+        where: { ...candidates, type: { in: ['SUMMARY_MD', 'SUMMARY_JSON'] } },
+        select: {
+          ...TIMES,
+          recordingId: true,
+          language: true,
+          type: true,
+          inlineBody: true,
+          original: { select: { body: true, certainMachineOrigin: true } },
         },
-        select: { type: true, inlineBody: true, original: { select: { body: true } } },
       }),
       prisma.postprodArtifact.findMany({
-        where: { ...produced, type: { in: REVIEWED } },
-        select: { createdAt: true, approvedAt: true },
+        where: { ...candidates, type: { in: TIPI_PUBBLICI } },
+        select: {
+          ...TIMES,
+          approvedAt: true,
+          approvedByStaffId: true,
+          upgradeApprovedAt: true,
+        },
       }),
     ]);
+  const transcriptsProduced = transcriptsAll.filter(inPeriod).length;
+  const transcripts = transcriptsCorrected.filter(inPeriod);
+  const reviewed = reviewedAll.filter(inPeriod);
+
+  // The upgrade to human review approved what was already public, with no
+  // person: those outputs leave the count and the share. A later approval by
+  // a person has another instant.
+  const reviewedByPeople = reviewed.filter(
+    (r) =>
+      !(
+        r.approvedAt &&
+        r.approvedByStaffId === null &&
+        r.upgradeApprovedAt?.getTime() === r.approvedAt.getTime()
+      )
+  );
 
   let edits = 0;
   let referenceWords = 0;
@@ -230,7 +295,8 @@ export async function qualityIndicators(
     const machine = segmentsOf(t.original?.body ?? null);
     const corrected = segmentsOf(t.inlineBody);
     const c = machine && corrected ? compareTranscripts(machine, corrected) : null;
-    if (!c) continue;
+    // Saved without a change: nobody corrected anything.
+    if (!c || (c.edits === 0 && c.reassigned === 0)) continue;
     comparedTranscripts += 1;
     edits += c.edits;
     referenceWords += c.referenceWords;
@@ -238,22 +304,42 @@ export async function qualityIndicators(
     reassigned += c.reassigned;
   }
 
+  // A summary is the one in the language of the event: the language of its
+  // Markdown, since a translation is TRANSLATION_MD with a structured copy.
+  const key = (r: { recordingId: string; language: string | null }) =>
+    `${r.recordingId}\u0000${r.language ?? ''}`;
+  const rows = summaryRows.filter(inPeriod);
+  const sources = new Set(rows.filter((r) => r.type === 'SUMMARY_MD').map(key));
+  const changedWords = (r: (typeof rows)[number]) => {
+    if (!r.original?.certainMachineOrigin) return null;
+    const machine = summaryText(r.type, r.original.body);
+    const corrected = summaryText(r.type, r.inlineBody);
+    if (machine === null || corrected === null) return null;
+    const reference = words(corrected);
+    const changed = wordEdits(reference, words(machine));
+    return changed > 0 ? { changed, words: reference.length } : null;
+  };
   let summaryEdits = 0;
   let summaryWords = 0;
   let comparedSummaries = 0;
-  for (const s of summaries) {
-    const machine = summaryText(s.type, s.original?.body ?? null);
-    const corrected = summaryText(s.type, s.inlineBody);
-    if (machine === null || corrected === null) continue;
-    const reference = words(corrected);
+  for (const k of sources) {
+    const of = (type: PostprodArtifactType) =>
+      rows.find((r) => r.type === type && key(r) === k);
+    const json = of('SUMMARY_JSON');
+    const md = of('SUMMARY_MD');
+    // The editor always saves the structured summary, and the Markdown only
+    // when a person changed it by hand: one text per summary, the structured
+    // one first.
+    const c = (json && changedWords(json)) ?? (md && changedWords(md)) ?? null;
+    if (!c) continue;
     comparedSummaries += 1;
-    summaryEdits += wordEdits(reference, words(machine));
-    summaryWords += reference.length;
+    summaryEdits += c.changed;
+    summaryWords += c.words;
   }
 
-  const approved = reviewed.filter((r) => r.approvedAt !== null);
+  const approved = reviewedByPeople.filter((r) => r.approvedAt !== null);
   const hours = approved.map(
-    (r) => (r.approvedAt!.getTime() - r.createdAt.getTime()) / 3_600_000
+    (r) => (r.approvedAt!.getTime() - producedTime(r).getTime()) / 3_600_000
   );
 
   return {
@@ -266,15 +352,17 @@ export async function qualityIndicators(
       speakerReassigned: ratio(reassigned, segments, comparedTranscripts),
     },
     summaries: {
-      produced: summariesProduced,
+      produced: sources.size,
       corrected: comparedSummaries,
       wordsChanged: ratio(summaryEdits, summaryWords, comparedSummaries),
     },
     review: {
-      produced: reviewed.length,
+      produced: reviewedByPeople.length,
       approvedCount: approved.length,
-      approved: ratio(approved.length, reviewed.length),
-      medianHoursToApproval: median(hours.map((h) => Math.max(0, h))),
+      approved: ratio(approved.length, reviewedByPeople.length),
+      // An approval earlier than the content it approved cannot be measured
+      // (a run dated by its job's start, for one): left out, not instant.
+      medianHoursToApproval: median(hours.filter((h) => h >= 0)),
     },
   };
 }

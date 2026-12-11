@@ -1158,6 +1158,24 @@ describe('chi conduce nei sottotitoli e nelle trascrizioni', () => {
     expect(await prisma.captionSegment.count({ where: { eventId } })).toBe(0);
   };
 
+  it('dates a rebuilt transcript by its rebuild, not by its first build', async () => {
+    const evento = await creaEvento(RECENTE);
+    await conDueVoci(evento.id);
+    const recordingId = await costruita(evento.id);
+    // As if first built long ago: a new phrase makes it build again.
+    await prisma.postprodArtifact.updateMany({
+      where: { recordingId, type: 'TRANSCRIPT_JSON' },
+      data: { producedAt: giorniFa(100) },
+    });
+    await frase(evento.id, 'ospite-sala', 'Ospite', 3);
+    expect(await costruita(evento.id)).toBe(recordingId);
+    const { producedAt } = await prisma.postprodArtifact.findFirstOrThrow({
+      where: { recordingId, type: 'TRANSCRIPT_JSON' },
+      select: { producedAt: true },
+    });
+    expect(Date.now() - producedAt!.getTime()).toBeLessThan(60_000);
+  });
+
   it('la cancellazione toglie le frasi salvate e la trascrizione gia’ costruita', async () => {
     const evento = await creaEvento(RECENTE);
     const { emailHash } = await conDueVoci(evento.id);
