@@ -76,10 +76,9 @@ export interface DatiChiusura {
    */
   trascrizioneDaConfermare: string | null;
   /**
-   * AI outputs that wait for a person's approval before the public sees them
-   * (lib/ai/access), counted as `outputDaApprovare` explains. Absent or null
-   * when none waits, nothing is published or the installation does not
-   * require it.
+   * AI outputs of the public recording that wait for a person's approval
+   * before the public sees them (lib/ai/access). Absent or null when none
+   * waits, nothing is published or the installation does not require it.
    */
   daApprovare?: { recordingId: string; count: number } | null;
   pipelineAi: boolean;
@@ -118,69 +117,20 @@ export interface StatoChiusura {
 }
 
 /**
- * The output types the public endpoints serve (app/api/events/[param]/postprod):
- * the transcript page and the downloads read the public recording; the
- * subtitles and the dubbing, per language, the newest approved output of any
- * recording of the event.
+ * The output types the public page reads from the public recording
+ * (app/api/events/[param]/postprod): the transcript, the summaries, the
+ * subtitle and dubbing tracks it offers, and the downloads.
  */
-const TIPI_DELLA_REGISTRAZIONE: PostprodArtifactType[] = [
+const TIPI_PUBBLICI: PostprodArtifactType[] = [
   'TRANSCRIPT_JSON',
   'TRANSCRIPT_VTT',
   'TRANSLATION_VTT',
+  'SUBTITLE_VTT',
   'SUMMARY_MD',
   'SUMMARY_JSON',
   'TRANSLATION_MD',
   'DUBBED_AUDIO',
 ];
-const FAMIGLIE_PER_LINGUA: PostprodArtifactType[][] = [
-  ['TRANSCRIPT_VTT', 'TRANSLATION_VTT', 'SUBTITLE_VTT'],
-  ['DUBBED_AUDIO'],
-];
-
-/**
- * How many outputs the public would get once a person approves them, and
- * the recording that holds the first: those of the public recording, of the
- * types its scope serves, and, with the video published, the subtitles and
- * dubbing of any recording newer than what is approved in their language.
- * An output an approval would not change for the public is not counted.
- */
-async function outputDaApprovare(
-  eventId: string,
-  pubblica: string,
-  tutto: boolean
-): Promise<{ recordingId: string; count: number } | null> {
-  const righe = await prisma.postprodArtifact.findMany({
-    where: {
-      recording: { eventId },
-      type: { in: tutto ? [...TIPI_DELLA_REGISTRAZIONE, 'SUBTITLE_VTT'] : ['TRANSCRIPT_JSON'] },
-    },
-    select: { id: true, recordingId: true, type: true, language: true, createdAt: true, approvedAt: true },
-  });
-  const tipiPubblica = tutto ? TIPI_DELLA_REGISTRAZIONE : ['TRANSCRIPT_JSON'];
-  const contate = new Set(
-    righe
-      .filter((r) => r.recordingId === pubblica && !r.approvedAt && tipiPubblica.includes(r.type))
-      .map((r) => r.id)
-  );
-  if (tutto) {
-    for (const famiglia of FAMIGLIE_PER_LINGUA) {
-      const nella = righe.filter((r) => famiglia.includes(r.type));
-      const approvataPiuRecente = new Map<string | null, number>();
-      for (const r of nella) {
-        if (!r.approvedAt) continue;
-        const t = r.createdAt.getTime();
-        if (t > (approvataPiuRecente.get(r.language) ?? -Infinity)) approvataPiuRecente.set(r.language, t);
-      }
-      for (const r of nella) {
-        if (r.approvedAt) continue;
-        if (r.createdAt.getTime() > (approvataPiuRecente.get(r.language) ?? -Infinity)) contate.add(r.id);
-      }
-    }
-  }
-  if (contate.size === 0) return null;
-  const prima = righe.find((r) => r.recordingId === pubblica && contate.has(r.id)) ?? righe.find((r) => contate.has(r.id))!;
-  return { recordingId: prima.recordingId, count: contate.size };
-}
 
 export function statoChiusura(
   d: DatiChiusura,
@@ -553,13 +503,26 @@ export async function caricaDatiChiusura(eventId: string): Promise<DatiChiusura 
   // rilegge di continuo, e qui servono altre letture.
   const daConfermare =
     pubblica && artefatto ? null : await videoDaConfermare(eventId, evento, impostazioni);
-  // Asked only when something is published: the card polls this loader.
-  const daApprovare =
+  // The outputs the public would get once approved: those of the recording
+  // the public page uses, of the types its scope serves (lib/ai/access).
+  // The page offers subtitles and dubbing only from that recording, so the
+  // outputs of another one stay out. Asked only when something is
+  // published: the card polls this loader.
+  const inAttesa =
     impostazioni.aiOutputsRequireApproval &&
     pubblica &&
     (evento.recordingPublished || evento.transcriptPublished)
-      ? await outputDaApprovare(eventId, pubblica, evento.recordingPublished && pipelineAi)
-      : null;
+      ? await prisma.postprodArtifact.count({
+          where: {
+            recordingId: pubblica,
+            approvedAt: null,
+            type: {
+              in: evento.recordingPublished && pipelineAi ? TIPI_PUBBLICI : ['TRANSCRIPT_JSON'],
+            },
+          },
+        })
+      : 0;
+  const daApprovare = pubblica && inAttesa > 0 ? { recordingId: pubblica, count: inAttesa } : null;
   const conteggio = (domanda: boolean) =>
     perTipoMessaggio.find((g) => g.isQuestion === domanda)?._count._all ?? 0;
 

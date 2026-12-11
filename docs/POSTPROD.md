@@ -1677,8 +1677,11 @@ recording page lists each output with its state, and offers **Approve** and
 event's content decides: the organizers of the event, or an administrator with
 a recorded exception ([Who can see recording content](privacy/recordings-and-ai.md#who-can-see-recording-content)).
 Each change writes one audit row with the outputs it touched. The
-**Close the event** card of the event says how many outputs wait, and links to
-the recording that has most of them.
+**Close the event** card of the event says how many outputs of the public
+recording wait, among those the published scope would show, and links to that
+recording. The public page offers transcript, summaries, subtitles and
+dubbing from that recording only, so the outputs of another recording of the
+event are not counted.
 
 An approval holds for the content a person saw. The page sends the content
 hash of each output it shows, and the approval stores it

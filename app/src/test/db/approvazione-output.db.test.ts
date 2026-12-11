@@ -126,7 +126,7 @@ describe('the close-the-event card counts what the public would get', () => {
     expect((await caricaDatiChiusura(evento.id))?.daApprovare).toBeNull();
   });
 
-  it('subtitles and dubbing of any recording newer than what is approved in their language', async () => {
+  it('the subtitles of the public recording, not those of another one', async () => {
     await prisma.siteSetting.create({
       data: { id: 'singleton', aiPipelineEnabled: true },
     });
@@ -140,13 +140,16 @@ describe('the close-the-event card counts what the public would get', () => {
     const lavoroVecchio = await creaLavoro(vecchia.id, 'DONE');
     const pubblica = await creaRegistrazione(evento.id, 'POSTPROD_DONE');
     const lavoro = await creaLavoro(pubblica.id, 'DONE');
-    const ora = Date.now();
     const output = (
       recordingId: string,
       jobId: string,
-      type: 'TRANSCRIPT_JSON' | 'TRANSCRIPT_VTT' | 'TRANSLATION_VTT' | 'DUBBED_AUDIO',
+      type:
+        | 'TRANSCRIPT_JSON'
+        | 'TRANSCRIPT_VTT'
+        | 'SUBTITLE_VTT'
+        | 'TRANSLATION_VTT'
+        | 'DUBBED_AUDIO',
       language: string | null,
-      minuti: number,
       approvato: boolean
     ) =>
       prisma.postprodArtifact.create({
@@ -158,24 +161,27 @@ describe('the close-the-event card counts what the public would get', () => {
           blobKey: '',
           mimeType: 'text/vtt',
           contentHash: H1,
-          createdAt: new Date(ora + minuti * 60_000),
           ...(approvato && { approvedAt: new Date(), approvedContentHash: H1 }),
         },
       });
-    await output(pubblica.id, lavoro.id, 'TRANSCRIPT_JSON', null, 1, true);
-    // The source subtitles of the public recording wait: counted.
-    await output(pubblica.id, lavoro.id, 'TRANSCRIPT_VTT', 'it', 1, false);
-    // English subtitles and dubbing exist only on the older recording, which
-    // the public routes would serve once approved: counted.
-    await output(vecchia.id, lavoroVecchio.id, 'TRANSLATION_VTT', 'en', 0, false);
-    await output(vecchia.id, lavoroVecchio.id, 'DUBBED_AUDIO', 'en', 0, false);
-    // French: an older pending one under a newer approved one changes nothing.
-    await output(vecchia.id, lavoroVecchio.id, 'TRANSLATION_VTT', 'fr', 0, false);
-    await output(pubblica.id, lavoro.id, 'TRANSLATION_VTT', 'fr', 1, true);
+    await output(pubblica.id, lavoro.id, 'TRANSCRIPT_JSON', null, true);
+    // On the public recording: counted, the source subtitles included.
+    await output(pubblica.id, lavoro.id, 'TRANSCRIPT_VTT', 'it', false);
+    await output(pubblica.id, lavoro.id, 'SUBTITLE_VTT', 'de', false);
+    // On an older recording: the public page never offers them.
+    await output(vecchia.id, lavoroVecchio.id, 'TRANSLATION_VTT', 'en', false);
+    await output(vecchia.id, lavoroVecchio.id, 'DUBBED_AUDIO', 'en', false);
 
     expect((await caricaDatiChiusura(evento.id))?.daApprovare).toEqual({
       recordingId: pubblica.id,
-      count: 3,
+      count: 2,
     });
+
+    // With only the transcript published, the subtitles are not shown.
+    await prisma.event.update({
+      where: { id: evento.id },
+      data: { recordingPublished: false, transcriptPublished: true },
+    });
+    expect((await caricaDatiChiusura(evento.id))?.daApprovare).toBeNull();
   });
 });
