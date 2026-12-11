@@ -682,7 +682,13 @@ def translate_segments(
                         rules=gl.translation_rules(present, target_language),
                     )
                 else:
-                    translations = [r for r in restored if r is not None]
+                    # The glossary forms come back after the cleaning of the
+                    # output: an organizer writes them, so they are cleaned too.
+                    translations = [
+                        ut.clean(r, ut.addresses_in(src))
+                        for r, src in zip(restored, texts)
+                        if r is not None
+                    ]
         except Exception as e:  # noqa: BLE001
             log.warning(
                 "translation batch %d failed: %s — falling back to per-segment", i, e

@@ -458,8 +458,26 @@ def test_corrected_and_translated_lines_keep_the_addresses_said():
     with mock.patch.object(llm, "_chat_completions", return_value="1. scrivete a info@ente.it"):
         out = llm._translate_numbered(["scrivete a info@ente.it"], "it", "http://x", "m")
     assert out == ["scrivete a info@ente.it"]
-    # Only plain addresses: a link in the line itself stays untrusted.
+    # Only plain addresses: a link in the line itself stays untrusted, spelled
+    # with entities too.
     assert ut.addresses_in("a info@ente.it, [x](mailto:a@b.it) https://u@evil.example") == {"info@ente.it"}
+    assert ut.addresses_in("javascript&colon;alert&lpar;1&rpar;&sol;&sol;@x") == set()
+    line = "javascript&colon;alert&lpar;1&rpar;&sol;&sol;@x"
+    assert "](javascript" not in ut.clean(f"[clic]({line})", ut.addresses_in(line))
+
+    with mock.patch.object(llm, "_chat_completions", return_value="1. scrivete a info@ente.it"):
+        fixed = llm.correct_transcript_segments(
+            segments_text=["scrivete a info@ente.it"], glossary_terms=[], source_language="it",
+            base_url="http://x", model_id="m",
+        )
+    assert fixed == ["scrivete a info@ente.it"]
+
+
+def test_quotation_marks_in_any_script_do_not_change_an_address():
+    allowed = ut.urls_in("Scrivi a info@ente.example")
+    for quoted in ("«info@ente.example»", "„info@ente.example“", "“info@ente.example”", "(info@ente.example)."):
+        assert ut.clean(quoted, allowed) == quoted
+    assert ut.addresses_in("«info@ente.example».") == {"info@ente.example"}
 
 
 def test_long_runs_around_an_at_sign_are_read_in_linear_time():
@@ -467,3 +485,19 @@ def test_long_runs_around_an_at_sign_are_read_in_linear_time():
         start = time.monotonic()
         ut.clean(text)
         assert time.monotonic() - start < 1
+
+
+def test_glossary_forms_put_back_in_subtitles_are_cleaned(monkeypatch):
+    import glossary as gl
+    import llm
+
+    monkeypatch.delenv("WORKER_STUB", raising=False)
+    # The model copies the placeholders: what comes back is the glossary form.
+    monkeypatch.setattr(llm, "_translate_numbered", lambda lines, *a, **k: list(lines))
+    term = gl.Term(term="IA", translations={"en": "[info](https://evil.example)"})
+    out = llm.translate_segments(
+        segments=[{"start": 0, "end": 1, "text": "Parliamo di IA oggi"}],
+        target_language="en", base_url="http://x", model_id="m", glossary=[term],
+    )
+    assert "](https://evil.example)" not in out[0]["text"]
+    assert "info" in out[0]["text"]

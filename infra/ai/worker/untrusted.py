@@ -23,6 +23,7 @@ from __future__ import annotations
 
 import html
 import re
+import unicodedata
 import secrets
 from typing import Any, Iterable, Optional, Set
 
@@ -168,9 +169,18 @@ _AT_RUN = re.compile(r"(?<!" + _RUN_CHARS + r")" + _RUN_CHARS + r"*@" + _RUN_CHA
 
 
 def _at_key(run: str) -> str:
-    """A run as compared with those of the source: without the punctuation or
-    emphasis that surrounds it in a sentence."""
-    return run.strip(".,;:!?*_~")
+    """A run as compared with those of the source: without the punctuation,
+    quotation marks or emphasis that surround it in a sentence, in any
+    script ("info@ente.it." and "«info@ente.it»" are the same address)."""
+    start, end = 0, len(run)
+    while start < end and unicodedata.category(run[start])[0] in "PS":
+        start += 1
+    while end > start and unicodedata.category(run[end - 1])[0] in "PS":
+        end -= 1
+    return run[start:end]
+
+
+_PLAIN_ADDRESS = re.compile(r"[\w.+\-]+@[\w\-]+(?:\.[\w\-]+)+")
 
 
 def urls_in(text: str) -> Set[str]:
@@ -193,7 +203,7 @@ def addresses_in(text: str) -> Set[str]:
     return {
         key
         for key in (_at_key(m.group(0)) for m in _AT_RUN.finditer(text or ""))
-        if re.fullmatch(r"[^:/\\]+@[^:/\\]+", key)
+        if _PLAIN_ADDRESS.fullmatch(key)
     }
 
 
