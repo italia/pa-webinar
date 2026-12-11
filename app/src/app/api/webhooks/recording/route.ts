@@ -11,6 +11,7 @@ import {
   ValidationError,
   NotFoundError,
 } from '@/lib/errors';
+import { assertInternalAddress } from '@/lib/auth/cron';
 import { constantTimeEqual } from '@/lib/auth/moderator';
 import { verifyWebhookSignature } from '@/lib/auth/webhook-signature';
 import { encryptJSON } from '@/lib/crypto/pii';
@@ -45,6 +46,8 @@ export const POST = withErrorHandling(async (request: NextRequest) => {
   // Read the raw body once: HMAC verification must run on the exact bytes
   // produced by the sender, so we cannot rely on request.json() (which
   // would also consume the stream and prevent re-reading).
+  // Jibri calls the application's Service: through the ingress, 404.
+  assertInternalAddress(request);
   const rawBody = await request.text();
 
   const cronKey = process.env.CRON_API_KEY;

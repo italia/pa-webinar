@@ -62,7 +62,7 @@ The app pods and the pods of the chart's CronJobs, controllers and post-producti
 | [`ImagePullBackOff` on the Jitsi web pod](#imagepullbackoff-on-the-jitsi-web-pod) | Pull Secret missing, expired or without access; tag not published | Check the pull before every upgrade |
 | Conferences drop at every `helm upgrade` | The subchart generates new internal passwords on every render and restarts the media stack | Pin the generated credentials ([upgrades.md](upgrades.md#pin-the-generated-credentials)). The install notes list any unpinned credential; set `jitsi.requirePinnedCredentials: true` to make the render fail until they are pinned |
 | [Emails are not sent](#emails-are-not-sent) | The `email-outbox` job does not run or fails; the relay refuses the message | Check the job, then trace the row in the outbox |
-| [Metrics scrape returns 401](#metrics-scrape-returns-401) | Scrapes carry no `Authorization: Bearer <CRON_API_KEY>` | Set `metrics.bearerTokenSecret` |
+| [Metrics scrape returns 401](#metrics-scrape-returns-401) | Scrapes carry no `Authorization: Bearer` with `METRICS_API_KEY` (`CRON_API_KEY` while it is unset) | Set `metrics.bearerTokenSecret` |
 | [Features break after enabling NetworkPolicy](#features-break-after-enabling-networkpolicy) | A path the app's allow-list does not cover: recorder bots, an ingress controller in another namespace, in-cluster Prometheus or storage, an external database | Open the path with the matching `networkPolicy` key |
 | [Recorder bot visible, or absent](#the-recorder-bot-joins-visibly-or-not-at-all) | Hidden-domain login rejected; event or chart not set up for it; NetworkPolicy blocks the bot | Pin the recorder password and allow-list the account; check the three event switches; admit the bot pods |
 | [Post-production jobs stay pending](#post-production-jobs-stay-pending) | Pipeline switched off, no orchestrator, or no GPU node | See [POSTPROD.md](../POSTPROD.md) |
@@ -385,14 +385,15 @@ Every email is written to the email outbox (`email_outbox`) and sent by the `pa-
 
 **Symptom.** The Prometheus target of the app is down with `401 Unauthorized`, and the `PaWebinarDown` alert fires although the site works.
 
-**Cause.** `/api/metrics` accepts only `Authorization: Bearer <CRON_API_KEY>` (`app/src/app/api/metrics/route.ts`). It answers 401 when the header is missing or wrong, and also when `CRON_API_KEY` is not set in the app. The `x-api-key` header that the cron routes accept does not work here. The chart renders the ServiceMonitor without a token unless you give it one.
+**Cause.** `/api/metrics` accepts only `Authorization: Bearer` with `METRICS_API_KEY`, or with `CRON_API_KEY` while `METRICS_API_KEY` is not set (`assertMetricsApiKey` in `app/src/lib/auth/cron.ts`). It answers 401 when the header is missing or holds the other key, and also when neither key is set in the app. The `x-api-key` header that the cron routes accept does not work here. The chart renders the ServiceMonitor without a token unless you give it one. A scrape through the ingress gets 404, not 401: the route answers only on an internal address ([Machine routes](../architecture/api.md)).
 
-**Fix.** Set `metrics.bearerTokenSecret.name` to the application Secret (`secrets.existingSecretName`) and `metrics.bearerTokenSecret.key` to `CRON_API_KEY`. Then test from a workstation:
+**Fix.** Set `metrics.bearerTokenSecret.name` to the application Secret (`secrets.existingSecretName`) and `metrics.bearerTokenSecret.key` to `METRICS_API_KEY`, or to `CRON_API_KEY` when the Secret has no `METRICS_API_KEY`. Then test from a workstation:
 
 ```bash
 kubectl -n pa-webinar port-forward svc/pa-webinar 3000:3000 &
-CRON_API_KEY=$(kubectl -n pa-webinar get secret videocall-secrets -o jsonpath='{.data.CRON_API_KEY}' | base64 -d)
-curl -s -o /dev/null -w '%{http_code}\n' -H "Authorization: Bearer $CRON_API_KEY" http://127.0.0.1:3000/api/metrics
+KEY=$(kubectl -n pa-webinar get secret videocall-secrets -o jsonpath='{.data.METRICS_API_KEY}' | base64 -d)
+[ -n "$KEY" ] || KEY=$(kubectl -n pa-webinar get secret videocall-secrets -o jsonpath='{.data.CRON_API_KEY}' | base64 -d)
+curl -s -o /dev/null -w '%{http_code}\n' -H "Authorization: Bearer $KEY" http://127.0.0.1:3000/api/metrics
 ```
 
 When the target does not appear at all, `metrics.serviceMonitor.additionalLabels` does not match your Prometheus's `serviceMonitorSelector`. When it appears but the scrape times out or is refused with the NetworkPolicy on, `networkPolicy.ingress.allowMonitoring` is off or `networkPolicy.ingress.monitoringNamespaceSelector` does not match the namespace Prometheus runs in. Details are in [monitoring.md](monitoring.md#scraping-with-the-servicemonitor).

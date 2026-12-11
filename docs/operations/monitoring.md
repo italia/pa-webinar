@@ -19,7 +19,7 @@ Monitoring is layered. Each layer works without the ones below it.
 |---|---|---|
 | Probes and status | `/api/health`, `/api/ready`, the public **System status** page, the administrators' **Infrastructure** page | Nothing (the public page needs **Status page enabled**, on by default) |
 | Installation check | `scripts/verify-install.sh`: the pods, certificates and their expiry, the portal and its components, the conference, every scheduled job's last success, the email outbox and the database disk; with `--quiet`, output only when something is wrong | A kubeconfig, and cron or a timer ([Scheduled checks without Prometheus](#scheduled-checks-without-prometheus)) |
-| Metrics endpoint | `GET /api/metrics` in the Prometheus text format | `CRON_API_KEY` in the app Secret |
+| Metrics endpoint | `GET /api/metrics` in the Prometheus text format | `METRICS_API_KEY` in the app Secret (`CRON_API_KEY` when unset) |
 | Scraping | A `ServiceMonitor` for the app | Prometheus Operator, `metrics.serviceMonitor.enabled` and `metrics.bearerTokenSecret` |
 | Alerting | A `PrometheusRule` with the bundled rules | Prometheus Operator and kube-state-metrics |
 | Dashboards | A ConfigMap with the Grafana dashboard | A Grafana sidecar that loads dashboards from ConfigMaps |
@@ -55,7 +55,7 @@ flowchart LR
   style SRC fill:#F7F9FB,stroke:#0066CC,color:#17324D
 
   subgraph EP["App endpoints"]
-    MET["GET /api/metrics<br/>Bearer CRON_API_KEY"]:::ep
+    MET["GET /api/metrics<br/>Bearer METRICS_API_KEY"]:::ep
     ST["GET /api/status, /api/status/*<br/>public while the status page is on"]:::ep
     PX["POST /api/admin/metrics/query<br/>administrator session"]:::ep
   end
@@ -443,9 +443,14 @@ person shows no conference.
 
 `GET /api/metrics` serves the app's registry in the Prometheus text format.
 
-- It requires `Authorization: Bearer <CRON_API_KEY>`, compared in constant
-  time. It **fails closed**: a missing or wrong header gets 401, and so does
-  every request when `CRON_API_KEY` is not set.
+- It requires `Authorization: Bearer <METRICS_API_KEY>`, compared in constant
+  time; without a `METRICS_API_KEY`, the `CRON_API_KEY`, which also runs every
+  internal route. It **fails closed**: a missing or wrong header gets 401, and
+  so does every request when neither key is set.
+- It answers only on an internal address: Prometheus scrapes the pod, and a
+  request through the ingress gets 404 ([Machine routes](../architecture/api.md)).
+  `ALLOW_INTERNAL_ROUTES_ON_PUBLIC_HOST=true` turns that off for a Prometheus
+  outside the cluster.
 - On each scrape it recounts events and registrations in the database and
   refreshes the bridge gauges. The response carries `Cache-Control: no-store`.
 - If the database fails, the scrape gets a 500 and Prometheus marks the
@@ -589,7 +594,7 @@ metrics:
       release: <prometheus-release>   # match your Prometheus serviceMonitorSelector
   bearerTokenSecret:
     name: <app-secret>                # the Secret named by secrets.existingSecretName
-    key: CRON_API_KEY
+    key: METRICS_API_KEY              # add it to that Secret; CRON_API_KEY works but opens more
 ```
 
 The chart's default for `secrets.existingSecretName` is `videocall-secrets`.
@@ -826,8 +831,10 @@ kubectl -n pa-webinar get configmap pa-webinar-grafana-dashboard
 kubectl -n pa-webinar port-forward svc/pa-webinar 3000:3000
 curl -s http://localhost:3000/api/health
 curl -s http://localhost:3000/api/ready
-CRON_API_KEY=$(kubectl -n pa-webinar get secret <app-secret> -o jsonpath='{.data.CRON_API_KEY}' | base64 -d)
-curl -s -H "Authorization: Bearer $CRON_API_KEY" http://localhost:3000/api/metrics | grep '^eventi_active_events'
+KEY=$(kubectl -n pa-webinar get secret <app-secret> -o jsonpath='{.data.METRICS_API_KEY}' | base64 -d)
+# Without a METRICS_API_KEY in the Secret, the cron key
+[ -n "$KEY" ] || KEY=$(kubectl -n pa-webinar get secret <app-secret> -o jsonpath='{.data.CRON_API_KEY}' | base64 -d)
+curl -s -H "Authorization: Bearer $KEY" http://localhost:3000/api/metrics | grep '^eventi_active_events'
 ```
 
 Then query `up{namespace="pa-webinar", job="pa-webinar"}` in Prometheus. It

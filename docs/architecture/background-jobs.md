@@ -67,7 +67,7 @@ flowchart LR
   style PORTAL fill:#FFFFFF,stroke:#0066CC,color:#17324D
 ```
 
-The routes are not restricted at the network level. The chart's ingress forwards every path under `/`, and the Next.js middleware skips `/api`, so `/api/cron/*` and `/api/internal/*` can be reached from the internet like any other API route. `CRON_API_KEY` is the only barrier. Treat it as a secret with the same weight as the instance API key, and rotate it together with every consumer listed in [identity-and-access.md](identity-and-access.md).
+The chart's ingress forwards every path under `/`, and the Next.js middleware skips `/api`, but `/api/cron/*` and `/api/internal/*` answer `404` to a request that came through the ingress: the jobs call the portal's Service address ([Machine routes](api.md)). Behind that, `CRON_API_KEY` is the only barrier. Treat it as a secret with the same weight as the instance API key, and rotate it together with every consumer listed in [identity-and-access.md](identity-and-access.md). With `networkPolicy.enabled`, the jobs that only call the portal run under a policy that lets out DNS and the portal's port only.
 
 ### What a successful job means
 

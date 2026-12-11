@@ -572,7 +572,8 @@ The shared primary link and guests have no email address, so they always show in
 |---|---|---|---|
 | `CRON_API_KEY` | `x-api-key` header | `/api/cron/*` and `/api/internal/*`, through `assertCronApiKey` in `app/src/lib/auth/cron.ts` | The chart's CronJobs or the Compose `cron` service, the JVB scaler, the recorder controller, the recorder bot, the AI post-production worker, the Jibri finalize script, the live captions gateway (`CAPTIONS_CONTEXT_TOKEN`) |
 | A signature derived from `JITSI_JWT_SECRET` (Prosody's `JWT_APP_SECRET`) | `x-pa-signature` header: the hex HMAC-SHA256 of the body, keyed with the HMAC-SHA256 of the secret over the label `pa-occupants`; the body carries its send time (`ts`) | `POST /api/internal/jitsi/occupants`, through `verificaFirmaProsody` in `app/src/lib/auth/prosody-signature.ts`, which refuses a send time more than 300 seconds off. Without the header, the route takes `CRON_API_KEY` like the other internal routes | Prosody's occupants module (`mod_pa_occupants`), see [Who is in the room](jitsi-integration.md#who-is-in-the-room) |
-| `CRON_API_KEY` | `Authorization: Bearer` | `GET /api/metrics` ([Monitoring and health](../operations/monitoring.md)) and `POST /api/webhooks/recording` | Prometheus scraping, the Jibri finalize script |
+| `METRICS_API_KEY`, or `CRON_API_KEY` when it is unset | `Authorization: Bearer` | `GET /api/metrics` ([Monitoring and health](../operations/monitoring.md)), through `assertMetricsApiKey` in `app/src/lib/auth/cron.ts` | Prometheus scraping |
+| `CRON_API_KEY` | `Authorization: Bearer` | `POST /api/webhooks/recording` | The Jibri finalize script |
 | `RECORDING_WEBHOOK_SECRET` | `X-Webhook-Signature: sha256=<hex>`, an HMAC-SHA256 of the raw body | `POST /api/webhooks/recording`, in addition to the bearer | The Jibri finalize script |
 | Hidden-domain recorder account (XMPP user and password from the Secret named in `recorder.xmppSecretName`, keys `recorder.xmppSecretUserKey` and `recorder.xmppSecretPasswordKey`) | SASL sign-in to Prosody on `recorder.hiddenDomain` | Prosody, not the portal | The recorder bot, only when `recorder.hiddenDomain` is set. See [Recording](recording.md#the-invisible-bot-hidden-prosody-domain) and [Setting up recording](../operations/recording-setup.md#make-the-bot-invisible) |
 
@@ -585,7 +586,7 @@ All comparisons run in constant time. When `RECORDING_WEBHOOK_SECRET` is unset, 
 
 The mechanism is in [Recording](recording.md#the-claim-model), the values in [Setting up recording](../operations/recording-setup.md).
 
-**One key, many doors.** A single `CRON_API_KEY` opens every internal and cron route and the metrics endpoint. Keep it out of anything public-facing. Rotate it by changing the secret for the app and all its consumers in the same rollout.
+**One key, many doors.** A single `CRON_API_KEY` opens every internal and cron route, and the metrics endpoint while `METRICS_API_KEY` is unset: set it, so that Prometheus holds a key that reads only the metrics. Every one of these routes answers only on an internal address and gives `404` through the ingress ([Machine routes](api.md)). Keep the key out of anything public-facing. Rotate it by changing the secret for the app and all its consumers in the same rollout.
 
 ## Keys behind the credentials
 
@@ -597,6 +598,7 @@ The secrets that sign or check these credentials are listed below. The complete 
 | `JITSI_JWT_SECRET` | Jitsi JWTs (Prosody verifies them with the same value) | Tokens already issued stop verifying. Change it together with Prosody's `JWT_APP_SECRET` |
 | `ADMIN_API_KEY` | The instance key exchange | New key sign-ins need the new value. Existing sessions continue |
 | `CRON_API_KEY` | Machine calls | Every consumer must change at the same time |
+| `METRICS_API_KEY` | Metrics scrapes | Change it in the app and in the Secret the ServiceMonitor reads (`metrics.bearerTokenSecret`) together |
 | `RECORDING_WEBHOOK_SECRET` | Recording webhook signatures | The finalize script must use the same value |
 | `PII_ENCRYPTION_KEY` | Encrypts the Gravatar reference (and personal data at rest, see [Security architecture](security.md)) | Covered in [Security architecture](security.md) |
 

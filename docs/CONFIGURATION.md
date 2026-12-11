@@ -150,6 +150,8 @@ Defaults: `app/src/lib/auth/jwt.ts` and `app/src/app/api/events/[param]/jitsi/to
 | `PII_ENCRYPTION_KEY` | Yes | none | Yes | Secret | AES-256-GCM key for personal data at rest: 64 hexadecimal characters. It is checked on every read and write, not at startup |
 | `ADMIN_API_KEY` | Recommended | none | Yes | Secret | Instance API key. It is how the first administrator of a new installation signs in. When unset, key sign-in is refused |
 | `CRON_API_KEY` | Yes in a cluster | none | Yes | Secret | Shared key of every scheduled job and internal service. Without it, no job can call the portal |
+| `METRICS_API_KEY` | Recommended with Prometheus | unset | Yes | Secret | Bearer key of `GET /api/metrics`, which reads only the metrics. Unset, the metrics take `CRON_API_KEY`, which also runs every internal route |
+| `ALLOW_INTERNAL_ROUTES_ON_PUBLIC_HOST` | No | `false` | Yes | ConfigMap | `true` lets `/api/internal/*`, `/api/cron/*`, `/api/webhooks/recording` and `/api/metrics` answer a request that came through the ingress or names the public host (`NEXT_PUBLIC_APP_URL`). Off, they answer `404` to it: set it only for a caller that can reach the portal only by its public address, such as a Jitsi or Jibri on another network or an external scheduler |
 | `JITSI_JWT_SECRET` | Yes | none | Yes | Secret | HS256 key of the tokens that admit people to the conference. Prosody must hold the same value (`JWT_APP_SECRET`) |
 | `JITSI_JWT_ISSUER` | No | `pa-webinar` | No | Secret | `iss` claim. It must be accepted by Prosody (`JWT_ACCEPTED_ISSUERS` in the `jitsi-meet.prosody.extraEnvs` values) |
 | `JITSI_JWT_AUDIENCE` | No | `jitsi` | No | Secret | `aud` claim. It must be accepted by Prosody (`JWT_ACCEPTED_AUDIENCES`) |
@@ -351,7 +353,7 @@ Probes, metrics and alerts are described in [Monitoring and health](operations/m
 | `DATABASE_BUNDLED` | No | unset | No | Chart: the value of `postgresql.enabled` | `true` when the database is the one installed with the platform, `false` when it is external: the database type on the **Infrastructure** page and the map. When unset, a host name without a dot that contains `postgres` counts as bundled (`databaseBundled()`) |
 | `APP_VERSION` | No | unset | No | `app.env` | Version shown on the infrastructure map only when the image carries no `NEXT_PUBLIC_BUILD_VERSION`. Published images carry it, so this is a fallback for local builds |
 
-`/api/metrics` requires `Authorization: Bearer <CRON_API_KEY>`. To let the ServiceMonitor present it, set `metrics.bearerTokenSecret` in the Helm values.
+`/api/metrics` requires `Authorization: Bearer <METRICS_API_KEY>` (`CRON_API_KEY` when unset) and answers only on an internal address. To let the ServiceMonitor present it, set `metrics.bearerTokenSecret` in the Helm values, with the key `METRICS_API_KEY`.
 
 ### Service inventory
 

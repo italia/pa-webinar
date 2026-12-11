@@ -246,3 +246,21 @@ describe('il seguito della registrazione', () => {
     });
   });
 });
+
+describe('POST /api/webhooks/recording through the public host', () => {
+  it('answers 404, with the right key too', async () => {
+    vi.stubEnv('NEXT_PUBLIC_APP_URL', 'https://webinar.example.org');
+    vi.stubEnv('CRON_API_KEY', 'k');
+    const { POST } = await import('./route');
+    const res = await POST(
+      new Request('https://webinar.example.org/api/webhooks/recording', {
+        method: 'POST',
+        headers: { authorization: 'Bearer k', 'content-type': 'application/json' },
+        body: '{}',
+      }) as never,
+      { params: Promise.resolve({}) } as never
+    );
+    vi.unstubAllEnvs();
+    expect(res.status).toBe(404);
+  });
+});

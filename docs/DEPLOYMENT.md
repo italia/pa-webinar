@@ -1001,7 +1001,7 @@ ServiceMonitors.
      metrics:
        bearerTokenSecret:
          name: videocall-secrets
-         key: CRON_API_KEY
+         key: METRICS_API_KEY          # CRON_API_KEY while the Secret has no METRICS_API_KEY
        serviceMonitor:
          enabled: true
          additionalLabels:
@@ -1332,7 +1332,7 @@ off or because nothing arrives during a silent pause
 | Key | Default | What it does |
 |---|---|---|
 | `metrics.serviceMonitor.enabled` | `false` | Renders a ServiceMonitor that scrapes `metrics.path` (`/api/metrics`) on the app Service, every `interval`, with `additionalLabels` to match your Prometheus's `serviceMonitorSelector` |
-| `metrics.bearerTokenSecret.name`, `.key` | unset | The Secret key the scrape sends as a bearer token. **Required:** `/api/metrics` answers 401 without `Authorization: Bearer <CRON_API_KEY>`. Point it at the application Secret and `CRON_API_KEY`. The key sits under `metrics`, not under `metrics.serviceMonitor` |
+| `metrics.bearerTokenSecret.name`, `.key` | unset | The Secret key the scrape sends as a bearer token. **Required:** `/api/metrics` answers 401 without `Authorization: Bearer` and `METRICS_API_KEY`, or `CRON_API_KEY` while `METRICS_API_KEY` is not set. Point it at the application Secret and `METRICS_API_KEY`, a key that opens nothing else ([Monitoring and health](operations/monitoring.md)). The key sits under `metrics`, not under `metrics.serviceMonitor` |
 | `metrics.prometheusRule.enabled` | `false` | Renders the alert rules in `templates/prometheusrule.yaml`, with `additionalLabels` for your rule selector and `rules` for extra rules of your own. Some rules need kube-state-metrics |
 | `metrics.grafanaDashboard.enabled` | `false` | Renders the dashboard as a ConfigMap labeled `grafana_dashboard: "1"` for the Grafana sidecar; `folder` becomes the `grafana-folder` annotation |
 | `jitsi-meet.jvb.metrics.enabled` | `false` (on in the full profile) | Adds the subchart's bridge exporter sidecar, with its own ServiceMonitor selector under `jitsi-meet.jvb.metrics.serviceMonitor` |

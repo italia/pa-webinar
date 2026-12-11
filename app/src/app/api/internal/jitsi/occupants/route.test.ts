@@ -10,11 +10,15 @@ const m = vi.hoisted(() => ({
   updateMany: vi.fn(),
   chiave: vi.fn(),
 }));
-vi.mock('@/lib/auth/cron', () => ({ assertCronApiKey: m.chiave }));
+vi.mock('@/lib/auth/cron', async (original) => ({
+  ...(await original<typeof CronModule>()),
+  assertCronApiKey: m.chiave,
+}));
 vi.mock('@/lib/captions/room', () => ({ eventoDellaStanza: m.evento }));
 vi.mock('@/lib/settings', () => ({ getSettings: vi.fn(async () => ({ liveCaptionsEnabled: true })) }));
 vi.mock('@/lib/db', () => ({ prisma: { roomOccupant: { upsert: m.upsert, updateMany: m.updateMany } } }));
 
+import type * as CronModule from '@/lib/auth/cron';
 import { UnauthorizedError } from '@/lib/errors';
 import { firmaProsody } from '@/lib/auth/prosody-signature';
 
@@ -305,5 +309,37 @@ describe('POST /api/internal/jitsi/occupants', () => {
       expect((await invia({ room: 'stanza', action: 'check' })).status).toBe(404);
       expect(m.evento).not.toHaveBeenCalled();
     });
+  });
+});
+
+describe('the occupants route through the public host', () => {
+  it('answers 404 also to a valid Prosody signature', async () => {
+    vi.stubEnv('NEXT_PUBLIC_APP_URL', 'https://webinar.example.org');
+    const corpo = JSON.stringify({ ts: Math.floor(Date.now() / 1000) });
+    const res = await POST(
+      new Request('https://webinar.example.org/api/internal/jitsi/occupants', {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+          'x-pa-signature': firmaProsody(corpo, SEGRETO),
+        },
+        body: corpo,
+      }) as unknown as NextRequest,
+      { params: Promise.resolve({}) } as never,
+    );
+    vi.unstubAllEnvs();
+    expect(res.status).toBe(404);
+  });
+
+  it('answers 404 to a malformed body through the ingress, before reading it', async () => {
+    const res = await POST(
+      new Request('http://pa-webinar:3000/api/internal/jitsi/occupants', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', 'x-real-ip': '203.0.113.9' },
+        body: '{',
+      }) as unknown as NextRequest,
+      { params: Promise.resolve({}) } as never,
+    );
+    expect(res.status).toBe(404);
   });
 });

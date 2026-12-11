@@ -49,7 +49,8 @@ const registry = new OpenAPIRegistry();
 const bearerAuth = registry.registerComponent('securitySchemes', 'BearerAuth', {
   type: 'http',
   scheme: 'bearer',
-  description: 'CRON_API_KEY for metrics and cron endpoints',
+  description:
+    'METRICS_API_KEY for the metrics (CRON_API_KEY while it is unset). Internal routes answer only on the internal address',
 });
 
 const cookieAuth = registry.registerComponent('securitySchemes', 'AdminSession', {

@@ -104,6 +104,14 @@ and the worker refuses those jobs. An installation that uses an external engine 
 `AI_ALLOW_EXTERNAL_ENDPOINT=true` in `app.env` and in the worker's `extraEnv` before the upgrade
 ([Data sovereignty](../POSTPROD.md#data-sovereignty)).
 
+From the same release, the internal routes (`/api/internal/*`, `/api/cron/*`,
+`/api/webhooks/recording`, `/api/metrics`) answer `404` to a request that came through the ingress or names the public host. The chart's
+and Compose's callers use the internal address and need nothing. A caller that reaches the portal
+only by its public address (a Jitsi or Jibri on another network, an external scheduler, a Prometheus
+outside the cluster) needs `ALLOW_INTERNAL_ROUTES_ON_PUBLIC_HOST=true` in `app.env`. A
+`METRICS_API_KEY` in the app Secret, named in `metrics.bearerTokenSecret`, gives Prometheus a key that
+reads only the metrics ([Monitoring and health](monitoring.md)).
+
 To see what runs now:
 
 ```bash

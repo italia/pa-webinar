@@ -853,10 +853,12 @@ metrics:
     # Extra labels to match Prometheus Operator's serviceMonitorSelector
     additionalLabels: {}
     #   release: prometheus
-  # Optional: authenticate scrapes with a bearer token from a Secret
+  # Optional: authenticate scrapes with a bearer token from a Secret. Use
+  # METRICS_API_KEY, a key that reads only the metrics; CRON_API_KEY also
+  # works while METRICS_API_KEY is unset, but it runs every internal route.
   # bearerTokenSecret:
   #   name: videocall-secrets
-  #   key: CRON_API_KEY
+  #   key: METRICS_API_KEY
 
   # ── PrometheusRule (alerting) ──
   # Requires Prometheus Operator. Creates alert rules for app health,

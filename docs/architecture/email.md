@@ -503,10 +503,11 @@ kubectl -n pa-webinar logs job/email-outbox-manual
 
 # From the Compose host, with the key
 curl -fsS -H "x-api-key: $CRON_API_KEY" http://localhost:3000/api/cron/email-outbox
-# From any other host that reaches the portal, with the key
-curl -fsS -H "x-api-key: $CRON_API_KEY" https://webinar.example.com/api/cron/email-outbox
 # {"ok":true,"processed":3,"sent":3,"retried":0,"failed":0}
 ```
+
+Through the public host the route answers `404`: call it on the portal's
+internal address, as the job does ([Machine routes](api.md)).
 
 In the chart, each Job's log is that JSON summary. The Compose `cron` service discards the body and logs only `[cron] email-outbox ok` or a failure line.
 
