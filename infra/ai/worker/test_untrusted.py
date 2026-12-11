@@ -118,7 +118,7 @@ def test_definitions_that_would_leave_the_page_point_to_the_site_instead():
     for dest in ("https&#58;//evil.example", "\\/\\/evil.example", "/\\evil.example", "//evil.example/<a"):
         out = ut.clean(f"Iscriviti [qui][x]\n\n[x]: {dest}\n")
         assert out.startswith("Iscriviti [qui][x]\n\n[x]: evil.example"), dest
-    assert ut.clean("[x]: javascript:alert(1)") == "[x]: alert(1)"
+    assert ut.clean("[x]: javascript:alert(1)") == "[x]: alert1"
     # A scheme with no slashes, controls a browser ignores, an escaped
     # bracket in the label, a quote whose destination is on the next line,
     # a definition indented inside a list item.
@@ -130,6 +130,15 @@ def test_definitions_that_would_leave_the_page_point_to_the_site_instead():
         ("> [x]:\n> //evil.example", "> [x]:\n> evil.example"),
         ("10. punto\n\n    [x]: //evil.example", "10. punto\n\n    [x]: evil.example"),
         ("[Nota]: vedi:", "[Nota]: vedi"),
+        ("[Nota]: attenzione: il piano", "[Nota]: attenzione il piano"),
+        # A scheme behind slashes, entities encoded twice, Windows line
+        # endings, an escaped bracket in an angle-bracket destination.
+        ("[x]: //javascript:alert(1)", "[x]: alert1"),
+        ("[x]: ///http:evil.example", "[x]: evil.example"),
+        ("[x]: //&amp;#47;&amp;#47;evil.example", "[x]: 4747evil.example"),
+        ("[x]: //&amp;//evil.example", "[x]: evil.example"),
+        ("[x]: javascript:alert(1)\r\n", "[x]: alert1\r\n"),
+        ("[x]: <http:evil.example/\\>>", "[x]: evil.example/"),
     ):
         assert ut.clean(text) == expected, text
     # Entities decoded on the way never come back as markup.
@@ -144,7 +153,7 @@ def test_definitions_that_would_leave_the_page_point_to_the_site_instead():
     ):
         assert ut.clean(text) == expected, text
     # A path on the same site, or a word, stays as written.
-    for line in ("[x]: %2F%2Fevil.example", "[x]: evil.example", "[Nota]: attenzione: il piano", "[x]: -//x"):
+    for line in ("[x]: %2F%2Fevil.example", "[x]: evil.example", "[Ore]: 12:30", "[x]: -//x", "[x]: &amp;#47;&amp;#47;e"):
         assert ut.clean(line) == line
 
 

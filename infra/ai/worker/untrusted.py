@@ -119,9 +119,7 @@ _LEFTOVER = re.compile(r"\]\(\s*<?([^)\s>]*)")
 _CONTAINER = r"(?:[ \t]*(?:>|[-*+](?=[ \t])|\d{1,9}[.)](?=[ \t])))"
 _REF_DEF = re.compile(
     r"^(" + _CONTAINER + r"*[ \t]*\[(?:\\.|[^\]\\]){1,999}\]:[ \t]*(?:\n" + _CONTAINER + r"*[ \t]*)?)"
-    # The destination, then what shows a definition: the end of the line or
-    # the opening of a title.
-    r"(<[^>\n]*>|\S+)([ \t]*$|[ \t]+[\"'(])?",
+    r"(<(?:\\.|[^<>\\\n])*>|\S+)",
     re.MULTILINE,
 )
 # After the renderer's decoding: an address with "//" (after a scheme or on
@@ -178,21 +176,24 @@ def strip_links(text: str, allowed: Optional[Iterable[str]] = None) -> str:
         return m.group(0) if m.group(2) in keep else m.group(1)
 
     def ref_def(m: "re.Match[str]") -> str:
-        dest, after = m.group(2), m.group(3)
+        dest = m.group(2)
         if dest.strip("<>") in keep:
             return m.group(0)
         decoded = _decoded(dest)
-        scheme = _SCHEME.match(decoded)
-        # "//" leaves the page wherever it is; a bare scheme ("http:host",
-        # "sms:") only where the line is a definition, since "[Nota]:
-        # attenzione: il piano" is a sentence.
-        if not _SLASHES.match(decoded) and not (scheme and after is not None):
+        # A scheme ("http:host", "sms:") or "//" may leave the page. The
+        # check does not try to tell a definition from a sentence: "[Nota]:
+        # attenzione: il piano" loses its colon, a small price for a rule
+        # that no spelling gets round.
+        if not (_SLASHES.match(decoded) or _SCHEME.match(decoded)):
             return m.group(0)
-        # What is left is a word or a path on the same site, with nothing a
-        # page could read as markup.
-        local = decoded[scheme.end():] if scheme else decoded
-        local = re.sub(r"[\s<>\"'`]", "", local.lstrip("/\\"))
-        return m.group(1) + (local or (scheme.group(0)[:-1] if scheme else "") or "#") + (after or "")
+        local, previous = decoded, None
+        while local != previous:
+            previous = local
+            local = _SCHEME.sub("", local.lstrip("/\\"), count=1)
+        # Only letters, digits and ". - _ + /", never a leading slash: nothing
+        # that a renderer could decode again into an address or read as markup.
+        word = lambda t: re.sub(r"[^\w.\-+/]", "", t).lstrip("/")  # noqa: E731
+        return m.group(1) + (word(local) or word(decoded) or "#")
 
     def html(m: "re.Match[str]") -> str:
         if m.group(1):
