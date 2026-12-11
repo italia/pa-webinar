@@ -12,6 +12,7 @@ import { after } from 'next/server';
 import { z } from 'zod';
 
 import { withErrorHandling, parseJsonBody } from '@/lib/api-handler';
+import { failureSource } from '@/lib/audit/admin-audit';
 import { hashEmail } from '@/lib/crypto/pii';
 import { prisma } from '@/lib/db';
 import { RateLimitError, ValidationError } from '@/lib/errors';
@@ -39,7 +40,9 @@ export const POST = withErrorHandling(async (request) => {
   // l'email di un organizzatore non possa esaurirgli il limite e tenerlo
   // fuori: da un'altra rete la persona riceve comunque il suo link. In ogni
   // caso l'amministrazione puo' sempre rimandarlo dalla pagina organizzatori.
-  const perCoppia = await sharedRateLimit(`staff-link-mail:${emailHash}:${ip}`, {
+  // The pair is keyed by the network: an IPv6 host would otherwise rotate
+  // addresses inside its /64 and use up the address-wide limit on its own.
+  const perCoppia = await sharedRateLimit(`staff-link-mail:${emailHash}:${failureSource(ip)}`, {
     limit: 3,
     windowMs: 10 * 60_000,
   });

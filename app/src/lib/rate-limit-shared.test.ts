@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: EUPL-1.2
 // SPDX-FileCopyrightText: 2026 Dipartimento per la Trasformazione Digitale
 
-import { createHash } from 'node:crypto';
+import { createHmac } from 'node:crypto';
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -101,7 +101,8 @@ async function replica() {
 }
 
 const WINDOW = { limit: 5, windowMs: 60_000 };
-const hashed = (key: string) => `rl:${createHash('sha256').update(key).digest('hex')}`;
+const hashed = (key: string) =>
+  `rl:${createHmac('sha256', process.env.APP_SECRET ?? '').update(key).digest('hex')}`;
 
 describe('sharedRateLimit', () => {
   let redis: FakeRedis;

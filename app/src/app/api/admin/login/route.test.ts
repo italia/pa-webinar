@@ -22,14 +22,14 @@ vi.mock('@/lib/db', () => ({ prisma }));
 // The real limiter, watched: the order of the limits is part of the contract.
 vi.mock('@/lib/rate-limit', async (importActual) => {
   const actual = await importActual<typeof RateLimitModule>();
-  return { ...actual, rateLimit: vi.fn(actual.rateLimit) };
+  return { ...actual, sharedRateLimit: vi.fn(actual.sharedRateLimit) };
 });
 
 import { ADMIN_COOKIE_MAX_AGE_SECONDS } from '@/lib/auth/admin-session';
 import { INSTANCE_KEY_SESSION_SECONDS, instanceKeyFingerprint } from '@/lib/auth/instance-key';
 import { getStaffSession } from '@/lib/auth/staff-session';
 import { flushSignInFailureWrites, resetSignInFailureBudget } from '@/lib/audit/admin-audit';
-import { rateLimit } from '@/lib/rate-limit';
+import { sharedRateLimit } from '@/lib/rate-limit';
 import type * as RateLimitModule from '@/lib/rate-limit';
 
 import { POST } from './route';
@@ -383,9 +383,18 @@ describe('failed sign-ins in the audit register', () => {
 
   it('past the /64 limit, rotating addresses adds no per-address entries', async () => {
     for (let i = 1; i <= 20; i += 1) await accedi({ key: 'sbagliata' }, `2001:db8:0:5::${i}`);
-    vi.mocked(rateLimit).mockClear();
+    vi.mocked(sharedRateLimit).mockClear();
     expect((await accedi({ key: 'sbagliata' }, '2001:db8:0:5::21')).status).toBe(429);
-    expect(vi.mocked(rateLimit)).not.toHaveBeenCalled();
+    expect(vi.mocked(sharedRateLimit)).not.toHaveBeenCalled();
+  });
+
+  it('attempts sent at once from one /64 still get twenty tries a minute', async () => {
+    const answers = await Promise.all(
+      Array.from({ length: 40 }, (_, i) => accedi({ key: 'sbagliata' }, `2001:db8:0:6::${i + 1}`)),
+    );
+    const statuses = answers.map((r) => r.status);
+    expect(statuses.filter((s) => s === 401)).toHaveLength(20);
+    expect(statuses.filter((s) => s === 429)).toHaveLength(20);
   });
 
   it('past a hundred sources a minute the rest is counted in one row without an address', async () => {

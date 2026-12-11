@@ -21,10 +21,12 @@ export const POST = withErrorHandling(async (request: NextRequest) => {
   // re-login pattern (operator typed the key wrong twice) and far
   // below what's useful for an enumeration attack.
   // An IPv6 host can rotate addresses inside its /64, so a /64 also has a
-  // looser limit of its own. It is checked first without counting, so
-  // rotating addresses past it adds no entries; it counts only the attempts
-  // the per-address limit lets through, so a host that keeps going after its
-  // own five does not use up its neighbours' attempts.
+  // looser limit of its own. It is read first without counting, so rotating
+  // addresses past it adds no entries; it counts only the attempts the
+  // per-address limit lets through, so a host that keeps going after its own
+  // five does not use up its neighbours' attempts. The read alone does not
+  // decide: requests sent at once all read the count before any of them
+  // adds to it, so the count each attempt adds is what lets it through.
   const ip = getClientIp(request);
   const source = failureSource(ip);
   const netKey = source !== ip ? `admin-login-net:${source}` : null;
@@ -35,7 +37,10 @@ export const POST = withErrorHandling(async (request: NextRequest) => {
   if (!rl.allowed) {
     throw new RateLimitError((rl.resetAt - Date.now()) / 1000);
   }
-  if (netKey) await sharedRateLimit(netKey, { limit: NET_LIMIT, windowMs: 60_000 });
+  if (netKey) {
+    const net = await sharedRateLimit(netKey, { limit: NET_LIMIT, windowMs: 60_000 });
+    if (!net.allowed) throw new RateLimitError((net.resetAt - Date.now()) / 1000);
+  }
 
   const body = (await parseJsonBody(request)) as { key?: unknown } | null;
   // La chiave si copia da una chat o da un file: uno spazio o un a capo ai

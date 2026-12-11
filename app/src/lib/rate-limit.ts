@@ -13,7 +13,7 @@
  * the ingress (NGINX `limit-*` annotations, off by default in the chart).
  */
 
-import { createHash } from 'node:crypto';
+import { createHmac } from 'node:crypto';
 import { isIP } from 'node:net';
 
 import { liveRedisReady } from './live-state/pubsub';
@@ -105,8 +105,13 @@ export function rateLimitReached(key: string, limit: number): boolean {
 /** How long a shared count may wait for Redis before this replica counts alone. */
 const SHARED_WAIT_MS = 1000;
 
+/**
+ * The Redis key: an HMAC of the limiter key under APP_SECRET. A plain hash
+ * of `admin-login:<IPv4 address>` gives the address back to whoever reads
+ * Redis and tries the 2^32 addresses; the HMAC does not, without the secret.
+ */
 const sharedKey = (key: string) =>
-  `rl:${createHash('sha256').update(key).digest('hex')}`;
+  `rl:${createHmac('sha256', process.env.APP_SECRET ?? '').update(key).digest('hex')}`;
 
 let sharedFallbackWarnedAt = 0;
 
