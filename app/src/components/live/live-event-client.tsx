@@ -149,6 +149,34 @@ import {
 import { OVERTIME_CAP_DEFAULT_MINUTES } from '@/lib/events/overtime-defaults';
 import { eventAdminPath } from '@/lib/events/admin-links';
 
+/**
+ * Reloads the live page after the registration behind the link was lost
+ * (see the 428 in `chiediCredenziali`), with the link's token in the address:
+ * a page opened from the event page took it from the expired cookie, and
+ * without it the server would no longer find the seat. The page and the token
+ * route read the same cookie, so a second refusal right after a reload would
+ * only loop: then it returns false and the caller shows an error. Without
+ * storage there is no guard, and the page reloads anyway.
+ */
+function ricaricaPerIscrizionePersa(eventId: string, token: string): boolean {
+  const chiave = `pa-webinar:registration-lost:${eventId}`;
+  try {
+    const prima = Number(window.sessionStorage.getItem(chiave) ?? 0);
+    if (Date.now() - prima < 60_000) return false;
+    window.sessionStorage.setItem(chiave, String(Date.now()));
+  } catch {
+    // No storage: reload without the guard.
+  }
+  const indirizzo = new URL(window.location.href);
+  if (indirizzo.searchParams.get('token') === token) {
+    window.location.reload();
+  } else {
+    indirizzo.searchParams.set('token', token);
+    window.location.replace(indirizzo.toString());
+  }
+  return true;
+}
+
 interface EventInfo {
   id: string;
   slug: string;
@@ -516,12 +544,7 @@ export default function LiveEventClient({
   // registration form. The versions come from the settings the page read, and
   // from the token route when it refuses older ones.
   const impostazioni = useSettings();
-  // The server asked for the box on a link the page took for the registrant's
-  // own (the registration cookie expired since the page opened): from then on
-  // the page asks it too, or every entry would be refused again.
-  const [accettazioneDalServer, setAccettazioneDalServer] = useState(false);
-  const accettazioneChiesta =
-    isGuest || !token || isModerator || isSpeaker || !registrantOwnsLink || accettazioneDalServer;
+  const accettazioneChiesta = isGuest || !token || isModerator || isSpeaker || !registrantOwnsLink;
   const [versioniDocumenti, setVersioniDocumenti] = useState<DocumentVersions>(() => ({
     privacyPolicyVersion: impostazioni.privacyPolicyVersion ?? 0,
     termsVersion: impostazioni.termsVersion ?? 0,
@@ -1054,9 +1077,27 @@ export default function LiveEventClient({
           termsVersion: rifiutoAccettazione.termsVersion,
         });
       }
+      // A registrant's own link is never asked for the box: refused, the
+      // registration cookie expired since the page opened, and the route now
+      // treats the link as someone else's. The page reloads so that the server
+      // draws it the same way, without the registration's name, nickname and
+      // consents, as for the password cookie below. In the room nothing
+      // changes until the next entry, and an automatic reconnection goes back
+      // to the waiting room rather than navigating away from the call: the
+      // next «Enter now» reloads.
+      if (!accettazioneChiesta) {
+        if (senzaUscire) return 'rete';
+        if (rientro) {
+          setPhase('waiting');
+          return 'gestito';
+        }
+        if (token && ricaricaPerIscrizionePersa(event.id, token)) return 'gestito';
+        setError(t('connectionError'));
+        setPhase('error');
+        return 'gestito';
+      }
       // «The texts changed» only to whoever had ticked the box on older ones.
       setDocumentiCambiati(!!body.entryAcknowledgement);
-      setAccettazioneDalServer(true);
       setJoinPrefs((p) => {
         if (!p.entryAcknowledgement) return p;
         const { entryAcknowledgement: _vecchie, ...resto } = p;

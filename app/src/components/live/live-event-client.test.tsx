@@ -1989,23 +1989,99 @@ describe('the entry box on the privacy notice and terms', () => {
   });
 });
 
-describe('the entry box when the server asks for it unexpectedly', () => {
-  it('a registrant whose cookie expired is shown the box instead of being refused forever', async () => {
-    await monta({ registrantOwnsLink: true });
-    expect(leggiAttesa().entryAcknowledgement).toBeNull();
-    risposte.push({
-      stato: 428,
-      code: 'ENTRY_ACKNOWLEDGEMENT_REQUIRED',
-      privacyPolicyVersion: 0,
-      termsVersion: 0,
-    } as never);
-    await entra();
-    // Not «the texts changed»: this person never ticked the box.
-    expect(leggiAttesa().entryAcknowledgement).toMatchObject({ changed: false });
+const TOKEN_ISCRITTO = 'token-iscritto';
 
-    await entra({ entryAcknowledgement: { privacyPolicyVersion: 0, termsVersion: 0 } });
-    expect(ultimoToken()).toMatchObject({
-      entryAcknowledgement: { privacyPolicyVersion: 0, termsVersion: 0 },
+describe('a registrant\'s own link refused for the entry box', () => {
+  const RIFIUTO = {
+    stato: 428,
+    code: 'ENTRY_ACKNOWLEDGEMENT_REQUIRED',
+    privacyPolicyVersion: 0,
+    termsVersion: 0,
+  } as never;
+  let ricarica: ReturnType<typeof vi.fn>;
+  let sostituisci: ReturnType<typeof vi.fn>;
+  function indirizzo(href: string) {
+    ricarica = vi.fn();
+    sostituisci = vi.fn();
+    vi.stubGlobal('location', { ...window.location, href, reload: ricarica, replace: sostituisci });
+  }
+  beforeEach(() => {
+    window.sessionStorage.clear();
+    indirizzo('http://localhost:3000/it/eventi/evento/diretta');
+  });
+
+  it('opened from the event page (no token in the address): reloads with the token', async () => {
+    await monta({ registrantOwnsLink: true, hasRecordingConsent: true });
+    expect(leggiAttesa().entryAcknowledgement).toBeNull();
+    risposte.push(RIFIUTO);
+    await entra();
+    expect(sostituisci).toHaveBeenCalledTimes(1);
+    const dopo = new URL(String(sostituisci.mock.calls[0]?.[0]));
+    expect(dopo.pathname).toBe('/it/eventi/evento/diretta');
+    expect(dopo.searchParams.get('token')).toBe(TOKEN_ISCRITTO);
+    expect(ricarica).not.toHaveBeenCalled();
+    expect(testo()).not.toContain(l.connectionError);
+  });
+
+  it('opened from the personal link: reloads the same address', async () => {
+    indirizzo(`http://localhost:3000/it/eventi/evento/diretta?token=${TOKEN_ISCRITTO}`);
+    await monta({ registrantOwnsLink: true });
+    risposte.push(RIFIUTO);
+    await entra();
+    expect(ricarica).toHaveBeenCalledTimes(1);
+    expect(sostituisci).not.toHaveBeenCalled();
+  });
+
+  it('without storage the page still reloads', async () => {
+    vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+      throw new Error('storage disabled');
     });
+    await monta({ registrantOwnsLink: true });
+    risposte.push(RIFIUTO);
+    await entra();
+    expect(sostituisci).toHaveBeenCalledTimes(1);
+    vi.restoreAllMocks();
+  });
+
+  it('an automatic reconnection goes back to the waiting room, without leaving the page', async () => {
+    await monta({ registrantOwnsLink: true });
+    await entra();
+    attesa.props = null;
+    risposte.push(RIFIUTO);
+    await caduta();
+    expect(ricarica).not.toHaveBeenCalled();
+    expect(sostituisci).not.toHaveBeenCalled();
+    expect(attesa.props).not.toBeNull();
+  });
+
+  it('a consent given in the room stays in the room', async () => {
+    await monta({ registrantOwnsLink: true });
+    risposte.push({ consentsInForce: { recording: false, transcription: false } });
+    await entra();
+    await premi(pulsante(l.consents.button));
+    risposte.push(RIFIUTO);
+    await premi(pulsante(l.consents.recording.give));
+    expect(ricarica).not.toHaveBeenCalled();
+    expect(sostituisci).not.toHaveBeenCalled();
+    expect(testo()).not.toContain(l.connectionError);
+  });
+
+  it('a second refusal right after a reload is an error, not a loop', async () => {
+    window.sessionStorage.setItem(`pa-webinar:registration-lost:${evento.id}`, String(Date.now()));
+    await monta({ registrantOwnsLink: true });
+    risposte.push(RIFIUTO);
+    await entra();
+    expect(ricarica).not.toHaveBeenCalled();
+    expect(sostituisci).not.toHaveBeenCalled();
+    expect(testo()).toContain(l.connectionError);
+  });
+
+  it('a guest refused on older texts stays on the page and is shown the box again', async () => {
+    await monta({ isGuest: true });
+    risposte.push(RIFIUTO);
+    await entra({ entryAcknowledgement: { privacyPolicyVersion: 0, termsVersion: 0 } });
+    expect(ricarica).not.toHaveBeenCalled();
+    expect(sostituisci).not.toHaveBeenCalled();
+    expect(leggiAttesa().entryAcknowledgement).toMatchObject({ changed: true });
   });
 });
