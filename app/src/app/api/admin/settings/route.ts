@@ -72,16 +72,27 @@ export const PUT = withErrorHandling(async (request: NextRequest) => {
   }
 
   // A change to the text of the privacy notice or of the terms raises that
-  // document's version, so everyone accepts the new text on their next entry.
-  const increments =
-    'privacyPolicy' in parsed.data || 'termsAndConditions' in parsed.data
-      ? documentVersionIncrements(await leggiOCrea(), parsed.data)
-      : {};
-
-  // Zod Record<string,string> is structurally InputJsonValue but TS can't prove it
-  const updated = await prisma.siteSetting.update({
-    where: { id: 'singleton' },
-    data: { ...parsed.data, ...increments } as Prisma.SiteSettingUpdateInput,
+  // document's version. The stored texts are read under a row lock in the same
+  // transaction as the write: two saves at once would otherwise each compare
+  // against a text the other is replacing, and one change could keep the
+  // version of the text before it.
+  const { updated, increments } = await prisma.$transaction(async (tx) => {
+    let increments: ReturnType<typeof documentVersionIncrements> = {};
+    if ('privacyPolicy' in parsed.data || 'termsAndConditions' in parsed.data) {
+      const [stored] = await tx.$queryRaw<
+        { privacy_policy: unknown; terms_and_conditions: unknown }[]
+      >`SELECT privacy_policy, terms_and_conditions FROM site_settings WHERE id = 'singleton' FOR UPDATE`;
+      increments = documentVersionIncrements(
+        { privacyPolicy: stored?.privacy_policy, termsAndConditions: stored?.terms_and_conditions },
+        parsed.data,
+      );
+    }
+    // Zod Record<string,string> is structurally InputJsonValue but TS can't prove it
+    const updated = await tx.siteSetting.update({
+      where: { id: 'singleton' },
+      data: { ...parsed.data, ...increments } as Prisma.SiteSettingUpdateInput,
+    });
+    return { updated, increments };
   });
 
   invalidateSettingsCache();

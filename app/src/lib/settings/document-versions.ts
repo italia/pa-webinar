@@ -7,9 +7,8 @@
  *
  * A version is an integer on the site settings that the settings route raises
  * by one when the text of that document changes, and only then: saving the
- * form with the same text, or with another field changed, keeps it. The entry
- * acknowledgement stores the versions it was given against, so a change of
- * text asks everyone to accept again.
+ * form with the same text, or with another field changed, keeps it, so a
+ * reader of the version knows whether the text changed since a given moment.
  */
 import { pruneEmptyTranslations, type LocalizedField } from '@/lib/utils/locale';
 

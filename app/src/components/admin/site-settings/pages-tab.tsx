@@ -103,9 +103,8 @@ export default function PagesTab({ settings, updateField }: TabProps) {
 
       <hr className="my-4" />
 
-      {/* Empty in every language = the instance publishes no terms: no page,
-          no footer link, and the entry checkbox cites the privacy notice only.
-          A change of text asks everyone to accept the terms again. */}
+      {/* Empty in every language = the instance publishes no terms: no page
+          and no footer link. A change of text raises termsVersion. */}
       <h6 className="fw-semibold mb-1">{t('termsTitle')}</h6>
       <p className="small text-muted mb-3">{t('termsHelp')}</p>
       <Row>

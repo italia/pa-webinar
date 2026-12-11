@@ -61,7 +61,7 @@ Examples are the event title, description and speaker information, tag names, pr
 
 - **Read** with `getLocalized()`. It tries the requested locale, then a fallback locale (Italian by default; the site tagline falls back to English), then the first non-empty value. An empty or whitespace-only string counts as missing.
 - **Write** through `pruneEmptyTranslations()`, which drops empty locales. The event create and update routes apply it to the title and description, because the wizard posts a key for every enabled locale. Stored empty strings would reappear as blank titles in any reader that bypasses `getLocalized()`, so new write paths for multilingual fields should prune too.
-- **Site legal pages** (`SiteSetting.privacyPolicy`, `SiteSetting.accessibility`) use `getLocalizedExact()`, which has no fallback: a page missing in the reader's language shows the built-in translated document instead of the Italian text. An event's privacy notice template (`GdprTemplate`) does fall back to Italian ([GDPR.md](../GDPR.md#the-notice-of-an-event)).
+- **Site legal pages** (`SiteSetting.privacyPolicy`, `SiteSetting.accessibility`) use `getLocalizedExact()`, which has no fallback: a page missing in the reader's language shows the built-in translated document instead of the Italian text. The terms and conditions (`SiteSetting.termsAndConditions`) have no built-in document, so `/terms` falls back with `getLocalizedWithLocale()` to the default language, then to any language that has a text, and marks the text with its language. An event's privacy notice template (`GdprTemplate`) does fall back to Italian ([GDPR.md](../GDPR.md#the-notice-of-an-event)).
 
 The language model as a whole is in [i18n.md](i18n.md).
 
