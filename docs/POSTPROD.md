@@ -156,15 +156,39 @@ and checks the file's SHA-256 before the server starts: a different file stops
 the pod. An installation without Internet access points the URL to an internal
 mirror of the same file.
 
-The rule is enforced by what the code calls, not by the network. The chart's
-NetworkPolicy (`networkPolicy.enabled`, off by default) selects only the
-application pods, so it neither blocks nor restricts the worker
-([checklist](#operational-checklist), step 9). If you need network-level
-enforcement, write your own policy that limits the worker's egress to the
-portal, the storage endpoint and vLLM. The CPU translation engine is the
-exception: with `networkPolicy.enabled` it gets its own policy, which admits
-only the CPU worker on port 8080 and lets out only DNS and HTTPS (the model
-download).
+The engine addresses are checked as well. In production the portal refuses
+to start when `AI_VLLM_BASE_URL` or `AI_MT_BASE_URL` names an address outside
+the cluster, and the worker checks the addresses in each claim before it
+sends anything (`app/src/lib/ai/endpoint-policy.ts`,
+`infra/ai/worker/endpoint_policy.py`, the same rules). An address passes
+when it is:
+
+- a loopback or private IP address (`10.0.0.0/8`, `172.16.0.0/12`,
+  `192.168.0.0/16`, `100.64.0.0/10`, IPv6 unique-local);
+- a cluster name: a single label, or a name ending in `.svc`,
+  `.cluster.local`, `.internal` or `.localhost`;
+- a name that resolves only to such addresses, as `<service>.<namespace>`
+  does inside a pod.
+
+Link-local addresses, where the cloud metadata service answers, do not pass,
+and neither does a name that does not resolve. An installation that sends
+transcripts to an engine outside the cluster on purpose sets
+`AI_ALLOW_EXTERNAL_ENDPOINT=true` in `app.env` and in the worker's
+environment (`postprod.worker.extraEnv` and `postprod.worker.cpu.extraEnv`).
+Outside production the portal only warns.
+
+With `networkPolicy.enabled` (off by default) the worker pods, with and
+without a GPU, have their own policy, `<fullname>-postprod-worker`. Nothing
+comes in. DNS, the portal, vLLM, the CPU translation engine and HTTPS go out.
+For vLLM the default is every pod of the namespace on port 8000; set
+`networkPolicy.postprodWorker.llm` when it runs elsewhere. HTTPS carries
+object storage, through presigned URLs, and the model downloads. With object
+storage inside the cluster and the models already in the cache, set
+`networkPolicy.postprodWorker.allowHttps: false` and add a rule for the
+storage in `networkPolicy.postprodWorker.extraEgressRules`: the worker then
+reaches nothing outside the cluster. The CPU translation engine has its own
+policy too. It admits only the CPU worker on port 8080 and lets out only DNS
+and HTTPS (the model download).
 
 ## Architecture and inputs
 
@@ -1320,15 +1344,13 @@ points to this section.
 8. **Object storage for recordings**, configured in the portal
    ([Object storage](configuration/storage.md)). The pipeline has no storage
    of its own.
-9. **Network policy.** The chart's NetworkPolicy (`networkPolicy.enabled`)
-   selects only the application pods. Every pod that carries
-   `app.kubernetes.io/component` is left out, the worker and the
-   post-production CronJobs included, and the application accepts traffic
-   from every pod of the release. The policy therefore neither blocks nor
-   restricts the worker. To confine the GPU pool's egress to the portal,
-   object storage and vLLM, write your own policy for pods labeled
-   `app.kubernetes.io/component=postprod-worker`. Seed the models first
-   ([Data sovereignty](#data-sovereignty)).
+9. **Network policy.** With `networkPolicy.enabled` the worker pods get a
+   policy of their own ([Data sovereignty](#data-sovereignty)). Set
+   `networkPolicy.postprodWorker.llm` if vLLM runs in another namespace or on
+   another port. Seed the models first; once they are cached and object
+   storage is inside the cluster, `networkPolicy.postprodWorker.allowHttps:
+   false` closes the way out of the cluster. The orchestrator and the other
+   post-production CronJobs stay outside every policy of the chart.
 10. **Turn it on, in order:**
     1. `postprod.enabled: true`, then `helm upgrade`
        ([Upgrades and rollback](operations/upgrades.md));

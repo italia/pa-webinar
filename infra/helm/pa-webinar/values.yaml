@@ -555,6 +555,27 @@ networkPolicy:
   # cluster o su un'altra porta.
   mt:
     extraEgressRules: []
+  # The post-production worker pods (postprod.enabled) have a policy of
+  # their own, `<fullname>-postprod-worker`: nothing comes in; DNS, the
+  # application, the language model, the CPU translation engine and HTTPS go
+  # out. The application and the worker also refuse an engine address
+  # outside the cluster (AI_ALLOW_EXTERNAL_ENDPOINT, docs/POSTPROD.md).
+  postprodWorker:
+    # Where vLLM runs and its port. The default is every pod of the
+    # namespace; for vLLM in another namespace, for example:
+    #   to:
+    #     - namespaceSelector:
+    #         matchLabels: { kubernetes.io/metadata.name: ai }
+    llm:
+      port: 8000
+      to:
+        - podSelector: {}
+    # HTTPS to anywhere but egress.httpsExcept, and the ingress controller:
+    # object storage through presigned URLs, and the model downloads. Set
+    # false with object storage inside the cluster (add it under
+    # extraEgressRules) and the models already in the cache.
+    allowHttps: true
+    extraEgressRules: []
 
 # ── ServiceAccount ───────────────────────────────────────────
 

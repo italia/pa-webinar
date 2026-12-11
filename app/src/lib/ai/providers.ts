@@ -61,10 +61,9 @@ export interface ResolvedAsr {
  * Reads from SiteSetting-derived inputs + env vars. The worker
  * receives `(provider, baseUrl, modelId)` and any credential from its
  * own pod env (never crossing the wire from the app). The default base
- * URL is a cluster-internal Service. `AI_VLLM_BASE_URL` overrides it and
- * is passed on as it is: nothing here checks that it stays inside the
- * cluster, and the chart ships no egress NetworkPolicy for the worker, so
- * an operator who points it at an external host sends transcripts there.
+ * URL is a cluster-internal Service. `AI_VLLM_BASE_URL` overrides it; the
+ * portal refuses to start with an address outside the cluster, and the
+ * worker checks it again before each job (`./endpoint-policy.ts`).
  */
 export function resolveLlmProvider(opts: {
   siteProvider: string;

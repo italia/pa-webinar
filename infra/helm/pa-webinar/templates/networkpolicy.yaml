@@ -478,4 +478,114 @@ spec:
     {{- toYaml . | nindent 4 }}
     {{- end }}
 {{- end }}
+{{- if and .Values.postprod.enabled .Values.postprod.worker.enabled }}
+{{- $pw := $np.postprodWorker | default dict }}
+{{- $llm := $pw.llm | default dict }}
+---
+# ─────────────────────────────────────────────────────────────
+# Post-production worker pods, with and without a GPU
+# (templates/cronjob-postprod-worker.yaml).
+#
+# Nothing comes in. Going out: DNS; the application, which hands out the
+# jobs (APP_INTERNAL_URL); the language model (vLLM) and the CPU
+# translation engine, inside the cluster; and, unless
+# networkPolicy.postprodWorker.allowHttps is false, the ingress controller
+# and HTTPS, for object storage (presigned URLs) and the model downloads.
+# The application checks at start-up, and the worker before each job, that
+# the engine addresses stay inside the cluster (AI_ALLOW_EXTERNAL_ENDPOINT);
+# this policy closes every other port. With object storage inside the
+# cluster and the models already cached, allowHttps=false and an extra rule
+# for the storage leave the worker nothing outside the cluster.
+# ─────────────────────────────────────────────────────────────
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "pa-webinar.fullname" . }}-postprod-worker
+  labels:
+    {{- include "pa-webinar.labels" . | nindent 4 }}
+    app.kubernetes.io/component: postprod-worker
+spec:
+  podSelector:
+    matchLabels:
+      {{- include "pa-webinar.selectorLabels" . | nindent 6 }}
+    matchExpressions:
+      - key: app.kubernetes.io/component
+        operator: In
+        values: [postprod-worker, postprod-worker-cpu]
+  policyTypes:
+    - Ingress
+    - Egress
+  egress:
+    - to:
+        {{- toYaml (dig "dns" "to" list $np.egress) | nindent 8 }}
+      ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53
+    # The application: claims, progress, presigned URLs (APP_INTERNAL_URL).
+    - to:
+        - podSelector:
+            matchLabels:
+              {{- include "pa-webinar.selectorLabels" . | nindent 14 }}
+              {{- if $componente }}
+              app.kubernetes.io/component: {{ $componente | quote }}
+              {{- else }}
+            matchExpressions:
+              - key: app.kubernetes.io/component
+                operator: DoesNotExist
+              {{- end }}
+      ports:
+        - protocol: TCP
+          port: {{ $appPort }}
+    # The language model (AI_VLLM_BASE_URL of the application). Every pod of
+    # the namespace by default: vLLM is deployed outside this chart.
+    - to:
+        {{- toYaml ($llm.to | default (list (dict "podSelector" dict))) | nindent 8 }}
+      ports:
+        - protocol: TCP
+          port: {{ $llm.port | default 8000 }}
+    {{- if include "pa-webinar.mtEnabled" . }}
+    # The CPU translation engine (AI_MT_BASE_URL).
+    - to:
+        - podSelector:
+            matchLabels:
+              {{- include "pa-webinar.mtSelectorLabels" . | nindent 14 }}
+      ports:
+        - protocol: TCP
+          port: 8080
+    {{- end }}
+    {{- if (hasKey $pw "allowHttps" | ternary $pw.allowHttps true) }}
+    {{- $ic := $np.egress.ingressController | default dict }}
+    {{- if and (dig "enabled" false $ic) $np.ingress.fromNamespaceSelectors (dig "ports" list $ic) }}
+    # The ingress controller: object storage published on a hostname of the
+    # cluster, as MinIO behind the ingress.
+    - to:
+        {{- range $np.ingress.fromNamespaceSelectors }}
+        - namespaceSelector:
+            matchLabels:
+              {{- toYaml . | nindent 14 }}
+        {{- end }}
+      ports:
+        {{- range (dig "ports" list $ic) }}
+        - protocol: TCP
+          port: {{ . }}
+        {{- end }}
+    {{- end }}
+    # HTTPS: object storage and the model downloads.
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+            {{- with $np.egress.httpsExcept }}
+            except:
+              {{- toYaml . | nindent 14 }}
+            {{- end }}
+      ports:
+        - protocol: TCP
+          port: 443
+    {{- end }}
+    {{- with ($pw.extraEgressRules | default list) }}
+    {{- toYaml . | nindent 4 }}
+    {{- end }}
+{{- end }}
 {{- end }}

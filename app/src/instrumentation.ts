@@ -10,7 +10,7 @@
 
 const MIN_APP_SECRET_BYTES = 32;
 
-export function register() {
+export async function register() {
   const required = [
     'APP_SECRET',
     'DATABASE_URL',
@@ -37,6 +37,20 @@ export function register() {
       throw new Error(msg);
     }
     console.warn(msg + ' Allowed in non-production only.');
+  }
+
+  // The AI engines must run inside the cluster: the worker sends them
+  // transcripts. Fatal in production, as a weak signing key is.
+  if (process.env.NEXT_RUNTIME === 'nodejs') {
+    const { checkAiEndpoints } = await import('./lib/ai/endpoint-policy');
+    const problems = await checkAiEndpoints();
+    if (problems.length > 0) {
+      const msg =
+        `[pa-webinar] AI engines must run inside the cluster: ${problems.join('; ')}. ` +
+        'Set AI_ALLOW_EXTERNAL_ENDPOINT=true to send transcripts to that engine on purpose.';
+      if (process.env.NODE_ENV === 'production') throw new Error(msg);
+      console.warn(msg + ' Allowed in non-production only.');
+    }
   }
 
   const recommended = ['CRON_API_KEY', 'ADMIN_API_KEY', 'SMTP_HOST'];

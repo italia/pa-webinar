@@ -289,7 +289,7 @@ argomenti_profilo() {
       printf '%s\n' --set postprod.enabled=true --set postprod.vllm.autoscale=true \
         --set postprod.mt.enabled=true --set networkPolicy.enabled=true ;;
     postprod-senza-cpu)
-      printf '%s\n' --set postprod.enabled=true --set postprod.worker.cpu.enabled=false ;;
+      printf '%s\n' --set postprod.enabled=true --set postprod.worker.cpu.enabled=false --set networkPolicy.enabled=true ;;
     # Il bridge che inoltra ogni voce, e quello con tre voci e la cascata fra
     # bridge (Octo): il portale deve saperlo come lo sa il bridge.
     ponte-tutte-le-voci)
@@ -770,6 +770,42 @@ for pol in docs:
         porte_u = {p.get("port") for r in spec.get("egress") or [] for p in r.get("ports") or []}
         if not {53, 443} <= porte_u:
             print(f"la NetworkPolicy {nome} dovrebbe lasciar uscire DNS e HTTPS (53, 443), non {sorted(porte_u)}")
+        continue
+    # The post-production worker policy: it selects the worker pods, with
+    # and without a GPU, and nothing else; nothing comes in; DNS, the
+    # application (3000), the language model and HTTPS go out, and the CPU
+    # translation engine (8080) when it is rendered.
+    if (pol["metadata"].get("labels") or {}).get("app.kubernetes.io/component") == "postprod-worker":
+        dei_worker = ("postprod-worker", "postprod-worker-cpu")
+        for t, n, m in carichi:
+            sel = seleziona(selettore, etichette(m))
+            del_worker = etichette(m).get("app.kubernetes.io/component") in dei_worker
+            if del_worker and not sel:
+                print(f"the NetworkPolicy {nome} does not select {t}/{n}")
+            if sel and not del_worker:
+                print(f"the NetworkPolicy {nome} also selects {t}/{n}")
+        if not any(etichette(m).get("app.kubernetes.io/component") in dei_worker for t, n, m in carichi):
+            print(f"the NetworkPolicy {nome} is rendered but no post-production worker is")
+        if spec.get("ingress") or "Ingress" not in (spec.get("policyTypes") or []):
+            print(f"the NetworkPolicy {nome} should let nothing into the worker pods")
+        uscite = spec.get("egress") or []
+        porte_u = {p.get("port") for r in uscite for p in r.get("ports") or []}
+        attese = {53, 3000, 8000, 443}
+        if any(etichette(m).get("app.kubernetes.io/component") == "postprod-mt" for t, n, m in carichi):
+            attese.add(8080)
+        if not attese <= porte_u:
+            print(f"the NetworkPolicy {nome} should let out {sorted(attese)}, not {sorted(porte_u)}")
+        app_w = next((m for t, n, m in carichi if t == "Deployment"
+                      and "app.kubernetes.io/component" not in etichette(m)
+                      and etichette(m).get("app.kubernetes.io/name") == "pa-webinar"), None)
+        if app_w is not None and not any(
+                any(p.get("port") == 3000 for p in r.get("ports") or [])
+                and any("podSelector" in d and "namespaceSelector" not in d and seleziona(d["podSelector"] or {}, etichette(app_w))
+                        for d in r.get("to") or [])
+                for r in uscite):
+            print(f"the NetworkPolicy {nome} does not let the worker reach the application (3000)")
+        if any(not r.get("to") for r in uscite):
+            print(f"the NetworkPolicy {nome} has an egress rule with no destination: the worker would reach everything")
         continue
     if not any(t == "Deployment" and n == nome and seleziona(selettore, etichette(m)) for t, n, m in carichi):
         print(f"la NetworkPolicy {nome} non seleziona il Deployment dell'applicazione, che resterebbe senza restrizioni")

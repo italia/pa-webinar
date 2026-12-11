@@ -40,6 +40,7 @@ from typing import Any, Dict, List, Optional
 from . import align as almod
 from . import archive as arcmod
 from . import client as cli
+from . import endpoint_policy as epmod
 from . import glossary as glmod
 from . import llm as llmmod
 from . import multitrack as mtmod
@@ -1022,6 +1023,8 @@ def run_one() -> int:
 
         try:
             app.progress(job.jobId, "RUNNING", percent=5.0, message="claimed", attempt=job.attempts)
+            # Before any transcript leaves: the engines must be in the cluster.
+            epmod.check_hints(job.providerHints)
             if job.kind == "TRANSCRIBE":
                 run_transcribe(app, job)
             elif job.kind == "TRANSCRIBE_MULTITRACK":
