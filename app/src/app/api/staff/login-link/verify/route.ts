@@ -71,8 +71,7 @@ export const POST = withErrorHandling(async (request) => {
   });
   const response = NextResponse.json({ ok: true, next: 'done' });
   setAdminSessionCookie(response, await signStaffSession(account, { mfa: false }));
-  // The setup follows the latest sign-in: another account's step left
-  // halfway in this browser no longer applies.
+  // Another account's sign-in left halfway in this browser ends.
   clearPendingMfaCookie(response);
   return response;
 });

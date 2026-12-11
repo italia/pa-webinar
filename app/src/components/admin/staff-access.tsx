@@ -66,6 +66,7 @@ export default function StaffAccess({ token }: { token: string }) {
           <CodeStep onDone={vaiAllArea} />
         ) : passo === 'setup' ? (
           <SetupStep
+            via="sign-in"
             onDone={(c) => {
               setCodici(c);
               setPasso('codes');

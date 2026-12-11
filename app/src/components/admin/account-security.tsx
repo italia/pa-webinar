@@ -110,6 +110,7 @@ export default function AccountSecurity() {
     return (
       <div style={{ maxWidth: 480 }}>
         <SetupStep
+          via="account"
           intro={t('accountIntro')}
           onDone={(c) => {
             setCodici(c);

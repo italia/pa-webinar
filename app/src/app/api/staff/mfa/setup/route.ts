@@ -45,16 +45,24 @@ import { getSettings } from '@/lib/settings';
 export const dynamic = 'force-dynamic';
 
 /**
- * Who is setting it up, and whether through the pending token. The pending
- * step of a sign-in link comes first: the browser may still hold another
- * session, of the instance key or of another account, and the setup is for
- * the account that is signing in. Every other sign-in and the logout clear
- * the pending step, so it is always the latest sign-in of this browser.
+ * Which way the setup goes, said by the page that starts it: the sign-in
+ * page finishes the pending step of a link (`sign-in`), Account security
+ * works on the signed-in account (`account`). Neither falls back on the
+ * other, so a session and a pending step of two different accounts in one
+ * browser never mix: the instance key still signed in during the first
+ * install does not stop the administrator's setup, and an organizer who
+ * turns the step on never sets up the account of a link left half done.
  */
-async function enrolling() {
+const viaSchema = z.enum(['sign-in', 'account']);
+type Via = z.infer<typeof viaSchema>;
+
+async function enrolling(via: Via) {
   const cookieStore = await cookies();
-  const signingIn = await pendingAccount(cookieStore);
-  if (signingIn) return { account: signingIn, pending: true };
+  if (via === 'sign-in') {
+    const signingIn = await pendingAccount(cookieStore);
+    if (!signingIn) throw new UnauthorizedError('mfa_expired');
+    return { account: signingIn, pending: true };
+  }
   const session = await getStaffSession(cookieStore);
   if (!session) throw new UnauthorizedError('mfa_expired');
   if (!session.accountId) throw new AppError('no_account', 400, 'BAD_REQUEST');
@@ -66,8 +74,12 @@ async function enrolling() {
   return { account, pending: false };
 }
 
-export const POST = withErrorHandling(async () => {
-  const { account } = await enrolling();
+const startSchema = z.object({ via: viaSchema }).strict();
+
+export const POST = withErrorHandling(async (request) => {
+  const start = startSchema.safeParse(await parseJsonBody(request));
+  if (!start.success) throw new ValidationError('invalid_request');
+  const { account } = await enrolling(start.data.via);
   if (account.totpEnabledAt) throw new AppError('already_enabled', 409, 'CONFLICT');
   const secret = await startEnrolment(account.id);
   if (!secret) throw new AppError('already_enabled', 409, 'CONFLICT');
@@ -76,14 +88,16 @@ export const POST = withErrorHandling(async () => {
   return NextResponse.json({ secret, uri: otpauthUri(secret, site.siteName, label) });
 });
 
-const confirmSchema = z.object({ code: z.string().trim().min(6).max(10) }).strict();
+const confirmSchema = z
+  .object({ code: z.string().trim().min(6).max(10), via: viaSchema })
+  .strict();
 
 export const PUT = withErrorHandling(async (request) => {
-  const { account, pending } = await enrolling();
-  const rl = rateLimit(`staff-mfa-account:${account.id}`, { limit: 5, windowMs: 60_000 });
-  if (!rl.allowed) throw new RateLimitError((rl.resetAt - Date.now()) / 1000);
   const parsed = confirmSchema.safeParse(await parseJsonBody(request));
   if (!parsed.success) throw new ValidationError('invalid_code');
+  const { account, pending } = await enrolling(parsed.data.via);
+  const rl = rateLimit(`staff-mfa-account:${account.id}`, { limit: 5, windowMs: 60_000 });
+  if (!rl.allowed) throw new RateLimitError((rl.resetAt - Date.now()) / 1000);
 
   const recoveryCodes = await confirmEnrolment(account.id, parsed.data.code);
   if (!recoveryCodes) {

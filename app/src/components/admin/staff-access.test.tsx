@@ -171,8 +171,11 @@ describe('the sign-in link page', () => {
 
     await scrivi('111222');
     await invia();
-    // The start has no body; the confirmation carries the code.
-    expect(corpi('/api/staff/mfa/setup')).toEqual([null, { code: '111222' }]);
+    // Both requests say whose setup it is; the confirmation carries the code.
+    expect(corpi('/api/staff/mfa/setup')).toEqual([
+      { via: 'sign-in' },
+      { code: '111222', via: 'sign-in' },
+    ]);
     expect(container.textContent).toContain(mfa.codesTitle);
     for (const c of codici) expect(container.textContent).toContain(c);
     expect(assign).not.toHaveBeenCalled();

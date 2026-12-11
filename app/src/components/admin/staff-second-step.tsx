@@ -208,13 +208,17 @@ export function RecoveryCodes({
   );
 }
 
-/** The setup: the key for the app, a first code to confirm, then the recovery codes. */
+/** The setup: the key for the app, a first code to confirm, then the
+ *  recovery codes. `via` says whose: the account signing in with a link, or
+ *  the signed-in one (Account security). */
 export function SetupStep({
   onDone,
   intro,
+  via,
 }: {
   onDone: (recoveryCodes: string[]) => void;
   intro?: string;
+  via: 'sign-in' | 'account';
 }) {
   const t = useTranslations('admin.mfa');
   const [dati, setDati] = useState<{ secret: string; uri: string } | null>(null);
@@ -229,7 +233,7 @@ export function SetupStep({
     // the one replaced.
     if (avviato.current) return;
     avviato.current = true;
-    void invia('/api/staff/mfa/setup', 'POST').then((r) => {
+    void invia('/api/staff/mfa/setup', 'POST', { via }).then((r) => {
       setAvvio(r.esito);
       if (
         r.esito === 'ok' &&
@@ -239,13 +243,14 @@ export function SetupStep({
         setDati({ secret: r.data.secret, uri: r.data.uri });
       }
     });
-  }, []);
+  }, [via]);
 
   async function conferma(e: FormEvent) {
     e.preventDefault();
     setBusy(true);
     const r = await invia('/api/staff/mfa/setup', 'PUT', {
       code: code.replace(/\s/g, ''),
+      via,
     });
     setBusy(false);
     setEsito(r.esito);

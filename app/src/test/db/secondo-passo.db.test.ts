@@ -113,14 +113,14 @@ const codiceSbagliato = (segreto: string) => {
 async function primoAccessoAdmin(accountId: string) {
   expect(await usaLink(accountId)).toBe('setup');
   const avvio = await avviaSetup(
-    chiedi('/api/staff/mfa/setup') as never,
+    chiedi('/api/staff/mfa/setup', 'POST', { via: 'sign-in' }) as never,
     nessunParametro
   );
   expect(avvio.status).toBe(200);
   const { secret, uri } = (await avvio.json()) as { secret: string; uri: string };
   expect(uri).toMatch(/^otpauth:\/\/totp\//);
   const conferma = await confermaSetup(
-    chiedi('/api/staff/mfa/setup', 'PUT', { code: codice(secret) }) as never,
+    chiedi('/api/staff/mfa/setup', 'PUT', { code: codice(secret), via: 'sign-in' }) as never,
     nessunParametro
   );
   expect(conferma.status).toBe(200);
@@ -136,7 +136,7 @@ describe('an administrator', () => {
     await expect(sessione()).resolves.toBeNull();
 
     const avvio = await avviaSetup(
-      chiedi('/api/staff/mfa/setup') as never,
+      chiedi('/api/staff/mfa/setup', 'POST', { via: 'sign-in' }) as never,
       nessunParametro
     );
     const { secret } = (await avvio.json()) as { secret: string };
@@ -146,14 +146,14 @@ describe('an administrator', () => {
     expect(riga.totpEnabledAt).toBeNull();
 
     const sbagliato = await confermaSetup(
-      chiedi('/api/staff/mfa/setup', 'PUT', { code: codiceSbagliato(secret) }) as never,
+      chiedi('/api/staff/mfa/setup', 'PUT', { code: codiceSbagliato(secret), via: 'sign-in' }) as never,
       nessunParametro
     );
     expect(sbagliato.status).toBe(401);
     await expect(sessione()).resolves.toBeNull();
 
     const conferma = await confermaSetup(
-      chiedi('/api/staff/mfa/setup', 'PUT', { code: codice(secret) }) as never,
+      chiedi('/api/staff/mfa/setup', 'PUT', { code: codice(secret), via: 'sign-in' }) as never,
       nessunParametro
     );
     expect(conferma.status).toBe(200);
@@ -200,11 +200,11 @@ describe('an administrator', () => {
       const before = await sessione();
       const admin = await creaAccount('ADMIN');
       expect(await usaLink(admin.id, true)).toBe('setup');
-      const avvio = await avviaSetup(chiedi('/api/staff/mfa/setup') as never, nessunParametro);
+      const avvio = await avviaSetup(chiedi('/api/staff/mfa/setup', 'POST', { via: 'sign-in' }) as never, nessunParametro);
       expect(avvio.status).toBe(200);
       const { secret } = (await avvio.json()) as { secret: string };
       const conferma = await confermaSetup(
-        chiedi('/api/staff/mfa/setup', 'PUT', { code: codice(secret) }) as never,
+        chiedi('/api/staff/mfa/setup', 'PUT', { code: codice(secret), via: 'sign-in' }) as never,
         nessunParametro
       );
       expect(conferma.status).toBe(200);
@@ -228,10 +228,10 @@ describe('an administrator', () => {
     const organizer = await creaAccount('ORGANIZER');
     expect(await usaLink(organizer.id, true)).toBe('done');
     expect(biscotti.has('staff_mfa_pending')).toBe(false);
-    const avvio = await avviaSetup(chiedi('/api/staff/mfa/setup') as never, nessunParametro);
+    const avvio = await avviaSetup(chiedi('/api/staff/mfa/setup', 'POST', { via: 'account' }) as never, nessunParametro);
     const { secret } = (await avvio.json()) as { secret: string };
     const conferma = await confermaSetup(
-      chiedi('/api/staff/mfa/setup', 'PUT', { code: codice(secret) }) as never,
+      chiedi('/api/staff/mfa/setup', 'PUT', { code: codice(secret), via: 'account' }) as never,
       nessunParametro
     );
     expect(conferma.status).toBe(200);
@@ -242,6 +242,51 @@ describe('an administrator', () => {
     );
     expect(a?.totpEnabledAt).toBeNull();
     expect(o?.totpEnabledAt).not.toBeNull();
+  });
+
+  it('a link left half done in a signed-in browser: each page sets up its own account', async () => {
+    // An organizer is signed in; an administrator opens their link in the
+    // same browser and walks away at the setup. Account security sets up the
+    // organizer; the sign-in page, the administrator.
+    const organizer = await creaAccount('ORGANIZER');
+    expect(await usaLink(organizer.id)).toBe('done');
+    const admin = await creaAccount('ADMIN');
+    expect(await usaLink(admin.id, true)).toBe('setup');
+    for (const [via, account, role] of [
+      ['account', organizer, 'organizer'],
+      ['sign-in', admin, 'admin'],
+    ] as const) {
+      const avvio = await avviaSetup(
+        chiedi('/api/staff/mfa/setup', 'POST', { via }) as never,
+        nessunParametro
+      );
+      expect(avvio.status).toBe(200);
+      const { secret } = (await avvio.json()) as { secret: string };
+      const conferma = await confermaSetup(
+        chiedi('/api/staff/mfa/setup', 'PUT', { code: codice(secret), via }) as never,
+        nessunParametro
+      );
+      expect(conferma.status).toBe(200);
+      prendiCookie(conferma);
+      expect(await sessione()).toMatchObject({ role, accountId: account.id, mfa: true });
+      const row = await prisma.staffAccount.findUnique({ where: { id: account.id } });
+      expect(row?.totpEnabledAt).not.toBeNull();
+    }
+  });
+
+  it('the setup says whose it is: no fallback from one way to the other', async () => {
+    // Account security with only a pending step, the sign-in page with only
+    // a session: neither sets anything up.
+    const admin = await creaAccount('ADMIN');
+    expect(await usaLink(admin.id)).toBe('setup');
+    const r1 = await avviaSetup(chiedi('/api/staff/mfa/setup', 'POST', { via: 'account' }) as never, nessunParametro);
+    expect(r1.status).toBe(401);
+    const organizer = await creaAccount('ORGANIZER');
+    expect(await usaLink(organizer.id)).toBe('done');
+    const r2 = await avviaSetup(chiedi('/api/staff/mfa/setup', 'POST', { via: 'sign-in' }) as never, nessunParametro);
+    expect(r2.status).toBe(401);
+    const r3 = await avviaSetup(chiedi('/api/staff/mfa/setup', 'POST') as never, nessunParametro);
+    expect(r3.status).toBe(400);
   });
 
   it('gives a code at the next sign-in; the same code does not open twice', async () => {
@@ -346,12 +391,12 @@ describe('an organizer', () => {
     const altraSessione = biscotti.get('admin_session')!;
 
     const avvio = await avviaSetup(
-      chiedi('/api/staff/mfa/setup') as never,
+      chiedi('/api/staff/mfa/setup', 'POST', { via: 'account' }) as never,
       nessunParametro
     );
     const { secret } = (await avvio.json()) as { secret: string };
     const conferma = await confermaSetup(
-      chiedi('/api/staff/mfa/setup', 'PUT', { code: codice(secret) }) as never,
+      chiedi('/api/staff/mfa/setup', 'PUT', { code: codice(secret), via: 'account' }) as never,
       nessunParametro
     );
     expect(conferma.status).toBe(200);
@@ -369,11 +414,11 @@ describe('an organizer', () => {
     const org = await creaAccount('ORGANIZER');
     await usaLink(org.id);
     const { secret } = (await (
-      await avviaSetup(chiedi('/api/staff/mfa/setup') as never, nessunParametro)
+      await avviaSetup(chiedi('/api/staff/mfa/setup', 'POST', { via: 'account' }) as never, nessunParametro)
     ).json()) as { secret: string };
     prendiCookie(
       await confermaSetup(
-        chiedi('/api/staff/mfa/setup', 'PUT', { code: codice(secret) }) as never,
+        chiedi('/api/staff/mfa/setup', 'PUT', { code: codice(secret), via: 'account' }) as never,
         nessunParametro
       )
     );

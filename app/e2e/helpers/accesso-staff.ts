@@ -58,12 +58,14 @@ export async function accediConLink(
   if (next === 'done') return verify;
   // A new account has no app yet: the code step would need one.
   expect(next, 'second step of a new account').toBe('setup');
-  const setup = await request.post('/api/staff/mfa/setup');
+  const setup = await request.post('/api/staff/mfa/setup', { data: { via: 'sign-in' } });
   expect(setup.status(), await setup.text()).toBe(200);
   const { secret } = (await setup.json()) as { secret: string };
   const key = base32Decode(secret);
   expect(key, 'secret not in base32').toBeTruthy();
-  return request.put('/api/staff/mfa/setup', { data: { code: totp(key!, Date.now()) } });
+  return request.put('/api/staff/mfa/setup', {
+    data: { code: totp(key!, Date.now()), via: 'sign-in' },
+  });
 }
 
 /**
