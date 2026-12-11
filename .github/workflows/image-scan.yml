@@ -73,12 +73,18 @@ jobs:
         with:
           persist-credentials: false
 
+      # Some images accept no anonymous pull. A login, not TRIVY_USERNAME and
+      # TRIVY_PASSWORD: Trivy would send those to every registry that asks,
+      # its vulnerability database's included; the login reaches GHCR only.
+      - name: Login to GHCR
+        uses: docker/login-action@dbcb813823bdd20940b903addbd779551569679f # v4.6.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
       - name: Scan ${{ matrix.image }}:${{ needs.latest.outputs.version }}${{ matrix.suffix }}
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
-        env:
-          # Some images accept no anonymous pull.
-          TRIVY_USERNAME: ${{ github.actor }}
-          TRIVY_PASSWORD: ${{ github.token }}
         with:
           image-ref: ${{ env.IMAGE_PREFIX }}/${{ matrix.image }}:${{ needs.latest.outputs.version }}${{ matrix.suffix }}
           severity: "CRITICAL,HIGH"

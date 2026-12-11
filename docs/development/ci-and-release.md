@@ -150,21 +150,21 @@ The local command for each job, and when a job may be skipped, are in [CI parity
 
 `release.yml` runs on every pushed tag that matches `v*`. It does not run lint, tests or scans: it trusts that the tagged commit already passed `ci.yml`. That is why a release is tagged on `main` after the pull request from `dev` has merged (see [Cutting a release](#cutting-a-release)).
 
-The workflow has five jobs:
+The workflow has six jobs:
 
-1. **Build & Push Docker Image.**
-   - Builds the app image into the runner's Docker daemon and scans it with Trivy, with the severities and `.trivyignore` of `ci.yml`. A CRITICAL or HIGH finding stops the release before anything is pushed: one published after the tagged commit passed CI is caught here.
-   - Builds and pushes the app image, from the same builder and cache, so every layer published is one that was scanned. The tags come from `docker/metadata-action`: `X.Y.Z`, `X.Y`, `sha-<sha>` and `latest`. The OCI labels include `org.opencontainers.image.revision`, the full commit SHA.
+1. **Scan App Image**, first. It builds the app image into the runner's Docker daemon and scans it with Trivy, with the severities and `.trivyignore` of `ci.yml`. A CRITICAL or HIGH finding stops the release before any image is pushed, since every build job waits for this one: a finding published after the tagged commit passed CI is caught here. The build writes the release layer cache and hands its build date to the app job, which builds with the same arguments and so publishes the layers scanned here.
+2. **Build & Push Docker Image**, after the scan.
+   - Builds and pushes the app image. The tags come from `docker/metadata-action`: `X.Y.Z`, `X.Y`, `sha-<sha>` and `latest`. The OCI labels include `org.opencontainers.image.revision`, the full commit SHA.
    - Builds and pushes the migration image (the Dockerfile's `builder` stage) as `X.Y.Z-migrate` and `vX.Y.Z-migrate`.
    - Each image carries, in its image index, an SPDX SBOM and a SLSA provenance attestation (`sbom: true`, `provenance: mode=max`). The provenance lists the build's materials and arguments, none of which is secret.
    - Generates `sbom.spdx.json`, an SPDX SBOM of the published app image, with `anchore/sbom-action`.
    - Tries to generate `npm-sbom.json`, a CycloneDX SBOM of the `app` workspace. This step is best effort (see [SBOMs](#sboms)).
    - Writes the release notes from `git log` (see [Release notes and the changelog](#release-notes-and-the-changelog)).
    - Creates the GitHub Release with those notes and attaches the SBOM files.
-2. **Package Helm Chart**, after the first job. It builds the subcharts from `Chart.lock` with the same Helm version the `ci.yml` chart job validates with, packages `infra/helm/pa-webinar` with `--version X.Y.Z --app-version X.Y.Z`, and attaches `pa-webinar-X.Y.Z.tgz` to the same GitHub Release. The packaged chart therefore carries the release version whatever `Chart.yaml` says, and it includes its subcharts.
-3. **Attest Release Files**, after the first two jobs, on a GitHub-hosted runner without a checkout. It attests, with `actions/attest-build-provenance`, the SHA-256 digests that the first two jobs computed for the files they attached, not copies downloaded later from the release: a SLSA provenance attestation signed keylessly with the workflow's identity and stored on GitHub. It attaches the bundle as `pa-webinar-X.Y.Z.intoto.jsonl`. If it fails, the release is complete except for the provenance.
-4. **Build & Push \<component\>**, a matrix job for the auxiliary images, after the first job, so that a release the app scan stops publishes no auxiliary image either: the recorder, the recorder controller, the two post-production workers and the two live-captions components, each as `ghcr.io/italia/pa-webinar-<component>:X.Y.Z` (see [Auxiliary components](#auxiliary-components)), with its SBOM and provenance like the app image. Each leg reports its digest as an output of its own name.
-5. **Sign Images**, after the app and auxiliary jobs, on a GitHub-hosted runner without a checkout. It signs with cosign, keylessly with the workflow's identity, each image by the digest its build job pushed, not by what a tag points to when it runs: the app, the migration image and the six auxiliary images. The signature covers the index, so the SBOM and provenance in it too. It signs whatever was built even when an auxiliary build failed, and fails when an image has no digest. To verify, see [SECURITY.md](../../SECURITY.md#release-artifacts-and-sboms).
+3. **Package Helm Chart**, after the app job. It builds the subcharts from `Chart.lock` with the same Helm version the `ci.yml` chart job validates with, packages `infra/helm/pa-webinar` with `--version X.Y.Z --app-version X.Y.Z`, and attaches `pa-webinar-X.Y.Z.tgz` to the same GitHub Release. The packaged chart therefore carries the release version whatever `Chart.yaml` says, and it includes its subcharts.
+4. **Attest Release Files**, after the app and chart jobs, on a GitHub-hosted runner without a checkout. It attests, with `actions/attest-build-provenance`, the SHA-256 digests that those two jobs computed for the files they attached, not copies downloaded later from the release: a SLSA provenance attestation signed keylessly with the workflow's identity and stored on GitHub. It attaches the bundle as `pa-webinar-X.Y.Z.intoto.jsonl`. If it fails, the release is complete except for the provenance.
+5. **Build & Push \<component\>**, a matrix job for the auxiliary images, after the scan and alongside the app job, so that a release the app scan stops publishes no auxiliary image either: the recorder, the recorder controller, the two post-production workers and the two live-captions components, each as `ghcr.io/italia/pa-webinar-<component>:X.Y.Z` (see [Auxiliary components](#auxiliary-components)), with its SBOM and provenance like the app image. Each leg reports its digest as an output of its own name.
+6. **Sign Images**, after the app and auxiliary jobs, on a GitHub-hosted runner without a checkout, whenever the scan passed: an image pushed by a build job that failed later is signed too. It signs with cosign, keylessly with the workflow's identity, each image by the digest its build job pushed, not by what a tag points to when it runs: the app, the migration image and the six auxiliary images. The signature covers the index, so the SBOM and provenance in it too. It signs whatever was built even when an auxiliary build failed, and fails when an image has no digest. To verify, see [SECURITY.md](../../SECURITY.md#release-artifacts-and-sboms).
 
 The attestation and signing jobs are the only ones with `id-token: write`, so the signing token never sits next to the npm install scripts and tools of the build jobs.
 
@@ -433,7 +433,7 @@ The tag is strict Semantic Versioning, `vX.Y.Z` with no suffix. `release.yml` st
 
 ### 4. Verify what was published
 
-- The `release.yml` run is green, both jobs included.
+- The `release.yml` run is green, every job included.
 - The GitHub Release exists with `sbom.spdx.json` and `pa-webinar-X.Y.Z.tgz`, plus `npm-sbom.json` if that step succeeded.
 - The images resolve, after `docker login ghcr.io`:
 
@@ -451,7 +451,7 @@ The tag is strict Semantic Versioning, `vX.Y.Z` with no suffix. `release.yml` st
 ### If something goes wrong
 
 - **The workflow failed partway.** Images can exist without a GitHub Release, or a release without its chart. Re-run the failed jobs from the Actions page: they build again from the same tagged commit and push the same tags. The tags then move to the new build, which may have a different digest, because the base image is referenced by tag, not by digest. Record the digests after the successful run, not before.
-- **Sign Images failed** (Sigstore or the registry did not answer). Re-run it: it signs the digests the build jobs of that run pushed. When a build job is re-run, the signing job runs again after it and signs the new digest.
+- **Sign Images failed** (Sigstore or the registry did not answer). Re-run it: it signs the digests the build jobs of that run pushed. When a build job is re-run, the signing job runs again after it and signs the new digest. Re-running the scan job re-runs every build job after it, the six auxiliary legs included, and their tags move to new digests.
 - **`sbom.spdx.json` is missing.** Remove the `sbom` flag from the release's entry in `releases.json` in a follow-up commit, so the viewer does not offer an SBOM that does not exist.
 - **The release itself is faulty.** Publish a fix as a new patch release. `X.Y` and `latest` move to it. Supported versions are defined in [SECURITY.md](../../SECURITY.md#supported-versions).
 
