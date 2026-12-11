@@ -173,6 +173,11 @@ async function entra(pagina, url, nome) {
   const campo = pagina.locator('#waiting-name');
   await campo.waitFor({ timeout: 60_000 });
   await campo.fill(nome);
+  // The required box on the privacy notice and terms, for whoever enters
+  // without a registration of their own (ADR-023). A registrant on their own
+  // link does not have it.
+  const casella = pagina.locator('#waiting-entry-acknowledgement');
+  if (await casella.count()) await casella.check();
   // Mentre il ponte video si accende il pulsante cambia nome («La sala si sta
   // preparando…») e torna a «Entra ora» quando e' pronto: lo si cerca di nuovo
   // a ogni giro, invece di tenere un riferimento a un'etichetta che sparisce.

@@ -300,6 +300,7 @@
       "questionnaireRequired": "To register, answer the questions in the questionnaire.",
       "questionnaireIncomplete": "Answer all the required questions in the questionnaire.",
       "recordingDestinationChanged": "The text about the recording changed while you were filling in the form: reload the page and read it again.",
+      "documentsChanged": "The privacy notice or the terms changed while the form was open: reload the page, read them again and tick the box again.",
       "questionnaireChanged": "The questionnaire changed while you were filling in the form: reload the page and answer again."
     }
   },

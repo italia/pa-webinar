@@ -43,7 +43,8 @@ import {
   VERSIONE_TESTO_TRASCRIZIONE,
 } from '@/lib/registration/consents';
 import { getSettings } from '@/lib/settings';
-import { documentVersionsInForce } from '@/lib/settings/document-versions';
+import { checkDocumentVersions } from '@/lib/live/entry-acknowledgement';
+import type { DocumentVersions } from '@/lib/settings/document-versions';
 import { captionsTranscriptActive } from '@/lib/captions/availability';
 import { localizedUrl } from '@/lib/utils/localized-url';
 import { partecipantiNelVideo, recordingAvailableFor } from '@/lib/recording/availability';
@@ -162,6 +163,20 @@ export const POST = withErrorHandling(async (request, context) => {
       { path: ['consentRecording'], message: 'registration.errors.recordingDestinationChanged' },
     ]);
   }
+  // The required box counts for the texts it cited: if the privacy notice or
+  // the terms changed while the form was open, the person reloads and reads
+  // them again (the settings are cached per process: a mismatch is checked
+  // again on the row). A page that sent no versions stores none.
+  let versioniAccettate: DocumentVersions | null = null;
+  if (parsed.data.documentVersions) {
+    const { accepted, inForce } = await checkDocumentVersions(parsed.data.documentVersions);
+    if (!accepted) {
+      throw new ValidationError('Validation failed', [
+        { path: ['consentGiven'], message: 'registration.errors.documentsChanged' },
+      ]);
+    }
+    versioniAccettate = inForce;
+  }
   // La versione del testo mostrato si salva con o senza destinazione
   // (`versioneLetta`).
   const destinazioneLetta = registrazioneData
@@ -269,7 +284,8 @@ export const POST = withErrorHandling(async (request, context) => {
         consentGiven,
         consentTimestamp: new Date(),
         // The documents the box cited when it was ticked (lib/settings/document-versions).
-        ...documentVersionsInForce(settings),
+        privacyPolicyVersion: versioniAccettate?.privacyPolicyVersion ?? null,
+        termsVersion: versioniAccettate?.termsVersion ?? null,
         consentRecording: richiesti.registrazione ? (consentRecording ?? false) : null,
         consentRecordingDestination: destinazioneLetta,
         consentRecordingVersion: versioneDelTesto,

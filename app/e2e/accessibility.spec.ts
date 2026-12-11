@@ -241,6 +241,10 @@ test('sala in diretta', async ({ page }) => {
     await expect(entra).toBeVisible({ timeout: 15_000 });
     const nome = page.getByRole('textbox', { name: /il tuo nome/i });
     if (await nome.isVisible()) await nome.fill(`Persona ${chi}`);
+    // The required box on the privacy notice and terms (ADR-023): both links
+    // here enter without a registration of their own, since the cookies of the
+    // registering browser were cleared.
+    await page.locator('#waiting-entry-acknowledgement').check();
     await entra.click();
     // Sul telefono le schede sono i pulsanti della barra in basso, che aprono
     // il cassetto.

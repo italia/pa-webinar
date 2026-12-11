@@ -1455,7 +1455,9 @@ export default function WaitingRoom({
   ) : null;
 
   // The entry box, right before «Entra ora»: required, unlike the consents.
-  // The texts open in a new tab, so the waiting room keeps its state.
+  // It cites the event's privacy notice, the one the registration form shows:
+  // a text of the event opens just above the box, a link opens in a new tab,
+  // so the waiting room keeps its state. The terms are the installation's.
   const linkDocumento = (href: string) => {
     const DocumentLink = (chunks: ReactNode) => (
       <Link href={percorso(href)} target="_blank" rel="noopener">
@@ -1464,6 +1466,15 @@ export default function WaitingRoom({
     );
     return DocumentLink;
   };
+  const linkInformativa = privacy?.testo
+    ? (chunks: ReactNode) => <>{chunks}</>
+    : privacy
+      ? (chunks: ReactNode) => (
+          <a href={privacy.url} target="_blank" rel="noopener noreferrer">
+            {chunks}
+          </a>
+        )
+      : linkDocumento('/privacy');
   const accettazioneBlock = entryAcknowledgement ? (
     <div className="wr-consensi wr-accettazione mb-3">
       {entryAcknowledgement.changed && (
@@ -1487,10 +1498,10 @@ export default function WaitingRoom({
         <label className="form-check-label" htmlFor={CAMPO_DEL_BLOCCO.acknowledgement}>
           {entryAcknowledgement.withTerms
             ? t.rich('entryAcknowledgementWithTerms', {
-                privacy: linkDocumento('/privacy'),
+                privacy: linkInformativa,
                 terms: linkDocumento('/terms'),
               })
-            : t.rich('entryAcknowledgement', { privacy: linkDocumento('/privacy') })}
+            : t.rich('entryAcknowledgement', { privacy: linkInformativa })}
         </label>
       </div>
       {entryAcknowledgement.host && entryAcknowledgement.withTerms && (
@@ -1512,7 +1523,7 @@ export default function WaitingRoom({
 
   // Prima di «Entra ora», accanto ai consensi: chi entra deve poterla leggere.
   const schedaBlock =
-    schedaPrivacy || (consensiBlock && informativa) ? (
+    schedaPrivacy || ((consensiBlock || accettazioneBlock) && informativa) ? (
       <div className="mb-3">
         {schedaPrivacy && (
           <PrivacySheet scheda={schedaPrivacy} testoIa={event.aiConsentDisclosure} />

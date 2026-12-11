@@ -300,6 +300,7 @@
       "questionnaireRequired": "Aby się zarejestrować, odpowiedz na pytania z kwestionariusza.",
       "questionnaireIncomplete": "Odpowiedz na wszystkie obowiązkowe pytania z kwestionariusza.",
       "recordingDestinationChanged": "Tekst dotyczący nagrania zmienił się podczas wypełniania formularza: odśwież stronę i przeczytaj go ponownie.",
+      "documentsChanged": "Polityka prywatności lub regulamin zmieniły się, gdy formularz był otwarty: odśwież stronę, przeczytaj je ponownie i ponownie zaznacz pole.",
       "questionnaireChanged": "Kwestionariusz zmienił się podczas wypełniania formularza: odśwież stronę i odpowiedz ponownie."
     }
   },

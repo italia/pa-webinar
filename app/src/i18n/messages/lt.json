@@ -300,6 +300,7 @@
       "questionnaireRequired": "Norėdami užsiregistruoti, atsakykite į klausimyno klausimus.",
       "questionnaireIncomplete": "Atsakykite į visus privalomus klausimyno klausimus.",
       "recordingDestinationChanged": "Kol pildėte formą, pasikeitė tekstas apie įrašą: įkelkite puslapį iš naujo ir perskaitykite jį dar kartą.",
+      "documentsChanged": "Privatumo politika arba sąlygos pasikeitė, kol forma buvo atidaryta: iš naujo įkelkite puslapį, perskaitykite jas dar kartą ir vėl pažymėkite langelį.",
       "questionnaireChanged": "Klausimynas pasikeitė, kol pildėte formą: iš naujo įkelkite puslapį ir atsakykite dar kartą."
     }
   },

@@ -43,7 +43,7 @@ export function acknowledgesVersionsInForce(
  * text the page can have read a newer version than this replica knows, so a
  * mismatch is checked again on the row itself before refusing.
  */
-export async function checkEntryAcknowledgement(
+export async function checkDocumentVersions(
   given: DocumentVersions | undefined
 ): Promise<{ accepted: boolean; inForce: DocumentVersions }> {
   const cached = documentVersionsInForce(await getSettings());

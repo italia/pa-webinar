@@ -34,6 +34,7 @@ import {
 } from '@/lib/recording/destination';
 import { chiaveConsensoTrascrizione, consensiRichiesti } from '@/lib/registration/consents';
 import { testoConsensoEvento, type PartecipantiNelVideo } from '@/lib/live/consent-rule';
+import type { DocumentVersions } from '@/lib/settings/document-versions';
 
 interface ProfilingConfig {
   requireOrganization: boolean;
@@ -47,6 +48,9 @@ interface RegistrationFormClientProps {
   /** The installation publishes terms and conditions: the required box cites
    *  them, with a link (lib/settings/document-versions). */
   withTerms?: boolean;
+  /** The versions of the privacy notice and terms the required box cites,
+   *  sent with the registration. */
+  documentVersions?: DocumentVersions;
   privacyPolicyText?: string;
   /** La scheda privacy dell'evento (lib/events/privacy-sheet), calcolata sul
    *  server con la riga delle impostazioni. */
@@ -113,6 +117,7 @@ export default function RegistrationFormClient({
   eventSlug,
   privacyPolicyUrl,
   withTerms = false,
+  documentVersions,
   privacyPolicyText,
   schedaPrivacy = null,
   testoIa = null,
@@ -322,6 +327,7 @@ export default function RegistrationFormClient({
           consentRecordingVersion: versioneDellaProva(partecipanti),
           locale,
         };
+        if (documentVersions) body.documentVersions = documentVersions;
         if (richiesti.registrazione) body.consentRecording = consentRecording;
         if (richiesti.tracce) body.consentMultitrack = consentMultitrack;
         if (showOrg && organization) body.organization = organization;
@@ -370,6 +376,18 @@ export default function RegistrationFormClient({
               formRef.current
                 ?.querySelector<HTMLElement>('.registration-questionnaire--error')
                 ?.focus();
+            });
+            return;
+          }
+          // The privacy notice or the terms changed while the form was open:
+          // the error goes on the required box, and the person reloads.
+          if (
+            res.status === 422 &&
+            data.details?.some((d) => d.message === 'registration.errors.documentsChanged')
+          ) {
+            setErrors({ consentGiven: 'registration.errors.documentsChanged' });
+            requestAnimationFrame(() => {
+              formRef.current?.querySelector<HTMLElement>('#consentGiven')?.focus();
             });
             return;
           }
@@ -926,7 +944,9 @@ export default function RegistrationFormClient({
           </Label>
           {errors.consentGiven && (
             <div id="consentGivenError" className="text-danger small mt-1">
-              {t('errors.consentRequired')}
+              {errors.consentGiven === 'registration.errors.documentsChanged'
+                ? t('errors.documentsChanged')
+                : t('errors.consentRequired')}
             </div>
           )}
         </FormGroup>

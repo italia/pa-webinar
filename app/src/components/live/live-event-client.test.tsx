@@ -1988,3 +1988,24 @@ describe('the entry box on the privacy notice and terms', () => {
     });
   });
 });
+
+describe('the entry box when the server asks for it unexpectedly', () => {
+  it('a registrant whose cookie expired is shown the box instead of being refused forever', async () => {
+    await monta({ registrantOwnsLink: true });
+    expect(leggiAttesa().entryAcknowledgement).toBeNull();
+    risposte.push({
+      stato: 428,
+      code: 'ENTRY_ACKNOWLEDGEMENT_REQUIRED',
+      privacyPolicyVersion: 0,
+      termsVersion: 0,
+    } as never);
+    await entra();
+    // Not «the texts changed»: this person never ticked the box.
+    expect(leggiAttesa().entryAcknowledgement).toMatchObject({ changed: false });
+
+    await entra({ entryAcknowledgement: { privacyPolicyVersion: 0, termsVersion: 0 } });
+    expect(ultimoToken()).toMatchObject({
+      entryAcknowledgement: { privacyPolicyVersion: 0, termsVersion: 0 },
+    });
+  });
+});

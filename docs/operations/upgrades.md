@@ -126,6 +126,12 @@ event list in the administration area.
 
 The statuses are explained in [Event lifecycle](../architecture/event-lifecycle.md).
 
+Upgrading to the first release with the entry box on the privacy notice and terms
+([ADR-023](../adr/023-entry-acknowledgement.md)) needs this window more than any other. Pages opened
+before the upgrade do not send the box, so the token route refuses their next entry: a guest, a
+moderator or a speaker whose connection drops in a room that stays open sees an error and must
+reload the page, then tick the box. A registrant on their own link is not affected.
+
 ### Take a backup
 
 Migrations cannot be undone, so a database copy taken just before the upgrade is the only way back to

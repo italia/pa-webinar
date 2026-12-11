@@ -300,6 +300,7 @@
       "questionnaireRequired": "Biex tirreġistra, wieġeb il-mistoqsijiet tal-kwestjonarju.",
       "questionnaireIncomplete": "Wieġeb il-mistoqsijiet obbligatorji kollha tal-kwestjonarju.",
       "recordingDestinationChanged": "It-test dwar ir-rekording inbidel waqt li kont qed timla l-formola: erġa' tella' l-paġna u erġa' aqrah.",
+      "documentsChanged": "L-avviż dwar il-privatezza jew it-termini nbidlu waqt li l-formola kienet miftuħa: erġa' tella' l-paġna, erġa' aqrahom u erġa' mmarka l-kaxxa.",
       "questionnaireChanged": "Il-kwestjonarju nbidel waqt li kont qed timla l-formola: erġa' tella' l-paġna u wieġeb mill-ġdid."
     }
   },

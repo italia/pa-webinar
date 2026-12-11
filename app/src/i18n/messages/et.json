@@ -300,6 +300,7 @@
       "questionnaireRequired": "Registreerumiseks vastake küsimustiku küsimustele.",
       "questionnaireIncomplete": "Vastake kõigile küsimustiku kohustuslikele küsimustele.",
       "recordingDestinationChanged": "Salvestamist käsitlev tekst muutus vormi täitmise ajal: laadige leht uuesti ja lugege tekst uuesti läbi.",
+      "documentsChanged": "Privaatsuspoliitika või tingimused muutusid ajal, mil vorm oli avatud: laadige leht uuesti, lugege need uuesti läbi ja märkige ruut uuesti.",
       "questionnaireChanged": "Küsimustikku muudeti vormi täitmise ajal: laadige leht uuesti ja vastake uuesti."
     }
   },

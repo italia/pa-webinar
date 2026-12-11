@@ -300,6 +300,7 @@
       "questionnaireRequired": "Pro registraci odpovězte na otázky dotazníku.",
       "questionnaireIncomplete": "Odpovězte na všechny povinné otázky dotazníku.",
       "recordingDestinationChanged": "Text o záznamu se změnil, zatímco jste vyplňovali formulář: načtěte stránku znovu a přečtěte si ho ještě jednou.",
+      "documentsChanged": "Zásady ochrany osobních údajů nebo podmínky se změnily, zatímco byl formulář otevřený: načtěte stránku znovu, přečtěte si je a znovu zaškrtněte políčko.",
       "questionnaireChanged": "Dotazník se změnil, zatímco jste vyplňovali formulář: načtěte stránku znovu a odpovězte znovu."
     }
   },

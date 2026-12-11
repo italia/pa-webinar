@@ -300,6 +300,7 @@
       "questionnaireRequired": "Um sich anzumelden, beantworten Sie die Fragen des Fragebogens.",
       "questionnaireIncomplete": "Beantworten Sie alle Pflichtfragen des Fragebogens.",
       "recordingDestinationChanged": "Der Text zur Aufzeichnung hat sich geändert, während Sie das Formular ausgefüllt haben: Laden Sie die Seite neu und lesen Sie ihn erneut.",
+      "documentsChanged": "Die Datenschutzerklärung oder die Bedingungen haben sich geändert, während das Formular geöffnet war: Laden Sie die Seite neu, lesen Sie sie erneut und setzen Sie das Häkchen erneut.",
       "questionnaireChanged": "Der Fragebogen wurde geändert, während Sie das Formular ausgefüllt haben: Laden Sie die Seite neu und antworten Sie erneut."
     }
   },

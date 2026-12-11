@@ -361,6 +361,16 @@ export const createRegistrationSchema = z.object({
   // La versione del testo letto (lib/recording/destination, `versioneDellaProva`).
   // Assente solo da una pagina aperta da prima che il campo esistesse.
   consentRecordingVersion: versioneTestoRegistrazione.optional(),
+  // The versions of the privacy notice and terms that the required box cited
+  // (lib/settings/document-versions). Absent only from a page opened before
+  // the field existed: the registration then stores no versions.
+  documentVersions: z
+    .object({
+      privacyPolicyVersion: z.number().int().min(0),
+      termsVersion: z.number().int().min(0),
+    })
+    .strict()
+    .optional(),
   // ADR-013 Fase 5 — consenso separato alla registrazione per-partecipante.
   // Facoltativo: chi non lo da' si iscrive, ma la sua voce non si registra
   // ne' si trascrive (lo decide il server, voce per voce).

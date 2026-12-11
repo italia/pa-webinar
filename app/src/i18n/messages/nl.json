@@ -300,6 +300,7 @@
       "questionnaireRequired": "Beantwoord de vragen van de vragenlijst om u in te schrijven.",
       "questionnaireIncomplete": "Beantwoord alle verplichte vragen van de vragenlijst.",
       "recordingDestinationChanged": "De tekst over de opname is gewijzigd terwijl u het formulier invulde: laad de pagina opnieuw en lees de tekst nog eens.",
+      "documentsChanged": "Het privacybeleid of de voorwaarden zijn gewijzigd terwijl het formulier open was: laad de pagina opnieuw, lees ze opnieuw en vink het vakje opnieuw aan.",
       "questionnaireChanged": "De vragenlijst is gewijzigd terwijl u het formulier invulde: laad de pagina opnieuw en antwoord opnieuw."
     }
   },

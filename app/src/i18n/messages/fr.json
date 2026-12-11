@@ -300,6 +300,7 @@
       "questionnaireRequired": "Pour vous inscrire, répondez aux questions du questionnaire.",
       "questionnaireIncomplete": "Répondez à toutes les questions obligatoires du questionnaire.",
       "recordingDestinationChanged": "Le texte sur l'enregistrement a changé pendant que vous remplissiez le formulaire : rechargez la page et relisez-le.",
+      "documentsChanged": "La politique de confidentialité ou les conditions ont changé pendant que le formulaire était ouvert : rechargez la page, relisez-les et cochez de nouveau la case.",
       "questionnaireChanged": "Le questionnaire a changé pendant que vous remplissiez le formulaire : rechargez la page et répondez à nouveau."
     }
   },

@@ -300,6 +300,7 @@
       "questionnaireRequired": "Pentru a vă înscrie, răspundeți la întrebările din chestionar.",
       "questionnaireIncomplete": "Răspundeți la toate întrebările obligatorii din chestionar.",
       "recordingDestinationChanged": "Textul despre înregistrare s-a schimbat în timp ce completați formularul: reîncărcați pagina și citiți-l din nou.",
+      "documentsChanged": "Politica de confidențialitate sau termenii s-au schimbat cât timp formularul era deschis: reîncărcați pagina, citiți-i din nou și bifați din nou căsuța.",
       "questionnaireChanged": "Chestionarul s-a schimbat în timp ce completați formularul: reîncărcați pagina și răspundeți din nou."
     }
   },

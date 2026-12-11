@@ -300,6 +300,7 @@
       "questionnaireRequired": "A regisztrációhoz válaszoljon a kérdőív kérdéseire.",
       "questionnaireIncomplete": "Válaszoljon a kérdőív összes kötelező kérdésére.",
       "recordingDestinationChanged": "A felvételre vonatkozó szöveg megváltozott, miközben az űrlapot töltötte ki: töltse újra az oldalt, és olvassa el újra.",
+      "documentsChanged": "Az adatvédelmi tájékoztató vagy a feltételek megváltoztak, amíg az űrlap nyitva volt: töltse újra az oldalt, olvassa el újra őket, és jelölje be újra a négyzetet.",
       "questionnaireChanged": "A kérdőív megváltozott, amíg az űrlapot kitöltötte: töltse újra az oldalt, és válaszoljon újra."
     }
   },

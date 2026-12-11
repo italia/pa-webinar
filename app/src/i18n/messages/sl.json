@@ -300,6 +300,7 @@
       "questionnaireRequired": "Za prijavo odgovorite na vprašanja vprašalnika.",
       "questionnaireIncomplete": "Odgovorite na vsa obvezna vprašanja vprašalnika.",
       "recordingDestinationChanged": "Besedilo o snemanju se je spremenilo med izpolnjevanjem obrazca: znova naložite stran in ga ponovno preberite.",
+      "documentsChanged": "Politika zasebnosti ali pogoji so se spremenili, medtem ko je bil obrazec odprt: znova naložite stran, ponovno jih preberite in znova označite polje.",
       "questionnaireChanged": "Vprašalnik se je spremenil, medtem ko ste izpolnjevali obrazec: znova naložite stran in odgovorite znova."
     }
   },

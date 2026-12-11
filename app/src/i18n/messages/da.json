@@ -300,6 +300,7 @@
       "questionnaireRequired": "Besvar spørgsmålene i spørgeskemaet for at tilmelde dig.",
       "questionnaireIncomplete": "Besvar alle de obligatoriske spørgsmål i spørgeskemaet.",
       "recordingDestinationChanged": "Teksten om optagelsen er blevet ændret, mens du udfyldte formularen: genindlæs siden, og læs den igen.",
+      "documentsChanged": "Privatlivspolitikken eller vilkårene blev ændret, mens formularen var åben: genindlæs siden, læs dem igen, og sæt kryds i feltet igen.",
       "questionnaireChanged": "Spørgeskemaet blev ændret, mens du udfyldte formularen: genindlæs siden, og svar igen."
     }
   },

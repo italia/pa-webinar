@@ -1442,6 +1442,20 @@ describe('sala d\'attesa — the entry box on the privacy notice and terms', () 
     expect(casella().hasAttribute('aria-invalid')).toBe(false);
   });
 
+  it('cites the event\'s own notice: its link, or its text opened just above the box', () => {
+    render({ ...box(), privacy: { url: 'https://ente.example/privacy-evento' } });
+    const link = Array.from(casella().closest('.form-check')!.querySelectorAll('a'));
+    expect(link.map((a) => a.getAttribute('href'))).toEqual([
+      'https://ente.example/privacy-evento',
+      '/terms',
+    ]);
+    render({ ...box(), privacy: { url: '/it/privacy', testo: 'Informativa dell\'evento' } });
+    const soloTermini = Array.from(casella().closest('.form-check')!.querySelectorAll('a'));
+    expect(soloTermini.map((a) => a.getAttribute('href'))).toEqual(['/terms']);
+    // The expander of the event's text is on the page, before the box.
+    expect(pulsante(messages.registration.gdprLink)).toBeTruthy();
+  });
+
   it('without terms it cites only the privacy notice', () => {
     render(box({ withTerms: false }));
     const link = Array.from(casella().closest('.form-check')!.querySelectorAll('a'));

@@ -237,6 +237,23 @@ describe('RegistrationFormClient — presa visione dell\'informativa', () => {
     expect(etichetta.querySelector('a')?.getAttribute('href')).toBe('/terms');
   });
 
+  it('sends the versions the box cited, and a change of the texts lands on the box', async () => {
+    rispostaIscrizione = () =>
+      new Response(
+        JSON.stringify({
+          details: [{ path: ['consentGiven'], message: 'registration.errors.documentsChanged' }],
+        }),
+        { status: 422 },
+      );
+    disegnaCon({ withTerms: true, documentVersions: { privacyPolicyVersion: 3, termsVersion: 1 } });
+    await iscriviti();
+    expect(iscrizioneInviata()).toMatchObject({
+      documentVersions: { privacyPolicyVersion: 3, termsVersion: 1 },
+    });
+    expect(testoDi('#consentGivenError')).toBe(messages.registration.errors.documentsChanged);
+    expect(container.textContent).not.toContain(messages.registration.errors.generic);
+  });
+
   it('without terms the box cites only the privacy notice', () => {
     disegnaCon({});
     expect(container.querySelector('label[for="consentGiven"] a')).toBeNull();

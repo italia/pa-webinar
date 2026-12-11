@@ -300,6 +300,7 @@
       "questionnaireRequired": "Vastaa kyselyn kysymyksiin ilmoittautuaksesi.",
       "questionnaireIncomplete": "Vastaa kaikkiin kyselyn pakollisiin kysymyksiin.",
       "recordingDestinationChanged": "Tallennusta koskeva teksti muuttui lomakkeen täyttämisen aikana: lataa sivu uudelleen ja lue teksti uudestaan.",
+      "documentsChanged": "Tietosuojaseloste tai ehdot muuttuivat lomakkeen ollessa auki: lataa sivu uudelleen, lue ne uudelleen ja rastita ruutu uudelleen.",
       "questionnaireChanged": "Kysely muuttui, kun täytit lomaketta: lataa sivu uudelleen ja vastaa uudelleen."
     }
   },

@@ -300,6 +300,7 @@
       "questionnaireRequired": "Lai reģistrētos, atbildiet uz anketas jautājumiem.",
       "questionnaireIncomplete": "Atbildiet uz visiem anketas obligātajiem jautājumiem.",
       "recordingDestinationChanged": "Teksts par ierakstu mainījās, kamēr aizpildījāt veidlapu: pārlādējiet lapu un izlasiet to vēlreiz.",
+      "documentsChanged": "Kamēr veidlapa bija atvērta, privātuma politika vai noteikumi mainījās: pārlādējiet lapu, izlasiet tos vēlreiz un atkal atzīmējiet rūtiņu.",
       "questionnaireChanged": "Anketa tika mainīta, kamēr aizpildījāt veidlapu: pārlādējiet lapu un atbildiet vēlreiz."
     }
   },

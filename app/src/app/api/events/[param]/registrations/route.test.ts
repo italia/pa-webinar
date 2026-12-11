@@ -37,7 +37,11 @@ vi.mock('@/lib/db', () => ({
     $transaction: vi.fn(async (fn: (t: typeof tx) => unknown) => fn(tx)),
   },
 }));
-vi.mock('@/lib/settings', () => ({ getSettings: async () => siteSettings }));
+vi.mock('@/lib/settings', () => ({
+  getSettings: async () => siteSettings,
+  // The row itself, read again on a mismatch of the document versions.
+  leggiOCrea: async () => siteSettings,
+}));
 vi.mock('@/lib/persons', () => ({ upsertPersonOnRegistration: vi.fn(async () => null) }));
 vi.mock('@/lib/persons/inviti-fermati', () => ({
   indirizzoFermato: vi.fn(async () => false),
@@ -434,8 +438,31 @@ describe('POST registrations — presa visione dell\'informativa', () => {
     expect(iscrizioneScritta().consentGiven).toBe(true);
     expect(iscrizioneScritta().consentTimestamp).toBeInstanceOf(Date);
     expect(auditScritto().consentGiven).toBe(true);
-    // The versions of the privacy notice and terms that the box cited.
+  });
+
+  it('stores the versions of the privacy notice and terms that the box cited', async () => {
+    const res = await iscriviti('anna@example.com', {
+      documentVersions: { privacyPolicyVersion: 4, termsVersion: 2 },
+    });
+    expect(res.status).toBe(201);
     expect(iscrizioneScritta()).toMatchObject({ privacyPolicyVersion: 4, termsVersion: 2 });
+  });
+
+  it('texts changed while the form was open: 422 on the required box, nothing stored', async () => {
+    const res = await iscriviti('anna@example.com', {
+      documentVersions: { privacyPolicyVersion: 4, termsVersion: 1 },
+    });
+    expect(res.status).toBe(422);
+    const corpo = (await res.json()) as { details: Array<{ path: string[]; message: string }> };
+    expect(corpo.details).toEqual([
+      { path: ['consentGiven'], message: 'registration.errors.documentsChanged' },
+    ]);
+    expect(tx.registration.create).not.toHaveBeenCalled();
+  });
+
+  it('a page that sent no versions stores none, rather than versions it did not show', async () => {
+    expect((await iscriviti('anna@example.com')).status).toBe(201);
+    expect(iscrizioneScritta()).toMatchObject({ privacyPolicyVersion: null, termsVersion: null });
   });
 });
 

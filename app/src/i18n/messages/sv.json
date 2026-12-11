@@ -300,6 +300,7 @@
       "questionnaireRequired": "Svara på frågorna i enkäten för att anmäla dig.",
       "questionnaireIncomplete": "Svara på alla obligatoriska frågor i enkäten.",
       "recordingDestinationChanged": "Texten om inspelningen ändrades medan du fyllde i formuläret: ladda om sidan och läs den igen.",
+      "documentsChanged": "Integritetspolicyn eller villkoren ändrades medan formuläret var öppet: ladda om sidan, läs dem igen och kryssa i rutan igen.",
       "questionnaireChanged": "Enkäten ändrades medan du fyllde i formuläret: ladda om sidan och svara igen."
     }
   },

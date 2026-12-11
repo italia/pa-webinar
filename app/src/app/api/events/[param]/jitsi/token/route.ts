@@ -53,7 +53,7 @@ import {
 } from '@/lib/recording/destination';
 import { hasJoinGrant } from '@/lib/events/join-grant';
 import {
-  checkEntryAcknowledgement,
+  checkDocumentVersions,
   entryAcknowledgementRequired,
   recordEntryAcknowledgement,
 } from '@/lib/live/entry-acknowledgement';
@@ -511,7 +511,7 @@ export const POST = withErrorHandling(async (request, context) => {
   // refusals (invalid link, event not open, rate limit), so those keep their
   // answer.
   const { accepted: conAccettazione, inForce: versioniInVigore } =
-    await checkEntryAcknowledgement(parsed.data.entryAcknowledgement);
+    await checkDocumentVersions(parsed.data.entryAcknowledgement);
   const senzaAccettazione = !conAccettazione;
   const provaAccettazione = (seat: {
     jitsiUserId: string;
