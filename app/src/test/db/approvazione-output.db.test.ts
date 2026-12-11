@@ -10,6 +10,8 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 
 import { prisma } from '@/lib/db';
+import { caricaDatiChiusura } from '@/lib/events/closing';
+import { invalidateSettingsCache } from '@/lib/settings';
 
 import { creaEvento, creaLavoro, creaRegistrazione, svuotaDatabase } from './fixtures';
 
@@ -76,5 +78,51 @@ describe('approval of an AI output in the database', () => {
       approvedContentHash: H1,
       approvedAt: expect.any(Date),
     });
+  });
+});
+
+describe('the close-the-event card counts what the public would get', () => {
+  it('only the outputs of the published recording that the public endpoints serve', async () => {
+    await prisma.siteSetting.create({
+      data: { id: 'singleton', aiPipelineEnabled: true },
+    });
+    invalidateSettingsCache();
+    const evento = await creaEvento({
+      status: 'ENDED',
+      endsAt: new Date(Date.now() - 3_600_000),
+      transcriptPublished: true,
+    });
+    const pubblica = await creaRegistrazione(evento.id, 'POSTPROD_DONE');
+    const lavoro = await creaLavoro(pubblica.id, 'DONE');
+    const output = (
+      type: 'TRANSCRIPT_JSON' | 'WAVEFORM_JSON' | 'SUMMARY_MD',
+      language: string | null
+    ) =>
+      prisma.postprodArtifact.create({
+        data: {
+          recordingId: pubblica.id,
+          jobId: lavoro.id,
+          type,
+          language,
+          blobKey: '',
+          mimeType: 'application/json',
+          contentHash: H1,
+        },
+      });
+    const trascrizione = await output('TRANSCRIPT_JSON', null);
+    // Never served to the public, or not with only the transcript published.
+    await output('WAVEFORM_JSON', null);
+    await output('SUMMARY_MD', 'it');
+
+    expect((await caricaDatiChiusura(evento.id))?.daApprovare).toEqual({
+      recordingId: pubblica.id,
+      count: 1,
+    });
+
+    await prisma.postprodArtifact.update({
+      where: { id: trascrizione.id },
+      data: { approvedAt: new Date(), approvedContentHash: H1 },
+    });
+    expect((await caricaDatiChiusura(evento.id))?.daApprovare).toBeNull();
   });
 });

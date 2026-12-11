@@ -247,6 +247,10 @@ export default function RecordingOverview({ recordingId }: { recordingId: string
   const { data, error, isLoading, mutate } = useSWR<Details>(
     `/api/admin/postprod/recordings/${recordingId}/details`,
     fetcher,
+    // The approval sends the content hash on the page: it must stay the one
+    // loaded with the page, not move to a newer version behind the person's
+    // back when the tab regains focus. A 409 reloads it on purpose.
+    { revalidateOnFocus: false, revalidateOnReconnect: false },
   );
   const [sumLang, setSumLang] = useState<string | null>(null);
   const [showFiles, setShowFiles] = useState(false);
@@ -326,10 +330,10 @@ export default function RecordingOverview({ recordingId }: { recordingId: string
                   <td><strong className="text-uppercase">{l}</strong>{isSrc && <span className="text-secondary small"> ({t('source')})</span>}</td>
                   <td>{cell(isSrc)}</td>
                   <td>{cell(!!sumArt, sumArt && slug ? (
-                    <a className="small text-decoration-none" href={`/api/events/${slug}/postprod/download/summary.md?lang=${l}`}>✓ .md <span className="text-secondary">({fmtBytes(sumArt.sizeBytes)})</span></a>
+                    <a className="small text-decoration-none" href={`/api/events/${slug}/postprod/download/summary.md?lang=${l}&v=${sumArt.contentHash.slice(0, 12)}`}>✓ .md <span className="text-secondary">({fmtBytes(sumArt.sizeBytes)})</span></a>
                   ) : undefined)}</td>
                   <td>{cell(!!subArt, subArt && slug ? (
-                    <a className="small text-decoration-none" href={`/api/events/${slug}/postprod/subtitle/${l}`}>✓ .vtt <span className="text-secondary">({fmtBytes(subArt.sizeBytes)})</span></a>
+                    <a className="small text-decoration-none" href={`/api/events/${slug}/postprod/subtitle/${l}?v=${subArt.contentHash.slice(0, 12)}`}>✓ .vtt <span className="text-secondary">({fmtBytes(subArt.sizeBytes)})</span></a>
                   ) : undefined)}</td>
                   <td>{cell(!!dubArt, dubArt ? (
                     <span className="small">✓ <span className="text-secondary">({fmtBytes(dubArt.sizeBytes)}{dubArt.watermark ? ' · 🔏' : ''})</span></span>

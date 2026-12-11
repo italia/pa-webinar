@@ -13,7 +13,7 @@
  *
  * Una voce e' «da fare» solo se chi guarda la scheda la puo' fare da li'.
  */
-import type { RecordingAudience } from '@prisma/client';
+import type { PostprodArtifactType, RecordingAudience } from '@prisma/client';
 
 import {
   confermaVociNecessaria,
@@ -76,9 +76,9 @@ export interface DatiChiusura {
    */
   trascrizioneDaConfermare: string | null;
   /**
-   * AI outputs that wait for a person's approval before the public sees them
-   * (lib/ai/access), with the recording that has most of them. Absent or
-   * null when none waits or the installation does not require approval.
+   * AI outputs of the published recording that wait for a person's approval
+   * before the public sees them (lib/ai/access). Absent or null when none
+   * waits, nothing is published or the installation does not require it.
    */
   daApprovare?: { recordingId: string; count: number } | null;
   pipelineAi: boolean;
@@ -115,6 +115,17 @@ export interface StatoChiusura {
   voci: VoceStato[];
   daFare: number;
 }
+
+/** The output types the public endpoints serve (app/api/events/[param]/postprod). */
+const TIPI_PUBBLICI: PostprodArtifactType[] = [
+  'TRANSCRIPT_JSON',
+  'SUMMARY_MD',
+  'SUMMARY_JSON',
+  'SUBTITLE_VTT',
+  'TRANSLATION_VTT',
+  'TRANSLATION_MD',
+  'DUBBED_AUDIO',
+];
 
 export function statoChiusura(
   d: DatiChiusura,
@@ -487,14 +498,22 @@ export async function caricaDatiChiusura(eventId: string): Promise<DatiChiusura 
   // rilegge di continuo, e qui servono altre letture.
   const daConfermare =
     pubblica && artefatto ? null : await videoDaConfermare(eventId, evento, impostazioni);
-  const inAttesa = impostazioni.aiOutputsRequireApproval
-    ? await prisma.postprodArtifact.groupBy({
-        by: ['recordingId'],
-        where: { approvedAt: null, recording: { eventId } },
-        _count: { _all: true },
-      })
-    : [];
-  const primaInAttesa = [...inAttesa].sort((a, b) => b._count._all - a._count._all)[0];
+  // The outputs the public would get once approved: those of the recording
+  // the public page uses, of the types its scope serves (lib/ai/access).
+  const inAttesa =
+    impostazioni.aiOutputsRequireApproval &&
+    pubblica &&
+    (evento.recordingPublished || evento.transcriptPublished)
+      ? await prisma.postprodArtifact.count({
+          where: {
+            recordingId: pubblica,
+            approvedAt: null,
+            type: {
+              in: evento.recordingPublished && pipelineAi ? TIPI_PUBBLICI : ['TRANSCRIPT_JSON'],
+            },
+          },
+        })
+      : 0;
   const conteggio = (domanda: boolean) =>
     perTipoMessaggio.find((g) => g.isQuestion === domanda)?._count._all ?? 0;
 
@@ -523,12 +542,7 @@ export async function caricaDatiChiusura(eventId: string): Promise<DatiChiusura 
         : null,
     trascrizioneInLavorazione: trascrizioniAttive > 0,
     trascrizioneDaConfermare: daConfermare,
-    daApprovare: primaInAttesa
-      ? {
-          recordingId: primaInAttesa.recordingId,
-          count: inAttesa.reduce((n, g) => n + g._count._all, 0),
-        }
-      : null,
+    daApprovare: pubblica && inAttesa > 0 ? { recordingId: pubblica, count: inAttesa } : null,
     pipelineAi,
     resocontoGenerato: evento.postEventReportAt != null,
     resocontoPubblicato: evento.postEventReportPublished,
