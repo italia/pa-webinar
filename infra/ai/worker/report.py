@@ -463,8 +463,8 @@ def traduci_resoconto(
                 "Keep the SAME JSON keys and structure. Keep these values UNCHANGED: every \"start\", "
                 "\"stance\", \"agreement\", \"kind\", \"id\", \"from\" and \"to\". Translate only human-readable "
                 "text. Output JSON only."
-            ) + (llmmod.GLOSSARY_RULES_PROMPT.format(rules=ut.fence(regole, codice, "glossary")) if regole else "")
-              + ut.rule(codice, "en")},
+            ) + ut.rule(codice, "en")
+              + (llmmod.GLOSSARY_RULES_PROMPT.format(rules=ut.fence(regole, codice, "glossary")) if regole else "")},
             {"role": "user", "content": ut.fence(json.dumps(resoconto, ensure_ascii=False), codice, "report")
              + ut.reminder(codice, "en")},
         ],
