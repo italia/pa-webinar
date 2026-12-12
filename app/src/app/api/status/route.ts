@@ -146,6 +146,8 @@ async function checkSmtp(): Promise<ComponentStatus> {
  * Postgres so messages aren't lost, but the real-time feature is
  * broken and the operator needs to see that.
  */
+const REDIS_PING_TIMEOUT = 'redis ping timeout';
+
 async function checkRedis(): Promise<ComponentStatus> {
   const { getRedis } = await import('@/lib/redis');
   const redis = getRedis();
@@ -161,7 +163,7 @@ async function checkRedis(): Promise<ComponentStatus> {
     const pong = await Promise.race([
       redis.ping(),
       new Promise<never>((_, rej) =>
-        setTimeout(() => rej(new Error('redis ping timeout')), 2000),
+        setTimeout(() => rej(new Error(REDIS_PING_TIMEOUT)), 2000),
       ),
     ]);
     const responseTime = Date.now() - start;
@@ -174,11 +176,19 @@ async function checkRedis(): Promise<ComponentStatus> {
       responseTime,
     };
   } catch (e) {
+    // The error code, never the message: the message of a refused connection
+    // names the in-cluster address, and this answer is public.
+    const code = e && typeof e === 'object' ? (e as { code?: unknown }).code : undefined;
     return {
       name: 'redis',
       status: 'outage',
       responseTime: Date.now() - start,
-      details: e instanceof Error ? e.message : 'ping failed',
+      details:
+        typeof code === 'string' && code
+          ? code
+          : e instanceof Error && e.message === REDIS_PING_TIMEOUT
+            ? 'TIMEOUT'
+            : 'PING_FAILED',
     };
   }
 }

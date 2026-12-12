@@ -251,7 +251,7 @@ below are constants in `app/src/app/api/status/route.ts`.
 | `jvb` | Depends on the bridge mode, below | With the scaler: fewer bridges are ready than needed, scaling or stale | See the bridge modes |
 | `jibri` | The Jibri health endpoint at `JIBRI_HEALTH_URL`, called only when the installation expects Jibri | A `LIVE` or `PROVISIONING` event has recording on and no Jibri answers | `standby` when the installation does not expect Jibri (`RECORDING_STORAGE_TYPE` unset, or no recordings storage), or when nothing needs recording |
 | `smtp` | Not probed. `operational` when `SMTP_HOST` is set | Never | `unknown` when `SMTP_HOST` is not set |
-| `redis` | `PING`, with a 2 s timeout | Slower than 500 ms | `outage` when `REDIS_URL` is not set or no `PONG` comes back |
+| `redis` | `PING`, with a 2 s timeout | Slower than 500 ms | `outage` when `REDIS_URL` is not set or no `PONG` comes back. `details` carries the error code (`ECONNREFUSED`, `TIMEOUT`, or `PING_FAILED` when the error has none), never the error message, which can name the in-cluster address |
 
 **Where the conference is probed.** With the conference installed by the
 chart, and in the Docker Compose stack, the three probes go to the
@@ -353,8 +353,8 @@ This route feeds the **Infrastructure map**. The map appears on both
 
 - Each service node has a status (`healthy`, `degraded`, `down`, `standby`,
   `scaling` or `unknown`, for a component that is not monitored), a verdict,
-  replica counts and ports. `unknown` is drawn in grey and does not dim the
-  connections. The Jitsi nodes carry `metadata.probe` (`internal`, `public`
+  replica counts and, for administrators, its in-cluster ports. `unknown` is
+  drawn in grey and does not dim the connections. The Jitsi nodes carry `metadata.probe` (`internal`, `public`
   or `none`) and `metadata.probeDetail` (the error code of a failed probe).
 - Redis is `down` when `REDIS_URL` is not set or the ping fails.
 - The `postprod` node appears only when `aiPipelineEnabled` is on. It turns
@@ -381,11 +381,20 @@ This route feeds the **Infrastructure map**. The map appears on both
   the image, as `/api/health` does.
 
 While the status page is enabled, this route is public and discloses the
-deployment mode, the namespace, the public hostnames and ports, the replica
-counts, the Node.js version, the email provider inferred from `SMTP_HOST` and
-its port, the storage type, the recording count, the database latency, the
-error codes of failed component probes and, with the pipeline on, the AI
-providers.
+deployment mode, the application version, the public hostnames and ports, the
+replica counts, the email provider inferred from `SMTP_HOST`, the storage
+type, the recording count, the database latency, the error codes of failed
+component probes and, with the pipeline on, the AI providers. The Kubernetes
+namespace, the in-cluster ports of each component, the Node.js version and
+any service metadata not listed in `PUBLIC_METADATA_KEYS` (in the route) are
+only in the answer an administrator receives, which is marked
+`private, no-store`.
+
+Each pod computes the map at most once every 5 seconds and serves it to every
+request in between, administrators and visitors alike; concurrent requests
+share the computation in flight. One computation runs several database
+queries, the component probes and, with `PROMETHEUS_URL`, several Prometheus
+queries.
 
 ### `GET /api/status/postprod`
 
@@ -401,7 +410,9 @@ This route reports the AI post-production pipeline as one of four states:
 The route also returns the queue by job status, the recordings by
 post-production status, the last success and the last failure, the artifact
 counts by type, the configured engines, and how many events have each AI
-feature on. It refreshes the post-production gauges before answering. The
+feature on. It refreshes the post-production gauges before answering. Each
+pod computes the answer at most once every 5 seconds and serves it to every
+request in between, so the gauges are refreshed at that pace too. The
 **System status** page hides its post-production card while the state is
 `disabled`. Pipeline internals are in [AI post-production](../POSTPROD.md).
 
@@ -409,7 +420,9 @@ feature on. It refreshes the post-production gauges before answering. The
 
 This route serves the sparklines. `metric` must be one of a fixed set of
 names (`uptime`, `responseTime`, `participants`, `conferences`, `stress`),
-and `hours` is capped at 24. While the status page is enabled, responses
+and `hours` is kept between 1 and 24 (4 when it is not a number). Each pod
+runs a given series at most once every 5 seconds and serves the result to
+every request in between. While the status page is enabled, responses
 are cacheable for 30 seconds. With it off, only administrators get an
 answer, marked `private, no-store`. The route never accepts arbitrary
 PromQL. It returns `{ "available": false }` when `PROMETHEUS_URL` is not set

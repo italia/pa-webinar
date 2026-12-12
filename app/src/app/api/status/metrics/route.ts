@@ -11,6 +11,7 @@ import {
   queryPrometheusRange,
 } from '@/lib/prometheus';
 import { METRICS_APP_LABEL } from '@/lib/metrics';
+import { cachedProbe } from '@/lib/status/probes';
 import { upSelector } from '@/lib/status/prometheus-selectors';
 
 export const dynamic = 'force-dynamic';
@@ -37,9 +38,14 @@ export const GET = withErrorHandling(async (request) => {
 
   const url = new URL(request.url);
   const metric = url.searchParams.get('metric');
-  const hours = Math.min(parseInt(url.searchParams.get('hours') || '4', 10), 24);
+  // Bounded, because it is part of the cache key below: a range a caller
+  // invents must not grow the cache.
+  const requestedHours = parseInt(url.searchParams.get('hours') || '4', 10);
+  const hours = Number.isFinite(requestedHours) ? Math.min(Math.max(requestedHours, 1), 24) : 4;
 
-  if (!metric || !ALLOWED_QUERIES[metric]) {
+  // Own keys only: `constructor` or `toString` are not series.
+  const promql = metric && Object.hasOwn(ALLOWED_QUERIES, metric) ? ALLOWED_QUERIES[metric] : undefined;
+  if (!metric || !promql) {
     return NextResponse.json({ error: 'Invalid metric' }, { status: 400 });
   }
 
@@ -49,7 +55,10 @@ export const GET = withErrorHandling(async (request) => {
   const step = hours <= 1 ? '15' : hours <= 4 ? '60' : '300';
 
   try {
-    const result = await queryPrometheusRange(ALLOWED_QUERIES[metric], start, end, step);
+    // The same series for every reader: one query serves them all for a few seconds.
+    const result = await cachedProbe(`status-metrics:${metric}:${hours}`, () =>
+      queryPrometheusRange(promql, start, end, step),
+    );
     return NextResponse.json({
       available: true,
       metric,

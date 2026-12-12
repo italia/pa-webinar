@@ -4,14 +4,17 @@
 // @vitest-environment node
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-const { visible, settings, findMany, count } = vi.hoisted(() => ({
-  visible: vi.fn(),
+const { viewer, settings, findMany, count } = vi.hoisted(() => ({
+  viewer: vi.fn(),
   settings: vi.fn(),
   findMany: vi.fn(async (): Promise<unknown[]> => []),
   count: vi.fn(async () => 0),
 }));
 
-vi.mock('@/lib/status-page', () => ({ statusDataVisible: visible }));
+vi.mock('@/lib/status-page', () => ({
+  statusDataViewer: viewer,
+  ADMIN_ONLY_CACHE_CONTROL: 'private, no-store',
+}));
 vi.mock('@/lib/settings', () => ({ getSettings: settings }));
 vi.mock('@/lib/jvb-snapshot', () => ({ readJvbSnapshot: vi.fn(async () => null) }));
 vi.mock('@/lib/db', () => ({
@@ -37,11 +40,15 @@ function fetchFailed(code: string): TypeError {
   return err;
 }
 
-async function mappa(): Promise<InfraMapData> {
-  const res = await GET(
+function get() {
+  return GET(
     new Request('http://localhost:3000/api/status/infrastructure') as never,
     { params: Promise.resolve({}) },
   );
+}
+
+async function mappa(): Promise<InfraMapData> {
+  const res = await get();
   expect(res.status).toBe(200);
   return (await res.json()) as InfraMapData;
 }
@@ -67,7 +74,9 @@ beforeEach(() => {
   settings.mockResolvedValue({ statusPageEnabled: true });
   findMany.mockResolvedValue([]);
   count.mockResolvedValue(0);
-  visible.mockResolvedValue(true);
+  // The administrator's view, with every detail: the tests below check how the
+  // map is computed; what the public view leaves out is checked on its own.
+  viewer.mockResolvedValue('admin');
   vi.stubEnv('NEXT_PUBLIC_JITSI_DOMAIN', 'jitsi.example.test');
   vi.stubEnv('JVB_SCALER_ENABLED', 'false');
   vi.stubEnv('RECORDING_STORAGE_TYPE', '');
@@ -82,11 +91,8 @@ describe('GET /api/status/infrastructure', () => {
   it('pagina di stato spenta: 404 prima di leggere configurazione o topologia', async () => {
     // Domini, namespace e repliche sono proprio ciò che l'amministrazione
     // sceglie di non pubblicare spegnendo la pagina.
-    visible.mockResolvedValue(false);
-    const res = await GET(
-      new Request('http://localhost:3000/api/status/infrastructure') as never,
-      { params: Promise.resolve({}) },
-    );
+    viewer.mockResolvedValue('none');
+    const res = await get();
     expect(res.status).toBe(404);
     expect(settings).not.toHaveBeenCalled();
   });
@@ -245,5 +251,59 @@ describe('GET /api/status/infrastructure — valori dell’installazione', () =>
     const wheres = count.mock.calls.map((c) => JSON.stringify((c as unknown as [{ where: unknown }])[0].where));
     expect(wheres).toContain('{"status":"LIVE"}');
     expect(wheres.some((w) => w.includes('{"status":"LIVE"}') && w.includes('"PUBLISHED"'))).toBe(true);
+  });
+});
+
+describe('GET /api/status/infrastructure — public view', () => {
+  beforeEach(() => {
+    vi.stubEnv('POD_NAMESPACE', 'webinar-prod');
+    vi.stubEnv('JICOFO_HEALTH_URL', 'http://jicofo:8888');
+    vi.stubGlobal('fetch', rete({ 'http://jicofo:8888/': 'ECONNREFUSED' }));
+  });
+
+  it('no namespace, no in-cluster ports, no runtime version; states, counters and probe codes stay', async () => {
+    viewer.mockResolvedValue('public');
+    const res = await get();
+    expect(res.headers.get('Cache-Control')).toBe('no-store');
+    const data = (await res.json()) as InfraMapData;
+
+    expect(data.cluster).not.toHaveProperty('namespace');
+    expect(data.services.every((s) => s.ports.length === 0)).toBe(true);
+    expect(nodo(data, 'app').technicalName).toBe('Next.js / Node.js');
+    expect(nodo(data, 'app').metadata).not.toHaveProperty('runtime');
+    expect(nodo(data, 'jitsi-web').metadata).not.toHaveProperty('domain');
+    expect(JSON.stringify(data)).not.toContain(process.version);
+    expect(JSON.stringify(data)).not.toContain('webinar-prod');
+
+    expect(nodo(data, 'jicofo').metadata.probeDetail).toBe('ECONNREFUSED');
+    expect(nodo(data, 'database').metadata.type).toBeDefined();
+    expect(data.endpoints.map((e) => e.host)).toContain('jitsi.example.test');
+  });
+
+  it('the administrator sees every detail, in an answer kept out of shared caches', async () => {
+    const res = await get();
+    expect(res.headers.get('Cache-Control')).toBe('private, no-store');
+    const data = (await res.json()) as InfraMapData;
+
+    expect(data.cluster.namespace).toBe('webinar-prod');
+    expect(nodo(data, 'app').technicalName).toBe(`Next.js / Node.js ${process.version}`);
+    expect(nodo(data, 'app').metadata.runtime).toBe(`Node.js ${process.version}`);
+    expect(nodo(data, 'jicofo').ports.length).toBeGreaterThan(0);
+  });
+
+  it('readers within a few seconds share one computation', async () => {
+    viewer.mockResolvedValue('public');
+    await get();
+    const calls = count.mock.calls.length;
+    expect(calls).toBeGreaterThan(0);
+
+    await get();
+    viewer.mockResolvedValue('admin');
+    await get();
+    expect(count.mock.calls.length).toBe(calls);
+
+    __resetProbeCache();
+    await get();
+    expect(count.mock.calls.length).toBe(calls * 2);
   });
 });

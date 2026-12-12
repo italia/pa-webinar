@@ -19,6 +19,8 @@ vi.mock('@/lib/prometheus', () => ({
   queryPrometheusRange: query,
 }));
 
+import { __resetProbeCache } from '@/lib/status/probes';
+
 import { GET } from './route';
 
 function get() {
@@ -30,6 +32,7 @@ function get() {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  __resetProbeCache();
   configured.mockReturnValue(false);
   query.mockResolvedValue({ data: { result: [] } });
 });
@@ -85,5 +88,45 @@ describe('GET /api/status/metrics — uptime', () => {
     } finally {
       vi.unstubAllEnvs();
     }
+  });
+});
+
+describe('GET /api/status/metrics — shared answers', () => {
+  const at = (query: string) =>
+    GET(new Request(`http://localhost:3000/api/status/metrics?${query}`) as never, {
+      params: Promise.resolve({}),
+    });
+
+  beforeEach(() => {
+    access.mockResolvedValue('public');
+    configured.mockReturnValue(true);
+  });
+
+  it('readers within a few seconds share one Prometheus query', async () => {
+    await at('metric=uptime&hours=4');
+    await at('metric=uptime&hours=4');
+    expect(query).toHaveBeenCalledTimes(1);
+    await at('metric=uptime&hours=2');
+    expect(query).toHaveBeenCalledTimes(2);
+  });
+
+  it('a name inherited from the object prototype is not a series: 400, no query', async () => {
+    for (const name of ['constructor', 'toString', '__proto__']) {
+      const res = await at(`metric=${name}`);
+      expect(res.status).toBe(400);
+    }
+    expect(query).not.toHaveBeenCalled();
+  });
+
+  it('a range outside 1–24 hours, or not a number, is brought back inside it', async () => {
+    await at('metric=uptime&hours=-500');
+    await at('metric=uptime&hours=1');
+    await at('metric=uptime&hours=abc');
+    await at('metric=uptime&hours=4');
+    // -500 is served as 1 hour and abc as the default 4: two queries, not four.
+    expect(query).toHaveBeenCalledTimes(2);
+    const [, start, end, step] = query.mock.calls[0] as [string, string, string, string];
+    expect(Number(end) - Number(start)).toBe(3600);
+    expect(step).toBe('15');
   });
 });

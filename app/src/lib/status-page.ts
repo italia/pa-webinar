@@ -2,17 +2,20 @@
 // SPDX-FileCopyrightText: 2026 Dipartimento per la Trasformazione Digitale
 
 /**
- * Chi vede i dati della pagina di stato.
+ * Who sees the data of the status page.
  *
- * La pagina `/status` e le rotte che la alimentano espongono lo stato dei
- * servizi e la topologia dell'infrastruttura (domini, namespace, repliche).
- * Pubblicarli è una scelta dell'amministrazione (`SiteSetting.statusPageEnabled`):
- * spenta, la pagina non esiste e i suoi dati li vede solo l'amministratore,
- * che li ritrova nella mappa dell'infrastruttura della propria area.
+ * The `/status` page and the routes behind it publish the state of the
+ * services and the shape of the installation (public hostnames, replicas).
+ * In-cluster details (the Kubernetes namespace, the in-cluster ports, the
+ * runtime version) are only in the infrastructure map an administrator
+ * receives (`statusDataViewer`). Publishing the page is the administration's
+ * choice (`SiteSetting.statusPageEnabled`): with it off, the page does not
+ * exist and only the administrator sees its data, in the infrastructure map of
+ * the administration area.
  *
- * `/api/status` fa eccezione parziale: la sala live lo interroga per sapere se
- * il ponte video è pronto, quindi a pagina spenta risponde comunque, ma solo
- * con quei valori (vedi la rotta).
+ * `/api/status` is a partial exception: the live room asks it whether the
+ * video bridge is ready, so with the page off it still answers, but only with
+ * those values (see the route).
  */
 
 import { cookies } from 'next/headers';
@@ -35,6 +38,20 @@ export async function statusDataAccess(): Promise<StatusDataAccess> {
 
 export async function statusDataVisible(): Promise<boolean> {
   return (await statusDataAccess()) !== 'none';
+}
+
+/**
+ * Who reads a route whose answer has two levels of detail
+ * (`/api/status/infrastructure`). `admin`: every detail, in an answer kept out
+ * of shared caches. `public`: the view published on the status page. `none`:
+ * 404. Unlike `statusDataAccess`, it reads the session even while the page is
+ * public, because the administrator's answer is not the visitor's.
+ */
+export type StatusDataViewer = 'admin' | 'public' | 'none';
+
+export async function statusDataViewer(): Promise<StatusDataViewer> {
+  if (await isAdminAuthenticated(await cookies())) return 'admin';
+  return (await getSettings()).statusPageEnabled ? 'public' : 'none';
 }
 
 /** L'intestazione di cache di una risposta vista solo dall'amministratore. */

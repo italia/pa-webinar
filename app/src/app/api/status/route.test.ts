@@ -8,9 +8,10 @@
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-const { visible, findMany } = vi.hoisted(() => ({
+const { visible, findMany, redisClient } = vi.hoisted(() => ({
   visible: vi.fn(),
   findMany: vi.fn(async (): Promise<unknown[]> => []),
+  redisClient: { current: null as null | { ping: () => Promise<string> } },
 }));
 
 vi.mock('@/lib/status-page', () => ({ statusDataVisible: visible }));
@@ -26,7 +27,7 @@ vi.mock('@/lib/db', () => ({
 // Senza Redis: l'orologio dell'attesa del registratore resta in memoria.
 vi.mock('@/lib/redis', async (importOriginal) => ({
   ...(await importOriginal<typeof RedisModule>()),
-  getRedis: () => null,
+  getRedis: () => redisClient.current,
 }));
 
 import { leggiStatoPonte } from '@/lib/jitsi/bridge-readiness';
@@ -39,6 +40,7 @@ import { GET } from './route';
 beforeEach(() => {
   vi.clearAllMocks();
   findMany.mockResolvedValue([]);
+  redisClient.current = null;
   __resetProbeCache();
 });
 
@@ -511,5 +513,30 @@ describe('GET /api/status — avviso sul registratore', () => {
     vi.stubEnv('JIBRI_HEALTH_URL', 'http://jibri:2222');
     const body = await chiedi();
     expect(metriche(body).jibriStale).toBe(true);
+  });
+});
+
+describe('GET /api/status — Redis', () => {
+  it('a failed ping reports the error code, never the message that names the in-cluster address', async () => {
+    visible.mockResolvedValue(true);
+    redisClient.current = {
+      ping: () =>
+        Promise.reject(
+          Object.assign(new Error('connect ECONNREFUSED 10.1.2.3:6379'), { code: 'ECONNREFUSED' }),
+        ),
+    };
+    const body = await chiedi();
+    expect(componente(body, 'redis')).toMatchObject({ status: 'outage', details: 'ECONNREFUSED' });
+    expect(JSON.stringify(body)).not.toContain('10.1.2.3');
+  });
+
+  it('an error without a code: a fixed word, not the message', async () => {
+    visible.mockResolvedValue(true);
+    redisClient.current = {
+      ping: () => Promise.reject(new Error('getaddrinfo failed for redis-master.webinar.svc')),
+    };
+    const body = await chiedi();
+    expect(componente(body, 'redis')).toMatchObject({ status: 'outage', details: 'PING_FAILED' });
+    expect(JSON.stringify(body)).not.toContain('webinar.svc');
   });
 });

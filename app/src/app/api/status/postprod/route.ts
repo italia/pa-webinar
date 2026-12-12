@@ -34,6 +34,7 @@ import { withErrorHandling } from '@/lib/api-handler';
 import { NotFoundError } from '@/lib/errors';
 import { ADMIN_ONLY_CACHE_CONTROL, statusDataAccess } from '@/lib/status-page';
 import { prisma } from '@/lib/db';
+import { cachedProbe } from '@/lib/status/probes';
 import { refreshPostprodGauges } from '@/lib/ai/metrics';
 import { DEFAULT_TARGET_LOCALES } from '@/lib/ai/target-locales';
 
@@ -92,6 +93,13 @@ export const GET = withErrorHandling(async () => {
   const headers =
     access === 'admin' ? { 'Cache-Control': ADMIN_ONLY_CACHE_CONTROL } : undefined;
 
+  // The answer is the same for every reader: one computation serves them all
+  // for a few seconds, however many status pages are open.
+  const body = await cachedProbe('status-postprod', computePostprodStatus);
+  return Response.json(body, { headers });
+});
+
+async function computePostprodStatus(): Promise<PostprodStatus> {
   const site = await prisma.siteSetting.findUnique({
     where: { id: 'singleton' },
     select: {
@@ -110,7 +118,7 @@ export const GET = withErrorHandling(async () => {
   // pannello senza distinzione fra "mai usato" e "spento da X".
   if (!pipelineEnabled) {
     await refreshPostprodGauges();
-    return Response.json({
+    return {
       status: 'disabled',
       queue: { byStatus: {}, total: 0 },
       recordings: { queued: 0, running: 0, done: 0, partial: 0, failed: 0 },
@@ -126,7 +134,7 @@ export const GET = withErrorHandling(async () => {
       },
       events: { aiEnabledCount: 0, summaryEnabledCount: 0, translationEnabledCount: 0 },
       lastChecked: new Date().toISOString(),
-    } satisfies PostprodStatus, { headers });
+    };
   }
 
   // Single round-trip: il queue snapshot + Recording counts + last
@@ -212,7 +220,7 @@ export const GET = withErrorHandling(async () => {
   else if (pending > 0) pipelineStatus = 'running'; // sta per partire
   else pipelineStatus = 'idle';
 
-  return Response.json({
+  return {
     status: pipelineStatus,
     queue: { byStatus: stats.byStatus, total: stats.total },
     recordings: recCounts,
@@ -235,5 +243,5 @@ export const GET = withErrorHandling(async () => {
       translationEnabledCount: Number(evStat?.translation_enabled ?? 0n),
     },
     lastChecked: new Date().toISOString(),
-  } satisfies PostprodStatus, { headers });
-});
+  };
+}
