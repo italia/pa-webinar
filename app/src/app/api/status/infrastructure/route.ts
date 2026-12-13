@@ -3,7 +3,7 @@
 
 import { withErrorHandling } from '@/lib/api-handler';
 import { NotFoundError } from '@/lib/errors';
-import { ADMIN_ONLY_CACHE_CONTROL, statusDataViewer } from '@/lib/status-page';
+import { statusDataVisible } from '@/lib/status-page';
 import { prisma } from '@/lib/db';
 import { getPublicEnv } from '@/lib/env';
 import {
@@ -121,8 +121,7 @@ export interface InfraMapData {
     mode: 'simple' | 'standard' | 'full' | 'unknown';
     version: string;
     environment: string;
-    /** Only in the administrator's answer (`publicInfraMap`). */
-    namespace?: string;
+    namespace: string;
   };
   endpoints: Endpoint[];
   services: ServiceNode[];
@@ -404,59 +403,14 @@ function inferEmailProvider(host: string): string {
 export const GET = withErrorHandling(async () => {
   // Pagina di stato spenta dall'amministrazione: questi dati servono solo a
   // lei e alla mappa dell'infrastruttura dell'area admin (lib/status-page).
-  const viewer = await statusDataViewer();
-  if (viewer === 'none') throw new NotFoundError('Status page');
+  if (!(await statusDataVisible())) throw new NotFoundError('Status page');
 
   // One computation serves every reader for a few seconds: each one queries
   // the database, probes the Jitsi components and runs several Prometheus
   // queries, and every open status page polls the map.
   const data = await cachedProbe('status-infrastructure', computeInfraMap);
-  if (viewer === 'admin') {
-    return Response.json(data, { headers: { 'Cache-Control': ADMIN_ONLY_CACHE_CONTROL } });
-  }
-  return Response.json(publicInfraMap(data), { headers: { 'Cache-Control': 'no-store' } });
+  return Response.json(data, { headers: { 'Cache-Control': 'no-store' } });
 });
-
-/** Technical name of the application node; the administrator also sees the runtime version. */
-const APP_TECHNICAL_NAME = 'Next.js / Node.js';
-
-/**
- * Metadata a visitor of the public status page may read: states, counters and
- * the error codes of failed probes. Anything else (the runtime version, the
- * node pool, hosts) stays in the administrator's answer, and so does a key
- * added later until someone lists it here.
- */
-const PUBLIC_METADATA_KEYS: ReadonlySet<string> = new Set([
-  'type', 'configured', 'latencyMs', 'responseMs', 'probe', 'probeDetail',
-  'uptimeHours', 'heapUsedMB', 'eventLoopLagMs',
-  'mode', 'stressLevel', 'participants', 'conferences', 'videochannels', 'nextEventMin',
-  'busy', 'busyStatus', 'storageConfigured', 'recordingNeeded',
-  'provider', 'external',
-  'llmProvider', 'asrProvider', 'pendingJobs', 'claimedJobs', 'runningJobs', 'doneJobs',
-  'failedJobs', 'failed24h', 'artifactRetentionDays',
-  'state', 'activeStreams', 'maxStreams', 'lagP95Ms', 'pausedUntil',
-]);
-
-/**
- * The map as the public status page shows it: no Kubernetes namespace, no
- * in-cluster ports, no runtime version, only the listed metadata. The public
- * endpoints (`endpoints`) stay, because browsers connect to them anyway.
- */
-function publicInfraMap(data: InfraMapData): InfraMapData {
-  const { namespace: _namespace, ...cluster } = data.cluster;
-  return {
-    ...data,
-    cluster,
-    services: data.services.map((service) => ({
-      ...service,
-      technicalName: service.id === 'app' ? APP_TECHNICAL_NAME : service.technicalName,
-      ports: [],
-      metadata: Object.fromEntries(
-        Object.entries(service.metadata).filter(([key]) => PUBLIC_METADATA_KEYS.has(key)),
-      ),
-    })),
-  };
-}
 
 async function computeInfraMap(): Promise<InfraMapData> {
   const mode = deploymentMode();
@@ -705,7 +659,7 @@ async function computeInfraMap(): Promise<InfraMapData> {
     {
       id: 'app',
       name: 'infraMap.services.app',
-      technicalName: `${APP_TECHNICAL_NAME} ${process.version}`,
+      technicalName: `Next.js / Node.js ${process.version}`,
       description: 'infraMap.descriptions.app',
       status: 'healthy',
       verdict: 'infraMap.verdicts.app.healthy',

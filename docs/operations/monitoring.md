@@ -353,8 +353,8 @@ This route feeds the **Infrastructure map**. The map appears on both
 
 - Each service node has a status (`healthy`, `degraded`, `down`, `standby`,
   `scaling` or `unknown`, for a component that is not monitored), a verdict,
-  replica counts and, for administrators, its in-cluster ports. `unknown` is
-  drawn in grey and does not dim the connections. The Jitsi nodes carry `metadata.probe` (`internal`, `public`
+  replica counts and ports. `unknown` is drawn in grey and does not dim the
+  connections. The Jitsi nodes carry `metadata.probe` (`internal`, `public`
   or `none`) and `metadata.probeDetail` (the error code of a failed probe).
 - Redis is `down` when `REDIS_URL` is not set or the ping fails.
 - The `postprod` node appears only when `aiPipelineEnabled` is on. It turns
@@ -381,14 +381,11 @@ This route feeds the **Infrastructure map**. The map appears on both
   the image, as `/api/health` does.
 
 While the status page is enabled, this route is public and discloses the
-deployment mode, the application version, the public hostnames and ports, the
-replica counts, the email provider inferred from `SMTP_HOST`, the storage
-type, the recording count, the database latency, the error codes of failed
-component probes and, with the pipeline on, the AI providers. The Kubernetes
-namespace, the in-cluster ports of each component, the Node.js version and
-any service metadata not listed in `PUBLIC_METADATA_KEYS` (in the route) are
-only in the answer an administrator receives, which is marked
-`private, no-store`.
+deployment mode, the namespace, the public hostnames and ports, the replica
+counts, the Node.js version, the email provider inferred from `SMTP_HOST` and
+its port, the storage type, the recording count, the database latency, the
+error codes of failed component probes and, with the pipeline on, the AI
+providers.
 
 Each pod computes the map at most once every 5 seconds and serves it to every
 request in between, administrators and visitors alike; concurrent requests

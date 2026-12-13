@@ -4,17 +4,14 @@
 // @vitest-environment node
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-const { viewer, settings, findMany, count } = vi.hoisted(() => ({
-  viewer: vi.fn(),
+const { visible, settings, findMany, count } = vi.hoisted(() => ({
+  visible: vi.fn(),
   settings: vi.fn(),
   findMany: vi.fn(async (): Promise<unknown[]> => []),
   count: vi.fn(async () => 0),
 }));
 
-vi.mock('@/lib/status-page', () => ({
-  statusDataViewer: viewer,
-  ADMIN_ONLY_CACHE_CONTROL: 'private, no-store',
-}));
+vi.mock('@/lib/status-page', () => ({ statusDataVisible: visible }));
 vi.mock('@/lib/settings', () => ({ getSettings: settings }));
 vi.mock('@/lib/jvb-snapshot', () => ({ readJvbSnapshot: vi.fn(async () => null) }));
 vi.mock('@/lib/db', () => ({
@@ -74,9 +71,7 @@ beforeEach(() => {
   settings.mockResolvedValue({ statusPageEnabled: true });
   findMany.mockResolvedValue([]);
   count.mockResolvedValue(0);
-  // The administrator's view, with every detail: the tests below check how the
-  // map is computed; what the public view leaves out is checked on its own.
-  viewer.mockResolvedValue('admin');
+  visible.mockResolvedValue(true);
   vi.stubEnv('NEXT_PUBLIC_JITSI_DOMAIN', 'jitsi.example.test');
   vi.stubEnv('JVB_SCALER_ENABLED', 'false');
   vi.stubEnv('RECORDING_STORAGE_TYPE', '');
@@ -91,7 +86,7 @@ describe('GET /api/status/infrastructure', () => {
   it('pagina di stato spenta: 404 prima di leggere configurazione o topologia', async () => {
     // Domini, namespace e repliche sono proprio ciò che l'amministrazione
     // sceglie di non pubblicare spegnendo la pagina.
-    viewer.mockResolvedValue('none');
+    visible.mockResolvedValue(false);
     const res = await get();
     expect(res.status).toBe(404);
     expect(settings).not.toHaveBeenCalled();
@@ -254,51 +249,13 @@ describe('GET /api/status/infrastructure — valori dell’installazione', () =>
   });
 });
 
-describe('GET /api/status/infrastructure — public view', () => {
-  beforeEach(() => {
-    vi.stubEnv('POD_NAMESPACE', 'webinar-prod');
-    vi.stubEnv('JICOFO_HEALTH_URL', 'http://jicofo:8888');
-    vi.stubGlobal('fetch', rete({ 'http://jicofo:8888/': 'ECONNREFUSED' }));
-  });
-
-  it('no namespace, no in-cluster ports, no runtime version; states, counters and probe codes stay', async () => {
-    viewer.mockResolvedValue('public');
-    const res = await get();
-    expect(res.headers.get('Cache-Control')).toBe('no-store');
-    const data = (await res.json()) as InfraMapData;
-
-    expect(data.cluster).not.toHaveProperty('namespace');
-    expect(data.services.every((s) => s.ports.length === 0)).toBe(true);
-    expect(nodo(data, 'app').technicalName).toBe('Next.js / Node.js');
-    expect(nodo(data, 'app').metadata).not.toHaveProperty('runtime');
-    expect(nodo(data, 'jitsi-web').metadata).not.toHaveProperty('domain');
-    expect(JSON.stringify(data)).not.toContain(process.version);
-    expect(JSON.stringify(data)).not.toContain('webinar-prod');
-
-    expect(nodo(data, 'jicofo').metadata.probeDetail).toBe('ECONNREFUSED');
-    expect(nodo(data, 'database').metadata.type).toBeDefined();
-    expect(data.endpoints.map((e) => e.host)).toContain('jitsi.example.test');
-  });
-
-  it('the administrator sees every detail, in an answer kept out of shared caches', async () => {
-    const res = await get();
-    expect(res.headers.get('Cache-Control')).toBe('private, no-store');
-    const data = (await res.json()) as InfraMapData;
-
-    expect(data.cluster.namespace).toBe('webinar-prod');
-    expect(nodo(data, 'app').technicalName).toBe(`Next.js / Node.js ${process.version}`);
-    expect(nodo(data, 'app').metadata.runtime).toBe(`Node.js ${process.version}`);
-    expect(nodo(data, 'jicofo').ports.length).toBeGreaterThan(0);
-  });
-
+describe('GET /api/status/infrastructure — shared computation', () => {
   it('readers within a few seconds share one computation', async () => {
-    viewer.mockResolvedValue('public');
+    vi.stubGlobal('fetch', rete({}));
     await get();
     const calls = count.mock.calls.length;
     expect(calls).toBeGreaterThan(0);
 
-    await get();
-    viewer.mockResolvedValue('admin');
     await get();
     expect(count.mock.calls.length).toBe(calls);
 
